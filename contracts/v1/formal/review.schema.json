@@ -1,0 +1,781 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/formal/review.schema.json",
+  "title": "Review sheet",
+  "description": "What the recorded evidence supports, statement by statement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dossier_id",
+    "dossier_digest",
+    "withdrawn",
+    "sheet",
+    "exceptions",
+    "open_obligations",
+    "truth"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "dossier_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "dossier_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "withdrawn": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    },
+    "sheet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stipulated",
+        "cited_theorems",
+        "checked_instances",
+        "bounded_observations",
+        "conjectures",
+        "unknown"
+      ],
+      "properties": {
+        "stipulated": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement_id",
+              "role",
+              "text",
+              "declared",
+              "state",
+              "supported_standing",
+              "conditional_on",
+              "depends_on",
+              "caused_by",
+              "bounds",
+              "reason_codes"
+            ],
+            "properties": {
+              "statement_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "role": {
+                "$ref": "../systems/common.schema.json#/$defs/token"
+              },
+              "text": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "declared": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "SUPPORTED",
+                  "OPEN",
+                  "REJECTED",
+                  "INVALIDATED"
+                ],
+                "description": "SUPPORTED: the evidence carries the declared standing under the listed conditions. It does not mean true."
+              },
+              "supported_standing": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "conditional_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "caused_by": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "description": "For INVALIDATED and inherited states: where the problem starts."
+              },
+              "bounds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "evidence_id",
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "evidence_id": {
+                      "$ref": "../core/common.schema.json#/$defs/id"
+                    },
+                    "name": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    }
+                  }
+                }
+              },
+              "reason_codes": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/reason_code"
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "cited_theorems": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement_id",
+              "role",
+              "text",
+              "declared",
+              "state",
+              "supported_standing",
+              "conditional_on",
+              "depends_on",
+              "caused_by",
+              "bounds",
+              "reason_codes"
+            ],
+            "properties": {
+              "statement_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "role": {
+                "$ref": "../systems/common.schema.json#/$defs/token"
+              },
+              "text": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "declared": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "SUPPORTED",
+                  "OPEN",
+                  "REJECTED",
+                  "INVALIDATED"
+                ],
+                "description": "SUPPORTED: the evidence carries the declared standing under the listed conditions. It does not mean true."
+              },
+              "supported_standing": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "conditional_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "caused_by": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "description": "For INVALIDATED and inherited states: where the problem starts."
+              },
+              "bounds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "evidence_id",
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "evidence_id": {
+                      "$ref": "../core/common.schema.json#/$defs/id"
+                    },
+                    "name": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    }
+                  }
+                }
+              },
+              "reason_codes": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/reason_code"
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "checked_instances": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement_id",
+              "role",
+              "text",
+              "declared",
+              "state",
+              "supported_standing",
+              "conditional_on",
+              "depends_on",
+              "caused_by",
+              "bounds",
+              "reason_codes"
+            ],
+            "properties": {
+              "statement_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "role": {
+                "$ref": "../systems/common.schema.json#/$defs/token"
+              },
+              "text": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "declared": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "SUPPORTED",
+                  "OPEN",
+                  "REJECTED",
+                  "INVALIDATED"
+                ],
+                "description": "SUPPORTED: the evidence carries the declared standing under the listed conditions. It does not mean true."
+              },
+              "supported_standing": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "conditional_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "caused_by": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "description": "For INVALIDATED and inherited states: where the problem starts."
+              },
+              "bounds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "evidence_id",
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "evidence_id": {
+                      "$ref": "../core/common.schema.json#/$defs/id"
+                    },
+                    "name": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    }
+                  }
+                }
+              },
+              "reason_codes": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/reason_code"
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "bounded_observations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement_id",
+              "role",
+              "text",
+              "declared",
+              "state",
+              "supported_standing",
+              "conditional_on",
+              "depends_on",
+              "caused_by",
+              "bounds",
+              "reason_codes"
+            ],
+            "properties": {
+              "statement_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "role": {
+                "$ref": "../systems/common.schema.json#/$defs/token"
+              },
+              "text": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "declared": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "SUPPORTED",
+                  "OPEN",
+                  "REJECTED",
+                  "INVALIDATED"
+                ],
+                "description": "SUPPORTED: the evidence carries the declared standing under the listed conditions. It does not mean true."
+              },
+              "supported_standing": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "conditional_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "caused_by": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "description": "For INVALIDATED and inherited states: where the problem starts."
+              },
+              "bounds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "evidence_id",
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "evidence_id": {
+                      "$ref": "../core/common.schema.json#/$defs/id"
+                    },
+                    "name": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    }
+                  }
+                }
+              },
+              "reason_codes": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/reason_code"
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "conjectures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement_id",
+              "role",
+              "text",
+              "declared",
+              "state",
+              "supported_standing",
+              "conditional_on",
+              "depends_on",
+              "caused_by",
+              "bounds",
+              "reason_codes"
+            ],
+            "properties": {
+              "statement_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "role": {
+                "$ref": "../systems/common.schema.json#/$defs/token"
+              },
+              "text": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "declared": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "SUPPORTED",
+                  "OPEN",
+                  "REJECTED",
+                  "INVALIDATED"
+                ],
+                "description": "SUPPORTED: the evidence carries the declared standing under the listed conditions. It does not mean true."
+              },
+              "supported_standing": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "conditional_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "caused_by": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "description": "For INVALIDATED and inherited states: where the problem starts."
+              },
+              "bounds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "evidence_id",
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "evidence_id": {
+                      "$ref": "../core/common.schema.json#/$defs/id"
+                    },
+                    "name": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    }
+                  }
+                }
+              },
+              "reason_codes": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/reason_code"
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        },
+        "unknown": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "statement_id",
+              "role",
+              "text",
+              "declared",
+              "state",
+              "supported_standing",
+              "conditional_on",
+              "depends_on",
+              "caused_by",
+              "bounds",
+              "reason_codes"
+            ],
+            "properties": {
+              "statement_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "role": {
+                "$ref": "../systems/common.schema.json#/$defs/token"
+              },
+              "text": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "declared": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "state": {
+                "enum": [
+                  "SUPPORTED",
+                  "OPEN",
+                  "REJECTED",
+                  "INVALIDATED"
+                ],
+                "description": "SUPPORTED: the evidence carries the declared standing under the listed conditions. It does not mean true."
+              },
+              "supported_standing": {
+                "enum": [
+                  "STIPULATED",
+                  "CITED_THEOREM",
+                  "CHECKED_INSTANCE",
+                  "BOUNDED_OBSERVATION",
+                  "CONJECTURE",
+                  "UNKNOWN"
+                ]
+              },
+              "conditional_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "depends_on": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                }
+              },
+              "caused_by": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "description": "For INVALIDATED and inherited states: where the problem starts."
+              },
+              "bounds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "evidence_id",
+                    "name",
+                    "value"
+                  ],
+                  "properties": {
+                    "evidence_id": {
+                      "$ref": "../core/common.schema.json#/$defs/id"
+                    },
+                    "name": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    },
+                    "value": {
+                      "$ref": "../core/common.schema.json#/$defs/text"
+                    }
+                  }
+                }
+              },
+              "reason_codes": {
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/reason_code"
+                },
+                "uniqueItems": true
+              }
+            }
+          }
+        }
+      }
+    },
+    "exceptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "statements",
+          "witness",
+          "bounds",
+          "context",
+          "premises"
+        ],
+        "properties": {
+          "evidence_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            }
+          },
+          "witness": {
+            "$ref": "record.schema.json#/properties/witness"
+          },
+          "bounds": {
+            "$ref": "record.schema.json#/properties/bounds"
+          },
+          "context": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "premises": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            }
+          }
+        }
+      },
+      "description": "Recorded exceptions with the bounds they were found under."
+    },
+    "open_obligations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "obligation_id",
+          "statement_id",
+          "text",
+          "state"
+        ],
+        "properties": {
+          "obligation_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "statement_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "text": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "state": {
+            "enum": [
+              "OPEN",
+              "UNSUPPORTED"
+            ]
+          }
+        }
+      }
+    },
+    "truth": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "A review reads records. It proves nothing."
+    }
+  }
+}

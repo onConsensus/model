@@ -1,0 +1,373 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/formal/dossier.schema.json",
+  "title": "Claim dossier",
+  "description": "A mathematical claim with its symbols, premises, evidence and open obligations.",
+  "$defs": {
+    "domain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "domain_id",
+        "description",
+        "extent",
+        "size",
+        "subset_of"
+      ],
+      "properties": {
+        "domain_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "description": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "extent": {
+          "enum": [
+            "FINITE",
+            "INFINITE",
+            "UNKNOWN"
+          ]
+        },
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Set only for a finite domain whose size is known."
+        },
+        "subset_of": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        }
+      }
+    },
+    "symbol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "symbol_id",
+        "notation",
+        "meaning",
+        "domain_id"
+      ],
+      "properties": {
+        "symbol_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "notation": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "meaning": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "domain_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "quantifier": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "symbol_id",
+        "domain_id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "FORALL",
+            "EXISTS"
+          ]
+        },
+        "symbol_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "domain_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement_id",
+        "pinned"
+      ],
+      "properties": {
+        "statement_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "pinned": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      },
+      "description": "A statement and the digest it had when it was last relied on."
+    },
+    "statement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement_id",
+        "role",
+        "standing",
+        "text",
+        "predicate",
+        "quantifiers",
+        "premises",
+        "citations",
+        "evidence"
+      ],
+      "properties": {
+        "statement_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "role": {
+          "enum": [
+            "DEFINITION",
+            "ASSUMPTION",
+            "INVARIANT",
+            "LEMMA",
+            "CONCLUSION"
+          ]
+        },
+        "standing": {
+          "enum": [
+            "STIPULATED",
+            "CITED_THEOREM",
+            "CHECKED_INSTANCE",
+            "BOUNDED_OBSERVATION",
+            "CONJECTURE",
+            "UNKNOWN"
+          ],
+          "description": "What the author claims. The review computes what the evidence supports."
+        },
+        "text": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "predicate": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$",
+          "description": "Names the unquantified property, so that two statements about it can be compared."
+        },
+        "quantifiers": {
+          "type": "array",
+          "items": {
+            "$ref": "dossier.schema.json#/$defs/quantifier"
+          },
+          "description": "In order."
+        },
+        "premises": {
+          "type": "array",
+          "items": {
+            "$ref": "dossier.schema.json#/$defs/pin"
+          },
+          "description": "Statements this one is conditional on."
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "../systems/common.schema.json#/$defs/citation"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "step_id",
+        "inputs",
+        "output",
+        "justification",
+        "citations",
+        "evidence"
+      ],
+      "properties": {
+        "step_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "dossier.schema.json#/$defs/pin"
+          },
+          "minItems": 1
+        },
+        "output": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "justification": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "../systems/common.schema.json#/$defs/citation"
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        }
+      },
+      "description": "One inference. Without a citation or evidence it is an open obligation."
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "record",
+        "covers"
+      ],
+      "properties": {
+        "evidence_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "record": {
+          "$ref": "record.schema.json"
+        },
+        "covers": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true,
+          "description": "Domains whose every element the run examined. Set by the author, not by the checker."
+        }
+      }
+    },
+    "obligation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "obligation_id",
+        "statement_id",
+        "text",
+        "state",
+        "evidence",
+        "citations"
+      ],
+      "properties": {
+        "obligation_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "statement_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "text": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "state": {
+          "enum": [
+            "OPEN",
+            "DISCHARGED",
+            "UNSUPPORTED"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "../systems/common.schema.json#/$defs/citation"
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "dossier_id",
+    "dossier_version",
+    "synthetic",
+    "title",
+    "domains",
+    "symbols",
+    "statements",
+    "steps",
+    "evidence",
+    "obligations"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "dossier_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "dossier_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "title": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "domains": {
+      "type": "array",
+      "items": {
+        "$ref": "dossier.schema.json#/$defs/domain"
+      }
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "$ref": "dossier.schema.json#/$defs/symbol"
+      }
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "$ref": "dossier.schema.json#/$defs/statement"
+      },
+      "minItems": 1
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "dossier.schema.json#/$defs/step"
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "dossier.schema.json#/$defs/evidence"
+      }
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "$ref": "dossier.schema.json#/$defs/obligation"
+      }
+    }
+  }
+}
