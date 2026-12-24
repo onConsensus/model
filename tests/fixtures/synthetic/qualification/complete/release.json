@@ -3,7 +3,12 @@
     {
       "area": "claims",
       "issues": [
-        1
+        2,
+        7,
+        12,
+        17,
+        22,
+        27
       ],
       "open_defects": [],
       "published_interfaces": [
@@ -22,7 +27,12 @@
     {
       "area": "index",
       "issues": [
-        2
+        3,
+        8,
+        13,
+        18,
+        23,
+        28
       ],
       "open_defects": [],
       "published_interfaces": [
@@ -41,7 +51,12 @@
     {
       "area": "retrieval",
       "issues": [
-        3
+        4,
+        9,
+        14,
+        19,
+        24,
+        29
       ],
       "open_defects": [],
       "published_interfaces": [
@@ -60,7 +75,11 @@
     {
       "area": "review",
       "issues": [
-        4
+        5,
+        10,
+        15,
+        20,
+        25
       ],
       "open_defects": [],
       "published_interfaces": [
@@ -79,7 +98,11 @@
     {
       "area": "router",
       "issues": [
-        5
+        6,
+        11,
+        16,
+        21,
+        26
       ],
       "open_defects": [],
       "published_interfaces": [

@@ -34,7 +34,8 @@ def _run(args: argparse.Namespace) -> int:
         suite = Suite.load(args.suite)
         keys = KeyStore(args.suite / "keys", suite)
         submission = load_file(args.submission)
-        given = score_submission(suite, keys, load_file(args.given)) if args.given else None
+        second = load_file(args.given) if args.given else None
+        given = (second, score_submission(suite, keys, second)) if second else None
         report = score_submission(suite, keys, submission)
         emit(observe(suite, keys, submission, report, given))
         return OK

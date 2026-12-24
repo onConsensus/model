@@ -23,6 +23,9 @@ CUSTODY = "suite_custody"
 RUN = "qualification_run"
 RESULT = "qualification_result"
 OWNER = "supervised_use"
+# The planned issues a release has to cover: all but the master issue, this
+# qualification (#30) and the gap assessment that follows it (#31).
+PLANNED_ISSUES = frozenset(range(2, 30))
 
 
 def _state(runs: Sequence[Mapping[str, Any]]) -> R | None:
@@ -70,7 +73,9 @@ def readiness(release: Any) -> dict[str, Any]:
                 "missing_interfaces": interfaces,
             }
         )
-    ready = all(area["outcome"] == "READY" for area in areas)
+    covered = {issue for area in release["areas"] for issue in area["issues"]}
+    uncovered = sorted(PLANNED_ISSUES - covered)
+    ready = not uncovered and all(area["outcome"] == "READY" for area in areas)
     return seal(
         "readiness",
         {
@@ -78,6 +83,7 @@ def readiness(release: Any) -> dict[str, Any]:
             "release_digest": digest_object("qualification_release", release),
             "outcome": "READY" if ready else "NOT_READY",
             "areas": areas,
+            "uncovered_issues": uncovered,
         },
     )
 
@@ -96,7 +102,7 @@ def freeze(
     if ready["outcome"] != "READY":
         raise OcError(R.QUALIFICATION_NOT_READY, "an area is not ready to be frozen")
     parse_time(frozen_on, "/frozen_on")
-    if components["scorer"] != scorer_identity()["digest"]:
+    if components.get("scorer") != scorer_identity()["digest"]:
         raise OcError(R.QUALIFICATION_CANDIDATE_CHANGED, "the scorer is not the current one")
     return seal(
         "freeze",
@@ -116,6 +122,8 @@ def handoff(ready: Any, frozen: Any | None, development: Suite, criteria: Any) -
     """The package for an independent evaluator. Its status is always pending."""
     check_seal("readiness", ready)
     open_items = {code for area in ready["areas"] for code in area["reason_codes"]}
+    if ready["uncovered_issues"]:
+        open_items.add(R.QUALIFICATION_NOT_PUBLISHED.value)
     if frozen is None:
         open_items.add(R.QUALIFICATION_NO_FREEZE.value)
     else:

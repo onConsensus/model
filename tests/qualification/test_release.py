@@ -73,6 +73,17 @@ class Readiness(Case):
             document["areas"][0]["open_defects"] = found
             self.assertEqual(self.area(document)["reason_codes"], [code])
 
+    def test_an_area_left_out_is_not_ready(self) -> None:
+        document = release()
+        gone = document["areas"].pop()
+        found = readiness(document)
+        self.assertEqual(found["outcome"], "NOT_READY")
+        self.assertEqual(found["uncovered_issues"], gone["issues"])
+        self.assertEqual({area["outcome"] for area in found["areas"]}, {"READY"})
+        suite = Suite.load(evaluation_bundles.ROOT)
+        package = handoff(found, None, suite, load_criteria("qualification"))
+        self.assertIn(R.QUALIFICATION_NOT_PUBLISHED, package["open_items"])
+
     def test_freeze_needs_the_current_scorer(self) -> None:
         old = components() | {"scorer": name("old scorer")}
         self.assertReason(
@@ -130,7 +141,8 @@ class Handoff(Case):
         self.assertEqual((code, output["status"]), (4, "PENDING_INDEPENDENT_QUALIFICATION"))
         code, output = run_cli("qualification", "review", str(root / "freeze.json"), "--as-of", NOW)
         self.assertEqual((code, output["outcome"]), (4, "PENDING"))
-        self.assertEqual({c["outcome"] for c in output["checks"]}, {"UNKNOWN"})
+        passed = [c["check"] for c in output["checks"] if c["outcome"] != "UNKNOWN"]
+        self.assertEqual(passed, ["targets.programme"])
 
 
 if __name__ == "__main__":

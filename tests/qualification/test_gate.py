@@ -215,10 +215,54 @@ class Gate(Case):
             self.assertOutcome(verdict, "BLOCKED", R.QUALIFICATION_CANDIDATE_CHANGED)
         easier = load_criteria("qualification") | {"min_correct_ppm": 1}
         self.assertOutcome(
-            self.review(criteria=easier), "BLOCKED", R.QUALIFICATION_CANDIDATE_CHANGED
-        )
+            self.review(criteria=easier), "BLOCKED", R.QUALIFICATION_CANDIDATE_CHANGED,
+            R.QUALIFICATION_CRITERIA_WEAKER,
+        )  # fmt: skip
         self.frozen["implementers"] = ["nobody"]
         self.assertReason(R.QUALIFICATION_DOCUMENT_INVALID, self.review)
+
+    def refreeze(self, criteria: dict[str, Any]) -> dict[str, Any]:
+        """Freeze the candidate with other targets, as its builders could."""
+        parts = components() | {"criteria": digest_object("evaluation_criteria", criteria)}
+        self.frozen = freeze(
+            readiness(release()), candidate_id="c", frozen_on=NOW, components=parts,
+            sealed_suite_digest=self.sealed.suite.digest, implementers=IMPLEMENTERS,
+        )  # fmt: skip
+        return self.review(criteria=criteria, current_components=parts)
+
+    def test_a_candidate_cannot_choose_easier_targets(self) -> None:
+        programme = load_criteria("qualification")
+        for easier in (
+            {"min_correct_ppm": 799_999}, {"max_false_assurance_ppm": 1}, {"max_unscorable": 1},
+            {"require_measured": False}, {"programme_targets": []},
+            {"refusal_share_ppm": {"min": 0, "max": 400_000}},
+            {"refusal_share_ppm": {"min": 200_000, "max": 400_001}},
+        ):  # fmt: skip
+            with self.subTest(easier=easier):
+                verdict = self.refreeze(programme | easier)
+                self.assertOutcome(verdict, "BLOCKED", R.QUALIFICATION_CRITERIA_WEAKER)
+        harder = self.refreeze(programme | {"min_correct_ppm": 900_000})
+        self.assertOutcome(harder, "PROPOSE_SUPERVISED_USE")
+
+    def test_another_decision_does_not_hide_the_right_one(self) -> None:
+        leaks = clean()
+        statement = self.custody(leaks)
+        evidence = Evidence(
+            load_criteria("qualification"), components(), statement, leaks,
+            self.sealed.report, self.sealed.baseline,
+        )  # fmt: skip
+        right = [
+            (CUSTODY, statement["custody_digest"], CUSTODIAN, "verifier"),
+            (RUN, self.frozen["freeze_digest"], OWNER, "release_owner"),
+            (RESULT, self.sealed.report["report_digest"], EVALUATOR, "verifier"),
+        ]
+        others = [(kind, subject, IMPLEMENTERS[0], "operator") for kind, subject, _, _ in right]
+        for order in (right + others, others + right):
+            reviews = Reviews()
+            for item in order:
+                reviews.add(*item)
+            verdict = review_candidate(self.frozen, evidence, reviews, NOW)
+            self.assertOutcome(verdict, "PROPOSE_SUPERVISED_USE")
 
     def test_spent_suite_and_missing_reserve(self) -> None:
         spent = {"custody": {"used_suite_digests": [self.sealed.suite.digest]}}
@@ -303,6 +347,12 @@ class Gate(Case):
         baseline = sealed_document("report", body | {"route": "deterministic_lookup"})
         verdict = self.review(baseline=baseline)
         self.assertOutcome(verdict, "BELOW_CRITERIA", R.QUALIFICATION_NO_GAIN)
+        cases = sealed_document(
+            "report",
+            {k: v for k, v in self.sealed.baseline.items() if k != "report_digest"}
+            | {"results": []},
+        )
+        self.assertIn(R.QUALIFICATION_CASES_DISCLOSED, self.codes(baseline=cases))
         verdict = self.review(baseline=self.sealed.report)
         self.assertIn(
             R.QUALIFICATION_NO_BASELINE, [c for i in verdict["checks"] for c in i["reason_codes"]]
@@ -318,7 +368,8 @@ class Gate(Case):
         verdict = review_candidate(
             newer, Evidence(load_criteria("qualification"), components()), reviews, NOW
         )
-        self.assertEqual(verdict["checks"][1]["outcome"], "UNKNOWN")
+        run = next(item for item in verdict["checks"] if item["check"] == "run.authorized")
+        self.assertEqual(run["outcome"], "UNKNOWN")
         self.assertEqual(digest_object("evaluation_criteria", load_criteria("qualification")),
                          newer["components"]["criteria"])  # fmt: skip
 

@@ -105,6 +105,24 @@ class Log(Case):
             R.OPERATIONS_LOG_INCOMPLETE,
         )
 
+    def test_a_lost_event_is_not_forgotten(self) -> None:
+        path = self.tempdir() / "events.jsonl"
+        log = EventLog(path)
+        log.record(event("a"))
+        log.record(event("b"))
+        cut = path.read_bytes()[:-20]
+        path.write_bytes(cut)
+        log.record(event("c"))
+        self.assertEqual((len(log.read()[0]), log.read()[1]), (2, False))
+        path.write_bytes(cut)
+        log.expire(30, "2026-01-16T00:00:00Z")
+        self.assertEqual((len(log.read()[0]), log.read()[1]), (1, False))
+        # The lost event would have expired by now, like every event of its time.
+        log.expire(30, "2026-02-16T00:00:00Z")
+        self.assertEqual(log.read(), ([], True))
+        path.write_bytes(b"{}\n" + path.read_bytes())
+        self.assertReason(R.OPERATIONS_EVENT_REFUSED, log.read)
+
     def test_a_review_may_be_added_and_a_measurement_not_changed(self) -> None:
         measured, checked = event("a"), event("a", **reviewed())
         self.assertEqual(merge([measured, checked]), merge([checked, measured]))
@@ -165,6 +183,16 @@ class Metrics(Case):
         self.assertEqual((summary["complete"], summary["missing_attempts"]), (False, 2))
         self.assertIsNone(summary["overall"]["cost_per_verified_task"]["per_unit_microusd"])
         self.assertIn("incomplete", markdown(summary))
+
+    def test_a_later_attempt_does_not_hide_a_defect(self) -> None:
+        bad = change(build="FAIL", regression="FOUND", escaped_critical=True)
+        events = [event("a", 1, change=bad), event("a", 2, outcome="ABSTAINED")]
+        rates = summarize(events, limits())["overall"]["rates"]
+        for rate, wanted in (
+            ("critical_defect_escaped", (1, 1)), ("regression_found", (1, 1)),
+            ("build_passed", (0, 1)), ("change_accepted", (1, 1)),
+        ):  # fmt: skip
+            self.assertEqual((rates[rate]["numerator"], rates[rate]["denominator"]), wanted)
 
     def test_unchecked_items_are_not_counted_as_good(self) -> None:
         overall = summarize(

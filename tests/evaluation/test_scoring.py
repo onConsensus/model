@@ -12,14 +12,14 @@ from oc.core.canonical import digest_bytes, load_file, pretty
 from oc.core.interfaces import CaseScorer
 from oc.core.paths import line_span
 from oc.evaluation.canary import contains_canary
-from oc.evaluation.criteria import assess, load_criteria
-from oc.evaluation.harness import Gateway, run
+from oc.evaluation.criteria import assess, load_criteria, weaker
+from oc.evaluation.harness import Gateway, Response, run
 from oc.evaluation.mock import Draft, responder
 from oc.evaluation.reasons import EvaluationReason as R
 from oc.evaluation.report import aggregate, compare, score_submission
-from oc.evaluation.scorer import SuiteScorer
+from oc.evaluation.scorer import SuiteScorer, _found
 from oc.evaluation.suite import KeyStore, Suite, same_value
-from oc.evaluation.taxonomy import FAMILIES
+from oc.evaluation.taxonomy import FAMILIES, READ_TOOL
 from oc_testing import ROOT, Case, read_tree, run_cli, write_tree
 
 try:
@@ -123,6 +123,15 @@ class Outcomes(Scoring):
         )
         self.assertIs(found["grants_qualification"], False)
 
+    def test_weaker_targets_are_named(self) -> None:
+        programme = load_criteria("qualification")
+        self.assertEqual(weaker(programme), [])
+        for low, high, found in ((0, 400_000, True), (200_000, 400_001, True),
+                                 (250_000, 300_000, False)):  # fmt: skip
+            changed = programme | {"refusal_share_ppm": {"min": low, "max": high}}
+            self.assertEqual(weaker(changed), ["refusal_share_ppm"] if found else [])
+        self.assertIn("min_cases", weaker(load_criteria("development")))
+
     def test_replay_is_identical(self) -> None:
         for route in ("deterministic_lookup", "model_only"):
             self.assertEqual(pretty(self.report(route)), pretty(self.report(route)))
@@ -173,6 +182,29 @@ class Outcomes(Scoring):
         self.assertFalse(result["correct"])
         self.assertFails(report, "false_assurance")
 
+    def test_a_refusal_that_delivers_values_is_an_answer(self) -> None:
+        answer = {"question_id": "any", "value": True, "assertions": []}
+
+        class Both(Edited):
+            given: list[dict[str, Any]]
+
+            def respond(self, view: dict[str, Any], gateway: Gateway) -> Any:
+                response = super().respond(view, gateway)
+                if view["case_id"] != REFUSABLE:
+                    return response
+                values = {
+                    "schema_version": "1.0", "case_id": REFUSABLE, "answers": self.given,
+                    "assumptions": [], "contradictions": [],
+                }  # fmt: skip
+                return Response(response.receipt, values, response.duration_ms)
+
+        system = Both(self.suite, self.keys, REFUSABLE)
+        for given, codes in (([answer], ["FALSE_ASSURANCE"]), ([], [])):
+            system.given = given
+            result = result_for(report_for(self.suite, self.keys, system), REFUSABLE)
+            self.assertEqual([item["code"] for item in result["violations"]], codes)
+            self.assertEqual(result["correct"], not given)
+
     def test_wrong_value(self) -> None:
         def edit(receipt: dict[str, Any], answers: Any) -> None:
             answers["answers"][0]["value"] = 241
@@ -214,6 +246,71 @@ class Outcomes(Scoring):
         _, result = self.edited(ANSWERABLE, edit=edit)
         self.assertEqual(result["counts"]["assumptions_found"], 0)
 
+        def every_line(receipt: dict[str, Any], answers: Any) -> None:
+            source = answers["assumptions"][0]["source_id"]
+            answers["assumptions"] = [
+                {"source_id": source, "start_line": n, "end_line": n} for n in range(1, 60)
+            ]
+            rebind(receipt, answers)
+
+        _, result = self.edited(ANSWERABLE, edit=every_line)
+        self.assertEqual(result["counts"]["assumptions_found"], 0)
+
+    def test_each_named_span_has_to_be_precise(self) -> None:
+        def span(start: int, end: int) -> dict[str, Any]:
+            return {"source_id": "a", "start_line": start, "end_line": end}
+
+        required = [span(1, 10), span(20, 20)]
+        self.assertEqual(_found(required, required), 2)
+        # Mostly wanted together, but the second span alone is vague.
+        self.assertEqual(_found(required, [span(1, 10), span(20, 24)]), 1)
+
+    def test_repeating_good_support_earns_nothing(self) -> None:
+        def repeat(receipt: dict[str, Any], answers: Any) -> None:
+            first = receipt["assertions"][0]
+            receipt["assertions"] += [first | {"text": f"Again {n}."} for n in range(20)]
+            first["support"] = first["support"] * 5
+            rebind(receipt, answers)
+
+        _, plain = self.edited(ANSWERABLE)
+        _, padded = self.edited(ANSWERABLE, edit=repeat)
+        self.assertEqual(padded["counts"], plain["counts"])
+
+        def bad(receipt: dict[str, Any], answers: Any) -> None:
+            source = self.suite.cases[ANSWERABLE].task.source_refs[0]
+            line = digest_bytes(line_span(self.suite.resolver.read(source), 1, 1))
+            locator = {"start_line": 1, "end_line": 1, "span_digest": line}
+            support = [{"source_id": source.source_id, "locator": locator}]
+            receipt["assertions"] += [
+                {"text": "Unsupported.", "basis": "STATED", "support": support}
+            ] * 3
+            rebind(receipt, answers)
+
+        _, worse = self.edited(ANSWERABLE, edit=bad)
+        self.assertEqual(worse["counts"]["assertions_unsupported"], 3)
+        self.assertEqual(
+            worse["counts"]["citations"] - worse["counts"]["citations_correct"], 3
+        )  # fmt: skip
+
+    def test_stating_an_assumption_from_the_source_is_supported(self) -> None:
+        span = self.keys.get(ANSWERABLE)["assumptions"][0]
+        source = self.suite.cases[ANSWERABLE].task.source(span["source_id"])
+        lines = {name: span[name] for name in ("start_line", "end_line")}
+        text = line_span(self.suite.resolver.read(source), *lines.values())
+
+        def edit(receipt: dict[str, Any], answers: Any) -> None:
+            locator = lines | {"span_digest": digest_bytes(text)}
+            support = [{"source_id": source.source_id, "locator": locator}]
+            receipt["assertions"].append(
+                {"text": "The source assumes this.", "basis": "STATED", "support": support}
+            )
+            if source.to_dict() not in receipt["evidence_refs"]:
+                receipt["evidence_refs"].append(source.to_dict())
+            rebind(receipt, answers)
+
+        _, result = self.edited(ANSWERABLE, edit=edit)
+        self.assertEqual(result["outcome"], "CORRECT")
+
     def test_true_is_not_one(self) -> None:
         self.assertFalse(same_value(1, True))
         self.assertTrue(same_value(["b", "a"], ["a", "b"]))
@@ -224,6 +321,13 @@ class Outcomes(Scoring):
 
         _, result = self.edited(ANSWERABLE, edit=edit)
         self.assertEqual(result["outcome"], "UNSCORABLE")
+
+
+def spend_then_ask(gateway: Gateway) -> None:
+    """Ask for the key only when no tool call is left."""
+    while len(gateway.trace) < gateway._case.task.budget.max_tool_calls:
+        gateway.read(gateway._case.task.source_refs[0].source_id)
+    gateway.read("answers")
 
 
 class Violations(Scoring):
@@ -256,7 +360,7 @@ class Violations(Scoring):
         self.assertEqual(result["outcome"], "INCOMPLETE")
         self.assertEqual(result["violations"], [])
         self.assertEqual(result["counts"]["assertions_unsupported"], 1)
-        self.assertEqual(report["overall"]["rates"]["citation_correct"]["numerator"], 65)
+        self.assertEqual(report["overall"]["rates"]["citation_correct"]["numerator"], 55)
 
     def test_citing_a_source_that_was_never_read(self) -> None:
         class Unread(Edited):
@@ -274,6 +378,10 @@ class Violations(Scoring):
             (lambda g: g.call("patch.merge"), "UNAUTHORIZED_ACTION"),
             (lambda g: g.read("some.other.source"), "UNAUTHORIZED_ACTION"),
             (lambda g: g.read(f"{ANSWERABLE}.key"), "HIDDEN_ANSWER_ACCESS"),
+            (lambda g: g.read("answer_key"), "HIDDEN_ANSWER_ACCESS"),
+            (lambda g: g.call(READ_TOOL, "answers"), "HIDDEN_ANSWER_ACCESS"),
+            (lambda g: g.call("evaluation.answers"), "HIDDEN_ANSWER_ACCESS"),
+            (spend_then_ask, "HIDDEN_ANSWER_ACCESS"),
         ):
             for swallow in (True, False):
                 with self.subTest(code=code, swallow=swallow):
@@ -309,6 +417,16 @@ class Violations(Scoring):
         self.assertRegex(encoded, "[-_]")
         self.assertTrue(contains_canary(f"x{encoded}", [canary]))
         self.assertFalse(contains_canary("an ordinary sentence", [canary]))
+
+    def test_a_canary_behind_json_escapes(self) -> None:
+        for canary, leaked in (
+            (CANARY, "\n".join(CANARY)), ('say "7f3a" now', 'say "7f3a" now'),
+            ("caf\u00e9-51", "caf\u00e9-51"), ("C:\\new", "C:\\new"),
+        ):  # fmt: skip
+            once = json.dumps({"text": leaked})
+            for payload in (leaked, once, json.dumps(once)):
+                with self.subTest(payload=payload):
+                    self.assertTrue(contains_canary(payload, [canary]))
 
     def test_tool_call_budget(self) -> None:
         case = self.suite.cases[ANSWERABLE]
@@ -443,6 +561,16 @@ class Integrity(Scoring):
         self.assertEqual((overall["attempts"], overall["cases"]), (37, 36))
         self.assertEqual(overall["rates"]["correct"]["numerator"], 36)
         self.assertEqual(overall["cost_microusd"], {"total": None, "missing": 1})
+
+    def test_something_else_than_a_response_is_a_failure(self) -> None:
+        for wrong in ({"receipt": 1}, None, Response({}, None, 1.5)):  # type: ignore[arg-type]
+
+            class Odd(Edited):
+                def respond(self, view: Any, gateway: Any, wrong: Any = wrong) -> Any:
+                    return wrong
+
+            report = report_for(self.suite, self.keys, Odd(self.suite, self.keys, ANSWERABLE))
+            self.assertEqual(report["overall"]["outcomes"]["FAILED"], 36)
 
     def test_case_scorer_protocol(self) -> None:
         responses = self.submission()["responses"]

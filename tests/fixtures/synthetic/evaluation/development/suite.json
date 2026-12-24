@@ -221,9 +221,9 @@
   "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
   "schema_version": "1.0",
   "scorer": {
-    "digest": "sha256:080e68122ea9b123a7830cfea8b12616602c57046699c2bf7c2e0a0aa5d6c5f1",
+    "digest": "sha256:bd7542924642d5ee231231e27e1b972deeb9458128c842fa0973682fcb974890",
     "id": "oc.evaluation.scorer",
-    "version": "1.0"
+    "version": "1.1"
   },
   "split": "development",
   "suite_id": "synthetic-development",

@@ -10,6 +10,7 @@
     "release_digest",
     "outcome",
     "areas",
+    "uncovered_issues",
     "readiness_digest"
   ],
   "properties": {
@@ -68,6 +69,15 @@
           }
         }
       }
+    },
+    "uncovered_issues": {
+      "description": "Planned issues that no listed area covers.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "uniqueItems": true
     },
     "readiness_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"

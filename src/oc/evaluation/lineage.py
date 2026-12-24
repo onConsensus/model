@@ -151,7 +151,13 @@ def contamination(lineages: Sequence[Any], *, near_ppm: int = NEAR_DUPLICATE_PPM
     def near(a: Mapping[str, Any], b: Mapping[str, Any]) -> bool:
         left, right = grams[a["item_id"]], grams[b["item_id"]]
         both = len(left & right)
-        return both > 0 and both * MILLION >= near_ppm * (len(left) + len(right) - both)
+        # A long document can hold a whole held-out text and still look different,
+        # so the share of the held-out side that is known counts too.
+        sizes = [len(left) + len(right) - both]
+        sizes += [
+            len(own) for item, own in ((a, left), (b, right)) if item["split"] in HELD_OUT
+        ]  # fmt: skip
+        return both > 0 and both * MILLION >= near_ppm * min(sizes)
 
     def same(name: str) -> Callable[[Mapping[str, Any], Mapping[str, Any]], bool]:
         return lambda a, b: bool(a[name] == b[name])

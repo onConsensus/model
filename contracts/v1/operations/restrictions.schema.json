@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://onconsensus.com/contracts/v1/operations/restrictions.schema.json",
   "title": "Restrictions",
-  "description": "Revocations and quarantines, stored apart from the state so that restoring an old state cannot undo them.",
+  "description": "Revocations, quarantines and open stops, stored apart from the state so that restoring an old state cannot undo them.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -10,7 +10,8 @@
     "sequence",
     "previous_sequence",
     "revoked_sources",
-    "blocked_generations"
+    "blocked_generations",
+    "stops"
   ],
   "properties": {
     "schema_version": {
@@ -38,6 +39,52 @@
         "$ref": "../core/common.schema.json#/$defs/digest"
       },
       "uniqueItems": true
+    },
+    "stops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stop"
+      }
+    }
+  },
+  "$defs": {
+    "stop": {
+      "description": "A reason to stay stopped until a person acknowledges it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "code",
+        "day",
+        "model",
+        "index"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "code": {
+          "$ref": "../core/common.schema.json#/$defs/reason_code"
+        },
+        "day": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "index": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
     }
   }
 }

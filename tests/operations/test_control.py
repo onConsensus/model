@@ -125,6 +125,47 @@ class Generations(ControlCase):
             self.reviews.approve(control.REINSTATEMENT, reinstatement_subject(item))
             self.assertReason(R.OPERATIONS_GENERATION_UNVERIFIED, controller.reinstate, digest, NOW)
 
+    def test_a_later_quarantine_does_not_hide_a_failed_check(self) -> None:
+        def contain(controller: Controller, digest: str) -> None:
+            seen = event()
+            seen["revisions"] = seen["revisions"] | {"index": name("bad")}
+            controller.contain("INVALID_GENERATION", [seen], NOW)
+
+        def quarantine(controller: Controller, digest: str) -> None:
+            controller.quarantine(digest, "OPERATIONS_INCIDENT")
+
+        def forget(controller: Controller, digest: str) -> None:
+            pass
+
+        for block in (contain, quarantine, forget):
+            with self.subTest(block=block.__name__):
+                self.root = self.tempdir()
+                controller = self.controller()
+                controller.admit(self.generation("good"))
+                backup = (self.root / "control.json").read_bytes() if block is forget else None
+                bad = controller.admit(self.generation("bad", checks=[]))
+                block(controller, bad)
+                if backup is not None:
+                    (self.root / "control.json").write_bytes(backup)
+                    controller = self.controller()
+                    controller.admit(self.generation("bad", checks=[]))
+                item = controller.state["generations"][-1]
+                self.reviews.approve(control.REINSTATEMENT, reinstatement_subject(item))
+                self.assertReason(
+                    R.OPERATIONS_GENERATION_UNVERIFIED, controller.reinstate, bad, NOW
+                )
+
+    def test_a_quarantine_covers_the_same_artifact_admitted_twice(self) -> None:
+        controller = self.controller()
+        self.serve(controller, "one")
+        again = self.generation("one")
+        again["checks"].append({"check": "extra", "outcome": "PASS"})
+        digest = controller.admit(again)
+        self.reviews.approve(control.ACTIVATION, digest)
+        controller.activate(digest, NOW)
+        controller.quarantine(digest, "OPERATIONS_INCIDENT")
+        self.assertFalse(controller.may_serve())
+
     def test_rollback_to_the_last_permitted_generation(self) -> None:
         controller = self.controller()
         first, second, third = self.serve(controller, "one", "two", "three")
@@ -242,6 +283,7 @@ class Recovery(ControlCase):
         again = self.controller()
         self.assertRestricted(again, second, name("source of two"))
         self.assertEqual(again.state["active"]["index"], first)
+        self.assertTrue(again.may_serve())  # nothing was lost, so nothing stops
 
     def test_restored_backup_cannot_undo_a_revocation(self) -> None:
         controller = self.controller()
@@ -270,6 +312,22 @@ class Recovery(ControlCase):
         broken.left = 1
         self.assertRaises(Crash, self.controller, broken)
         self.assertFalse(self.controller().may_serve())
+
+    def test_a_stop_survives_a_crash_and_a_copy_one_change_old(self) -> None:
+        store = CrashingStore(self.root)
+        controller = self.controller(store)
+        self.serve(controller, "one")
+        backup = (self.root / "control.json").read_bytes()
+        store.left = 1
+        self.assertRaises(Crash, controller.kill, NOW)
+        for _ in range(2):
+            again = self.controller()
+            self.assertFalse(again.may_serve())
+            self.assertEqual(list(again.restart_subjects().values()), [R.OPERATIONS_KILL_SWITCH])
+            (self.root / "control.json").write_bytes(backup)
+        again = self.controller()
+        self.restart(again)
+        self.assertTrue(again.may_serve())
 
     def test_missing_or_foreign_state(self) -> None:
         self.serve(self.controller(), "one")
@@ -362,7 +420,16 @@ class Budget(ControlCase):
 
         self.control._store = Full(self.root)
         self.assertRaises(OSError, self.control.kill, NOW)
-        self.assertFalse(self.control.may_serve())
+        self.assertStopped(R.OPERATIONS_KILL_SWITCH)
+
+    def test_a_revocation_that_cannot_be_saved_stops_serving(self) -> None:
+        class Full(Store):
+            def save(self, *_: Any) -> None:
+                raise OSError("no space left")
+
+        self.control._store = Full(self.root)
+        self.assertRaises(OSError, self.control.revoke_source, name("source of one"))
+        self.assertStopped(R.OPERATIONS_STATE_INVALID)
 
 
 class Incidents(ControlCase):
@@ -399,6 +466,28 @@ class Incidents(ControlCase):
         self.serve(controller, "one")
         record = controller.contain("FALSE_ASSURANCE", [event()], NOW)
         self.assertFalse(record["serving_after"])
+        # Also if only one of several events has an unknown origin
+        self.root = self.tempdir()
+        controller = self.controller()
+        self.serve(controller, "one", "two")
+        known = event("t")
+        known["revisions"] = known["revisions"] | {"index": name("two")}
+        record = controller.contain("FALSE_ASSURANCE", [known, event("u")], NOW)
+        self.assertFalse(record["serving_after"])
+        self.root = self.tempdir()
+        controller = self.controller()
+        self.serve(controller, "one")
+        self.assertFalse(controller.contain("FALSE_ASSURANCE", [], NOW)["serving_after"])
+
+    def test_an_incident_nobody_can_describe_stops_everything(self) -> None:
+        for incident_class, events in (("NO_SUCH_CLASS", [event()]), ("FALSE_ASSURANCE", [{}])):
+            self.root = self.tempdir()
+            controller = self.controller()
+            self.serve(controller, "one")
+            self.assertReason(
+                R.OPERATIONS_EVENT_REFUSED, controller.contain, incident_class, events, NOW
+            )
+            self.assertFalse(controller.may_serve())
 
 
 class DataMovement(Case):

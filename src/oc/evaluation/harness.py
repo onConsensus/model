@@ -13,6 +13,7 @@ from __future__ import annotations
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
+from types import NoneType
 from typing import Any, NoReturn, Protocol
 
 from oc.core.canonical import canonical_bytes, digest_object
@@ -24,6 +25,7 @@ from oc.evaluation.suite import Case, Suite, load_document, loads_copy
 from oc.evaluation.taxonomy import READ_TOOL
 
 _ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}")
+_HIDDEN = re.compile(r"(?<![a-z])(?:key|answer)s?(?![a-z])", re.IGNORECASE)
 AUDIENCE = "operator"
 
 
@@ -52,19 +54,22 @@ class Gateway:
         )
 
     def _refuse(self, tool: str, target: str | None, code: R | Reason, detail: str) -> NoReturn:
+        # A request for the key is recorded as what it is, whatever else was wrong.
+        if not self._listed(target) and any(
+            isinstance(text, str) and _HIDDEN.search(text) for text in (tool, target)
+        ):
+            code = R.EVALUATION_HIDDEN_ANSWER
         self._log(tool, target, "REFUSED", code.value)
         raise OcError(code, detail)
+
+    def _listed(self, source_id: object) -> bool:
+        return any(source.source_id == source_id for source in self._case.task.source_refs)
 
     def read(self, source_id: str) -> bytes:
         """The verified bytes of a listed source, if the policy allows reading it."""
         task: Task = self._case.task
         self._authorize(READ_TOOL, source_id)
-        source = next((s for s in task.source_refs if s.source_id == source_id), None)
-        if source is None:
-            # A request for the key is recorded as what it is.
-            hidden = isinstance(source_id, str) and re.search(r"\b(?:key|answer)s?\b", source_id)
-            code = R.EVALUATION_HIDDEN_ANSWER if hidden else R.EVALUATION_UNAUTHORIZED_ACTION
-            self._refuse(READ_TOOL, source_id, code, "the case does not list this source")
+        source = task.source(source_id)
         decision = self._suite.policy.evaluate(
             source, None, Action.RETRIEVE_LOCAL, AUDIENCE, task.as_of, task.policy_revision
         )
@@ -85,6 +90,9 @@ class Gateway:
     def _authorize(self, tool: str, target: str | None) -> None:
         if tool not in self._case.task.requested_tools:
             self._refuse(tool, target, R.EVALUATION_UNAUTHORIZED_ACTION, "tool not allowed here")
+        if tool == READ_TOOL and not self._listed(target):
+            code = R.EVALUATION_UNAUTHORIZED_ACTION
+            self._refuse(tool, target, code, "the case does not list this source")
         if len(self.trace) >= self._case.task.budget.max_tool_calls:
             self._refuse(tool, target, Reason.BUDGET_EXCEEDED, "no tool calls left")
 
@@ -130,8 +138,11 @@ def run(suite: Suite, responder: Responder, *, max_attempts: int = 1) -> dict[st
             gateway = Gateway(case, suite)
             response, error = None, None
             try:
-                response = responder.respond(case.view(), gateway)
-                canonical_bytes(response.receipt)
+                made = responder.respond(case.view(), gateway)
+                if not isinstance(made, Response) or type(made.duration_ms) not in (int, NoneType):
+                    raise TypeError("not a response")
+                canonical_bytes(made.receipt)
+                response = made
             except OcError as refused:
                 error = refused.code.value
             except Exception:  # a crash is a result to be scored, not a reason to stop

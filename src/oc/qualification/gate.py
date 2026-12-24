@@ -15,7 +15,7 @@ from typing import Any
 from oc.core.canonical import digest_object
 from oc.core.contracts import SCHEMA_VERSION, parse_time
 from oc.core.interfaces import HumanDecision, ReviewRegistry
-from oc.evaluation.criteria import assess
+from oc.evaluation.criteria import assess, weaker
 from oc.evaluation.suite import check_sealed
 from oc.evaluation.taxonomy import FAMILIES
 from oc.qualification.documents import check_seal, plan_digest, seal, suite_plan
@@ -59,29 +59,26 @@ class _Review:
             }
         )
 
-    def decision(self, kind: str, subject: str) -> HumanDecision | None:
+    def decisions(self, kind: str, subject: str) -> list[HumanDecision]:
         now = parse_time(self.as_of)
-        for item in self.reviews.decisions(subject, self.as_of):
-            if (
-                item.decision_type == kind
-                and item.subject_digest == subject
-                and parse_time(item.decided_at) <= now
-                and (item.expires is None or parse_time(item.expires) > now)
-            ):
-                return item
-        return None
+        return [
+            item for item in self.reviews.decisions(subject, self.as_of)
+            if item.decision_type == kind
+            and item.subject_digest == subject
+            and parse_time(item.decided_at) <= now
+            and (item.expires is None or parse_time(item.expires) > now)
+        ]  # fmt: skip
 
     def signed(self, check: str, kind: str, subject: str, person: str, missing: R) -> None:
         """A decision by this person, who did not build the candidate."""
         if person in self.frozen["implementers"]:
             self.add(check, False, R.QUALIFICATION_SELF_EVALUATION)
             return
-        found = self.decision(kind, subject)
-        if found is not None and found.identity_ref in self.frozen["implementers"]:
+        people = {item.identity_ref for item in self.decisions(kind, subject)}
+        if person not in people and people & set(self.frozen["implementers"]):
             self.add(check, False, R.QUALIFICATION_SELF_EVALUATION)
         else:
-            signed = found is not None and found.identity_ref == person
-            self.add(check, True if signed else None, missing)
+            self.add(check, True if person in people else None, missing)
 
 
 def _composition(custody: Mapping[str, Any]) -> bool:
@@ -181,6 +178,9 @@ def _check_report(review: _Review, evidence: Evidence) -> str | None:
         review.add(
             "baseline", fits and baseline["basis"] == "MEASURED", R.QUALIFICATION_NO_BASELINE
         )
+        review.add(
+            "baseline.aggregate", baseline["results"] is None, R.QUALIFICATION_CASES_DISCLOSED
+        )
         gains = [
             item["overall"]["rates"]["correct"]["numerator"] for item in (report, baseline)
         ]  # fmt: skip
@@ -255,8 +255,9 @@ def review_candidate(
     elif dict(evidence.current_components) != frozen["components"]:
         unchanged = False
     review.add("candidate.unchanged", unchanged, R.QUALIFICATION_CANDIDATE_CHANGED)
-    run = review.decision(RUN, frozen["freeze_digest"])
-    authorized = run is not None and run.role == "release_owner"
+    review.add("targets.programme", not weaker(evidence.criteria), R.QUALIFICATION_CRITERIA_WEAKER)
+    runs = review.decisions(RUN, frozen["freeze_digest"])
+    authorized = any(item.role == "release_owner" for item in runs)
     review.add("run.authorized", True if authorized else None, R.QUALIFICATION_RUN_NOT_AUTHORIZED)
     _check_custody(review, evidence)
     _check_leaks(review, evidence)

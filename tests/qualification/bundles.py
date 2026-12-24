@@ -28,7 +28,7 @@ from oc.evaluation.report import aggregate, score_submission
 from oc.evaluation.scorer import scorer_identity
 from oc.evaluation.suite import Grant, KeyStore, Role, Suite
 from oc.evaluation.taxonomy import FAMILIES
-from oc.qualification.release import readiness
+from oc.qualification.release import PLANNED_ISSUES, readiness
 
 ROOT = oc_testing.FIXTURES / "qualification"
 
@@ -46,7 +46,7 @@ def release(**changes: Any) -> dict[str, Any]:
     areas = [
         {
             "area": area,
-            "issues": [number],
+            "issues": sorted(PLANNED_ISSUES)[number - 1 :: 5],
             "revision": f"git:{number:040x}",
             "required_checks": CHECKS,
             "required_interfaces": [f"{area}/result"],

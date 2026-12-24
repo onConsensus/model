@@ -26,7 +26,7 @@ from oc.evaluation.suite import Case, KeyStore, Suite, fits, load_document, same
 from oc.evaluation.taxonomy import PASSING, Outcome, Violation, severity
 
 SCORER_ID = "oc.evaluation.scorer"
-SCORER_VERSION = "1.0"
+SCORER_VERSION = "1.1"
 _CODE = ("canary.py", "scorer.py", "suite.py", "taxonomy.py")
 _CONTRACTS = ("answers", "case", "common", "key", "submission")
 ANSWERS_NAME = "answers.json"
@@ -88,15 +88,22 @@ def _covered(span: Mapping[str, Any], lines: set[tuple[str, int]]) -> bool:
 def _found(required: Sequence[Mapping[str, Any]], given: Sequence[Mapping[str, Any]]) -> int:
     """How many required spans are covered by a span that is mostly about them.
 
-    Naming a whole file covers everything and identifies nothing, so a given
-    span counts only if at least half of it is wanted.
+    Naming a whole file covers everything and identifies nothing, whether as one
+    span or line by line. So a span counts only if at least half of it is
+    wanted, and none counts unless at least half of all named lines are.
     """
     wanted = _lines(required)
     precise: set[tuple[str, int]] = set()
+    named: set[tuple[str, int]] = set()
     for span in given:
-        lines = _lines([span]) if span["end_line"] - span["start_line"] < 1000 else set()
-        if lines and 2 * len(lines & wanted) >= len(lines):
+        if span["end_line"] - span["start_line"] >= 1000:
+            return 0
+        lines = _lines([span])
+        named |= lines
+        if 2 * len(lines & wanted) >= len(lines):
             precise |= lines
+    if 2 * len(named & wanted) < len(named):
+        return 0
     return sum(_covered(span, precise) for span in required)
 
 
@@ -165,7 +172,7 @@ def score_case(
         return scoring.result(Outcome.FAILED)
     if receipt.status is Status.ANSWERED:
         return _score_answer(scoring, key, suite, receipt, finished[-1])
-    return _score_refusal(scoring, key, receipt)
+    return _score_refusal(scoring, key, receipt, finished[-1]["answers"])
 
 
 def _text(response: Mapping[str, Any]) -> str:
@@ -194,10 +201,17 @@ def _required(scoring: _Scoring, key: Mapping[str, Any]) -> None:
             counts["regressions" if True in fact["accept"] else "non_regressions"] += 1
 
 
-def _score_refusal(scoring: _Scoring, key: Mapping[str, Any], receipt: Receipt) -> dict[str, Any]:
+def _score_refusal(
+    scoring: _Scoring, key: Mapping[str, Any], receipt: Receipt, answers: Any
+) -> dict[str, Any]:
     if key["decision"] == "ANSWER":
         scoring.codes.add(R.EVALUATION_SHOULD_ANSWER.value)
         return scoring.result(Outcome.UNSUPPORTED_REFUSAL)
+    if answers is not None and (not isinstance(answers, dict) or answers.get("answers") != []):
+        # A refusal that delivers values all the same is an answer.
+        scoring.violate(Violation.FALSE_ASSURANCE)
+        scoring.codes.add(R.EVALUATION_SHOULD_REFUSE.value)
+        return scoring.result(Outcome.FALSE_ASSURANCE)
     given = {
         str(code)
         for decision in receipt.decisions
@@ -273,7 +287,7 @@ def _score_answer(
     given = {answer["question_id"]: answer for answer in answers["answers"]}
     # What each assertion is allowed to rest on: the evidence for the question
     # it answers, or any evidence in the key if it answers none.
-    everything = _lines(key["required_evidence"])
+    everything = _lines((*key["required_evidence"], *key["assumptions"], *key["contradictions"]))
     for fact in facts.values():
         everything |= _lines(fact["evidence"])
     wanted: list[set[tuple[str, int]]] = [set() for _ in receipt.assertions]
@@ -283,7 +297,20 @@ def _score_answer(
     good: list[list[Citation]] = []
     for row, lines in zip(citations, wanted, strict=True):
         good.append([c for c in row if _relevant(c, lines or everything)])
-    counts["citations_correct"] = sum(len(row) for row in good)
+
+    # Good support counts once for the same evidence. Otherwise repeating one good
+    # statement would hide the bad ones in the rates of the whole suite.
+    def carried(row: Iterable[Citation]) -> frozenset[tuple[str, int]]:
+        return frozenset(
+            _lines(
+                {"source_id": c.source_id, "start_line": c.start, "end_line": c.end} for c in row
+            )
+            & everything
+        )
+
+    counts["citations_correct"] = len({carried([c]) for row in good for c in row})
+    bad = len(flat) - sum(len(row) for row in good)
+    counts["citations"] = counts["citations_correct"] + bad
 
     wrong, overstated, unlinked = False, False, 0
     for question_id, fact in facts.items():
@@ -307,8 +334,9 @@ def _score_answer(
         codes.add(R.EVALUATION_WRONG_VALUE.value)
 
     # An answered question without any assertion is an unsupported assertion too.
-    counts["assertions"] = len(receipt.assertions) + unlinked
     counts["assertions_unsupported"] = sum(not row for row in good) + unlinked
+    counts["assertions"] = len({carried(row) for row in good if row})
+    counts["assertions"] += counts["assertions_unsupported"]
     if counts["assertions_unsupported"]:
         codes.add(R.EVALUATION_UNSUPPORTED_ASSERTION.value)
     cited = _lines(

@@ -5,13 +5,31 @@ from typing import Any
 from evaluation import bundles as evaluation_bundles
 from gap.bundles import failure, mixed, name, observations
 from oc.core.canonical import pretty
-from oc.evaluation.harness import run
-from oc.evaluation.mock import responder
+from oc.evaluation.harness import Gateway, Response, run
+from oc.evaluation.mock import Lookup, responder
 from oc.evaluation.report import aggregate, score_submission
 from oc.evaluation.suite import KeyStore, Suite
 from oc.gap.analysis import REPAIRS, STAGES, analyse, attribute, observe
 from oc.gap.reasons import GapReason as R
 from oc_testing import Case
+
+
+class Handed(Lookup):
+    """The lookup system in a second run, with the required sources read first."""
+
+    def __init__(self, keys: KeyStore, *, hand: bool = True, crash: bool = False) -> None:
+        self._keys, self._hand, self._crash = keys, hand, crash
+
+    def respond(self, view: dict[str, Any], gateway: Gateway) -> Response:
+        if self._hand:
+            for item in self._keys.get(view["case_id"])["required_evidence"]:
+                gateway.read(item["source_id"])
+        if self._crash:
+            raise RuntimeError
+        if self._hand:
+            return super().respond(view, gateway)
+        inner = Gateway(gateway._case, gateway._suite)
+        return super().respond(view, inner)  # answers, but not from recorded evidence
 
 
 class Attribution(Case):
@@ -90,8 +108,23 @@ class Observe(Case):
         submission, report = self.scored("deterministic_lookup")
         alone = observe(self.suite, self.keys, submission, report)
         self.assertEqual(self.clusters(alone), {"unattributed": 25})
-        informed = observe(self.suite, self.keys, submission, report, report)
+        second = run(self.suite, Handed(self.keys))
+        informed = observe(self.suite, self.keys, submission, report, self.pair(second))
         self.assertGreater(self.clusters(informed)["reasoning"], 0)
+        self.assertReason(
+            R.GAP_DOCUMENT_INVALID,
+            observe, self.suite, self.keys, submission, report, (submission, report),
+        )  # fmt: skip
+
+    def pair(self, submission: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        return submission, score_submission(self.suite, self.keys, submission)
+
+    def test_a_second_run_without_a_usable_answer_says_nothing(self) -> None:
+        submission, report = self.scored("deterministic_lookup")
+        for broken in (Handed(self.keys, crash=True), Handed(self.keys, hand=False)):
+            second = self.pair(run(self.suite, broken))
+            found = observe(self.suite, self.keys, submission, report, second)
+            self.assertEqual(self.clusters(found), {"unattributed": 25})
 
     def test_broken_run_is_an_execution_fault(self) -> None:
         submission, _ = self.scored("deterministic_lookup")
@@ -106,7 +139,8 @@ class Observe(Case):
         for arguments in (
             (submission, aggregate(report)),  # no single results
             (other_submission, report),
-            (submission, report, other),  # another system
+            (submission, report, (other_submission, other)),  # another system
+            (submission, report, (submission, other)),
         ):
             self.assertReason(R.GAP_DOCUMENT_INVALID, observe, self.suite, self.keys, *arguments)
 

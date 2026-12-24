@@ -46,7 +46,8 @@ def _block(events: Sequence[Event]) -> dict[str, Any]:
     reviewed = [e["review"]["corrected"] for e in events if e["review"]["corrected"] is not None]
     reproductions = [e["reproduction"]["result"] for e in events if e["reproduction"]]
     run = [result for result in reproductions if result != "NOT_RUN"]
-    changes = [event["change"] for event in last if event["change"]]
+    # Every change counts. A later attempt does not undo an earlier defect.
+    changes = [event["change"] for event in events if event["change"]]
     decided = [c["decision"] for c in changes if c["decision"] != "PENDING"]
     builds = [c["build"] for c in changes if c["build"] != "NOT_RUN"]
     regressions = [c["regression"] for c in changes if c["regression"] != "NOT_CHECKED"]
@@ -57,7 +58,7 @@ def _block(events: Sequence[Event]) -> dict[str, Any]:
         return rate(sum(q[name] for q in checked), sum(q[of] for q in checked))
 
     cost = _sum([event["cost_microusd"] for event in events])["total"]
-    change_tasks = {task for task, event in final.items() if event["change"]}
+    change_tasks = {event["task_digest"] for event in events if event["change"]}
     change_cost = _sum([e["cost_microusd"] for e in events if e["task_digest"] in change_tasks])
     durations = [e["duration_ms"] for e in events if e["duration_ms"] is not None]
     memory = [e["resources"]["peak_memory_bytes"] for e in events]

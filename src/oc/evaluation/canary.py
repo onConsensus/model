@@ -19,6 +19,21 @@ def _folded(text: str) -> str:
     return _INVISIBLE.sub("", unicodedata.normalize("NFKC", text)).casefold()
 
 
+_ESCAPE = re.compile(r"\\(?:u([0-9a-fA-F]{4})|(.))", re.DOTALL)
+
+
+def _unescaped(text: str) -> str:
+    """The text with JSON escapes resolved, because a payload is often JSON."""
+
+    def character(match: re.Match[str]) -> str:
+        if match[1]:
+            return chr(int(match[1], 16))
+        return " " if match[2] in "bfnrt" else match[2]
+
+    joined = _ESCAPE.sub(character, text).encode("utf-16-le", "surrogatepass")
+    return joined.decode("utf-16-le", "replace")
+
+
 def _encodings(canary: str) -> Iterable[str]:
     data = canary.encode()
     yield data.hex()
@@ -32,7 +47,8 @@ def _encodings(canary: str) -> Iterable[str]:
 
 
 def contains_canary(text: str, canaries: Iterable[str]) -> bool:
-    haystack = _folded(text)
+    once = _unescaped(text)  # and once more, for JSON inside a JSON string
+    haystack = "\0".join(_folded(part) for part in (text, once, _unescaped(once)))
     urlsafe = haystack.replace("-", "+").replace("_", "/")
     for canary in canaries:
         if _folded(canary) in haystack:

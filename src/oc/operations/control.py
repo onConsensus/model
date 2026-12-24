@@ -2,8 +2,8 @@
 
 The rules that matter most:
 
-- Restrictions only grow. A revoked source or a blocked generation stays blocked
-  through a rollback, a crash and a restored backup.
+- A revoked source, a blocked generation and an open stop survive a rollback, a
+  crash and a restored backup.
 - The machine may stop, quarantine and roll back on its own. Starting again,
   activating or reinstating needs a person's recorded decision.
 - Every change is saved before it takes effect. A rollback first stops serving
@@ -155,8 +155,17 @@ class Controller:
                 {g["generation_digest"] for g in state["generations"] if g["status"] != "ELIGIBLE"}
                 | self._forgotten
             ),
+            "stops": state["stops"],
         }
-        self._store.save(state, restrictions)
+        try:
+            self._store.save(state, restrictions)
+        except OSError:
+            # What cannot be recorded must not keep the system running.
+            known = self._state["stops"]
+            lost = [(s["code"], s["day"]) for s in state["stops"] if s not in known]
+            for code, on in lost or [(R.OPERATIONS_STATE_INVALID.value, state["spend"]["day"])]:
+                self._stop(self._state, code, on)
+            raise
         self._state = state
 
     @staticmethod
@@ -217,9 +226,9 @@ class Controller:
         for check in generation["checks"]:
             checks.setdefault(check["check"], set()).add(check["outcome"])
         verified = checks.keys() >= REQUIRED_CHECKS and all(v == {"PASS"} for v in checks.values())
-        code = None if verified else R.OPERATIONS_GENERATION_UNVERIFIED.value
-        if digest in self._forgotten:
-            code = R.OPERATIONS_STATE_RESTORED.value
+        code = R.OPERATIONS_STATE_RESTORED.value if digest in self._forgotten else None
+        if not verified:
+            code = R.OPERATIONS_GENERATION_UNVERIFIED.value
 
         def edit(state: State) -> None:
             if any(item["generation_digest"] == digest for item in state["generations"]):
@@ -232,6 +241,7 @@ class Controller:
                     "revision": generation["revision"],
                     "policy_revision": generation["policy_revision"],
                     "sources": sorted(generation["sources"]),
+                    "verified": verified,
                     "status": "QUARANTINED" if code else "ELIGIBLE",
                     "reason_code": code,
                     "changed_at": sequence,
@@ -260,10 +270,16 @@ class Controller:
 
     def quarantine(self, digest: str, code: str) -> None:
         """Block a generation. If it is in use, roll back to the last permitted one."""
+        self._quarantine([digest], code)
 
+    def _quarantine(self, digests: Sequence[str], code: str) -> None:
         def edit(state: State) -> None:
-            item = self._generation(state, digest)
-            self._block(state, item, "QUARANTINED", code)
+            named = [self._generation(state, digest) for digest in digests]
+            # The same artifact may have been admitted more than once.
+            artifacts = {(item["kind"], item["revision"]) for item in named}
+            for item in state["generations"]:
+                if (item["kind"], item["revision"]) in artifacts:
+                    self._block(state, item, "QUARANTINED", code)
 
         self._change(edit)
         self._finish_rollback()
@@ -315,7 +331,7 @@ class Controller:
             held = self._generation(state, digest)
             if held["status"] != "QUARANTINED":
                 raise OcError(R.OPERATIONS_GENERATION_INELIGIBLE, "it is not in quarantine")
-            if held["reason_code"] == R.OPERATIONS_GENERATION_UNVERIFIED:
+            if not held["verified"]:
                 raise OcError(R.OPERATIONS_GENERATION_UNVERIFIED, "its checks never passed")
             if set(held["sources"]) & set(state["revoked_sources"]):
                 raise OcError(R.OPERATIONS_SOURCE_REVOKED, "it contains a revoked source")
@@ -365,12 +381,7 @@ class Controller:
         )
 
     def stop(self, code: str, as_of: str) -> None:
-        try:
-            self._change(lambda state: self._stop(state, code, day(as_of)))
-        except OSError:
-            # A full disk must not keep the system running.
-            self._stop(self._state, code, day(as_of))
-            raise
+        self._change(lambda state: self._stop(state, code, day(as_of)))
 
     def kill(self, as_of: str) -> None:
         """The local kill switch. Anyone may use it; restarting takes a decision."""
@@ -408,6 +419,7 @@ class Controller:
                         self._block(state, item, "WITHDRAWN", R.OPERATIONS_SOURCE_REVOKED.value)
                 elif item["generation_digest"] in blocked and item["status"] == "ELIGIBLE":
                     self._block(state, item, "QUARANTINED", R.OPERATIONS_STATE_RESTORED.value)
+            state["stops"] += [s for s in restrictions["stops"] if s not in state["stops"]]
             self._log(state, "RECOVERED")
             if restrictions["previous_sequence"] != sequence:
                 # Not one interrupted write but an old copy, and what else it
@@ -499,21 +511,24 @@ class Controller:
 
     def contain(self, incident_class: str, events: Sequence[Any], as_of: str) -> dict[str, Any]:
         """Apply what the class requires and return the record of it."""
-        before = self.state
-        if INCIDENTS[incident_class].containment == "STOP":
-            self.stop(R.OPERATIONS_INCIDENT.value, as_of)
-        else:
+        before, code = self.state, R.OPERATIONS_INCIDENT.value
+        try:
+            if incident_class not in INCIDENTS:
+                raise OcError(R.OPERATIONS_EVENT_REFUSED, "there is no such incident class")
             used = [check_event(event)["revisions"] for event in events]
-            found = [
-                item["generation_digest"]
-                for item in before["generations"]
-                if any(revisions[item["kind"]] == item["revision"] for revisions in used)
-            ]
-            if not found:
-                # Unknown origin: nothing can be singled out, so everything stops.
-                self.stop(R.OPERATIONS_INCIDENT.value, as_of)
-            for digest in found:
-                self.quarantine(digest, R.OPERATIONS_INCIDENT.value)
+        except OcError:
+            # An incident nobody can describe is still an incident.
+            self.stop(code, as_of)
+            raise
+        found = [
+            [g["generation_digest"] for g in before["generations"] if r[g["kind"]] == g["revision"]]
+            for r in used
+        ]
+        if INCIDENTS[incident_class].containment == "STOP" or not found or not all(found):
+            # Also if the origin of any event is unknown: nothing can be singled out.
+            self.stop(code, as_of)
+        else:
+            self._quarantine([digest for digests in found for digest in digests], code)
         return incident_record(
             incident_class, as_of, events, before, self._state, list(self.restart_subjects())
         )

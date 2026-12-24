@@ -61,6 +61,8 @@ Reasoning can only be judged by a second run in which the system was handed the
 right evidence. `oc gap observe <suite> <submission> --given <submission>`
 derives the stages from two such runs on a public suite. Without the second run
 the 25 failures of the lookup baseline are all unattributed.
+The same holds for a case in which the second run broke off or did not read the
+required evidence. The first run is refused as the second one.
 
 A group counts as repeated if it comes from at least two studies. Variants of
 one case are not a repetition.

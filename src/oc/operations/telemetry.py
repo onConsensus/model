@@ -19,6 +19,7 @@ from oc.core.schema import validate
 from oc.operations.reasons import OperationsReason as R
 
 EVENT = "v1/operations/event.schema.json"
+CUT_OFF = "cut_off_by"  # an event was lost, on this day at the latest
 _OUTCOME = {
     Status.ANSWERED: "UNVERIFIED",  # only a person's review record makes it VERIFIED
     Status.NO_DECISION: "ABSTAINED",
@@ -182,32 +183,56 @@ class EventLog:
 
     def record(self, event: Mapping[str, Any]) -> None:
         line = canonical_bytes(check_event(event)) + b"\n"
+        held, marks, cut_off = self._lines()
+        if cut_off:
+            # Never append to half a line. Note the loss before going on.
+            days = [event["recorded_on"], *(item["recorded_on"] for item in held)]
+            self._rewrite([*held, *marks, {CUT_OFF: max(days)}])
         handle = os.open(self._path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         with os.fdopen(handle, "ab") as stream:
             stream.write(line)
             stream.flush()
             os.fsync(stream.fileno())
 
-    def read(self) -> tuple[list[dict[str, Any]], bool]:
-        """The events, and whether the log ends cleanly.
-
-        A crash can cut off the last line. That line is left out and reported.
-        Damage anywhere else is an error.
-        """
+    def _lines(self) -> tuple[list[Any], list[Any], bool]:
+        """Events, marks of earlier losses, and whether the last line is cut off."""
         data = self._path.read_bytes() if self._path.exists() else b""
         lines = data.split(b"\n")
         cut_off = lines.pop() != b""
-        return merge(loads(line) for line in lines), not cut_off
+        items = [loads(line) for line in lines]
+        marks = [item for item in items if isinstance(item, dict) and item.keys() == {CUT_OFF}]
+        for mark in marks:
+            parse_time(mark[CUT_OFF])
+        return [check_event(item) for item in items if item not in marks], marks, cut_off
 
-    def expire(self, days: int, as_of: str) -> int:
-        """Delete events older than `days`. Returns how many were removed."""
-        events, _ = self.read()
-        kept = retained(events, days, as_of)
+    def _rewrite(self, items: Iterable[Any]) -> None:
         fresh = self._path.with_suffix(".new")
         fresh.unlink(missing_ok=True)
-        rewritten = EventLog(fresh)
-        for event in kept:
-            rewritten.record(event)
-        fresh.touch(mode=0o600)
+        with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
+            stream.write(b"".join(canonical_bytes(item) + b"\n" for item in items))
+            stream.flush()
+            os.fsync(stream.fileno())
         fresh.replace(self._path)
+
+    def read(self) -> tuple[list[dict[str, Any]], bool]:
+        """The events, and whether none was lost.
+
+        A crash can cut off the last line. That line is left out and reported,
+        also after more events were recorded. Damage anywhere else is an error.
+        """
+        events, marks, cut_off = self._lines()
+        return merge(events), not cut_off and not marks
+
+    def expire(self, days: int, as_of: str) -> int:
+        """Delete events older than `days`. Returns how many were removed.
+
+        The mark of a lost event stays as long as that event could have.
+        """
+        held, marks, cut_off = self._lines()
+        if cut_off:
+            marks.append({CUT_OFF: day(as_of)})
+        events = merge(held)
+        kept = retained(events, days, as_of)
+        oldest = parse_time(as_of) - dt.timedelta(days=days)
+        self._rewrite([*kept, *(mark for mark in marks if parse_time(mark[CUT_OFF]) >= oldest)])
         return len(events) - len(kept)

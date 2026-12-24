@@ -31,7 +31,8 @@ identifier or a key has no place to go. The refusal does not quote the value.
 ## Measures
 
 Costs divide the cost of **every** attempt by the tasks a person verified, or by
-the changes a person accepted. There is no cost per task without a verified
+the changes a person accepted. Every change counts, also if a later attempt at
+the task ended without one. There is no cost per task without a verified
 task, with an unknown cost or with a missing attempt; `reason_code` says which.
 
 Rates have explicit denominators. What nobody checked is counted under
@@ -45,7 +46,8 @@ authorized and that took place.
 | Budget | An attempt needs a reservation that fits the daily and single limits |
 | Overflow or unknown cost | Serving stops |
 | Repeated failures | Serving stops |
-| Kill switch | Serving stops, even if the disk is full |
+| Kill switch | Serving stops |
+| A change that cannot be saved | Serving stops in this process |
 | Failed or missing check | The generation is quarantined and cannot be reinstated |
 | Quarantine or revocation | Rollback to the last generation a person activated that may still serve |
 | No generation left | Serving stops |
@@ -57,12 +59,15 @@ stop or quarantine, so an old decision does not cover a new event.
 
 ## Recovery
 
-Revocations and quarantines are in their own file, which is written first.
+Revocations, quarantines and open stops are in their own file, which is written
+first.
 
 | What happened | Result on the next start |
 |---|---|
 | Crash during a rollback | The rollback is finished |
-| `control.json` replaced by an older copy | Restrictions still apply, and serving stops |
+| `control.json` replaced by an older copy | Restrictions and open stops still apply, and serving stops |
+| `control.json` replaced by the copy before the last change | Restrictions and open stops still apply. It looks like an interrupted write |
+| Event log cut off | The loss stays marked until the lost event would have expired |
 | One of the two files is missing | Refused |
 
 Tests stop the program before every file write of a rollback and check these.
@@ -75,7 +80,8 @@ generation made under another policy is stale and is never a fallback.
 `oc.operations.incidents` lists twelve classes with severity and containment.
 `Controller.contain` applies the containment and returns a record of digests and
 codes that can be rebuilt from its inputs. A record always says
-`"resolved": false`: closing an incident is a person's decision.
+`"resolved": false`: closing an incident is a person's decision. If the class,
+an event or the origin of an event is unknown, everything stops.
 
 `check_outbound` refuses a payload with planted secret text, a revoked source or
 a transfer the policy does not allow.
@@ -84,7 +90,9 @@ a transfer the policy does not allow.
 
 - Whoever can write both state files can remove restrictions. They are not
   signed. Two old copies restored together are not noticed.
-- An interrupted write can lose the last reservation, but no restriction.
+- An interrupted write can lose the last reservation, but no restriction or stop.
+- If the disk is full, a stop lives only in the running process. Whoever calls
+  gets an error and has to repeat the request before restarting the program.
 - A reservation left by a crash holds budget until a `FAILED` event settles it.
 - State is one small file per deployment, for one process. It is not a database.
 - Attempts are remembered for good, so the state file grows with every task.

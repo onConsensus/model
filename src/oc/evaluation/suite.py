@@ -212,7 +212,12 @@ class KeyStore:
 
 
 def _check_grant(suite: Suite, grant: Grant | None, implementers: Collection[str]) -> None:
-    if grant is None or grant.role is Role.IMPLEMENTER or grant.identity_ref in implementers:
+    # Compared by value: a role may arrive as plain text.
+    if (
+        grant is None
+        or grant.role not in (Role.CUSTODIAN, Role.EVALUATOR)
+        or grant.identity_ref in implementers
+    ):
         raise OcError(R.EVALUATION_KEY_ACCESS_DENIED, "implementers may not open these keys")
     if not implementers:
         # Without the list nobody can say that the reader is independent.

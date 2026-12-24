@@ -26,6 +26,25 @@ def load_criteria(name: str = "qualification") -> dict[str, Any]:
     return dict(data)
 
 
+def weaker(criteria: Mapping[str, Any]) -> list[str]:
+    """The members that ask for less than the programme's own targets do."""
+    load_document(criteria, "criteria")
+    programme, found = load_criteria("qualification"), []
+    for name, target in programme.items():
+        given = criteria[name]
+        if name == "refusal_share_ppm":
+            less = given["min"] < target["min"] or given["max"] > target["max"]
+        elif name == "programme_targets":
+            less = any(item not in given for item in target)
+        elif name == "require_measured" or name.startswith("min_"):
+            less = given < target
+        else:
+            less = name.startswith("max_") and given > target
+        if less:
+            found.append(name)
+    return found
+
+
 class _Checks:
     def __init__(self) -> None:
         self.items: list[dict[str, Any]] = []

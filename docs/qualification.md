@@ -34,15 +34,15 @@ well.
 
 | Areas | State |
 |---|---|
-| Published, with known open defects | #4, #5, #6, #7, #8, #9, #12, #13, #14, #15, #19, #20, #21, #24, #28 |
-| Published, not yet reviewed by anyone but their authors | core #2, editions #22, factcheck #23, evaluation #10, operations #27, and this area with gap #31 |
-| Published, reviewed without a finding | recovery #3 |
+| Published, with known open defects | #2, #4, #5, #6, #7, #8, #9, #12, #13, #14, #15, #19, #20, #21, #22, #23, #24, #28 |
+| Published, reviewed, no known open defect | recovery #3, evaluation #10, operations #27, and this area with gap #31 |
 | Nothing published | #11, #16, #17, #18, #25, #26, #29 |
 
-The review was made by the author of this area with adversarial inputs. It is
-not independent and not complete. Each defect is described with a way to
-reproduce it on the issue of its area. The most serious ones let a claim pass
-that should not:
+The author of this area arranged the review, with AI agents and adversarial
+inputs. It is not independent and not complete. It found 17 defects in the
+author's own four areas. They are fixed, and each has a test. The other defects
+are described on the issue of their area, with a way to reproduce them. The most
+serious ones let something pass that should not:
 
 - a new claim revision drops open objections (#7);
 - wrong quotations and numbers count as verified, and a formula can hide the
@@ -50,7 +50,9 @@ that should not:
 - too few clusters or a mixture of missing blocks still gives `SUPPORTED` (#15);
 - a replay plan is `READY` with an unknown right, and a cut ledger is
   `completed` (#9);
-- editing a model card widens what a qualified model may do (#19).
+- editing a model card widens what a qualified model may do (#19);
+- "38%" passes against "38 runs" in the fact check (#23);
+- a withdrawn edition can still be shown as live (#22).
 
 None of the published branches is merged. The review ledger also refuses the nine
 decision types that #27, #30 and #31 need.
@@ -77,7 +79,9 @@ an opaque reference, never by name or address.
 
 1. **Readiness.** Every area has a published revision, its interfaces, and every
    required check completed with `success` on *that* revision. Skipped, neutral,
-   cancelled, running and missing are all not passed.
+   cancelled, running and missing are all not passed. Someone other than the
+   author has looked for defects, and none is open. The areas together cover
+   every planned issue from #2 to #29.
 2. **Freeze.** System, model, policy, index, environment, scorer, criteria, code
    and the sealed suite are fixed by digest. Changing one makes a new candidate.
 3. **Custody.** The custodian states composition, reserve and earlier uses.
@@ -93,7 +97,7 @@ an opaque reference, never by name or address.
 
 | Outcome | When |
 |---|---|
-| `BLOCKED` | Self-evaluation, leak, changed candidate or suite, spent suite, no reserve, simulated result, case results disclosed, missing family, or one critical violation |
+| `BLOCKED` | Self-evaluation, leak, targets weaker than the programme's, changed candidate or suite, spent suite, no reserve, simulated result, case results disclosed, missing family, or one critical violation |
 | `PENDING` | Any evidence or decision is missing, or a case could not be scored |
 | `BELOW_CRITERIA` | Complete evidence that misses a target, or is no better than lookup |
 | `PROPOSE_SUPERVISED_USE` | Everything else. It needs an owner decision and grants no qualification and no publication |
@@ -102,6 +106,9 @@ The verdict has rates by family with intervals, time and cost of both runs, and
 the limitations a reader has to know. Zero observed critical errors in 120 cases
 still allows a true rate of about 3%, so it always lists
 `QUALIFICATION_ZERO_IS_NOT_NO_RISK`.
+
+Targets may be stricter than `criteria_qualification.json`, but not weaker.
+Lowering one takes a reviewed change of that file, not a freeze.
 
 Reviewer corrections come from `oc operations`, because they need real reviews.
 

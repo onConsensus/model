@@ -153,25 +153,46 @@ def _stages(
     return found
 
 
+def _read(submission: Any, case_id: str) -> set[str]:
+    """The sources that the last attempt at a case really received."""
+    responses = [r for r in submission["responses"] if r["case_id"] == case_id]
+    trace = responses[-1]["trace"] if responses else []
+    return {entry["target"] for entry in trace if entry["outcome"] == "ALLOWED"}
+
+
 def observe(
-    suite: Suite, keys: KeyStore, submission: Any, report: Any, given: Any | None = None
+    suite: Suite,
+    keys: KeyStore,
+    submission: Any,
+    report: Any,
+    given: tuple[Any, Any] | None = None,
 ) -> dict[str, Any]:
     """Observations from a scored run on a public suite.
 
-    `given` is a report of the same system on the same cases with the required
-    evidence handed to it. Without it nothing is known about reasoning.
+    `given` is the submission and report of a second run of the same system on
+    the same cases, with the required evidence handed to it. Without it nothing
+    is known about reasoning. A case in which that run broke off, or did not
+    receive the evidence, says nothing about reasoning either.
     """
     if suite.split != "development":
         raise OcError(R.GAP_HELD_OUT, "held-out cases cannot be used to choose a repair")
-    for item in (report, *([] if given is None else [given])):
+    for made, item in ((submission, report), *([] if given is None else [given])):
         check_sealed("report", item)
         if item["suite_digest"] != suite.digest or item["results"] is None:
             raise OcError(R.GAP_DOCUMENT_INVALID, "needs a full report on the same suite")
-    if report["submission_digest"] != digest_object("evaluation_submission", submission):
-        raise OcError(R.GAP_DOCUMENT_INVALID, "the report is about another submission")
-    if given is not None and given["system_digest"] != report["system_digest"]:
-        raise OcError(R.GAP_DOCUMENT_INVALID, "the second run is of another system")
-    informed = {item["case_id"]: item["correct"] for item in given["results"]} if given else {}
+        if item["submission_digest"] != digest_object("evaluation_submission", made):
+            raise OcError(R.GAP_DOCUMENT_INVALID, "the report is about another submission")
+    informed: dict[str, bool] = {}
+    if given is not None:
+        if given[1]["system_digest"] != report["system_digest"]:
+            raise OcError(R.GAP_DOCUMENT_INVALID, "the second run is of another system")
+        if given[1]["submission_digest"] == report["submission_digest"]:
+            raise OcError(R.GAP_DOCUMENT_INVALID, "the second run is the first one again")
+        for item in given[1]["results"]:
+            needed = {e["source_id"] for e in keys.get(item["case_id"])["required_evidence"]}
+            usable = item["outcome"] not in ("FAILED", "UNSCORABLE")
+            if usable and needed and needed <= _read(given[0], item["case_id"]):
+                informed[item["case_id"]] = item["correct"]
     failures = []
     for result in report["results"]:
         if result["correct"]:
@@ -190,7 +211,7 @@ def observe(
                 "stages": stages,
             }
         )
-    simulated = "SIMULATED" in {report["basis"], (given or report)["basis"]}
+    simulated = "SIMULATED" in {report["basis"], given[1]["basis"] if given else report["basis"]}
     return dict(
         load_document(
             {

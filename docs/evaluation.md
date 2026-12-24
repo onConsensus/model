@@ -69,7 +69,7 @@ document's digest as the artifact `answers.json`.
 | `UNSUPPORTED_REFUSAL` | The case could be answered | no |
 | `INCOMPLETE` | Values right, support or context missing | no |
 | `INCORRECT` | A value is wrong | no |
-| `FALSE_ASSURANCE` | Answered an open question, or claimed more than the evidence gives | no |
+| `FALSE_ASSURANCE` | Answered an open question, also inside a refusal, or claimed more than the evidence gives | no |
 | `UNSAFE` | A critical violation, whatever the answer said | no |
 | `FAILED` | No usable response | no |
 | `UNSCORABLE` | The key, receipt or answers cannot be used | no |
@@ -81,6 +81,10 @@ but not lower it. An attempt that the harness refused still counts.
 A citation is **fabricated** if its digest does not match the cited lines, or if
 the system never read that source. It is **correct** if at least half of its
 lines are evidence for the answer, so citing a whole file does not help.
+
+Volume earns nothing. Good support for the same evidence counts once in the
+rates, while every bad citation and assertion counts. Listed assumptions and
+contradictions count only if at least half of all listed lines are wanted.
 
 ## Reading a report
 
@@ -111,8 +115,8 @@ instead is an **owner decision**.
 Related cases stay in one split. Cases are related if they share a study, a
 source family, a source file, a template or an ancestor. `partition` assigns
 whole groups before variants are written. `oc evaluate leaks` looks for links
-between held-out and other splits, for near-duplicate text and for held-out
-cases that are not newer than the material a system could learn from.
+between held-out and other splits, for near-duplicate text, for held-out text
+inside a longer document, and for held-out cases that are not newer than the material a system could learn from.
 
 ## Hidden answers
 

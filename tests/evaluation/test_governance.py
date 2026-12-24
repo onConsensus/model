@@ -47,6 +47,8 @@ class HiddenAnswers(Case):
         for grant, implementers in (
             (None, BUILDERS),
             (self.grant(role=Role.IMPLEMENTER), BUILDERS),
+            (self.grant(role="implementer"), BUILDERS),
+            (self.grant(role="somebody"), BUILDERS),
             (self.grant(identity_ref=BUILDERS[0]), BUILDERS),
             (self.grant(suite_digest="sha256:" + "0" * 64), BUILDERS),
             (self.grant(), ()),
@@ -117,6 +119,19 @@ class Contamination(Case):
                     self.assertEqual([f["code"] for f in found["findings"]], [code])
                     # The report may leave the custodian, so it names no private case.
                     self.assertNotIn("secret-q", json.dumps(found))
+
+    def test_a_held_out_text_inside_a_long_document_is_found(self) -> None:
+        held = item("q", "qualification")
+        longer = [*held["shingles"], *(f"{i:016x}" for i in range(1, 90))]
+        document = item(
+            "a", "training", shingles=longer, created_at="2026-01-01T00:00:00Z"
+        )  # fmt: skip
+        for pair in ((held, document), (document, held)):
+            found = contamination([lineage(*pair)])
+            self.assertEqual([f["code"] for f in found["findings"]], [R.EVALUATION_NEAR_DUPLICATE])
+        # A short public phrase inside a held-out text is not a leak of that text.
+        phrase = document | {"shingles": held["shingles"][:1]}
+        self.assertEqual(contamination([lineage(held, phrase)])["outcome"], "CLEAN")
 
     def test_relation_through_an_unlisted_parent(self) -> None:
         found = contamination(
