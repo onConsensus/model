@@ -1,0 +1,13 @@
+{
+  "complexity": "low",
+  "exclude_families": [],
+  "hosted_permission": null,
+  "input_tokens": 1000,
+  "modalities": [
+    "text"
+  ],
+  "operation": "claim.explain",
+  "output_tokens": 200,
+  "required_capabilities": [],
+  "schema_version": "1.0"
+}
