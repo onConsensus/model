@@ -1,0 +1,43 @@
+{
+ "result": {
+  "hits": {
+   "hit": [
+    {
+     "info": {
+      "key": "conf/isq/Moss25",
+      "title": "Tidewheel-F: Fast View Changes.",
+      "authors": {
+       "author": {
+        "text": "Cy Moss 0002"
+       }
+      },
+      "venue": "ANOTHER WORKSHOP",
+      "year": "2024",
+      "type": "Conference and Workshop Papers",
+      "doi": "10.5555/fast.2025.3",
+      "ee": "https://doi.org/10.5555/fast.2025.3"
+     }
+    },
+    {
+     "info": {
+      "key": "journals/x/QuillR25",
+      "title": "Tidewheel: View Changes Without Locks.",
+      "authors": {
+       "author": [
+        {
+         "text": "Ada Quill"
+        },
+        {
+         "text": "Bo Rånd"
+        }
+       ]
+      },
+      "venue": "Tech Notes",
+      "year": "2025",
+      "type": "Journal Articles"
+     }
+    }
+   ]
+  }
+ }
+}
