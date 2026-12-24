@@ -663,6 +663,21 @@
    "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
   },
   {
+   "edition": "README.md at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:4c15ed7597d2251e1c4c36c7e7510764bfe73ba65a2b07e28168c086fa259488",
+    "kind": "publication",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.errata"
+   },
+   "title": "Consensus: Bridging Theory and Practice, updates and errata"
+  },
+  {
    "edition": "membership/arbitrary.tex at 0c10ea1b53d7",
    "role": "PRIMARY",
    "source": {

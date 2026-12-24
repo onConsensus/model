@@ -13,9 +13,10 @@ from oc.systems.quorum import intersection, majority, quorums_of_size
 def explain_change(old: Collection[str], new: Collection[str]) -> dict[str, Any]:
     """Compare every majority of `old` with every majority of `new`.
 
-    The answer covers these two sets only, with majority quorums. A single
-    step is safe for these sets if every pair shares a member. Raft has
-    further rules, such as finishing one change before the next.
+    The answer covers these two sets only, with majority quorums. Overlap is
+    needed for a direct change, but it is not enough: a protocol has further
+    rules about when a change may start. The errata of the Raft dissertation
+    report a bug in single-server changes although their majorities overlap.
     """
     before, after = set(old), set(new)
     if not before or not after:
@@ -36,6 +37,7 @@ def explain_change(old: Collection[str], new: Collection[str]) -> dict[str, Any]
         "pairs_checked": result["pairs"],
         "disjoint_pairs": result["failing_pairs"],
         "smallest_disjoint_pair": result["witness"],
-        "needs": "a direct change" if result["holds"] else "joint agreement or single steps",
-        "scope": "These two member sets with majority quorums, checked exhaustively.",
+        "direct_change": "NOT_EXCLUDED" if result["holds"] else "UNSAFE",
+        "scope": "Overlap of these two member sets with majority quorums. Overlap alone does not "
+        "make a change safe.",
     }

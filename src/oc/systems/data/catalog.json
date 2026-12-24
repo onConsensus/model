@@ -582,10 +582,18 @@
         "start_line": 122
        },
        "source_id": "src.raft.membership"
+      },
+      {
+       "locator": {
+        "end_line": 41,
+        "span_digest": "sha256:454abcd02945ac8ef6956768786320d127033d8d4767f1d5613e719684b9184a",
+        "start_line": 39
+       },
+       "source_id": "src.raft.errata"
       }
      ],
      "gap": null,
-     "statement": "One server is added or removed at a time. A server uses a new configuration as soon as it is in its log, committed or not.",
+     "statement": "One server is added or removed at a time. A server uses a new configuration as soon as it is in its log, committed or not. The errata report an important bug in this method and an easy fix, which was not retrieved.",
      "values": [
       "RECONFIGURABLE",
       "EFFECTIVE_ON_APPEND"
@@ -5916,10 +5924,18 @@
         "start_line": 146
        },
        "source_id": "src.raft.membership"
+      },
+      {
+       "locator": {
+        "end_line": 41,
+        "span_digest": "sha256:454abcd02945ac8ef6956768786320d127033d8d4767f1d5613e719684b9184a",
+        "start_line": 39
+       },
+       "source_id": "src.raft.errata"
       }
      ],
      "gap": null,
-     "statement": "A second change must wait until the first is committed.",
+     "statement": "A second change must wait until the first is committed. The errata report an important bug in single-server changes, so overlapping majorities alone are not enough.",
      "values": []
     },
     "problem": {
