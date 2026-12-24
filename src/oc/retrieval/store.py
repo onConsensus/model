@@ -16,6 +16,7 @@ from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
+from weakref import finalize
 
 from oc.core.canonical import canonical_bytes, digest_bytes, digest_object
 from oc.core.contracts import PROJECTS, Locator, SourceRef, parse_time
@@ -102,8 +103,10 @@ class Store:
         self._directory = (
             private_directory(directory, R.RETRIEVAL_STORE_UNSAFE) if directory else None
         )
-        self._control = self._open("control", _CONTROL)
-        self._partitions = {name: self._open(name, _PARTITION) for name in SENSITIVITIES}
+        opened: list[sqlite3.Connection] = []
+        self._closing = finalize(self, _close, opened)
+        self._control = self._open("control", _CONTROL, opened)
+        self._partitions = {name: self._open(name, _PARTITION, opened) for name in SENSITIVITIES}
         # Finish what an interruption, or a restored older copy, left behind.
         rows = self._control.execute("SELECT digest, purged FROM withdrawals ORDER BY digest")
         found = [digest for digest, purged in rows if not purged or self._present(digest)]
@@ -111,24 +114,25 @@ class Store:
             self._purge(found)
             self._mark_purged(found)
 
-    def _open(self, name: str, schema: str) -> sqlite3.Connection:
+    def _open(self, name: str, schema: str, opened: list[sqlite3.Connection]) -> sqlite3.Connection:
         path = ":memory:"
         if self._directory is not None:
             file = self._directory / f"{self.project}.{name}.sqlite3"
             file.touch(mode=0o600)
             path = str(file)
         connection = sqlite3.connect(path, isolation_level=None)
+        opened.append(connection)
         try:
             connection.execute("PRAGMA secure_delete = ON")
             connection.executescript(schema)
         except sqlite3.DatabaseError:
-            connection.close()
+            self.close()
             raise OcError(R.RETRIEVAL_STORE_DAMAGED, "a partition cannot be read") from None
         return connection
 
     def close(self) -> None:
-        for connection in (self._control, *self._partitions.values()):
-            connection.close()
+        """Also happens by itself once the store is no longer referenced."""
+        self._closing()
 
     @contextmanager
     def _writing(self, connection: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
@@ -514,6 +518,11 @@ class Store:
         for connection in self._partitions.values():
             connection.execute("INSERT INTO content(content) VALUES ('optimize')")
             connection.execute("VACUUM")
+
+
+def _close(connections: Iterable[sqlite3.Connection]) -> None:
+    for connection in connections:
+        connection.close()
 
 
 def _chunks(data: bytes) -> Iterator[tuple[Locator, str]]:

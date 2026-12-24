@@ -64,6 +64,17 @@ class AdmissionTests(oc_testing.Case):
         self.assertEqual(holding, ["onconsensus.restricted.sqlite3"])
         self.assertEqual({p.stat().st_mode & 0o777 for p in directory.iterdir()}, {0o600})
 
+    def test_derived_text_is_kept_with_its_most_sensitive_origin(self) -> None:
+        directory = self.tempdir()
+        made = library(Store(directory))
+        made.add("inner", b"inner text", sensitivity="restricted", audience="editor")
+        parents = [made.sources[name]["digest"] for name in ("inner", "lease")]
+        made.store.put_derived(key("mix"), "note", CANARY, parents, made.rights.revision)
+        made.store.put_derived(key("next"), "note", CANARY, [key("mix")], made.rights.revision)
+        made.store.close()
+        holding = [p.name for p in directory.iterdir() if CANARY.encode() in p.read_bytes()]
+        self.assertEqual(holding, ["onconsensus.restricted.sqlite3"])
+
     def test_unsafe_or_damaged_places_are_refused(self) -> None:
         self.assertReason("RETRIEVAL_STORE_UNSAFE", Store, oc_testing.ROOT / "docs" / "store")
         directory = self.tempdir()

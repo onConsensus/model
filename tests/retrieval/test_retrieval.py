@@ -262,6 +262,19 @@ class LeakTests(oc_testing.Case):
             self.assertNotIn("inner", text)
             self.assertNotIn(busy.sources["inner"]["digest"], text)
 
+    def test_hidden_words_do_not_change_the_order(self) -> None:
+        """If hidden text counted, "alpha" would look common and `one` would drop."""
+        made = Library()
+        made.add("one", b"alpha here")
+        made.add("two", b"beta here")
+        for number in range(6):
+            data = f"alpha {number}".encode()
+            made.add(f"inner-{number}", data, sensitivity="restricted", audience="editor")
+        find = made.retriever().find
+        self.assertEqual(ids(find(made.task(), "alpha beta", 5)), ["one", "two"])
+        everything = find(made.task(actor_role="editor"), "alpha beta", 9)
+        self.assertEqual(ids(everything)[0], "two")
+
     def test_projects_are_separate(self) -> None:
         made = Library()
         foreign = source("foreign", SECRET, project="axiom")
