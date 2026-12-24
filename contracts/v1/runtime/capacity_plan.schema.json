@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/capacity_plan.schema.json",
+  "title": "Capacity plan",
+  "description": "A dry-run matrix. It authorizes nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "candidates_digest",
+    "input_tokens",
+    "output_tokens",
+    "samples_per_cell",
+    "metrics",
+    "cells",
+    "consent",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "candidates_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "input_tokens": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "output_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "samples_per_cell": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cell_id",
+          "candidate_id",
+          "input_tokens",
+          "sessions",
+          "path",
+          "support",
+          "reason_codes"
+        ],
+        "properties": {
+          "cell_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "candidate_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "sessions": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "path": {
+            "enum": [
+              "cold",
+              "warm",
+              "not_applicable"
+            ]
+          },
+          "support": {
+            "enum": [
+              "CLAIMED",
+              "UNKNOWN",
+              "UNSUPPORTED"
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "download",
+        "live_inference",
+        "spend"
+      ],
+      "properties": {
+        "download": {
+          "const": false
+        },
+        "live_inference": {
+          "const": false
+        },
+        "spend": {
+          "const": false
+        }
+      }
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
