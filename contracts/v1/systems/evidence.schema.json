@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/evidence.schema.json",
+  "title": "Evidence register",
+  "description": "Sources are core SourceRefs at exact revisions. Works are publications that have only been referenced.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "register_version",
+    "sources",
+    "works"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "register_version": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "title",
+          "edition",
+          "role"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "title": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "edition": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "role": {
+            "enum": [
+              "PRIMARY",
+              "SECONDARY",
+              "IMPLEMENTATION",
+              "EVIDENCE"
+            ],
+            "description": "PRIMARY: written by the authors or maintainers of the thing described. SECONDARY: an annotation or guide."
+          }
+        }
+      }
+    },
+    "works": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "work_id",
+          "title",
+          "edition",
+          "url",
+          "retrieval"
+        ],
+        "properties": {
+          "work_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "title": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "edition": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "url": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "retrieval": {
+            "enum": [
+              "NOT_RETRIEVED"
+            ],
+            "description": "No statement may rest on a work alone, so there is no value for a retrieved work: add it as a source instead."
+          }
+        }
+      }
+    }
+  }
+}

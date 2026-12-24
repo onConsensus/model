@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/catalog.schema.json",
+  "title": "Mechanism catalog",
+  "description": "Versioned records of mechanisms and the assumptions their guarantees rest on.",
+  "$defs": {
+    "card": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card_id",
+        "card_version",
+        "kind",
+        "node_id",
+        "name",
+        "subject_version",
+        "works",
+        "facets"
+      ],
+      "properties": {
+        "card_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "card_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "kind": {
+          "enum": [
+            "protocol",
+            "concept",
+            "consistency",
+            "theorem",
+            "mechanism",
+            "governance",
+            "primitive"
+          ]
+        },
+        "node_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "name": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "subject_version": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "works": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/work"
+          }
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/facet"
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_version",
+    "taxonomy",
+    "cards",
+    "distinctions",
+    "observations",
+    "implementations"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "catalog_version": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "taxonomy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "node_id",
+          "parent",
+          "label"
+        ],
+        "properties": {
+          "node_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+          },
+          "label": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "$ref": "catalog.schema.json#/$defs/card"
+      }
+    },
+    "distinctions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "left",
+          "right",
+          "statement",
+          "citations"
+        ],
+        "properties": {
+          "left": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "right": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "statement": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/citation"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "observation_id",
+          "statement",
+          "scope",
+          "does_not_cover",
+          "relates_to",
+          "citations"
+        ],
+        "properties": {
+          "observation_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "statement": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "scope": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "does_not_cover": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "relates_to": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 1
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/citation"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "implementations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "implementation_id",
+          "name",
+          "mechanism",
+          "citations",
+          "documented",
+          "conformance"
+        ],
+        "properties": {
+          "implementation_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "name": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "mechanism": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/citation"
+            },
+            "minItems": 1
+          },
+          "documented": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/facet"
+            }
+          },
+          "conformance": {
+            "enum": [
+              "NOT_ASSESSED"
+            ],
+            "description": "Nothing in this repository tests an implementation."
+          }
+        }
+      }
+    }
+  }
+}

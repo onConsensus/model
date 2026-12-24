@@ -1,0 +1,404 @@
+{
+  "cards": [
+    {
+      "card_id": "lantern",
+      "card_version": 1,
+      "facets": {
+        "adversary": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "cost": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "failure_boundary": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "fault_model": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 4,
+                "span_digest": "sha256:0a6c37fa96c4e49ede4a6581d49ee6dd18b98daf254b4489573720e862db74c6",
+                "start_line": 4
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Members stop when they fail.",
+          "values": [
+            "CRASH"
+          ]
+        },
+        "finality": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "membership": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 7,
+                "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+                "start_line": 7
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Members are fixed.",
+          "values": [
+            "FIXED"
+          ]
+        },
+        "problem": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "progress": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 6,
+                "span_digest": "sha256:049663718659c869a008c1336aa8ce4f842dfb6fcf88ab9768e22e1e3e9dd93e",
+                "start_line": 6
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Progress follows once messages are timely.",
+          "values": []
+        },
+        "progress_timing": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 6,
+                "span_digest": "sha256:049663718659c869a008c1336aa8ce4f842dfb6fcf88ab9768e22e1e3e9dd93e",
+                "start_line": 6
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "An unknown delay bound must hold.",
+          "values": [
+            "PARTIAL_SYNCHRONY"
+          ]
+        },
+        "quorum": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 7,
+                "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+                "start_line": 7
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Any majority may decide.",
+          "values": [
+            "MAJORITY"
+          ]
+        },
+        "recovery": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "safety": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 5,
+                "span_digest": "sha256:b7a0a79bb723208842f252ef3175e5b1c8de21e09be8d4b6809ae1b3e73cf884",
+                "start_line": 5
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Logs stay consistent.",
+          "values": []
+        },
+        "safety_timing": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 5,
+                "span_digest": "sha256:b7a0a79bb723208842f252ef3175e5b1c8de21e09be8d4b6809ae1b3e73cf884",
+                "start_line": 5
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Consistency does not depend on delay.",
+          "values": [
+            "ASYNCHRONOUS"
+          ]
+        }
+      },
+      "kind": "protocol",
+      "name": "Invented protocol lantern",
+      "node_id": "agreement",
+      "subject_version": "synthetic",
+      "works": []
+    },
+    {
+      "card_id": "beacon",
+      "card_version": 1,
+      "facets": {
+        "adversary": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "cost": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "failure_boundary": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "fault_model": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 4,
+                "span_digest": "sha256:0a6c37fa96c4e49ede4a6581d49ee6dd18b98daf254b4489573720e862db74c6",
+                "start_line": 4
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Members stop when they fail.",
+          "values": [
+            "CRASH"
+          ]
+        },
+        "finality": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "membership": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 7,
+                "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+                "start_line": 7
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Members are fixed.",
+          "values": [
+            "FIXED"
+          ]
+        },
+        "problem": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "progress": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 6,
+                "span_digest": "sha256:049663718659c869a008c1336aa8ce4f842dfb6fcf88ab9768e22e1e3e9dd93e",
+                "start_line": 6
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Progress follows once messages are timely.",
+          "values": []
+        },
+        "progress_timing": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook gives no timing assumption."
+          },
+          "statement": null,
+          "values": []
+        },
+        "quorum": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 7,
+                "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+                "start_line": 7
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Any majority may decide.",
+          "values": [
+            "MAJORITY"
+          ]
+        },
+        "recovery": {
+          "citations": [],
+          "gap": {
+            "code": "SYSTEMS_NOT_RECORDED",
+            "detail": "The handbook does not state it."
+          },
+          "statement": null,
+          "values": []
+        },
+        "safety": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 5,
+                "span_digest": "sha256:b7a0a79bb723208842f252ef3175e5b1c8de21e09be8d4b6809ae1b3e73cf884",
+                "start_line": 5
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Logs stay consistent.",
+          "values": []
+        },
+        "safety_timing": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 5,
+                "span_digest": "sha256:b7a0a79bb723208842f252ef3175e5b1c8de21e09be8d4b6809ae1b3e73cf884",
+                "start_line": 5
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Consistency does not depend on delay.",
+          "values": [
+            "ASYNCHRONOUS"
+          ]
+        }
+      },
+      "kind": "protocol",
+      "name": "Invented protocol beacon",
+      "node_id": "agreement",
+      "subject_version": "synthetic",
+      "works": []
+    }
+  ],
+  "catalog_version": "synthetic.1",
+  "distinctions": [],
+  "implementations": [
+    {
+      "citations": [
+        {
+          "locator": {
+            "end_line": 4,
+            "span_digest": "sha256:0a6c37fa96c4e49ede4a6581d49ee6dd18b98daf254b4489573720e862db74c6",
+            "start_line": 4
+          },
+          "source_id": "src.handbook"
+        }
+      ],
+      "conformance": "NOT_ASSESSED",
+      "documented": {
+        "quorum": {
+          "citations": [
+            {
+              "locator": {
+                "end_line": 7,
+                "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+                "start_line": 7
+              },
+              "source_id": "src.handbook"
+            }
+          ],
+          "gap": null,
+          "statement": "Any majority may decide.",
+          "values": [
+            "MAJORITY"
+          ]
+        }
+      },
+      "implementation_id": "impl.lantern",
+      "mechanism": "lantern",
+      "name": "Invented lantern library"
+    }
+  ],
+  "observations": [],
+  "schema_version": "1.0",
+  "taxonomy": [
+    {
+      "label": "Agreement",
+      "node_id": "agreement",
+      "parent": null
+    }
+  ]
+}

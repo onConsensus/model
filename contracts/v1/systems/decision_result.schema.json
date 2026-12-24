@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/decision_result.schema.json",
+  "title": "Decision case result",
+  "description": "The outcome, or why the rule as written does not give one.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "case_digest",
+    "outcome",
+    "reason_codes",
+    "result",
+    "rounds",
+    "ties",
+    "results_under_other_tie_orders",
+    "participation",
+    "shares",
+    "scope"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "case_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "outcome": {
+      "enum": [
+        "DETERMINED",
+        "UNDETERMINED"
+      ],
+      "description": "UNDETERMINED: the rule as written does not give one result for these ballots."
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "result": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/text"
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": {
+          "type": "integer"
+        }
+      }
+    },
+    "ties": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "round",
+          "tied"
+        ],
+        "properties": {
+          "round": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tied": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 2
+          }
+        }
+      }
+    },
+    "results_under_other_tie_orders": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      },
+      "description": "Every result some tie order would give, when the rule does not choose one."
+    },
+    "participation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participated",
+        "eligible",
+        "turnout_percent"
+      ],
+      "properties": {
+        "participated": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "turnout_percent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "shares": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "../core/common.schema.json#/$defs/text"
+      }
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "population",
+        "period"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "population": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "period": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      },
+      "description": "What the case is about. An answer never extends past it."
+    }
+  }
+}

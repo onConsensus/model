@@ -1,0 +1,48 @@
+{
+  "ballots": [],
+  "case_id": "council-minimum",
+  "eligible": 4,
+  "members": [
+    {
+      "member_id": "north",
+      "position": "AFFIRMATIVE",
+      "weight": 5
+    },
+    {
+      "member_id": "south",
+      "position": "AFFIRMATIVE",
+      "weight": 4
+    },
+    {
+      "member_id": "east",
+      "position": "ABSTAIN",
+      "weight": 1
+    },
+    {
+      "member_id": "west",
+      "position": "ABSENT",
+      "weight": 1
+    }
+  ],
+  "options": [
+    "proposal"
+  ],
+  "rule": {
+    "method": "WEIGHTED_THRESHOLD",
+    "minimum_affirmative": 3,
+    "participation_quorum": null,
+    "quota": 9,
+    "rule_id": "garden-rule",
+    "rule_version": "1",
+    "seats": null,
+    "tie_order": [],
+    "tie_rule": null
+  },
+  "schema_version": "1.0",
+  "scope": {
+    "period": "One invented meeting",
+    "population": "Twelve invented gardeners",
+    "question": "Which plant goes in the invented garden?"
+  },
+  "synthetic": true
+}

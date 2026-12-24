@@ -1,0 +1,213 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/process_record.schema.json",
+  "title": "Governance process record",
+  "description": "Rules, stages, participation and readings of one decision process, kept apart.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "synthetic",
+    "scope",
+    "authority",
+    "delegation",
+    "minority_protection",
+    "appeal",
+    "legitimacy",
+    "rule_versions",
+    "decided_at",
+    "stages",
+    "participation",
+    "interpretations"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "record_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "population",
+        "period"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "population": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "period": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      },
+      "description": "What the case is about. An answer never extends past it."
+    },
+    "authority": {
+      "$ref": "common.schema.json#/$defs/facet"
+    },
+    "delegation": {
+      "$ref": "common.schema.json#/$defs/facet"
+    },
+    "minority_protection": {
+      "$ref": "common.schema.json#/$defs/facet"
+    },
+    "appeal": {
+      "$ref": "common.schema.json#/$defs/facet"
+    },
+    "legitimacy": {
+      "$ref": "common.schema.json#/$defs/facet"
+    },
+    "rule_versions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rule_version",
+          "in_force_from",
+          "in_force_until",
+          "citations"
+        ],
+        "properties": {
+          "rule_version": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "in_force_from": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "in_force_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/citation"
+            }
+          }
+        }
+      }
+    },
+    "decided_at": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "at",
+          "citations"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "PROPOSED",
+              "ADOPTED",
+              "IMPLEMENTED",
+              "REPEALED",
+              "APPEALED"
+            ]
+          },
+          "at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/citation"
+            }
+          }
+        }
+      }
+    },
+    "participation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "participated",
+        "eligible",
+        "citations"
+      ],
+      "properties": {
+        "participated": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "eligible": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/citation"
+          }
+        }
+      }
+    },
+    "interpretations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "interpretation_id",
+          "holder",
+          "provision",
+          "reading",
+          "statement",
+          "citations"
+        ],
+        "properties": {
+          "interpretation_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "holder": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "provision": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "reading": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "statement": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/citation"
+            }
+          }
+        }
+      }
+    }
+  }
+}
