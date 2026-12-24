@@ -1,0 +1,261 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/corrections/impact.schema.json",
+  "title": "Private impact report",
+  "description": "Original and amended states. For people inside the project only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "known_at",
+    "events",
+    "nodes",
+    "actions",
+    "unresolved",
+    "pending_owners"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "known_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "event_id",
+          "digest",
+          "kind",
+          "target",
+          "effective_at",
+          "recorded_at",
+          "retroactive",
+          "confirmed"
+        ],
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "kind": {
+            "enum": [
+              "clarification",
+              "correction",
+              "retraction",
+              "source_withdrawal",
+              "embargo_change"
+            ]
+          },
+          "target": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "effective_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "recorded_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "retroactive": {
+            "type": "boolean"
+          },
+          "confirmed": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "digest",
+          "name",
+          "kind",
+          "archived",
+          "distance",
+          "via",
+          "original",
+          "amended",
+          "codes",
+          "successor"
+        ],
+        "properties": {
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "distance": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            }
+          },
+          "original": {
+            "enum": [
+              "current",
+              "recheck",
+              "stale",
+              "replaced",
+              "embargoed",
+              "suspended",
+              "withdrawn",
+              "unknown"
+            ]
+          },
+          "amended": {
+            "enum": [
+              "current",
+              "recheck",
+              "stale",
+              "replaced",
+              "embargoed",
+              "suspended",
+              "withdrawn",
+              "unknown"
+            ]
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "successor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action_id",
+          "kind",
+          "digest",
+          "cause",
+          "name",
+          "owner",
+          "state",
+          "after"
+        ],
+        "properties": {
+          "action_id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "revoke",
+              "find_replacement",
+              "review_claim",
+              "review_text",
+              "rebuild",
+              "answer_again",
+              "reindex",
+              "review_case"
+            ]
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "cause": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "state": {
+            "enum": [
+              "pending",
+              "waiting",
+              "done"
+            ]
+          },
+          "after": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "digest",
+          "owner"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "owner": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "pending_owners": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  }
+}

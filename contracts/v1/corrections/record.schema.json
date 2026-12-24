@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/corrections/record.schema.json",
+  "title": "Corrections record",
+  "description": "Versions, what they depend on, and what changed. Entries are added and never edited.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "nodes",
+    "events",
+    "decisions",
+    "completions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "digest",
+          "name",
+          "kind",
+          "owner",
+          "public",
+          "archived",
+          "embargo_until",
+          "depends_on"
+        ],
+        "properties": {
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "source",
+              "claim",
+              "citation",
+              "article",
+              "reading_list",
+              "rendered",
+              "cached_answer",
+              "index_entry",
+              "benchmark"
+            ]
+          },
+          "owner": {
+            "description": "Role or pseudonym, never a person's name.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "public": {
+            "type": "boolean"
+          },
+          "archived": {
+            "description": "A past answer or decision. It is kept and never repaired.",
+            "type": "boolean"
+          },
+          "embargo_until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "digest",
+                "relation",
+                "span"
+              ],
+              "properties": {
+                "digest": {
+                  "$ref": "../core/common.schema.json#/$defs/digest"
+                },
+                "relation": {
+                  "enum": [
+                    "relies_on",
+                    "mentions"
+                  ]
+                },
+                "span": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "start_line",
+                    "end_line"
+                  ],
+                  "properties": {
+                    "start_line": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "end_line": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "record.schema.json#/$defs/event"
+      }
+    },
+    "decisions": {
+      "description": "Imported review receipts, until the review registry is connected.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_digest",
+          "subject_digest",
+          "decision_type",
+          "role",
+          "identity_ref",
+          "decided_at",
+          "expires"
+        ],
+        "properties": {
+          "receipt_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "subject_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "decision_type": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "identity_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "decided_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "expires": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "completions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action_id",
+          "evidence_digest",
+          "at"
+        ],
+        "properties": {
+          "action_id": {
+            "type": "string"
+          },
+          "evidence_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "event_id",
+        "kind",
+        "target",
+        "affected",
+        "reason",
+        "public_note",
+        "effective_at",
+        "recorded_at",
+        "successor",
+        "embargo_until",
+        "receipt"
+      ],
+      "properties": {
+        "event_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "clarification",
+            "correction",
+            "retraction",
+            "source_withdrawal",
+            "embargo_change"
+          ]
+        },
+        "target": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "affected": {
+          "description": "Lines of the replaced version. Null means all of it.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "start_line",
+              "end_line"
+            ],
+            "properties": {
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "reason": {
+          "description": "Private. It never appears in a report.",
+          "type": "string"
+        },
+        "public_note": {
+          "description": "Words an editor approved for readers.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "effective_at": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        },
+        "recorded_at": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        },
+        "successor": {
+          "description": "Digest of the version that replaces it.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "embargo_until": {
+          "description": "Only for embargo_change, where null means no known end.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 40
+        },
+        "receipt": {
+          "description": "Digest of the human receipt for this exact event.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}
