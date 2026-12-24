@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/rights/evaluation.schema.json",
+  "title": "Rights evaluation",
+  "description": "The answer to a rights query. Only ALLOW permits the use.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "subject_digest",
+    "action",
+    "audience",
+    "as_of",
+    "effective_at",
+    "policy_revision",
+    "result",
+    "reason_codes",
+    "clauses",
+    "holders",
+    "obligations",
+    "receipts",
+    "expires",
+    "decision_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "subject_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "action": {
+      "$ref": "policy.schema.json#/$defs/action"
+    },
+    "audience": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "effective_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "result": {
+      "enum": [
+        "ALLOW",
+        "DENY",
+        "UNKNOWN"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "clauses": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/text"
+      },
+      "uniqueItems": true
+    },
+    "holders": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/text"
+      },
+      "uniqueItems": true
+    },
+    "obligations": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "receipts": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true
+    },
+    "expires": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "decision_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

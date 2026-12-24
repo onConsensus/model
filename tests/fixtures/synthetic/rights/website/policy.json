@@ -1,0 +1,280 @@
+{
+  "audiences": [
+    {
+      "audience": "operator",
+      "max_sensitivity": "public"
+    },
+    {
+      "audience": "editor",
+      "max_sensitivity": "restricted"
+    }
+  ],
+  "embargoes": [
+    {
+      "digests": [
+        "sha256:456c39124d9c779b07a8d55d29fac82c2fbc6f7d63f8bc5c85b9f47ec0676f80"
+      ],
+      "embargo_id": "coordination-disclosure-window",
+      "paths": [
+        "_posts/2026-04-30-coordination-disclosure-window.md"
+      ],
+      "repository": "onConsensus/website",
+      "until": "2026-12-15T14:00:00Z"
+    }
+  ],
+  "grants": [],
+  "instruments": [
+    {
+      "clause": "LICENSE item 1; LICENSE-CONTENT",
+      "holder": "On Consensus and contributors",
+      "instrument_id": "cc-by-sa-4.0",
+      "obligations": [
+        "ATTRIBUTION",
+        "INDICATE_CHANGES",
+        "SHARE_ALIKE"
+      ],
+      "permits": {
+        "acquire": "ALLOW",
+        "commercial_reuse": "ALLOW",
+        "index": "ALLOW",
+        "redistribute": "ALLOW",
+        "retrieve_local": "ALLOW",
+        "store": "ALLOW"
+      },
+      "title": "Editorial content"
+    },
+    {
+      "clause": "LICENSE item 2; LICENSE-CODE",
+      "holder": "On Consensus and contributors",
+      "instrument_id": "mit",
+      "obligations": [
+        "INCLUDE_NOTICE"
+      ],
+      "permits": {
+        "acquire": "ALLOW",
+        "commercial_reuse": "ALLOW",
+        "embed": "ALLOW",
+        "index": "ALLOW",
+        "redistribute": "ALLOW",
+        "retrieve_local": "ALLOW",
+        "store": "ALLOW",
+        "transfer_hosted": "ALLOW"
+      },
+      "title": "Code, configuration and stylesheets"
+    },
+    {
+      "clause": "LICENSE item 3; LICENSE-DATA",
+      "holder": "On Consensus and contributors",
+      "instrument_id": "cc0-1.0",
+      "obligations": [],
+      "permits": {
+        "acquire": "ALLOW",
+        "commercial_reuse": "ALLOW",
+        "embed": "ALLOW",
+        "index": "ALLOW",
+        "redistribute": "ALLOW",
+        "retrieve_local": "ALLOW",
+        "store": "ALLOW",
+        "transfer_hosted": "ALLOW"
+      },
+      "title": "Generated evidence data"
+    },
+    {
+      "clause": "LICENSE, reserved marks",
+      "holder": "On Consensus and contributors",
+      "instrument_id": "marks",
+      "obligations": [],
+      "permits": {
+        "acquire": "ALLOW",
+        "commercial_reuse": "DENY",
+        "index": "ALLOW",
+        "redistribute": "DENY",
+        "retrieve_local": "ALLOW",
+        "store": "ALLOW",
+        "train": "DENY"
+      },
+      "title": "Name, masthead and logo"
+    },
+    {
+      "clause": "_third_party/licenses.json",
+      "holder": null,
+      "instrument_id": "third-party",
+      "obligations": [],
+      "permits": {},
+      "title": "Third-party terms"
+    },
+    {
+      "clause": "the study's DATA-SOURCE.md",
+      "holder": null,
+      "instrument_id": "dataset-terms",
+      "obligations": [],
+      "permits": {},
+      "title": "Input dataset terms"
+    },
+    {
+      "clause": "LICENSE-DATA, exclusions",
+      "holder": null,
+      "instrument_id": "legacy",
+      "obligations": [],
+      "permits": {},
+      "title": "Withdrawn legacy record"
+    }
+  ],
+  "issued_at": "2026-01-10T00:00:00Z",
+  "project": "onconsensus",
+  "schema_version": "1.0",
+  "scopes": [
+    {
+      "min_sensitivity": "public",
+      "repository": "onConsensus/website",
+      "revisions": [
+        "git:407419843836b239379ecd340e358ed49fcc5aee"
+      ],
+      "rules": [
+        {
+          "copy_depth": null,
+          "except": [
+            "methodology/folding-schemes-without-romance/**"
+          ],
+          "instruments": [
+            "cc0-1.0"
+          ],
+          "paths": [
+            "methodology/*/result.json",
+            "methodology/evidence/*/receipt.json",
+            "methodology/evidence/*/manifest.json",
+            "methodology/evidence/*/results/**",
+            "methodology/evidence/*/pilot/**",
+            "methodology/exploratory/**/*.json",
+            "methodology/exploratory/**/*.jsonl",
+            "methodology/exploratory/**/*.log",
+            "methodology/exploratory/**/*.zip",
+            "methodology/run-*.json",
+            "methodology/editions/**/provenance/**",
+            ".github/research-desk/rehearsals/**/provenance/**"
+          ],
+          "rule_id": "generated-evidence"
+        },
+        {
+          "copy_depth": 4,
+          "except": [],
+          "instruments": [],
+          "paths": [
+            "methodology/evidence/*/inputs/**"
+          ],
+          "rule_id": "evidence-inputs"
+        },
+        {
+          "copy_depth": null,
+          "except": [],
+          "instruments": [
+            "third-party"
+          ],
+          "paths": [
+            "_third_party/**"
+          ],
+          "rule_id": "third-party"
+        },
+        {
+          "copy_depth": null,
+          "except": [],
+          "instruments": [
+            "dataset-terms"
+          ],
+          "paths": [
+            "methodology/experiment-*/*.csv"
+          ],
+          "rule_id": "datasets"
+        },
+        {
+          "copy_depth": null,
+          "except": [],
+          "instruments": [
+            "legacy"
+          ],
+          "paths": [
+            "methodology/folding-schemes-without-romance/**"
+          ],
+          "rule_id": "legacy"
+        },
+        {
+          "copy_depth": null,
+          "except": [],
+          "instruments": [
+            "marks"
+          ],
+          "paths": [
+            "images/logo.svg",
+            "favicon.ico"
+          ],
+          "rule_id": "marks"
+        },
+        {
+          "copy_depth": null,
+          "except": [
+            "_third_party/**",
+            "methodology/evidence/**",
+            "methodology/folding-schemes-without-romance/**",
+            "images/logo.svg",
+            "favicon.ico"
+          ],
+          "instruments": [
+            "cc-by-sa-4.0"
+          ],
+          "paths": [
+            "**/*.md",
+            "images/**"
+          ],
+          "rule_id": "prose"
+        },
+        {
+          "copy_depth": null,
+          "except": [
+            "_third_party/**",
+            "methodology/evidence/**",
+            "methodology/folding-schemes-without-romance/**",
+            "**/*.md"
+          ],
+          "instruments": [
+            "cc-by-sa-4.0",
+            "mit"
+          ],
+          "paths": [
+            "**/*.html",
+            "_data/**",
+            "methodology/experiment-*/protocol/**",
+            "methodology/experiment-*/claims.json",
+            "methodology/editions/**/edition.json",
+            "methodology/schemas/**"
+          ],
+          "rule_id": "mixed"
+        },
+        {
+          "copy_depth": null,
+          "except": [
+            "_third_party/**",
+            "methodology/evidence/**",
+            "methodology/folding-schemes-without-romance/**",
+            "_data/**",
+            "methodology/experiment-*/protocol/**"
+          ],
+          "instruments": [
+            "mit"
+          ],
+          "paths": [
+            "**/*.scss",
+            "**/*.js",
+            "**/*.rb",
+            "**/*.yml",
+            "**/*.py",
+            "**/*.sh"
+          ],
+          "rule_id": "code"
+        }
+      ],
+      "spans": []
+    }
+  ],
+  "valid_until": "2027-01-01T00:00:00Z",
+  "withdrawals": []
+}

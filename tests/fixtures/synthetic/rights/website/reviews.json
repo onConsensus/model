@@ -1,0 +1,194 @@
+{
+  "entries": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "release_owner"
+        ],
+        "controller": "fixture-owner",
+        "identity_ref": "fixture-owner",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": null
+    },
+    {
+      "at": "2026-01-05T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-05T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-owner",
+        "outcome": "APPROVE",
+        "receipt_id": "interpretation-0",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:24bac730b4be73daa24dbacd0c470f605aec690608a5ed3e9d09fe51a6a94d0e"
+        },
+        "subject_digest": "sha256:24bac730b4be73daa24dbacd0c470f605aec690608a5ed3e9d09fe51a6a94d0e",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:792cf65401615b9d88cfa1f1daa99cadfa93ce1c91203450b78ad0f6713c3b69"
+    },
+    {
+      "at": "2026-01-05T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-05T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-owner",
+        "outcome": "APPROVE",
+        "receipt_id": "interpretation-1",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:7b8337c780697f8068e29141ef7e4405655d80cdbee8e57a96fe214e2df5fd55"
+        },
+        "subject_digest": "sha256:7b8337c780697f8068e29141ef7e4405655d80cdbee8e57a96fe214e2df5fd55",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:8982f3ebc6c058babe0525ed8a508da7e7e9f16023e42531cb364ba3fcfc0f9e"
+    },
+    {
+      "at": "2026-01-05T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-05T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-owner",
+        "outcome": "APPROVE",
+        "receipt_id": "interpretation-2",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:155e5f8690f74b31877d7e31ea3e3a471e3028357f228f6edb03896fcfffb515"
+        },
+        "subject_digest": "sha256:155e5f8690f74b31877d7e31ea3e3a471e3028357f228f6edb03896fcfffb515",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:d92eccc171e11e4525b65c9dbc3dd289985b3cb74f6b87dad85d802f1564681f"
+    },
+    {
+      "at": "2026-01-05T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-05T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-owner",
+        "outcome": "APPROVE",
+        "receipt_id": "interpretation-3",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:23834fef24a63d859925cf255445398b15507bf06d3577cc7b132e8078701edb"
+        },
+        "subject_digest": "sha256:23834fef24a63d859925cf255445398b15507bf06d3577cc7b132e8078701edb",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:dc3aaceead5a32fa2e4398a6534b9c6ec148111ba232ef260fb544778d4a82ec"
+    },
+    {
+      "at": "2026-01-05T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-05T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-owner",
+        "outcome": "APPROVE",
+        "receipt_id": "interpretation-4",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:8267b86ac43a3a9bb1d810425946bbc7f21f7dc42ce637bb0993f75961dc16b9"
+        },
+        "subject_digest": "sha256:8267b86ac43a3a9bb1d810425946bbc7f21f7dc42ce637bb0993f75961dc16b9",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:15cf87fafc335c87c4b16b8b7abcaa74edf676c7463b8c8673bff1b6acf10145"
+    },
+    {
+      "at": "2026-01-05T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-05T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-owner",
+        "outcome": "APPROVE",
+        "receipt_id": "interpretation-5",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:d8bd651476ec9be554948629269b92b7bed264e2c29267672185be596e0ff36f"
+        },
+        "subject_digest": "sha256:d8bd651476ec9be554948629269b92b7bed264e2c29267672185be596e0ff36f",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:8252c69c7bc2a85de6fe1d0a29e3c01cffd02c182ca8195e4b191709b7156d2a"
+    },
+    {
+      "at": "2026-01-05T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-05T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-owner",
+        "outcome": "APPROVE",
+        "receipt_id": "interpretation-6",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:51577179dc7cd02670f44cf76ea6992bca107a05765108fdd97c3bd7f27e5506"
+        },
+        "subject_digest": "sha256:51577179dc7cd02670f44cf76ea6992bca107a05765108fdd97c3bd7f27e5506",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:b4e97c7f2a1a9614b6009e2faafe83dcd64726fb780ce2db0bfb9de54d1b155e"
+    }
+  ],
+  "project": "onconsensus",
+  "schema_version": "1.0"
+}

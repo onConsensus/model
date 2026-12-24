@@ -1,0 +1,17 @@
+{
+  "action": "retrieve_local",
+  "as_of": "2026-01-15T12:00:00Z",
+  "audience": "operator",
+  "schema_version": "1.0",
+  "source": {
+    "digest": "sha256:320f51e5c09e174258b96aad414630479299f9d8e7a014bb304d88ea62d20e79",
+    "kind": "repository_file",
+    "path": "_posts/2026-04-30-coordination-disclosure-window.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "subject"
+  },
+  "span": null
+}

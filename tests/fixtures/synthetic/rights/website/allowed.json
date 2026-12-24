@@ -1,0 +1,17 @@
+{
+  "action": "redistribute",
+  "as_of": "2026-01-15T12:00:00Z",
+  "audience": "operator",
+  "schema_version": "1.0",
+  "source": {
+    "digest": "sha256:099509df2944a55303db6752dca58d4ed5da300736a30edaa72c7e8c2f7b692b",
+    "kind": "repository_file",
+    "path": "methodology/experiment-raft-prevote/result.json",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "subject"
+  },
+  "span": null
+}

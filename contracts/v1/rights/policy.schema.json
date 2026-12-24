@@ -1,0 +1,479 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/rights/policy.schema.json",
+  "title": "Rights policy",
+  "description": "Terms, where they apply, and every exception. Anything it does not state is UNKNOWN.",
+  "$defs": {
+    "action": {
+      "enum": [
+        "acquire",
+        "store",
+        "index",
+        "embed",
+        "retrieve_local",
+        "transfer_hosted",
+        "commercial_reuse",
+        "train",
+        "redistribute"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "issued_at",
+    "valid_until",
+    "audiences",
+    "instruments",
+    "scopes",
+    "grants",
+    "embargoes",
+    "withdrawals"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "project": {
+      "$ref": "../core/common.schema.json#/$defs/project"
+    },
+    "issued_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp",
+      "description": "Queries for an earlier time are answered as of this time, so backdating revives nothing."
+    },
+    "valid_until": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "audiences": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "audience",
+          "max_sensitivity"
+        ],
+        "properties": {
+          "audience": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "max_sensitivity": {
+            "$ref": "../core/common.schema.json#/$defs/sensitivity"
+          }
+        }
+      }
+    },
+    "instruments": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "instrument_id",
+          "title",
+          "holder",
+          "clause",
+          "permits",
+          "obligations"
+        ],
+        "properties": {
+          "instrument_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "title": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "holder": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 2000,
+            "description": "null when nobody has established who holds the rights. Nothing is allowed then."
+          },
+          "clause": {
+            "$ref": "../core/common.schema.json#/$defs/text",
+            "description": "Where the terms are written."
+          },
+          "permits": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [],
+            "properties": {
+              "acquire": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "store": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "index": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "embed": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "retrieve_local": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "transfer_hosted": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "commercial_reuse": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "train": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              },
+              "redistribute": {
+                "enum": [
+                  "ALLOW",
+                  "DENY"
+                ]
+              }
+            },
+            "description": "Stated permissions. ALLOW counts only after a rights_interpretation receipt for this instrument."
+          },
+          "obligations": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "scopes": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "revisions",
+          "min_sensitivity",
+          "rules",
+          "spans"
+        ],
+        "properties": {
+          "repository": {
+            "$ref": "../core/source_ref.schema.json#/properties/repository"
+          },
+          "revisions": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/revision"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "min_sensitivity": {
+            "$ref": "../core/common.schema.json#/$defs/sensitivity"
+          },
+          "rules": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "rule_id",
+                "paths",
+                "except",
+                "instruments",
+                "copy_depth"
+              ],
+              "properties": {
+                "rule_id": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "paths": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "items": {
+                    "description": "Path pattern. * matches within one segment, ** matches any number of segments.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "pattern": "^[^/\\\\][^\\\\]*$"
+                  },
+                  "uniqueItems": true,
+                  "minItems": 1
+                },
+                "except": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "items": {
+                    "description": "Path pattern. * matches within one segment, ** matches any number of segments.",
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "pattern": "^[^/\\\\][^\\\\]*$"
+                  },
+                  "uniqueItems": true
+                },
+                "instruments": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "items": {
+                    "$ref": "../core/common.schema.json#/$defs/id"
+                  },
+                  "uniqueItems": true,
+                  "description": "Every one must allow a use. Mixed files name several."
+                },
+                "copy_depth": {
+                  "description": "For byte-for-byte copies: leading segments to remove to find the original's path, whose terms apply.",
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "spans": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "digest",
+                "start_line",
+                "end_line",
+                "instruments"
+              ],
+              "properties": {
+                "path": {
+                  "$ref": "../core/common.schema.json#/$defs/path"
+                },
+                "digest": {
+                  "$ref": "../core/common.schema.json#/$defs/digest"
+                },
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "instruments": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "items": {
+                    "$ref": "../core/common.schema.json#/$defs/id"
+                  },
+                  "uniqueItems": true,
+                  "minItems": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "grants": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "grant_id",
+          "holder",
+          "clause",
+          "digests",
+          "actions",
+          "audiences",
+          "valid_from",
+          "expires"
+        ],
+        "properties": {
+          "grant_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "holder": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "clause": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "digests": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "actions": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "policy.schema.json#/$defs/action"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "audiences": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "valid_from": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "expires": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          }
+        }
+      }
+    },
+    "embargoes": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "embargo_id",
+          "repository",
+          "paths",
+          "digests",
+          "until"
+        ],
+        "properties": {
+          "embargo_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "repository": {
+            "$ref": "../core/source_ref.schema.json#/properties/repository"
+          },
+          "paths": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "description": "Path pattern. * matches within one segment, ** matches any number of segments.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "pattern": "^[^/\\\\][^\\\\]*$"
+            },
+            "uniqueItems": true
+          },
+          "digests": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "uniqueItems": true
+          },
+          "until": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+            "description": "null: no end is agreed."
+          }
+        }
+      }
+    },
+    "withdrawals": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "withdrawal_id",
+          "repository",
+          "paths",
+          "digests",
+          "grants",
+          "reason_code"
+        ],
+        "properties": {
+          "withdrawal_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "repository": {
+            "$ref": "../core/source_ref.schema.json#/properties/repository"
+          },
+          "paths": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "description": "Path pattern. * matches within one segment, ** matches any number of segments.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024,
+              "pattern": "^[^/\\\\][^\\\\]*$"
+            },
+            "uniqueItems": true
+          },
+          "digests": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "uniqueItems": true
+          },
+          "grants": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "reason_code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          }
+        }
+      }
+    }
+  }
+}
