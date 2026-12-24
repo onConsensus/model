@@ -50,6 +50,67 @@ class Base(oc_testing.Case):
         return rows(dossier([statement("s", *args, **changes)], evidence=found))["s"]
 
 
+class ReviewCases(Base):
+    """Cases that an independent reading of the code brought up."""
+
+    def test_an_open_input_leaves_the_conclusion_open(self):
+        cited = {"citations": LINE_1}
+        lemma = statement("lemma", "CITED_THEOREM", **cited)
+        vague = statement("lemma", "CITED_THEOREM", over=[("FORALL", "x", "vague")], **cited)
+        result = statement("result", "CITED_THEOREM")
+        resting = statement("result", "CITED_THEOREM", given=["lemma"], **cited)
+        for document in (
+            dossier([lemma, result], steps=[step("result", "lemma")],
+                    obligations=[obligation("lemma")]),
+            dossier([vague, result], steps=[step("result", "lemma")]),
+            dossier([statement("lemma", "CONJECTURE"), resting]),
+            dossier([statement("lemma", "CITED_THEOREM"), resting]),
+        ):  # fmt: skip
+            row = rows(document)["result"]
+            self.expect(row, "OPEN", "FORMAL_INPUT_UNSUPPORTED")
+            self.assertEqual(row["caused_by"], ["lemma"])
+
+    def test_an_exception_counts_wherever_it_is_recorded(self):
+        broken = record(outcome="VIOLATED")
+        premise = assumption("reliable") | {"evidence": ["e"]}
+        resting = statement("result", "CITED_THEOREM", citations=LINE_1, given=["reliable"])
+        found = rows(dossier([premise, resting], evidence=[evidence("e", broken)]))
+        self.expect(found["reliable"], "REJECTED", "FORMAL_EXCEPTION_WITNESSED")
+        self.expect(found["result"], "OPEN", "FORMAL_INPUT_UNSUPPORTED")
+        closed = obligation("s", state="DISCHARGED", evidence=["e"], citations=LINE_1)
+        document = dossier(
+            [statement("s", "CITED_THEOREM", citations=LINE_1)],
+            evidence=[evidence("e", broken)],
+            obligations=[closed],
+        )
+        self.expect(
+            rows(document)["s"],
+            "REJECTED",
+            "FORMAL_EXCEPTION_WITNESSED",
+            "FORMAL_OBLIGATION_OPEN",
+        )
+        self.assertEqual(sheet(document)["exceptions"][0]["statements"], ["s"])
+
+    def test_runs_that_do_not_say_enough(self):
+        over = [("FORALL", "x", "three")]
+        row = self.one("CHECKED_INSTANCE", over=over, run=record(cases=None), covers=["three"])
+        self.assertEqual(row["state"], "REJECTED")
+        self.assertIn("FORMAL_CASES_UNKNOWN", row["reason_codes"])
+        witness = {"size": 1, "smallest": None, "items": ["x"]}
+        row = self.one("CHECKED_INSTANCE", over=over, run=record(witness=witness), covers=["three"])
+        self.expect(row, "REJECTED", "FORMAL_RECORD_CONFLICT")
+
+    def test_a_part_of_nothing_is_empty(self):
+        document = dossier(
+            [statement("s", "CITED_THEOREM", citations=LINE_1, over=[("FORALL", "x", "part")])],
+            domains=[*cases.DOMAINS, cases.domain("part", of="none")],
+        )
+        self.expect(rows(document)["s"], "REJECTED", "FORMAL_VACUOUS_DOMAIN")
+
+    def test_members_need_names(self):
+        self.assertReason("FORMAL_VACUOUS_DOMAIN", enumerate_majorities, ["a", ""], ["a", "b", ""])
+
+
 class Fixtures(Base):
     def test_committed_files_match_the_builder(self):
         self.assertEqual(oc_testing.read_tree(FIXTURE), cases.committed())
@@ -400,6 +461,12 @@ class Records(Base):
             validate(found, "v1/formal/record.schema.json")
             self.assertEqual(found["outcome"], outcome)
             self.assertIn("FORMAL_VERSION_UNKNOWN", found["reason_codes"])
+        result["cross_phase_intersection"]["short"]["disjoint_pairs"] = None
+        data = json.dumps(result).encode()
+        uncounted = SourceRef.from_dict(cases.source(data, "r.json"))
+        self.assertReason(
+            "FORMAL_RECORD_UNREADABLE", read, "quorum-availability", data, uncounted, "short"
+        )
 
     def test_unreadable_or_changed_files(self):
         data = b"{}"

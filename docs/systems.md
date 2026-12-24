@@ -65,7 +65,8 @@ always gives `UNKNOWN`.
 
 - A missing tie rule is never filled in. Every way of breaking the tie is tried;
   if they disagree the result is `UNDETERMINED` and all results are listed.
-- The winner's share is given over continuing ballots and over all ballots.
+- The winner's share is given over continuing ballots and over all ballots. It is
+  left out if it depends on a tie that no rule settles.
 - Proposal, adoption and implementation each need their own evidence.
 - Conflicting readings of a rule are kept side by side. None is preferred.
 - Legitimacy is reported as recorded. No combination of steps or turnout

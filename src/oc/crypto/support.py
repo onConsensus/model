@@ -50,15 +50,22 @@ class Shelf:
         return state, [code for _, codes in found for code in codes]
 
 
-def primitive(record: Mapping[str, Any]) -> list[str]:
-    """Reasons why the primitive or its specification is not pinned down."""
+def primitive(record: Mapping[str, Any], *groups: str) -> list[str]:
+    """Reasons why the primitive or its specification is not pinned down.
+
+    `groups` are the parts of the catalog that this kind of record can be about.
+    """
     codes: list[str] = []
     if record["card_id"] is None:
         codes.append(CryptoReason.CRYPTO_PRIMITIVE_UNKNOWN)
-    elif record["card_id"] not in catalog().cards:
-        raise OcError(
-            CryptoReason.CRYPTO_REFERENCE_UNKNOWN, "no primitive has this name", where="/card_id"
-        )
+    else:
+        card = catalog().cards.get(record["card_id"])
+        if card is None or (groups and card.node_id not in groups):
+            raise OcError(
+                CryptoReason.CRYPTO_REFERENCE_UNKNOWN,
+                "no primitive of this kind has this name",
+                where="/card_id",
+            )
     if "specification" in record and record["specification"] is None:
         codes.append(CryptoReason.CRYPTO_SPECIFICATION_UNKNOWN)
     return codes

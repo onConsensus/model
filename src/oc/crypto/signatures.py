@@ -53,7 +53,7 @@ def assess_signatures(
 ) -> dict[str, Any]:
     validate(record, "v1/crypto/signature_record.schema.json")
     shelf = shelf or Shelf()
-    general = primitive(record)
+    general = primitive(record, "signature")
     blocked = bool(general)
     identity = object_identity(record["object"]["digest"], presented)
     general += {
@@ -79,8 +79,7 @@ def assess_signatures(
             item, key, record["purpose"], exact, shelf, verifier, where
         )
         used = used or checked
-        # Two names for one public key are one signer.
-        signer = item["key_id"] if key is None else key.data["public_key_digest"]
+        signer = item["key_id"]
         if signer in seen:
             row["reason_codes"].append(CryptoReason.CRYPTO_KEY_REPEATED)
         seen.add(signer)
@@ -162,8 +161,10 @@ def _signature(
         if purpose is not None and key.data["purposes"] is not None:
             permitted = "PERMITTED" if purpose in key.data["purposes"] else "NOT_PERMITTED"
         if key.data["holder"] is not None:
-            if shelf.check(key.data["holder"]["support"])[0] == MATCHES:
-                holder = "DOCUMENTED"
+            if key.data["holder"]["support"] is not None:
+                supports.append(key.data["holder"]["support"])
+                if shelf.check(key.data["holder"]["support"])[0] == MATCHES:
+                    holder = "DOCUMENTED"
     if permitted == "UNKNOWN":
         codes.append(CryptoReason.CRYPTO_PURPOSE_UNKNOWN)
     if permitted == "NOT_PERMITTED":

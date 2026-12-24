@@ -28,6 +28,12 @@ class KeyHistory:
             where = f"/keys/{index}"
             if item["key_id"] in self.keys:
                 raise OcError(Reason.DUPLICATE_ID, "key listed twice", where=where)
+            if any(
+                item["public_key_digest"] == other.data["public_key_digest"]
+                for other in self.keys.values()
+            ):
+                # Two names would split one key's events between them.
+                raise _invalid("one public key has two names", where)
             self.keys[item["key_id"]] = Key(item, self.known_until, where)
 
 

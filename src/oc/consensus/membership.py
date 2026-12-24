@@ -19,9 +19,10 @@ def explain_change(old: Collection[str], new: Collection[str]) -> dict[str, Any]
     report a bug in single-server changes although their majorities overlap.
     """
     before, after = set(old), set(new)
-    if not before or not after:
+    if not before or not after or "" in before | after:
         raise OcError(
-            ConsensusReason.CONSENSUS_CONFIGURATION_INVALID, "a member set must not be empty"
+            ConsensusReason.CONSENSUS_CONFIGURATION_INVALID,
+            "a member set must not be empty or have a member without a name",
         )
     result = intersection(
         quorums_of_size(before, majority(before)), quorums_of_size(after, majority(after))

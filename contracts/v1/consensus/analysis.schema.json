@@ -190,6 +190,7 @@
         "state": {
           "enum": [
             "FINAL_UNDER_MODEL",
+            "UNRESOLVED",
             "INCLUDED_ONLY",
             "NOT_OBSERVED",
             "NOT_DEFINED"

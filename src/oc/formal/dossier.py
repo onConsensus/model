@@ -137,6 +137,15 @@ class Dossier:
     def statement_digest(self, statement_id: str) -> str:
         return statement_digest(self.document, statement_id)
 
+    def empty(self, name: str) -> bool:
+        """Whether the domain, or one that contains it, has no elements."""
+        here: str | None = name
+        while here is not None:
+            if self.domains[here]["size"] == 0:
+                return True
+            here = self.domains[here]["subset_of"]
+        return False
+
     def within(self, inner: str, outer: str) -> bool:
         """Whether `inner` is recorded as `outer` or as a part of it."""
         here: str | None = inner

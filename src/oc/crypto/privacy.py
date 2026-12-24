@@ -17,6 +17,7 @@ from oc.crypto.support import MATCHES, Shelf, primitive
 RESPONSE = "randomized-response"
 SIZE = re.compile(r"[0-9]{1,12}(\.[0-9]{1,18}|/[1-9][0-9]{0,11})?")
 CONTEXT = Context(prec=50)
+MOST_EXACT = 64  # Larger powers are compared as decimals.
 
 type Epsilon = Mapping[str, str]
 
@@ -34,6 +35,15 @@ def _smaller(one: Epsilon, two: Epsilon) -> bool:
     if one["form"] == "LN":
         return CONTEXT.ln(left) < right
     return left < CONTEXT.ln(right)
+
+
+def _too_low(stated: Epsilon, ratio: Fraction, reports: int) -> bool:
+    """Whether `stated` is below `reports` times the logarithm of `ratio`."""
+    if reports <= MOST_EXACT:
+        return _smaller(stated, {"form": "LN", "value": str(ratio**reports)})
+    value = _decimal(Fraction(stated["value"]))
+    loss = CONTEXT.multiply(Decimal(reports), CONTEXT.ln(_decimal(ratio)))
+    return (CONTEXT.ln(value) if stated["form"] == "LN" else value) < loss
 
 
 def _write(value: Fraction) -> str | None:
@@ -68,7 +78,7 @@ def assess_privacy(
 ) -> dict[str, Any]:
     validate(record, "v1/crypto/privacy_record.schema.json")
     shelf = shelf or Shelf()
-    codes = primitive(record)
+    codes = primitive(record, "privacy")
     provenance, why = shelf.check(record["support"])
     codes += why
     releases = record["releases"]
@@ -148,15 +158,17 @@ def _contradictions(record: Mapping[str, Any], total: Mapping[str, Any] | None) 
     if (
         any(e["form"] == "LN" and Fraction(e["value"]) < 1 for e in epsilons)
         or any(delta >= 1 for delta in deltas)
+        or (total is not None and Fraction(total["delta"]) >= 1)
         or (flip is not None and not 0 < flip <= Fraction(1, 2))
     ):
         # The comparisons below would have no meaning.
         return [CryptoReason.CRYPTO_PRIVACY_OUT_OF_RANGE]
     if flip is not None:
-        # One truthful bit kept with probability 1 - p has a loss of ln((1 - p) / p).
-        real = {"form": "LN", "value": str((1 - flip) / flip)}
+        # One report kept with probability 1 - p has a loss of ln((1 - p) / p),
+        # and a unit can give several.
+        ratio, reports = (1 - flip) / flip, record["contribution_bound"] or 1
         each = [item["epsilon"] for item in record["releases"] if item["epsilon"] is not None]
-        if any(_smaller(epsilon, real) for epsilon in each):
+        if any(_too_low(epsilon, ratio, reports) for epsilon in each):
             codes.append(CryptoReason.CRYPTO_PRIVACY_UNDERSTATED)
     if published and total:
         low_epsilon = published["epsilon"] is not None and _smaller(

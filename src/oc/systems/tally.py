@@ -196,6 +196,9 @@ def count(case: Any) -> dict[str, Any]:
         codes.add(SystemsReason.SYSTEMS_TIE_RULE_MISSING.value)
     determined = bool(distinct) and (len(distinct) == 1 or rule["tie_rule"] is not None)
     result = distinct[0] if determined else ()
+    # Without a tie rule the rounds after a tie are only one of several paths,
+    # even if every path elects the same option.
+    one_path = determined and (rule["tie_rule"] is not None or not counted.ties)
     if case["eligible"] is None:
         codes.add(SystemsReason.SYSTEMS_ELECTORATE_UNKNOWN.value)
     return {
@@ -205,9 +208,8 @@ def count(case: Any) -> dict[str, Any]:
         "outcome": "DETERMINED" if determined else "UNDETERMINED",
         "reason_codes": sorted(codes),
         "result": list(result),
-        # Without a tie rule the later rounds are only one of several paths.
-        "rounds": counted.rounds if determined else counted.rounds[: _first_tie(counted)],
-        "ties": counted.ties if determined else counted.ties[:1],
+        "rounds": counted.rounds if one_path else counted.rounds[: _first_tie(counted)],
+        "ties": counted.ties if one_path else counted.ties[:1],
         "results_under_other_tie_orders": sorted(
             list(item) for item in distinct if not determined or item != result
         ),
@@ -218,7 +220,7 @@ def count(case: Any) -> dict[str, Any]:
                 None if case["eligible"] is None else percent(participated, case["eligible"])
             ),
         },
-        "shares": _shares(counted, result, participated),
+        "shares": _shares(counted, result, participated) if one_path else {},
         "scope": case["scope"],
     }
 

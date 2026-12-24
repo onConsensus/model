@@ -62,9 +62,12 @@ What leads to a rejection:
 | A finite run offered as a universal claim | `FORMAL_BOUNDED_PROMOTION` |
 | A timeout offered as support | `FORMAL_TIMEOUT_NOT_PROOF` |
 | A recorded exception | `FORMAL_EXCEPTION_WITNESSED` |
+| A run that reports a pass and an exception | `FORMAL_RECORD_CONFLICT` |
 
-An exception keeps the bounds it was found under. A conclusion is never stronger
-than its weakest input.
+An exception keeps the bounds it was found under, and counts wherever the dossier
+refers to it. A conclusion is never stronger than its weakest input. If a premise
+or input is open or rejected, the statement above it is `OPEN` with
+`FORMAL_INPUT_UNSUPPORTED`, and `caused_by` names where the problem starts.
 
 ## Shipped dossiers
 

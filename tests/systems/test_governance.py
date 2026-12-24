@@ -40,6 +40,15 @@ class Counting(oc_testing.Case):
         self.assertEqual((result["outcome"], result["result"]), ("DETERMINED", ["apple"]))
         self.assertEqual(result["ties"], [{"round": 1, "tied": ["birch", "cedar"]}])
 
+    def test_shares_do_not_depend_on_names_when_a_tie_is_open(self):
+        # Apple wins either way, with 60 or 54.55 percent of the last round.
+        for one, two in (("cedar", "damson"), ("damson", "cedar")):
+            votes = cases.ballots((5, "apple"), (4, "birch"), (1, f"{one} apple"), (1, two))
+            case = cases.case("open", "INSTANT_RUNOFF", ballots=votes)
+            result = count(case | {"options": ["apple", "birch", "cedar", "damson"]})
+            self.assertEqual(result["result"], ["apple"])
+            self.assertEqual((result["shares"], len(result["rounds"])), ({}, 1))
+
     def test_the_winning_share_depends_on_the_denominator(self):
         votes = cases.ballots((4, "apple"), (3, "birch"), (2, "cedar"))
         result = count(cases.case("exhausted", "INSTANT_RUNOFF", ballots=votes))
@@ -141,6 +150,10 @@ class Process(oc_testing.Case):
             (rules[:1], "SYSTEMS_RULE_VERSION_UNKNOWN"),
             ([rules[0] | {"in_force_until": None}, rules[1]], "SYSTEMS_RULE_VERSIONS_OVERLAP"),
             ([rules[1] | {"citations": []}], "SYSTEMS_RULE_VERSION_UNKNOWN"),
+            (
+                [rules[0] | {"in_force_until": None, "citations": []}, rules[1]],
+                "SYSTEMS_RULE_VERSIONS_OVERLAP",
+            ),
         ):
             result = self.assess(rule_versions=versions)
             self.assertIsNone(result["rule_version_at_decision"])

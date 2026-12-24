@@ -120,6 +120,14 @@ class Refusals(oc_testing.Case):
             "SYSTEMS_FACET_MISSING", lambda d: d["cards"][0]["facets"].pop("failure_boundary")
         )
 
+    def test_implementation_records(self):
+        def other_facet(d):
+            documented = d["implementations"][0]["documented"]
+            documented["bogus"] = next(iter(documented.values()))
+
+        self.refuse("SYSTEMS_FACET_MISSING", other_facet)
+        self.refuse("DUPLICATE_ID", lambda d: d["implementations"].append(d["implementations"][0]))
+
     def test_unknown_source_and_card(self):
         def source(d):
             d["cards"][0]["facets"]["safety"]["citations"][0]["source_id"] = "src.other"

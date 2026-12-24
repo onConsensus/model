@@ -35,13 +35,13 @@ def _rule_in_force(record: Mapping[str, Any]) -> tuple[str | None, str | None]:
             raise OcError(
                 SystemsReason.SYSTEMS_INTERVAL_INVALID, "a rule version ends before it starts"
             )
-        if item["citations"] and start <= decided and (end is None or decided < end):
-            versions.append(item["rule_version"])
-    if not versions:
+        if start <= decided and (end is None or decided < end):
+            versions.append((item["rule_version"], bool(item["citations"])))
+    if not versions or versions == [(versions[0][0], False)]:
         return None, SystemsReason.SYSTEMS_RULE_VERSION_UNKNOWN.value
     if len(versions) > 1:
         return None, SystemsReason.SYSTEMS_RULE_VERSIONS_OVERLAP.value
-    return versions[0], None
+    return versions[0][0], None
 
 
 def _stages(record: Mapping[str, Any], codes: set[str]) -> list[dict[str, Any]]:

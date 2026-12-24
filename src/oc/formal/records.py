@@ -145,6 +145,8 @@ def quorum_result(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
         raise _unreadable("the result has no such policy")
     domains = result["failure_domains"]["independent_acceptors"]["acceptors_per_domain"]
     failing = row["disjoint_pairs"]
+    if type(failing) is not int or type(row["pairs"]) is not int:
+        raise _unreadable("the result does not count its pairs")
     return _record(
         source,
         record_id=f"quorum-{case.replace('_', '-')}",
@@ -166,8 +168,11 @@ def quorum_result(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
 def enumerate_majorities(first: Collection[str], second: Collection[str]) -> dict[str, Any]:
     """Compare every majority of one small member set with every one of another."""
     one, two = sorted(set(first)), sorted(set(second))
-    if not one or not two:
-        raise OcError(Code.FORMAL_VACUOUS_DOMAIN, "a member set must not be empty")
+    if not one or not two or "" in {*one, *two}:
+        raise OcError(
+            Code.FORMAL_VACUOUS_DOMAIN,
+            "a member set must not be empty or have a member without a name",
+        )
     result = intersection(quorums_of_size(one, majority(one)), quorums_of_size(two, majority(two)))
     pair = result["witness"]
     return _record(

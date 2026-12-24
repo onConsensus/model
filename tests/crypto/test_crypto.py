@@ -235,6 +235,11 @@ class Signatures(oc_testing.Case):
         root = self.tempdir()
         oc_testing.write_tree(root, {**cases.RECORDS, "keys.txt": b"edited"})
         self.refused(self.one(shelf=Shelf(root)), "NOT_MET", "CRYPTO_SUPPORT_CHANGED")
+        # The roster is a supporting file too.
+        oc_testing.write_tree(root, {**cases.RECORDS, "roster.txt": b"edited"})
+        found = self.one(shelf=Shelf(root))
+        self.assertEqual(found[1]["holder"], "UNKNOWN")
+        self.refused(found, "NOT_MET", "CRYPTO_SUPPORT_CHANGED")
 
     def test_a_key_is_not_a_person(self):
         result, row = self.one(keys=history(key("a", holder=None)))
@@ -247,13 +252,11 @@ class Signatures(oc_testing.Case):
         result = assess(twice, history(key("a")))
         self.assertEqual(result["requirement"], {"required": 2, "accepted": 1, "state": "NOT_MET"})
         self.assertIn("CRYPTO_KEY_REPEATED", result["signatures"][1]["reason_codes"])
-        # The same public key under a second name is still one key.
+
+    def test_a_second_name_cannot_hide_a_compromise(self):
         renamed = {**key("a"), "key_id": "key-other"}
-        both = record(
-            signature("a"), signature("a", signature_id="s2", key_id="key-other"), required=2
-        )
-        result = assess(both, history(key("a"), renamed))
-        self.assertEqual(result["requirement"]["accepted"], 1)
+        broken = key("a", event("COMPROMISED", "2026-02-01T00:00:00Z"))
+        self.assertReason("CRYPTO_HISTORY_INVALID", KeyHistory, history(broken, renamed))
 
     def test_unknown_rule_primitive_or_specification(self):
         keys = history(key("a"))
@@ -270,6 +273,7 @@ class Signatures(oc_testing.Case):
         keys = history(key("a"))
         for code, document in (
             ("CRYPTO_REFERENCE_UNKNOWN", record(card_id="no-such-primitive")),
+            ("CRYPTO_REFERENCE_UNKNOWN", record(card_id="differential-privacy")),
             ("DUPLICATE_ID", record(signature("a"), signature("a"))),
             ("SCHEMA_INVALID", record(signature("a", value="abc"))),
             ("SCHEMA_INVALID", {**record(), "private_key": "00"}),
@@ -465,8 +469,31 @@ class Privacy(oc_testing.Case):
             release("b", number("1")),
         )
 
+    def test_several_reports_of_one_person_add_up(self):
+        def state(epsilon, reports):
+            document = privacy(
+                release("r", epsilon),
+                card_id="randomized-response",
+                flip_probability="1/4",
+                contribution_bound=reports,
+            )
+            return assess_privacy(document, "publication", SHELF)["parameters"]
+
+        self.assertEqual(state(ln("3"), 5), "INCONSISTENT")
+        self.assertEqual(state(ln("243"), 5), "COMPLETE")
+        # Too many for exact powers: 1000 ln 3 is 1098.61...
+        self.assertEqual(state(number("1098"), 1000), "INCONSISTENT")
+        self.assertEqual(state(number("1099"), 1000), "COMPLETE")
+        self.assertEqual(state(ln("3"), 10**15), "INCONSISTENT")
+
+    def test_only_privacy_primitives(self):
+        document = privacy(release("r", number("1")), card_id="snark")
+        self.assertReason("CRYPTO_REFERENCE_UNKNOWN", assess_privacy, document)
+
     def test_values_out_of_range(self):
         code = "CRYPTO_PRIVACY_OUT_OF_RANGE"
+        halves = (release("r", number("0.1"), "0.6"), release("s", number("0.1"), "0.6"))
+        self.found("INCONSISTENT", code, *halves)
         self.found("INCONSISTENT", code, release("r", number("1"), "1"))
         self.found("INCONSISTENT", code, release("r", ln("1/2")))
         for flip in ("0", "0.6", "1"):
@@ -499,6 +526,12 @@ class Vectors(oc_testing.Case):
         for name, value, use, code in (
             ("rights", {"state": "UNKNOWN", **shown}, "UNKNOWN", "RIGHTS_UNKNOWN"),
             ("rights", {"state": "GRANTED", **shown}, "UNKNOWN", "RIGHTS_UNKNOWN"),
+            (
+                "rights",
+                {**vectors()["rights"], "licence": None},
+                "UNKNOWN",
+                "RIGHTS_UNKNOWN",
+            ),
             ("rights", {"state": "DENIED", **shown}, "REFUSED", "RIGHTS_DENIED"),
             (
                 "approval",

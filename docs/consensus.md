@@ -50,7 +50,9 @@ that library documents (when applied).
   `REPORTED` that a member says so. `liveness` is always `NOT_ESTABLISHED`: a
   finite trace cannot show that something eventually happens.
 - **A stopped trace** is a lack of progress. It is never a safety violation.
-- **Finality.** Inclusion in a block gives `INCLUDED_ONLY`.
+- **Finality.** Inclusion in a block gives `INCLUDED_ONLY`. If the finality rule
+  was met but the fault model is missing, broken or contradicted, the state is
+  `UNRESOLVED`.
 - **Unresolved points** name the event, what is missing and what would settle
   it. A message without a recorded receipt may be lost, late or unrecorded.
 - **Guarantees** come from the systems catalog with their locators. One that
@@ -58,7 +60,8 @@ that library documents (when applied).
 - **Conformance** is always `NOT_ASSESSED`.
 
 Repeated votes count once. A member that votes for two values is listed as a
-conflicting voter. An entry copied from an earlier term is not committed by
+conflicting voter; if members may be Byzantine, its reports are then ignored.
+Reporting a value as applied also reports it as committed. An entry copied from an earlier term is not committed by
 counting copies.
 
 ## Recorded traces
@@ -72,6 +75,11 @@ the recordings.
 
 ## Limits
 
+- Any other report by a member is taken at its word, even if a Byzantine member
+  could have invented it.
+- A committed entry that is later overwritten, a change of several voters at once
+  under `raft`, a commit without a recorded election, and two different
+  checkpoints at epoch 0 are not flagged.
 - Two finalized checkpoints conflict here only if they share an epoch. Ancestry
   is not modelled.
 - Vote traces have one fixed member set. Log traces support changes.

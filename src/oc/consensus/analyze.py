@@ -16,7 +16,6 @@ from oc.consensus.reasons import ConsensusReason as Code
 from oc.consensus.trace import Configuration, Trace
 from oc.core.errors import OcError
 from oc.systems.catalog import Catalog
-from oc.systems.quorum import at_least_two_thirds
 
 type Event = Mapping[str, Any]
 
@@ -37,6 +36,9 @@ PHASES: Mapping[Family, frozenset[str]] = {
     Family.CHECKPOINTS: frozenset(("LINK",)),
     Family.CHAIN: frozenset(),
 }
+
+
+QUORUM = "votes"
 
 
 @dataclass(slots=True)
@@ -68,11 +70,15 @@ class Replay:
         self.decisions: list[int] = []
         self.reported: list[int] = []
         self.finals: list[int] = []
-        self.inclusions: list[int] = []
+        self.inclusions: dict[tuple[str, int, str], int] = {}
         self.values_seen = False
         self.rule_broken = False
         self.down: set[str] = set()
-        self.sent: dict[str, tuple[int, Event]] = {}
+        self.known = set() if trace.initial is None else set(trace.initial.members)
+        for event in trace.events:
+            configuration = Configuration.from_dict(event.get("configuration"))
+            self.known |= set() if configuration is None else configuration.members
+        self.sent: dict[tuple[str, str], tuple[int, Event]] = {}
         self.received: set[tuple[str, str]] = set()
         self.reports: dict[str, tuple[int, Event]] = {}
         # property -> key -> value -> (position, node) that first showed it
@@ -80,7 +86,14 @@ class Replay:
 
     # --- shared helpers
 
+    def equivocated(self, node: str) -> None:
+        """Two incompatible votes. An outsider has no weight, so theirs do not matter."""
+        if not self.known or node in self.known:
+            self.conflicting.add(node)
+
     def unresolve(self, code: Code, detail: str, needs: str, position: int | None = None) -> None:
+        if len(detail) > 2000:  # The contract's limit; the quorum lists every name.
+            detail = detail[:1997] + "..."
         item = {"code": code.value, "position": position, "detail": detail, "needs": needs}
         if item not in self.unresolved:
             self.unresolved.append(item)
@@ -169,7 +182,7 @@ class Replay:
         return Note("The recording has a gap.", codes={Code.CONSENSUS_RECORDING_INCOMPLETE})
 
     def on_sent(self, event: Event) -> Note:
-        self.sent[event["message"]] = (self.position, event)
+        self.sent[(event["message"], event["to"])] = (self.position, event)
         return Note(f"{event['node']} sends {event['message']} to {event['to']}.")
 
     def on_received(self, event: Event) -> Note:
@@ -252,12 +265,12 @@ class Replay:
                     "quorum": note.quorum,
                 }
             )
-        for message, (position, event) in self.sent.items():
-            if (message, event["to"]) not in self.received:
+        for (message, to), (position, _) in self.sent.items():
+            if (message, to) not in self.received:
                 self.unresolve(
                     Code.CONSENSUS_MESSAGE_NOT_OBSERVED,
                     f"No receipt of {message} is recorded. It may be lost, late or unrecorded.",
-                    f"what {event['to']} received",
+                    f"what {to} received",
                     position,
                 )
         self.finish()
@@ -272,11 +285,15 @@ class LogReplay(Replay):
         self.votes: dict[int, dict[str, str]] = {}
         self.committed: dict[int, Entry] = {}
         self.points: set[int] = set()
+        # The highest index a node took from a snapshot that nothing here accounts for.
+        self.unseen: dict[str, int] = {}
 
     def configuration_of(self, node: str) -> tuple[Configuration | None, bool]:
         """The configuration this node uses, and whether its whole log is understood."""
         found = self.trace.initial
+        changed = -1
         understood = True
+        before = 0
         limit = (
             self.applied.get(node, -1)
             if self.trace.profile.takes_effect == "APPLIED"
@@ -285,10 +302,26 @@ class LogReplay(Replay):
         for index, entry in sorted(self.logs.get(node, {}).items()):
             if index > limit:
                 break
+            # A partial recording can leave out entries, and one of them could
+            # be a membership change.
+            if index > before + 1 and not self.trace.complete:
+                understood = False
+            before = index
             if entry.configuration is not None:
                 found, understood = entry.configuration, True
+                changed = index
             elif not entry.origin_known:
                 understood = False
+        if self.unseen.get(node, -1) > changed:
+            understood = False
+        if not understood:
+            self.unresolve(
+                Code.CONSENSUS_ENTRY_UNKNOWN,
+                f"The log of {node} has entries that are not recorded. One of them could be a "
+                "membership change.",
+                "the missing entries, or the members in force",
+                self.position,
+            )
         return found, understood
 
     def configuration_now(self) -> Configuration | None:
@@ -341,7 +374,7 @@ class LogReplay(Replay):
             note.state, note.codes = "REPEATED", {Code.CONSENSUS_DUPLICATE_VOTE}
         elif node in votes:
             note.state, note.codes = "CONFLICTING", {Code.CONSENSUS_VOTE_CONFLICT}
-            self.conflicting.add(node)
+            self.equivocated(node)
         else:
             votes[node] = event["value"]
         return note
@@ -359,9 +392,12 @@ class LogReplay(Replay):
             self.unsupported(note, f"The election of {node}")
         return note
 
-    def holders(self, index: int, epoch: int) -> set[str]:
+    def holders(self, index: int, wanted: Entry) -> set[str]:
+        """The nodes whose entry at `index` agrees in term and in value."""
         return {
-            node for node, log in self.logs.items() if index in log and log[index].epoch == epoch
+            node
+            for node, log in self.logs.items()
+            if index in log and (log[index].epoch, log[index].value) == (wanted.epoch, wanted.value)
         }
 
     def on_committed(self, event: Event) -> Note:
@@ -369,14 +405,19 @@ class LogReplay(Replay):
         self.claim("one committed value per index", index, value, node)
         note = Note(f"{node} reports index {index} as committed.", "SUPPORTED")
         entry = self.logs.get(node, {}).get(index)
-        entry_epoch = event.get("entry_epoch", entry.epoch if entry else None)
         epoch = event.get("epoch")
-        if entry is None or entry_epoch is None or epoch is None or entry.value != value:
+        if (
+            entry is None
+            or epoch is None
+            or entry.value != value
+            or entry.epoch != event.get("entry_epoch", entry.epoch)
+            or entry.epoch > epoch
+        ):
             note.codes.add(Code.CONSENSUS_ENTRY_UNKNOWN)
             self.unresolve(
                 Code.CONSENSUS_ENTRY_UNKNOWN,
-                f"The term of the leader, or the entry that {node} holds at index {index}, is not "
-                "recorded.",
+                f"The term of the leader is not recorded, or the entry that {node} holds at index "
+                f"{index} is missing or another one.",
                 "the leader's term and the stored entry",
                 self.position,
             )
@@ -387,23 +428,23 @@ class LogReplay(Replay):
         if not understood:
             note.codes.add(Code.CONSENSUS_ENTRY_UNKNOWN)
         note.quorum, codes = self.quorum(
-            configuration, self.holders(index, entry_epoch), f"commitment of index {index}"
+            configuration, self.holders(index, entry), f"commitment of index {index}"
         )
         note.codes |= codes
-        if not note.codes and entry_epoch < epoch:
+        if not note.codes and entry.epoch < epoch:
             # Copies of an older entry prove nothing. A later entry of the
             # leader's own term must be committed above it.
             carried = any(
                 later > index
                 and item.epoch == epoch
                 and configuration is not None
-                and configuration.check(self.holders(later, epoch), False)["holds"]
+                and configuration.check(self.holders(later, item), False)["holds"]
                 for later, item in self.logs[node].items()
             )
             if not carried:
                 note.codes.add(Code.CONSENSUS_PRIOR_EPOCH_ENTRY)
                 note.summary += (
-                    f" The entry is from term {entry_epoch}; copies alone do not commit it in "
+                    f" The entry is from term {entry.epoch}; copies alone do not commit it in "
                     f"term {epoch}."
                 )
             else:
@@ -419,7 +460,8 @@ class LogReplay(Replay):
 
     def on_applied(self, event: Event) -> Note:
         node, index = event["node"], event["index"]
-        self.claim("one applied value per index", index, event["value"], node)
+        # Applying a value says that it is committed.
+        self.claim("one committed value per index", index, event["value"], node)
         self.applied[node] = max(index, self.applied.get(node, -1))
         note = Note(f"{node} applies index {index}.")
         if not any(done >= index for done in self.committed):
@@ -437,6 +479,7 @@ class LogReplay(Replay):
         if not any(done >= index for done in self.committed):
             note.state = "UNRESOLVED"
             note.codes.add(Code.CONSENSUS_ENTRY_UNKNOWN)
+            self.unseen[node] = max(index, self.unseen.get(node, -1))
             self.unresolve(
                 Code.CONSENSUS_ENTRY_UNKNOWN,
                 f"The snapshot reaches index {index}, which is not shown to be committed.",
@@ -495,6 +538,19 @@ class VoteReplay(Replay):
         super().__init__(trace)
         self.votes: dict[tuple[int, int, str], dict[str, set[str]]] = {}
         self.certified: dict[int, set[str]] = {}
+        self.said: list[tuple[int, str, int, str]] = []
+
+    def say(self, event: Event) -> None:
+        """Keep a member's report until every conflicting vote is known."""
+        self.said.append((self.position, event["node"], event["index"], event["value"]))
+
+    def finish(self) -> None:
+        # The reports of a faulty member say nothing if members may be Byzantine.
+        ignored = self.conflicting if self.trace.model["fault_model"] == "BYZANTINE" else set[str]()
+        for position, node, index, value in self.said:
+            if node == QUORUM or node not in ignored:
+                self.position = position
+                self.claim("one decided value per position", index, value, node)
 
     def on_proposed(self, event: Event) -> Note:
         return Note(
@@ -520,7 +576,7 @@ class VoteReplay(Replay):
             return note
         if own:
             note.state, note.codes = "CONFLICTING", {Code.CONSENSUS_VOTE_CONFLICT}
-            self.conflicting.add(node)
+            self.equivocated(node)
         own.add(value)
         configuration = self.trace.initial
         if configuration is not None and node not in configuration.members:
@@ -535,7 +591,7 @@ class VoteReplay(Replay):
             note.codes |= codes & {Code.CONSENSUS_MEMBERSHIP_UNKNOWN}
         elif value not in self.certified.setdefault(index, set()):
             self.certified[index].add(value)
-            self.claim("one decided value per position", index, value, node)
+            self.said.append((self.position, QUORUM, index, value))
             self.decisions.append(self.position)
             self.finals.append(self.position)
             note.summary += " A quorum is reached."
@@ -544,8 +600,7 @@ class VoteReplay(Replay):
     def on_committed(self, event: Event) -> Note:
         node, index, value = event["node"], event["index"], event["value"]
         note = Note(f"{node} reports {value} as decided at position {index}.", "SUPPORTED")
-        if node not in self.conflicting:
-            self.claim("one decided value per position", index, value, node)
+        self.say(event)
         if value not in self.certified.get(index, ()):
             best: set[str] = set()
             for (at, _, phase), votes in self.votes.items():
@@ -558,22 +613,22 @@ class VoteReplay(Replay):
         return note
 
     def on_applied(self, event: Event) -> Note:
-        if event["node"] not in self.conflicting:
-            self.claim("one applied value per index", event["index"], event["value"], event["node"])
+        self.say(event)
         return Note(f"{event['node']} applies position {event['index']}.")
 
 
 class CheckpointReplay(Replay):
     def __init__(self, trace: Trace) -> None:
         super().__init__(trace)
-        self.links: dict[tuple[int, str, int, str], set[str]] = {}
+        self.weights: dict[tuple[int, str, int, str], int] = {}
+        self.strong: dict[tuple[int, str, int, str], None] = {}
         self.cast: dict[str, set[tuple[int, str, int, str]]] = {}
         self.justified: set[tuple[int, str]] = set()
         self.final: set[tuple[int, str]] = set()
         self.tallies: dict[int, bool] = {}
 
     def on_included(self, event: Event) -> Note:
-        self.inclusions.append(self.position)
+        self.inclusions[(event["node"], event["index"], event["value"])] = self.position
         return Note(
             f"{event['node']} sees {event['value']} in the block at height {event['index']}.",
             "INCLUDED",
@@ -581,6 +636,11 @@ class CheckpointReplay(Replay):
         )
 
     def on_removed(self, event: Event) -> Note:
+        self.inclusions = {
+            key: position
+            for key, position in self.inclusions.items()
+            if (key[0], key[2]) != (event["node"], event["value"])
+        }
         return Note(f"{event['node']} no longer sees {event['value']} in its chain.", "REMOVED")
 
     def on_vote(self, event: Event) -> Note:
@@ -598,9 +658,8 @@ class CheckpointReplay(Replay):
             if other[2] == link[2] or around:
                 note.state = "CONFLICTING"
                 note.codes.add(Code.CONSENSUS_VOTE_CONFLICT)
-                self.conflicting.add(node)
+                self.equivocated(node)
         own.add(link)
-        self.links.setdefault(link, set()).add(node)
         configuration = self.trace.initial
         if configuration is not None and node not in configuration.members:
             note.state = "NOT_COUNTED"
@@ -609,8 +668,13 @@ class CheckpointReplay(Replay):
             note.quorum, codes = self.quorum(None, set(), "the link")
             note.codes |= codes
             return note
-        self.settle(configuration)
-        if self.supermajority(configuration, link):
+        share = configuration.weights or dict.fromkeys(configuration.voters, 1)
+        self.weights[link] = self.weights.get(link, 0) + share.get(node, 0)
+        total = configuration.weight(configuration.voters)
+        if link not in self.strong and total > 0 and 3 * self.weights[link] >= 2 * total:
+            self.strong[link] = None
+            self.settle()
+        if link in self.strong:
             source = link[:2]
             if source[0] != 0 and source not in self.justified:
                 note.codes.add(Code.CONSENSUS_SOURCE_NOT_JUSTIFIED)
@@ -619,18 +683,13 @@ class CheckpointReplay(Replay):
                 note.summary += " The link has two thirds of the weight."
         return note
 
-    def supermajority(self, members: Configuration, link: tuple[int, str, int, str]) -> bool:
-        weights = members.weights or dict.fromkeys(members.voters, 1)
-        return at_least_two_thirds(self.links[link], weights)
-
-    def settle(self, members: Configuration) -> None:
+    def settle(self) -> None:
         """Apply the justification and finalization rules until nothing changes."""
-        strong = [link for link in self.links if self.supermajority(members, link)]
         skips = self.trace.profile.profile_id == "ethereum-phase0"
         changed = True
         while changed:
             changed = False
-            for link in strong:
+            for link in self.strong:
                 source, target = link[:2], link[2:]
                 if source[0] != 0 and source not in self.justified:
                     continue
@@ -785,11 +844,20 @@ def _progress(replay: Replay) -> dict[str, Any]:
     }
 
 
-def _finality(replay: Replay) -> dict[str, Any]:
-    if replay.finals:
+def _finality(replay: Replay, faults: set[Code]) -> dict[str, Any]:
+    positions: Iterable[int]
+    codes: set[Code]
+    if replay.finals and (faults or replay.witnesses or not replay.trace.model["fault_model"]):
+        # The rule was met, but the model that gives it meaning is absent or broken.
+        state, positions, codes = "UNRESOLVED", replay.finals, set(faults)
+        if not replay.trace.model["fault_model"]:
+            codes.add(Code.CONSENSUS_FAULT_MODEL_UNKNOWN)
+        if replay.witnesses:
+            codes.add(Code.CONSENSUS_DECISION_CONFLICT)
+    elif replay.finals:
         state, positions, codes = "FINAL_UNDER_MODEL", replay.finals, set()
     elif replay.inclusions:
-        state, positions = "INCLUDED_ONLY", replay.inclusions
+        state, positions = "INCLUDED_ONLY", replay.inclusions.values()
         codes = {Code.CONSENSUS_NOT_FINALITY}
     elif replay.trace.profile.family is Family.CHAIN:
         state, positions, codes = "NOT_DEFINED", [], {Code.CONSENSUS_NOT_FINALITY}
@@ -850,7 +918,7 @@ def analyze(trace: Trace, found: Catalog) -> dict[str, Any]:
         "timeline": replay.timeline,
         "safety": _safety(replay, faults),
         "progress": _progress(replay),
-        "finality": _finality(replay),
+        "finality": _finality(replay, faults),
         "faults": {"conflicting_voters": sorted(replay.conflicting), "weight": weight},
         "unresolved": replay.unresolved,
         "guarantees": guarantees(found, trace.profile),

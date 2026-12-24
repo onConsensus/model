@@ -15,7 +15,7 @@ from oc.crypto.support import MATCHES, Shelf, primitive
 def assess_proof(record: Any, shelf: Shelf | None = None) -> dict[str, Any]:
     validate(record, "v1/crypto/proof_record.schema.json")
     shelf = shelf or Shelf()
-    codes = primitive(record)
+    codes = primitive(record, "proof", "commitment", "randomness", "integrity")
     provenance, why = shelf.check(record["support"])
     codes += why
     if record["library"] is None:
@@ -85,7 +85,11 @@ def assess_vectors(record: Any, shelf: Shelf | None = None) -> dict[str, Any]:
     rights, approval = record["rights"], record["approval"]
     if rights["state"] == "DENIED":
         refused.append(Reason.RIGHTS_DENIED)
-    elif rights["state"] == "UNKNOWN" or shelf.check(rights["support"])[0] != MATCHES:
+    elif (
+        not rights["licence"]
+        or rights["state"] == "UNKNOWN"
+        or shelf.check(rights["support"])[0] != MATCHES
+    ):
         unknown.append(Reason.RIGHTS_UNKNOWN)
     if approval["state"] == "REFUSED":
         refused.append(CryptoReason.CRYPTO_APPROVAL_REFUSED)

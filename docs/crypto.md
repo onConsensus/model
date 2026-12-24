@@ -44,7 +44,8 @@ Each state is reported separately. None implies another.
 
 A signature counts towards `required_keys` only if it was verified here over the
 exact bytes, the key was valid and permitted, and every supporting file matches.
-Two names for one public key count once.
+A key counts once. A history that gives one public key two names is refused,
+because the second name could hide a revocation.
 
 - **Another encoding.** If the content agrees only after a change of encoding,
   the result is `SERIALIZATION_DIFFERS` and names the change. The signature is
@@ -71,7 +72,8 @@ rule. Only basic addition is supported.
 
 - A published total below the sum is `INCONSISTENT`.
 - Randomized response is checked against its flip probability `p`: a report has
-  a loss of ln((1 - p) / p). Rounding a limit down is reported.
+  a loss of ln((1 - p) / p), and several reports of one unit add up. Rounding a
+  limit down is reported.
 - Values are exact decimals, fractions or logarithms. Floats are refused.
 - A use is `PERMITTED` only if it is listed, the statement is complete and its
   supporting file matches.

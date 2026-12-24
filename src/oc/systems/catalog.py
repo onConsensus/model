@@ -133,6 +133,16 @@ class Catalog:
         for item in document["implementations"]:
             self._known(item["mechanism"])
             sources.check(item["citations"], "/implementations")
+            if item["implementation_id"] in self.implementations:
+                raise OcError(
+                    Reason.DUPLICATE_ID, "two implementations share an ID", where="/implementations"
+                )
+            if not set(item["documented"]) <= set(FACETS[self.cards[item["mechanism"]].kind]):
+                raise OcError(
+                    SystemsReason.SYSTEMS_FACET_MISSING,
+                    "the mechanism has no such facet",
+                    where="/implementations",
+                )
             for name, facet in item["documented"].items():
                 parse_facet(name, facet, sources, f"/implementations/{item['implementation_id']}")
             self.implementations[item["implementation_id"]] = item

@@ -224,6 +224,114 @@ class Votes(Base):
         self.assertIn("CONSENSUS_FAULT_BOUND_UNKNOWN", self.points(unknown))
 
 
+class ReviewCases(Base):
+    """Cases that an independent reading of the code brought up."""
+
+    def test_applying_another_value_than_the_committed_one(self):
+        base = [*elect("a", 1, "ab"), *replicate("a", 1, 1, "red", "b"), commit("a", 1, 1, "red")]
+        applied = ev("applied", "b", index=1, value="blue")
+        result = events("raft", [*base, applied])
+        self.assertEqual(result["safety"]["state"], "VIOLATION_WITNESSED")
+        self.assertEqual(result["safety"]["witnesses"][0]["reported_by"], ["a", "b"])
+        voted = [*cast("abc", "x"), ev("applied", "d", index=1, value="y")]
+        result = events("pbft", voted, model=FOUR)
+        self.assertEqual(result["safety"]["state"], "VIOLATION_WITNESSED")
+
+    def test_copies_of_another_entry_do_not_count(self):
+        other = [
+            ev("stored", n, index=1, entry_epoch=2, value="blue", configuration=members("abc"))
+            for n in "bc"
+        ]
+        stated = ev("committed", "a", epoch=2, entry_epoch=2, index=1, value="red")
+        result = events("raft", [*replicate("a", 1, 1, "red", ""), *other, stated])
+        self.assertEqual(self.states(result, "committed"), ["UNRESOLVED"])
+        same_term = ev("stored", "b", index=1, entry_epoch=1, value="blue")
+        result = events(
+            "raft", [*replicate("a", 1, 1, "red", ""), same_term, commit("a", 1, 1, "red")]
+        )
+        self.assertEqual(self.states(result, "committed"), ["NOT_SUPPORTED"])
+        future = [*replicate("a", 3, 1, "red", "b"), commit("a", 2, 1, "red")]
+        self.assertEqual(self.states(events("raft", future), "committed"), ["UNRESOLVED"])
+
+    def test_the_order_of_a_double_vote_does_not_matter(self):
+        double = [*cast("a", "x"), *cast("a", "y")]
+        reports = [
+            ev("committed", "a", epoch=0, index=1, value="y"),
+            ev("committed", "b", epoch=0, index=1, value="x"),
+        ]
+        for model, state in (
+            ({}, "DISAGREEMENT_OUTSIDE_MODEL"),
+            ({"fault_model": "BYZANTINE"}, "NO_VIOLATION_OBSERVED"),
+        ):
+            for order in ([*double, *reports], [*reports, *double]):
+                votes = [e | ({"phase": "ACCEPT"} if e["type"] == "vote" else {}) for e in order]
+                result = events("paxos", votes, model=model, recording="PARTIAL")
+                self.assertEqual(result["safety"]["state"], state)
+
+    def test_missing_entries_could_change_the_members(self):
+        late = [*replicate("a", 1, 5, "red", "b"), commit("a", 1, 5, "red")]
+        result = events("raft", late, recording="PARTIAL")
+        self.assertEqual(self.states(result, "committed"), ["UNRESOLVED"])
+        self.assertIn("CONSENSUS_ENTRY_UNKNOWN", {p["code"] for p in result["unresolved"]})
+        jump = [
+            ev("snapshot", "a", index=10),
+            *elect("a", 1, "ab"),
+            *replicate("a", 1, 11, "red", "b"),
+            commit("a", 1, 11, "red"),
+        ]
+        result = events("raft", jump)
+        self.assertEqual(self.states(result, "leader"), ["UNRESOLVED"])
+        self.assertEqual(self.states(result, "committed"), ["UNRESOLVED"])
+
+    def test_finality_needs_a_model_that_holds(self):
+        unknown = {"fault_model": None, "initial_configuration": members("abcd")}
+        result = events("pbft", cast("abc", "x"), model=unknown)["finality"]
+        self.assertEqual(result["state"], "UNRESOLVED")
+        self.assertEqual(result["reason_codes"], ["CONSENSUS_FAULT_MODEL_UNKNOWN"])
+        both = [*cast("abc", "x"), *cast("abc", "y")]
+        result = events("pbft", both, model=FOUR)["finality"]
+        self.assertEqual(result["state"], "UNRESOLVED")
+        self.assertIn("CONSENSUS_DECISION_CONFLICT", result["reason_codes"])
+
+    def test_a_double_vote_from_outside_changes_nothing(self):
+        outside = [*cast("z", "x", phase="ACCEPT"), *cast("z", "y", phase="ACCEPT")]
+        reports = [
+            ev("committed", "a", epoch=0, index=1, value="x"),
+            ev("committed", "b", epoch=0, index=1, value="y"),
+        ]
+        result = events("paxos", [*outside, *reports])
+        self.assertEqual(result["safety"]["state"], "VIOLATION_WITNESSED")
+
+    def test_each_receiver_of_a_broadcast_is_checked(self):
+        items = [
+            ev("sent", "a", message="m", to="b"),
+            ev("sent", "a", message="m", to="c"),
+            ev("received", "c", message="m"),
+        ]
+        missing = [
+            p["needs"]
+            for p in events("raft", items)["unresolved"]
+            if p["code"] == "CONSENSUS_MESSAGE_NOT_OBSERVED"
+        ]
+        self.assertEqual(missing, ["what b received"])
+
+    def test_a_removed_block_is_no_longer_included(self):
+        items = [ev("included", "a", index=1, value="x"), ev("removed", "a", value="x")]
+        self.assertEqual(events("nakamoto-work", items)["finality"]["state"], "NOT_DEFINED")
+
+    def test_long_member_lists_fit_the_contract(self):
+        names = [f"{'m' * 120}{n:03}" for n in range(40)]
+        wide = {"initial_configuration": members("") | {"voters": names}}
+        run_events = [*replicate(names[0], 1, 1, "red", ""), commit(names[0], 1, 1, "red")]
+        result = events("raft", run_events, model=wide, recording="PARTIAL")
+        self.assertEqual(self.states(result, "committed"), ["UNRESOLVED"])
+
+    def test_members_need_names(self):
+        self.assertReason(
+            "CONSENSUS_CONFIGURATION_INVALID", explain_change, ["a", "b", ""], ["a", "b", "c", ""]
+        )
+
+
 class Finality(Base):
     def test_inclusion_alone_is_not_finality(self):
         result = self.named("included-only")
