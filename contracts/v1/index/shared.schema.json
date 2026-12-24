@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/index/shared.schema.json",
+  "title": "Shared index types",
+  "description": "Used by the other index contracts.",
+  "$defs": {
+    "reference": {
+      "description": "`source` depends on `target`. A target ending in / is a folder. `resolved` is false when the text does not settle the target. `key` names an entry of a data file, or the expression that selects one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "target",
+        "relation",
+        "line",
+        "resolved",
+        "key"
+      ],
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "target": {
+          "type": "string"
+        },
+        "relation": {
+          "type": "string"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "resolved": {
+          "type": "boolean"
+        },
+        "key": {
+          "type": "string"
+        }
+      }
+    },
+    "unknown": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "path"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "../core/common.schema.json#/$defs/reason_code"
+        },
+        "path": {
+          "type": "string"
+        }
+      }
+    },
+    "held": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason",
+          "value"
+        ],
+        "properties": {
+          "reason": {
+            "enum": [
+              "draft",
+              "collection",
+              "unpublished",
+              "embargo",
+              "date"
+            ]
+          },
+          "value": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}
