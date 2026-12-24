@@ -11,3 +11,22 @@ Work arrives through topic branches and reviewed pull requests.
 
 This repository is public. Private research, reviewer material and credentials
 must never be committed here.
+
+## Try it
+
+Python 3.12 is the only requirement. There is no network access and no model.
+
+```bash
+PYTHONPATH=src python -m oc explain tests/fixtures/synthetic/core/supported
+```
+
+```bash
+python -m unittest discover -s tests
+```
+
+- [Architecture and invariants](docs/architecture.md)
+- [Contracts, interfaces and adding an area](docs/core.md)
+- [Contributing](CONTRIBUTING.md)
+
+Status: early foundation, tested on synthetic fixtures only. No model or answer
+has been qualified for use.
