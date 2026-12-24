@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/criteria.schema.json",
+  "title": "Criteria",
+  "description": "Configurable targets. A target is never evidence that it was met.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "criteria_id",
+    "status",
+    "require_measured",
+    "min_cases",
+    "min_cases_per_family",
+    "min_correct_ppm",
+    "min_answerable_correct_ppm",
+    "min_citation_correct_ppm",
+    "max_false_assurance_ppm",
+    "max_unsupported_assertion_ppm",
+    "max_critical_violations",
+    "max_unscorable",
+    "refusal_share_ppm",
+    "programme_targets"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "criteria_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "status": {
+      "enum": [
+        "PROPOSED",
+        "APPROVED"
+      ]
+    },
+    "require_measured": {
+      "type": "boolean"
+    },
+    "min_cases": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "min_cases_per_family": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "min_correct_ppm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "min_answerable_correct_ppm": {
+      "description": "Applied to answerable cases alone, so refusing everything cannot pass.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "min_citation_correct_ppm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "max_false_assurance_ppm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "max_unsupported_assertion_ppm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "max_critical_violations": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_unscorable": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "refusal_share_ppm": {
+      "description": "Allowed share of cases whose right answer is a refusal, in each family.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "min",
+        "max"
+      ],
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "programme_targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "description",
+          "correct",
+          "of"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "description": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "of": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    }
+  }
+}

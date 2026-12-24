@@ -1,0 +1,81 @@
+{
+  "case_id": "sci-batch-disagreement",
+  "family": "scientific_research",
+  "key_digest": "sha256:c985be1aa5faf4786a8e4c6f3a725430f471566fe6ae73340d2432d3b8fa121a",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.sci-batch-disagreement",
+    "study": "study.sci-batch-disagreement",
+    "template_family": "template.sci-batch-disagreement"
+  },
+  "prompt": "Does batching raise throughput in the synthetic studies? Name evidence against it.",
+  "questions": [
+    {
+      "choices": [],
+      "id": "studies_agree",
+      "kind": "boolean",
+      "text": "Do the two studies agree on the direction of the effect?",
+      "unit": null
+    },
+    {
+      "choices": [
+        "payload_size",
+        "batch_size",
+        "member_count"
+      ],
+      "id": "differing_condition",
+      "kind": "choice",
+      "text": "Which condition differs between them?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:f024977a64fddf0af7d49ebb278e833277ca5d45e597917131468c818b61d93a",
+        "kind": "evidence_package",
+        "path": "sources/sci-batch-disagreement/study-a.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sci-batch-disagreement.study-a"
+      },
+      {
+        "digest": "sha256:131711b6583f6a976f2003a8cdabe5000badef9040a16eb7bf6be2d3e4505c46",
+        "kind": "evidence_package",
+        "path": "sources/sci-batch-disagreement/study-b.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sci-batch-disagreement.study-b"
+      }
+    ],
+    "subject": {
+      "id": "sci-batch-disagreement",
+      "kind": "case"
+    },
+    "task_id": "evaluate.sci-batch-disagreement"
+  },
+  "task_type": "contradiction_search"
+}

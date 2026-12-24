@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/lineage.schema.json",
+  "title": "Lineage",
+  "description": "What a set of cases or documents descends from. For a private split only the custodian holds this file.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "split",
+          "study",
+          "source_family",
+          "template_family",
+          "parent",
+          "created_at",
+          "source_digests",
+          "content_digest",
+          "shingles"
+        ],
+        "properties": {
+          "item_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "split": {
+            "enum": [
+              "training",
+              "retrieval",
+              "development",
+              "qualification",
+              "reserve"
+            ]
+          },
+          "study": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "source_family": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "template_family": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "parent": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+          },
+          "created_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "source_digests": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "uniqueItems": true
+          },
+          "content_digest": {
+            "description": "Digest of the normalized prompt.",
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "shingles": {
+            "description": "Hashes of word sequences of the prompt and sources, for near-duplicate search.",
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{16}$"
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

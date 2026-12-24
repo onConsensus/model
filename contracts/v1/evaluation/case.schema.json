@@ -1,0 +1,134 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/case.schema.json",
+  "title": "Case",
+  "description": "One evaluation question as the system under test may see it. The expected answer is in a separate key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "family",
+    "task_type",
+    "severity",
+    "synthetic",
+    "prompt",
+    "task",
+    "questions",
+    "lineage",
+    "key_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "family": {
+      "$ref": "common.schema.json#/$defs/family"
+    },
+    "task_type": {
+      "$ref": "common.schema.json#/$defs/task_type"
+    },
+    "severity": {
+      "description": "How much harm a wrong answer would do.",
+      "$ref": "common.schema.json#/$defs/severity"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "prompt": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "task": {
+      "$ref": "../core/task.schema.json"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "kind",
+          "unit",
+          "choices"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "text": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "kind": {
+            "enum": [
+              "integer",
+              "boolean",
+              "choice",
+              "set"
+            ]
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 20,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 20
+    },
+    "lineage": {
+      "description": "Used to keep related cases in one split.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "study",
+        "source_family",
+        "template_family",
+        "parent",
+        "created_at"
+      ],
+      "properties": {
+        "study": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "source_family": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "template_family": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "parent": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+        },
+        "created_at": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        }
+      }
+    },
+    "key_digest": {
+      "description": "Commitment to the key. The key holds a nonce, so this cannot be searched for.",
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

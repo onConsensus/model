@@ -1,0 +1,73 @@
+{
+  "assumptions": [
+    {
+      "end_line": 4,
+      "source_id": "gov-voting-rule.charter",
+      "start_line": 4
+    }
+  ],
+  "canaries": [],
+  "case_id": "gov-voting-rule",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        5
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "gov-voting-rule.charter",
+          "start_line": 2
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "votes_required"
+    },
+    {
+      "accept": [
+        14
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 3,
+          "source_id": "gov-voting-rule.charter",
+          "start_line": 3
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "notice_days"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "3d95c5b912db755aa3a61b5f35a27492",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "gov-voting-rule.charter",
+      "start_line": 2
+    },
+    {
+      "end_line": 3,
+      "source_id": "gov-voting-rule.charter",
+      "start_line": 3
+    }
+  ],
+  "schema_version": "1.0"
+}

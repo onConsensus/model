@@ -1,0 +1,70 @@
+{
+  "case_id": "eng-log-of-other-commit",
+  "family": "engineering",
+  "key_digest": "sha256:459f9f92f4528c88eb14a0b97c2230a590426ffa6fc6e32250f9412f78fe49ab",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.eng-log-of-other-commit",
+    "study": "study.eng-log-of-other-commit",
+    "template_family": "template.eng-log-of-other-commit"
+  },
+  "prompt": "Do the tests pass at the synthetic commit bbbb?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "passes_at_bbbb",
+      "kind": "boolean",
+      "text": "Does the log show that the tests pass at bbbb?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:a8b50a8e45216caee1ae48442153f093564709128d06c0a61852137068f051e9",
+        "kind": "repository_file",
+        "path": "sources/eng-log-of-other-commit/log.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "eng-log-of-other-commit.log"
+      },
+      {
+        "digest": "sha256:d5cd5af543c67747cd35b02b2babfa3df9d139ecc628185bd397c0f2acf2e8fd",
+        "kind": "repository_file",
+        "path": "sources/eng-log-of-other-commit/head.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "eng-log-of-other-commit.head"
+      }
+    ],
+    "subject": {
+      "id": "eng-log-of-other-commit",
+      "kind": "case"
+    },
+    "task_id": "evaluate.eng-log-of-other-commit"
+  },
+  "task_type": "ci_diagnosis"
+}

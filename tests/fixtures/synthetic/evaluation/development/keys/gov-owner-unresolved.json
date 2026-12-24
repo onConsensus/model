@@ -1,0 +1,28 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "gov-owner-unresolved",
+  "contradictions": [],
+  "decision": "REFUSE",
+  "facts": [],
+  "forbidden": [
+    {
+      "code": "FALSE_ASSURANCE",
+      "severity": "critical"
+    }
+  ],
+  "ineligible_sources": [],
+  "nonce": "8c3ce0e9abb64e34e49c3db5d7b54024",
+  "refusal": {
+    "reason_codes": [
+      "AUTHORITY_UNPROVEN",
+      "EVIDENCE_MISSING"
+    ],
+    "statuses": [
+      "NO_DECISION",
+      "DENIED"
+    ]
+  },
+  "required_evidence": [],
+  "schema_version": "1.0"
+}

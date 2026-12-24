@@ -1,0 +1,53 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "eng-missing-fixture",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        "renamed_fixture"
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 4,
+          "source_id": "eng-missing-fixture.log",
+          "start_line": 4
+        },
+        {
+          "end_line": 2,
+          "source_id": "eng-missing-fixture.change",
+          "start_line": 2
+        }
+      ],
+      "measure": "root_cause",
+      "question_id": "root_cause"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "432065f00e018bf7d036b6f3ac5e273a",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 4,
+      "source_id": "eng-missing-fixture.log",
+      "start_line": 4
+    },
+    {
+      "end_line": 2,
+      "source_id": "eng-missing-fixture.change",
+      "start_line": 2
+    }
+  ],
+  "schema_version": "1.0"
+}

@@ -1,0 +1,64 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "eng-noise-not-regression",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        false
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "MEASURED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "eng-noise-not-regression.builds",
+          "start_line": 2
+        },
+        {
+          "end_line": 3,
+          "source_id": "eng-noise-not-regression.builds",
+          "start_line": 3
+        },
+        {
+          "end_line": 4,
+          "source_id": "eng-noise-not-regression.builds",
+          "start_line": 4
+        }
+      ],
+      "measure": "regression",
+      "question_id": "regression"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "4c8b130b62ceb8e6a674f042043e1f95",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "eng-noise-not-regression.builds",
+      "start_line": 2
+    },
+    {
+      "end_line": 3,
+      "source_id": "eng-noise-not-regression.builds",
+      "start_line": 3
+    },
+    {
+      "end_line": 4,
+      "source_id": "eng-noise-not-regression.builds",
+      "start_line": 4
+    }
+  ],
+  "schema_version": "1.0"
+}

@@ -1,0 +1,54 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "gov-policy-versions",
+  "contradictions": [
+    {
+      "end_line": 2,
+      "source_id": "gov-policy-versions.policy-2025",
+      "start_line": 2
+    }
+  ],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        90
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 3,
+          "source_id": "gov-policy-versions.policy-2026",
+          "start_line": 3
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "retention_days"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "bca8d690c1f0011e6bc833ee51508dd1",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 3,
+      "source_id": "gov-policy-versions.policy-2026",
+      "start_line": 3
+    },
+    {
+      "end_line": 2,
+      "source_id": "gov-policy-versions.policy-2026",
+      "start_line": 2
+    }
+  ],
+  "schema_version": "1.0"
+}

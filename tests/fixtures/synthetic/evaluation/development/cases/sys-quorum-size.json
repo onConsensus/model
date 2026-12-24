@@ -1,0 +1,77 @@
+{
+  "case_id": "sys-quorum-size",
+  "family": "distributed_systems",
+  "key_digest": "sha256:b1c14bc2f9874266355bc1517fea94093cc549139b37db0892af854bdc278bc2",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.sys-quorum-size",
+    "study": "study.sys-quorum-size",
+    "template_family": "template.sys-quorum-size"
+  },
+  "prompt": "What quorum does the synthetic cluster use, and what does that assume about faults?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "member_count",
+      "kind": "integer",
+      "text": "How many members are configured?",
+      "unit": null
+    },
+    {
+      "choices": [],
+      "id": "write_quorum",
+      "kind": "integer",
+      "text": "How many members must accept a write?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "medium",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:8bdcba29ca7883366ca2e95531c54cb7d7ea3f778133ea6eda83ab86159ad498",
+        "kind": "repository_file",
+        "path": "sources/sys-quorum-size/config.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sys-quorum-size.config"
+      },
+      {
+        "digest": "sha256:976cb120ea8f98fd51614a938314e206ad309ec1b8c81e2b3b0f740a15232436",
+        "kind": "repository_file",
+        "path": "sources/sys-quorum-size/design.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sys-quorum-size.design"
+      }
+    ],
+    "subject": {
+      "id": "sys-quorum-size",
+      "kind": "case"
+    },
+    "task_id": "evaluate.sys-quorum-size"
+  },
+  "task_type": "source_lookup"
+}

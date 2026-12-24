@@ -1,0 +1,69 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/suite.schema.json",
+  "title": "Suite",
+  "description": "The manifest of one split. It binds every case, key and policy, and the scorer.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "suite_id",
+    "split",
+    "synthetic",
+    "as_of",
+    "policy_revision",
+    "scorer",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "suite_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "split": {
+      "$ref": "common.schema.json#/$defs/split"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "scorer": {
+      "$ref": "common.schema.json#/$defs/scorer"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "family",
+          "case_digest",
+          "key_digest"
+        ],
+        "properties": {
+          "case_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "family": {
+            "$ref": "common.schema.json#/$defs/family"
+          },
+          "case_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "key_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

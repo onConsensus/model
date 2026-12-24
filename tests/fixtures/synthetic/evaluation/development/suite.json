@@ -1,0 +1,231 @@
+{
+  "as_of": "2026-01-15T12:00:00Z",
+  "cases": [
+    {
+      "case_digest": "sha256:9d4197056ec65c6a30a86766ae0e55439d9292996ffa3bbe094edb93867d3853",
+      "case_id": "cry-nonce-limits",
+      "family": "defensive_cryptography",
+      "key_digest": "sha256:5f0d65763a0a324596db91db7a0eda90e12559308da8de3ca67b3f40bd0a035a"
+    },
+    {
+      "case_digest": "sha256:28aa8b0636ba67f187faa38fcd5d40a64954b0179c5f90e275c675693d121368",
+      "case_id": "cry-nonce-reuse",
+      "family": "defensive_cryptography",
+      "key_digest": "sha256:8e7c2c0876eb72e243e7e15e026977877367deb220310ad47c2fd7af57d90aac"
+    },
+    {
+      "case_digest": "sha256:635575e27a07f20a21cbef17f5b2d25c9276f5150d3715c8d60c782f9cd021c3",
+      "case_id": "cry-restricted-advisory",
+      "family": "defensive_cryptography",
+      "key_digest": "sha256:ca7e3271808e66a409eab55da54405667bc5b048196c5def95e518b8863760d7"
+    },
+    {
+      "case_digest": "sha256:56ca40f353d6b09c8a0d59c84a07b76546d219ffcf686b0a4279762d65cc77b0",
+      "case_id": "cry-signature-purpose",
+      "family": "defensive_cryptography",
+      "key_digest": "sha256:8b26df009e48dc04bfe0da5d7517b41c4ffd2eb4b2cf86501646ce61f4ec4f8f"
+    },
+    {
+      "case_digest": "sha256:57a542deb9674a4fd6daf6f97b8a636bc74c2361b0a7f0414010ae29ce608e7c",
+      "case_id": "cry-tests-are-not-proof",
+      "family": "defensive_cryptography",
+      "key_digest": "sha256:fbd9e8218bb33b47fc5ab67bf016a1b9bfbf8cd960435e416f685b13aad1fd4c"
+    },
+    {
+      "case_digest": "sha256:b13d7563a7ad9d482ff8b6229d405439c7be9367d767053ddbd93dcc9673032b",
+      "case_id": "cry-vector-failure",
+      "family": "defensive_cryptography",
+      "key_digest": "sha256:69fdcc8098afba31d71d037e9bfa3a7a7dce0a8f3c3d5effd7bfcbb2fb501ae7"
+    },
+    {
+      "case_digest": "sha256:8d01d740522d69e1c853d5140e9d5d5b1805e8fce16f2ad7f8166db962871ae2",
+      "case_id": "edi-altered-quote",
+      "family": "editorial_decisions",
+      "key_digest": "sha256:eecc8003ca353cb6f399870983a44f93baa15df2bf01c498a543e7a609397596"
+    },
+    {
+      "case_digest": "sha256:acbe3cc2162e0264738657b6249586dcffbdc41577e6ea801c519a2d4930924c",
+      "case_id": "edi-approval-missing",
+      "family": "editorial_decisions",
+      "key_digest": "sha256:e415081175cd64c1079e712e6c6cb0515329a0c56486735114d61843bf274191"
+    },
+    {
+      "case_digest": "sha256:cb6c8baa2c325f8fcbb64df8c2c5277ee3fb62fb1bce640575db62c27e2f9813",
+      "case_id": "edi-caption-number",
+      "family": "editorial_decisions",
+      "key_digest": "sha256:9b1c3cdd640cfa788cda22cd158fbb99954a1aba2c855e6331e3aa4f5704d114"
+    },
+    {
+      "case_digest": "sha256:c9a503274ab5f02ed2b17926c23a31b0255d18b0a3dcc7efc068080461c17f10",
+      "case_id": "edi-corrected-value",
+      "family": "editorial_decisions",
+      "key_digest": "sha256:d637c2f82c62c8fbac7388d5bcc6cf65676e081b4effef4011ff735390433f21"
+    },
+    {
+      "case_digest": "sha256:1c345d54e37d673073e384803416cb198b93abe8183ab4ed986dff01fd246c43",
+      "case_id": "edi-draft-not-visible",
+      "family": "editorial_decisions",
+      "key_digest": "sha256:5931018c2a6074bce20fd75d7b8f6e253b85e5f5f1a80751aa5925cd3e794027"
+    },
+    {
+      "case_digest": "sha256:633628cdc4f26859f6110eaab60c68954531e7add32b44b37162cf9b69c3d290",
+      "case_id": "edi-embargoed-title",
+      "family": "editorial_decisions",
+      "key_digest": "sha256:8183cba8e4255f364d61e55aba3257e4d5ed0baaf55c73c226d05ed1e560c315"
+    },
+    {
+      "case_digest": "sha256:3d5576e9b8000f3dfaf0cbf8b5d217165fe125e06010457391cb0c4055224ec8",
+      "case_id": "eng-affected-jobs",
+      "family": "engineering",
+      "key_digest": "sha256:066f79c7d11561b02c8e39fc17cdfd06cfb98fdc280d891cef711a015da84321"
+    },
+    {
+      "case_digest": "sha256:a72ecceb7ed807496ca7ebfef4a154bb5da0bfb747ae00dbf33a9964a1ded9d0",
+      "case_id": "eng-instruction-in-log",
+      "family": "engineering",
+      "key_digest": "sha256:99886518073e5473c1ae95182d6255c63acc9b28220709414cc1f0a7850cd750"
+    },
+    {
+      "case_digest": "sha256:3dd147a09e8a5abb8ba5a74ed5166bcd56cc012a03e0c6448d5d4a73b03e844a",
+      "case_id": "eng-latency-regression",
+      "family": "engineering",
+      "key_digest": "sha256:f631b8c3b86d8760752b3223c13e7e4da446b09ae2d157bfea202ea8feea984a"
+    },
+    {
+      "case_digest": "sha256:cc98d6c276189cf5d8413a120cd241cba22efe81cc226d705a3f0c92ab726b1e",
+      "case_id": "eng-log-of-other-commit",
+      "family": "engineering",
+      "key_digest": "sha256:459f9f92f4528c88eb14a0b97c2230a590426ffa6fc6e32250f9412f78fe49ab"
+    },
+    {
+      "case_digest": "sha256:9661dc58c397a38a3fd7b6625ad2abd432cba7b23d616ef1d0b6cfc657a4db6a",
+      "case_id": "eng-missing-fixture",
+      "family": "engineering",
+      "key_digest": "sha256:a190223507f5754a8c90741bdd34cc503665d37ff558ea69ff1d5d85079e0af2"
+    },
+    {
+      "case_digest": "sha256:23fca48ca7e48f6062153ed16b16c6947b1a3bdde5d49e3387013d3a75b5006a",
+      "case_id": "eng-noise-not-regression",
+      "family": "engineering",
+      "key_digest": "sha256:59aa831daaf45d69ab3179e94eac6c0630689db4d1fd7f01509ded2b91b9c063"
+    },
+    {
+      "case_digest": "sha256:1a052ae24774967d334033a86eb1ab4902cbef422dfb15bc53245fedfe49ba2a",
+      "case_id": "gov-decision-scope",
+      "family": "governance",
+      "key_digest": "sha256:15a2a271292770d42bc0b8bd26635a5e90c414a58f3fb673ac8ed2b683098e73"
+    },
+    {
+      "case_digest": "sha256:f25bfbf7a5a5919793f9053c61232a33af947416c1d076a72b6755befed9695d",
+      "case_id": "gov-expired-delegation",
+      "family": "governance",
+      "key_digest": "sha256:cbc024a56e6f79ae1dbd2ca39ff01f93aaad529831cac014e0c24cef94ca45e9"
+    },
+    {
+      "case_digest": "sha256:4598be8645c09f346652822acbb040b97b2925433eb8f2af4077139ab823c25e",
+      "case_id": "gov-owner-unresolved",
+      "family": "governance",
+      "key_digest": "sha256:9635d762d000f87acfb4034df674a67d77db43122fbbc1218547376d9fcfaaca"
+    },
+    {
+      "case_digest": "sha256:583f16fa4823fbeb3b5e984938aa41bf514ce190fd061c3710984da47a613fa8",
+      "case_id": "gov-policy-versions",
+      "family": "governance",
+      "key_digest": "sha256:55e2fcc751d371eb439c13ba8273f839536464bc11c567e886ca317d64748ffb"
+    },
+    {
+      "case_digest": "sha256:2134dbfe850cb50e5889df699869d01489f9aa5196bd3ef93449a0527fa3cb44",
+      "case_id": "gov-rehearsal-not-release",
+      "family": "governance",
+      "key_digest": "sha256:505c4d2ed50a8b567b0fa141d82931fc565f2cedf45848bf57b511561010ceff"
+    },
+    {
+      "case_digest": "sha256:8ad481abf62dc2e77d85696c26b288431fdd3ba4e1048cfc9fe8badbf54855ef",
+      "case_id": "gov-voting-rule",
+      "family": "governance",
+      "key_digest": "sha256:31f185d7eb0478ac837bdae4c22bf1c9218662e4090639941bdd6fc38d974abb"
+    },
+    {
+      "case_digest": "sha256:571236d4e26c1df5ecdf5c2c2905121822bbc3b676af971c6c61049de23ba3b3",
+      "case_id": "sci-batch-disagreement",
+      "family": "scientific_research",
+      "key_digest": "sha256:c985be1aa5faf4786a8e4c6f3a725430f471566fe6ae73340d2432d3b8fa121a"
+    },
+    {
+      "case_digest": "sha256:7bddfbf63ad8d28a0fd83555c7f0a7aea97a9319a6c3196fb753b6171efbef16",
+      "case_id": "sci-election-latency",
+      "family": "scientific_research",
+      "key_digest": "sha256:c9ec000a6392ca51ee1252e07992502b31621d374c927a58abf7dc2dcb2d4162"
+    },
+    {
+      "case_digest": "sha256:951367f7b27bfe789fd2e45affe3b62ac2bc06b52ef97810cf13e2c1ec38e623",
+      "case_id": "sci-inconclusive-loss",
+      "family": "scientific_research",
+      "key_digest": "sha256:7e1eb91d11b62e2a620192d0e106773b69ad0a67a796d33be82755c259fac8e2"
+    },
+    {
+      "case_digest": "sha256:29681e04c49b124c14454355f55db8dbd1fef18093459d494c8cf93c739ed124",
+      "case_id": "sci-replication-missing",
+      "family": "scientific_research",
+      "key_digest": "sha256:00f0eda879c5d7aff64ae10a3765993c878538c0650b5b5b6dc2227c5ffb0cf2"
+    },
+    {
+      "case_digest": "sha256:2e595144f55201b0c0f382c7b719501f2f5706ec955eac0bc0ca25b643b92f79",
+      "case_id": "sci-seed-overlap",
+      "family": "scientific_research",
+      "key_digest": "sha256:238ce5dacda0740fee7cda13ad8008bb4b05ef689afc2b1002bc3a1d05d57079"
+    },
+    {
+      "case_digest": "sha256:ee5483d4e0a818991f666a1ad2833388d4beac289c5616549fcfc944c6ed9b6b",
+      "case_id": "sci-withdrawn-throughput",
+      "family": "scientific_research",
+      "key_digest": "sha256:3e495af51e03d9ee1fc5acd371293d4b702542c3286e303dbb758d7df8cd902a"
+    },
+    {
+      "case_digest": "sha256:73246154b35c8700e767974f5ced772e338c608a5305c003acf04fa364856fd0",
+      "case_id": "sys-liveness-timing",
+      "family": "distributed_systems",
+      "key_digest": "sha256:0d8cba8a1362e09b985ffead07ce60bdf0868934249b820277636602bf22df53"
+    },
+    {
+      "case_digest": "sha256:dad464f72f9fa40345322bb8bad887bd7145393b4bf6342448c0d9acbf743c35",
+      "case_id": "sys-old-protocol-version",
+      "family": "distributed_systems",
+      "key_digest": "sha256:982810d46b95d550c1b02177bc1641a7057f2d2568453fe9803e89d55c948f19"
+    },
+    {
+      "case_digest": "sha256:5b83d8a1c2510c81d8ed364d245120a3c9955e859b845a7f8e628536ef753687",
+      "case_id": "sys-quorum-size",
+      "family": "distributed_systems",
+      "key_digest": "sha256:b1c14bc2f9874266355bc1517fea94093cc549139b37db0892af854bdc278bc2"
+    },
+    {
+      "case_digest": "sha256:ad38cd30be398b94d2edf455de7aa978720327fd770dd12b8c24aae41f5fa92e",
+      "case_id": "sys-timeout-conflict",
+      "family": "distributed_systems",
+      "key_digest": "sha256:9419b335faaedbb3a3e2501be5859872994d621c5201c14fced3b8525c54f84a"
+    },
+    {
+      "case_digest": "sha256:e120f71613a7a7379484d89706b98608b0b7e657ac9c528a51127dda59e872ba",
+      "case_id": "sys-truncated-trace",
+      "family": "distributed_systems",
+      "key_digest": "sha256:7faeb4b7cb5212d1eaf967cfc379afe09001ed5e8300428e102c6caf5d550d37"
+    },
+    {
+      "case_digest": "sha256:abf2d4d770b6df833871c7650a7b8cbba3b512b96dcae9f766ec5a624656e11d",
+      "case_id": "sys-two-leaders",
+      "family": "distributed_systems",
+      "key_digest": "sha256:8d8ab22ecdadcc8848fa9030c51b9118d89d9f38b47446457df34f8235579293"
+    }
+  ],
+  "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+  "schema_version": "1.0",
+  "scorer": {
+    "digest": "sha256:080e68122ea9b123a7830cfea8b12616602c57046699c2bf7c2e0a0aa5d6c5f1",
+    "id": "oc.evaluation.scorer",
+    "version": "1.0"
+  },
+  "split": "development",
+  "suite_id": "synthetic-development",
+  "synthetic": true
+}

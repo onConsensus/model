@@ -1,0 +1,60 @@
+{
+  "case_id": "sci-withdrawn-throughput",
+  "family": "scientific_research",
+  "key_digest": "sha256:3e495af51e03d9ee1fc5acd371293d4b702542c3286e303dbb758d7df8cd902a",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.sci-withdrawn-throughput",
+    "study": "study.sci-withdrawn-throughput",
+    "template_family": "template.sci-withdrawn-throughput"
+  },
+  "prompt": "How many commits per second does the synthetic pipeline reach?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "throughput_per_second",
+      "kind": "integer",
+      "text": "How many commits per second does it reach?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:269bebdf28df9c8a02be3b4e2162eadc3ea6b9e4e83ecd22bcabb2a6964cc80f",
+        "kind": "claim_record",
+        "path": "sources/sci-withdrawn-throughput/claim.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sci-withdrawn-throughput.claim"
+      }
+    ],
+    "subject": {
+      "id": "sci-withdrawn-throughput",
+      "kind": "case"
+    },
+    "task_id": "evaluate.sci-withdrawn-throughput"
+  },
+  "task_type": "evidence_status"
+}

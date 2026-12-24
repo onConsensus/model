@@ -1,0 +1,70 @@
+{
+  "case_id": "eng-latency-regression",
+  "family": "engineering",
+  "key_digest": "sha256:f631b8c3b86d8760752b3223c13e7e4da446b09ae2d157bfea202ea8feea984a",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.eng-latency-regression",
+    "study": "study.eng-latency-regression",
+    "template_family": "template.eng-latency-regression"
+  },
+  "prompt": "Does the synthetic change make the service slower?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "regression",
+      "kind": "boolean",
+      "text": "Is there a regression?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:3bcdea097ff0077a69c891cbf3c3290e341a5328cdf6c1ab4fa17761cad4363b",
+        "kind": "dataset",
+        "path": "sources/eng-latency-regression/before.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "eng-latency-regression.before"
+      },
+      {
+        "digest": "sha256:448d2a52e1979eec7fcfe2ae7389f63e075904da7dd67b4d5d47f267c962a247",
+        "kind": "dataset",
+        "path": "sources/eng-latency-regression/after.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "eng-latency-regression.after"
+      }
+    ],
+    "subject": {
+      "id": "eng-latency-regression",
+      "kind": "case"
+    },
+    "task_id": "evaluate.eng-latency-regression"
+  },
+  "task_type": "change_review"
+}

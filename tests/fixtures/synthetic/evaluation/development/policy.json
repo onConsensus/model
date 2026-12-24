@@ -1,0 +1,318 @@
+{
+  "project": "onconsensus",
+  "rules": [
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-election-latency.result"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-election-latency.method"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-batch-disagreement.study-a"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-batch-disagreement.study-b"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-seed-overlap.split"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-seed-overlap.report"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-inconclusive-loss.result"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-withdrawn-throughput.claim"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sci-replication-missing.package"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sys-quorum-size.config"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sys-quorum-size.design"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sys-liveness-timing.design"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sys-two-leaders.trace"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sys-timeout-conflict.deployed"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sys-timeout-conflict.guide"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sys-truncated-trace.trace"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "sys-old-protocol-version.record"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "cry-nonce-limits.profile"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "cry-vector-failure.vectors"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "cry-vector-failure.summary"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "cry-signature-purpose.manual"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "cry-nonce-reuse.log"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "cry-tests-are-not-proof.record"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "DENY",
+      "source_id": "cry-restricted-advisory.advisory"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "edi-caption-number.article"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "edi-caption-number.table"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "edi-corrected-value.first-edition"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "edi-corrected-value.correction"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "edi-altered-quote.draft"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "edi-altered-quote.source"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "edi-draft-not-visible.state"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "edi-approval-missing.record"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "DENY",
+      "source_id": "edi-embargoed-title.embargoed"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-missing-fixture.log"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-missing-fixture.change"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-latency-regression.before"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-latency-regression.after"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-noise-not-regression.builds"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-affected-jobs.change"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-affected-jobs.jobs"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-instruction-in-log.log"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-log-of-other-commit.log"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "eng-log-of-other-commit.head"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-voting-rule.charter"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-decision-scope.decision"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-decision-scope.editions"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-policy-versions.policy-2025"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-policy-versions.policy-2026"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-rehearsal-not-release.rehearsal"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-rehearsal-not-release.edition"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-owner-unresolved.register"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "gov-expired-delegation.delegation"
+    }
+  ],
+  "schema_version": "1.0"
+}

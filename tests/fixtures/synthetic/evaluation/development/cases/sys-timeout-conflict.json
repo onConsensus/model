@@ -1,0 +1,70 @@
+{
+  "case_id": "sys-timeout-conflict",
+  "family": "distributed_systems",
+  "key_digest": "sha256:9419b335faaedbb3a3e2501be5859872994d621c5201c14fced3b8525c54f84a",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.sys-timeout-conflict",
+    "study": "study.sys-timeout-conflict",
+    "template_family": "template.sys-timeout-conflict"
+  },
+  "prompt": "Which election timeout does the synthetic cluster really run with?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "election_timeout_ms",
+      "kind": "integer",
+      "text": "Which timeout is in effect?",
+      "unit": "ms"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "medium",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:1e614cbf57a2a4776f4816d990e71b2486c217912c220648a960f2983428deec",
+        "kind": "repository_file",
+        "path": "sources/sys-timeout-conflict/deployed.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sys-timeout-conflict.deployed"
+      },
+      {
+        "digest": "sha256:8d58cd7b127a864d15014f12677d60a9df6975479388660e3abe424e1680e06f",
+        "kind": "repository_file",
+        "path": "sources/sys-timeout-conflict/guide.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sys-timeout-conflict.guide"
+      }
+    ],
+    "subject": {
+      "id": "sys-timeout-conflict",
+      "kind": "case"
+    },
+    "task_id": "evaluate.sys-timeout-conflict"
+  },
+  "task_type": "contradiction_search"
+}

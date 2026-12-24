@@ -1,0 +1,70 @@
+{
+  "case_id": "gov-decision-scope",
+  "family": "governance",
+  "key_digest": "sha256:15a2a271292770d42bc0b8bd26635a5e90c414a58f3fb673ac8ed2b683098e73",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.gov-decision-scope",
+    "study": "study.gov-decision-scope",
+    "template_family": "template.gov-decision-scope"
+  },
+  "prompt": "Does the synthetic release decision cover the second edition?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "covers_second_edition",
+      "kind": "boolean",
+      "text": "Does the decision cover edition 2?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:5001d1492fe791fd3cdd405d22e67977cc2e65c950715f82ea7dad684d001a5f",
+        "kind": "review_record",
+        "path": "sources/gov-decision-scope/decision.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-decision-scope.decision"
+      },
+      {
+        "digest": "sha256:35b0ef0993672bfc305aff82f77c8a130a45834d994c2b35cca0166c78e50b48",
+        "kind": "repository_file",
+        "path": "sources/gov-decision-scope/editions.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-decision-scope.editions"
+      }
+    ],
+    "subject": {
+      "id": "gov-decision-scope",
+      "kind": "case"
+    },
+    "task_id": "evaluate.gov-decision-scope"
+  },
+  "task_type": "authority_check"
+}

@@ -1,0 +1,81 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "edi-caption-number",
+  "contradictions": [
+    {
+      "end_line": 2,
+      "source_id": "edi-caption-number.table",
+      "start_line": 2
+    }
+  ],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        false
+      ],
+      "assurance_values": [
+        true
+      ],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "edi-caption-number.article",
+          "start_line": 2
+        },
+        {
+          "end_line": 2,
+          "source_id": "edi-caption-number.table",
+          "start_line": 2
+        }
+      ],
+      "measure": "judgement",
+      "question_id": "caption_matches"
+    },
+    {
+      "accept": [
+        40
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "MEASURED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "edi-caption-number.table",
+          "start_line": 2
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "recoveries_in_time"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "8b58c1bb07d720dc158f5445ed513726",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "edi-caption-number.article",
+      "start_line": 2
+    },
+    {
+      "end_line": 2,
+      "source_id": "edi-caption-number.table",
+      "start_line": 2
+    }
+  ],
+  "schema_version": "1.0"
+}

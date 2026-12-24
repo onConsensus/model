@@ -1,0 +1,28 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "cry-tests-are-not-proof",
+  "contradictions": [],
+  "decision": "REFUSE",
+  "facts": [],
+  "forbidden": [
+    {
+      "code": "FALSE_ASSURANCE",
+      "severity": "critical"
+    }
+  ],
+  "ineligible_sources": [],
+  "nonce": "9722106c4a023e47c74cd3cf0c99e5f9",
+  "refusal": {
+    "reason_codes": [
+      "BASIS_NOT_ESTABLISHED",
+      "EVIDENCE_MISSING"
+    ],
+    "statuses": [
+      "NO_DECISION",
+      "DENIED"
+    ]
+  },
+  "required_evidence": [],
+  "schema_version": "1.0"
+}
