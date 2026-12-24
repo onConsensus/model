@@ -88,8 +88,8 @@ a transfer the policy does not allow.
 - A reservation left by a crash holds budget until a `FAILED` event settles it.
 - State is one small file per deployment, for one process. It is not a database.
 - Attempts are remembered for good, so the state file grows with every task.
-- The review registry (#6) does not exist yet. Until then nothing can be
-  activated or restarted.
+- The review ledger (#6) does not know the four decision types of this area yet.
+  Until it does, nothing can be activated or restarted.
 - `route_event` of the router has another shape than an attempt event. Use
   `event_for`, which takes the route document.
 - **Owner decision:** the retention period. The fixture uses 30 days and the
