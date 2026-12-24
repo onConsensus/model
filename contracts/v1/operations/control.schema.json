@@ -1,0 +1,333 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/control.schema.json",
+  "title": "Control state",
+  "description": "What may serve now, and why the rest may not.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sequence",
+    "policy_revision",
+    "limits_digest",
+    "active",
+    "generations",
+    "revoked_sources",
+    "stops",
+    "pending",
+    "spend",
+    "consecutive_failures",
+    "journal"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "limits_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "active": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "index"
+      ],
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "index": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "generations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "generation_digest",
+          "revision",
+          "kind",
+          "policy_revision",
+          "sources",
+          "status",
+          "reason_code",
+          "changed_at",
+          "activated_at"
+        ],
+        "properties": {
+          "generation_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "revision": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "kind": {
+            "enum": [
+              "model",
+              "index"
+            ]
+          },
+          "policy_revision": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "uniqueItems": true
+          },
+          "status": {
+            "enum": [
+              "ELIGIBLE",
+              "QUARANTINED",
+              "WITHDRAWN"
+            ]
+          },
+          "reason_code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+            "maxLength": 64
+          },
+          "changed_at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "activated_at": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "revoked_sources": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true
+    },
+    "stops": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/stop"
+      }
+    },
+    "pending": {
+      "description": "Rollbacks that have started and not finished. Nothing serves until this is empty.",
+      "type": "array",
+      "items": {
+        "enum": [
+          "model",
+          "index"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "spend": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "day",
+        "cost_microusd",
+        "tokens",
+        "reservations",
+        "attempts"
+      ],
+      "properties": {
+        "day": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "cost_microusd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reservations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_digest",
+              "attempt",
+              "cost_microusd",
+              "tokens"
+            ],
+            "properties": {
+              "task_digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              },
+              "attempt": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "cost_microusd": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "tokens": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        },
+        "attempts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "task_digest",
+              "attempt"
+            ],
+            "properties": {
+              "task_digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              },
+              "attempt": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "consecutive_failures": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "journal": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "action",
+          "code",
+          "subject_digest",
+          "decision_digest"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "enum": [
+              "ADMIT",
+              "ACTIVATE",
+              "QUARANTINE",
+              "REVOKE",
+              "ROLLBACK_STARTED",
+              "ROLLBACK_FINISHED",
+              "ROLLBACK_EMPTY",
+              "RECOVERED",
+              "STOP",
+              "ACKNOWLEDGE",
+              "REINSTATE",
+              "POLICY"
+            ]
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+            "maxLength": 64
+          },
+          "subject_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "decision_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "stop": {
+      "description": "A reason to stay stopped until a person acknowledges it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sequence",
+        "code",
+        "day",
+        "model",
+        "index"
+      ],
+      "properties": {
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "code": {
+          "$ref": "../core/common.schema.json#/$defs/reason_code"
+        },
+        "day": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        },
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "index": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

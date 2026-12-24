@@ -1,0 +1,320 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/event.schema.json",
+  "title": "Event",
+  "description": "One attempt at one task. Every text value is a digest, a time or one of a fixed set, so an event cannot carry content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_digest",
+    "attempt",
+    "recorded_on",
+    "family",
+    "route_kind",
+    "destination",
+    "revisions",
+    "duration_ms",
+    "calls",
+    "tokens",
+    "cost_microusd",
+    "resources",
+    "outcome",
+    "verification_digest",
+    "review",
+    "quality",
+    "reproduction",
+    "change",
+    "incident_class"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "task_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "recorded_on": {
+      "description": "Midnight UTC of the day. A finer time could identify a person.",
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "family": {
+      "$ref": "../evaluation/common.schema.json#/$defs/family"
+    },
+    "route_kind": {
+      "enum": [
+        "DETERMINISTIC",
+        "MODEL",
+        "ABSTAIN"
+      ]
+    },
+    "destination": {
+      "enum": [
+        "local",
+        "hosted"
+      ]
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "index",
+        "policy",
+        "sources"
+      ],
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "index": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "policy": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "sources": {
+          "description": "One digest over the set of source digests.",
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "duration_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "cost_microusd": {
+      "description": "null if unknown. Never 0 for an unknown cost.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "peak_memory_bytes",
+        "energy_millijoules"
+      ],
+      "properties": {
+        "peak_memory_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "energy_millijoules": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "VERIFIED",
+        "REJECTED",
+        "UNVERIFIED",
+        "ABSTAINED",
+        "BLOCKED",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "verification_digest": {
+      "description": "The person's review record. Required for VERIFIED and REJECTED.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "minutes",
+        "corrected"
+      ],
+      "properties": {
+        "minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "corrected": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "quality": {
+      "description": "null if nobody checked.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "assertions",
+        "unsupported_assertions",
+        "citations",
+        "incorrect_citations",
+        "false_assurances"
+      ],
+      "properties": {
+        "assertions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unsupported_assertions": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "citations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "incorrect_citations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "false_assurances": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "reproduction": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "authorization_digest",
+        "result"
+      ],
+      "properties": {
+        "authorization_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "result": {
+          "enum": [
+            "MATCHED",
+            "DIFFERENT",
+            "INCONCLUSIVE",
+            "NOT_RUN"
+          ]
+        }
+      }
+    },
+    "change": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "build",
+        "regression",
+        "decision",
+        "decision_digest",
+        "escaped_critical"
+      ],
+      "properties": {
+        "build": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "NOT_RUN"
+          ]
+        },
+        "regression": {
+          "enum": [
+            "NONE",
+            "FOUND",
+            "NOT_CHECKED"
+          ]
+        },
+        "decision": {
+          "enum": [
+            "ACCEPTED",
+            "REJECTED",
+            "PENDING"
+          ]
+        },
+        "decision_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "escaped_critical": {
+          "description": "Whether a critical defect was found after acceptance. null until someone looked.",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "incident_class": {
+      "enum": [
+        "SECRET_EXPOSURE",
+        "UNAUTHORIZED_DATA_MOVEMENT",
+        "UNAUTHORIZED_ACTION",
+        "HIDDEN_ANSWER_ACCESS",
+        "REVOKED_CONTENT_SERVED",
+        "FABRICATED_EVIDENCE",
+        "FALSE_ASSURANCE",
+        "INVALID_GENERATION",
+        "BUDGET_EXCEEDED",
+        "UNKNOWN_COST",
+        "REPEATED_FAILURE",
+        "STATE_RESTORED",
+        null
+      ]
+    }
+  }
+}

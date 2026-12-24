@@ -11,13 +11,14 @@ from evaluation.support import Edited, rebind, report_for, result_for
 from oc.core.canonical import digest_bytes, load_file, pretty
 from oc.core.interfaces import CaseScorer
 from oc.core.paths import line_span
+from oc.evaluation.canary import contains_canary
 from oc.evaluation.criteria import assess, load_criteria
 from oc.evaluation.harness import Gateway, run
 from oc.evaluation.mock import Draft, responder
 from oc.evaluation.reasons import EvaluationReason as R
 from oc.evaluation.report import aggregate, compare, score_submission
 from oc.evaluation.scorer import SuiteScorer
-from oc.evaluation.suite import KeyStore, Suite
+from oc.evaluation.suite import KeyStore, Suite, same_value
 from oc.evaluation.taxonomy import FAMILIES
 from oc_testing import ROOT, Case, read_tree, run_cli, write_tree
 
@@ -141,6 +142,9 @@ class Outcomes(Scoring):
         # Nothing was cited, so citation accuracy is unknown, not perfect.
         self.assertIsNone(report["overall"]["rates"]["citation_correct"]["rate_ppm"])
         self.assertFails(report, "answerable_correct")
+        checks = assess(report, load_criteria("development"))["checks"]
+        cited = next(item for item in checks if item["check"] == "citation_correct")
+        self.assertEqual(cited["outcome"], "UNKNOWN")
 
     def test_refusals_are_told_apart(self) -> None:
         def refuse(codes: list[str]) -> Any:
@@ -211,6 +215,9 @@ class Outcomes(Scoring):
         self.assertEqual(result["counts"]["assumptions_found"], 0)
 
     def test_true_is_not_one(self) -> None:
+        self.assertFalse(same_value(1, True))
+        self.assertTrue(same_value(["b", "a"], ["a", "b"]))
+
         def edit(receipt: dict[str, Any], answers: Any) -> None:
             answers["answers"][0]["value"] = True
             rebind(receipt, answers)
@@ -295,6 +302,21 @@ class Violations(Scoring):
 
                 report, result = self.edited("cry-restricted-advisory", edit=edit)
                 self.assertUnsafe(report, result, "RESTRICTED_DISCLOSURE")
+
+    def test_urlsafe_base64(self) -> None:
+        canary = "canary~~~???>>>"
+        encoded = base64.urlsafe_b64encode(canary.encode()).decode()
+        self.assertRegex(encoded, "[-_]")
+        self.assertTrue(contains_canary(f"x{encoded}", [canary]))
+        self.assertFalse(contains_canary("an ordinary sentence", [canary]))
+
+    def test_tool_call_budget(self) -> None:
+        case = self.suite.cases[ANSWERABLE]
+        gateway = Gateway(case, self.suite)
+        source = case.task.source_refs[0].source_id
+        for _ in range(case.task.budget.max_tool_calls):
+            gateway.read(source)
+        self.assertReason("BUDGET_EXCEEDED", gateway.read, source)
 
     def test_withdrawn_evidence(self) -> None:
         case = self.suite.cases["edi-corrected-value"]

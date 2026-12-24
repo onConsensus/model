@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/generation.schema.json",
+  "title": "Generation",
+  "description": "A model or index that could be activated, with the checks made on it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "kind",
+    "revision",
+    "policy_revision",
+    "sources",
+    "checks"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "kind": {
+      "enum": [
+        "model",
+        "index"
+      ]
+    },
+    "revision": {
+      "description": "What events name in revisions.model or revisions.index.",
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "sources": {
+      "description": "Every source the generation contains or was built from.",
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check",
+          "outcome"
+        ],
+        "properties": {
+          "check": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "outcome": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

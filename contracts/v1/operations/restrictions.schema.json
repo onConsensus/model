@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/restrictions.schema.json",
+  "title": "Restrictions",
+  "description": "Revocations and quarantines, stored apart from the state so that restoring an old state cannot undo them.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sequence",
+    "previous_sequence",
+    "revoked_sources",
+    "blocked_generations"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "sequence": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "previous_sequence": {
+      "description": "The state this change was made to. It tells an interrupted write from an old copy of the state.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "revoked_sources": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true
+    },
+    "blocked_generations": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true
+    }
+  }
+}
