@@ -1,7 +1,8 @@
 # Engineering
 
-`oc.engineering` answers two questions about a repository at one exact commit:
-what can this change affect, and what are these lines connected to? Refers to
+`oc.engineering` answers three questions about a repository at one exact commit:
+what can this change affect, what are these lines connected to, and why did a CI
+run fail? Refers to
 [#24](https://github.com/onConsensus/model/issues/24).
 
 It reads files. It never builds, runs, checks out or changes the repository.
@@ -14,6 +15,10 @@ PYTHONPATH=src python -m oc impact ../website --revision <commit> _includes/head
 
 ```bash
 PYTHONPATH=src python -m oc source ../website --revision <commit> scripts/ci_lanes.py:40-60
+```
+
+```bash
+PYTHONPATH=src python -m oc diagnose tests/fixtures/synthetic/engineering/include
 ```
 
 The revision is a full commit ID; a branch name is refused. Uncommitted edits
@@ -40,6 +45,62 @@ needs, permissions and whether it runs anything affected.
 `evidence` keeps the build, visual comparison and real-device check apart. All
 start as `NOT_RUN`, and one never stands in for another.
 
+## CI checks
+
+A `check_record` holds what one run reported: run, attempt, commit, jobs, the
+failing step and a redacted log. Someone collects it; nothing here calls GitHub
+or reruns a job. A log line that looks like a secret or an address is refused.
+
+| State | Meaning |
+|---|---|
+| `PASSED` | Ran and succeeded at the expected commit. The only state that satisfies a required check |
+| `FAILED`, `TIMED_OUT` | Ran and did not succeed |
+| `SKIPPED` | Its own condition was false |
+| `BLOCKED` | A job it needs did not pass, or it waits for approval |
+| `CANCELLED`, `PENDING`, `MISSING` | Did not finish, or is not in the run |
+| `STALE` | Another commit, or a newer attempt exists |
+| `UNKNOWN` | The record does not settle it |
+
+GitHub lets a skipped job satisfy a required check. This does not.
+
+A failure is `REPRODUCED` only after a second run at the same commit fails the
+same way, and `FLAKY` if any run there passed. Otherwise it is `UNKNOWN`.
+
+## Diagnosis
+
+The log selects a family of failure. The source then has to show the defect.
+
+- `SUPPORTED`: the source shows the defect and the failing job uses the file.
+- `UNSUPPORTED`: only a lead. The file changed or the log names it.
+- `TIED`: two causes score the same, so neither is picked.
+
+Scores add 4 for a defect, 2 for a changed file, and 1 each for being named in
+the log, being used by the job and matching the reported number exactly. No
+cause is ever called confirmed: that takes a test that fails before the repair
+and passes after it. Each supported cause proposes such a test where it can.
+
+`oc diagnose <bundle> --plan <job>` turns one supported cause into steps for
+named roles. It writes no code for the repair, changes nothing, and leaves the
+merge to a person. A path counts as protected unless the caller supplies the
+sandbox area's list and the list says otherwise.
+
+### Results on the synthetic failures
+
+| Case | Top cause correct | Proposed test fails before, passes after |
+|---|---|---|
+| Liquid include | Yes | Yes |
+| Broken data join | Yes | Yes |
+| Study change | Yes | Yes |
+| CI lane | Yes | Yes |
+| Preview width | Yes | Yes |
+| Publication gate | Yes | Yes |
+
+Top-1 match: 6 of 6. Regressions: none, as each test passes after its repair.
+Reviewer time: **not measured**.
+
+The same author wrote the cases and the rules, so this shows that the rules
+work as meant, not how they do on unseen failures. That needs cases from #10.
+
 ## What is read
 
 | Source | References found |
@@ -63,6 +124,9 @@ the SHA-256 digest.
 
 ## Limits
 
+- Diagnosis has not been tried on a real run: the website's logs were not
+  accessible. Its log patterns may need adjusting to the real messages.
+- Six families are known. Any other failure gives leads only.
 - Only Python is parsed fully. Ruby, JavaScript and Go use patterns, so unusual
   syntax can be missed.
 - A path assembled from variables is usually not found.

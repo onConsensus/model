@@ -1,4 +1,4 @@
-"""`oc impact` and `oc source`."""
+"""`oc impact`, `oc source` and `oc diagnose`."""
 
 from __future__ import annotations
 
@@ -7,10 +7,12 @@ import re
 from pathlib import Path
 
 from oc.core.canonical import load_file
-from oc.core.cli import OK, emit
+from oc.core.cli import NO_DECISION, OK, emit
 from oc.core.contracts import Receipt
 from oc.core.errors import OcError, Reason
 from oc.core.extensions import Command
+from oc.engineering.checks import check_record
+from oc.engineering.diagnosis import diagnose, plan_patch
 from oc.engineering.impact import analyze, explain_lines
 from oc.engineering.scan import StaticIndex
 from oc.engineering.sources import DirectorySource, GitSource
@@ -61,7 +63,27 @@ def _run_source(args: argparse.Namespace) -> int:
     return OK
 
 
+def _configure_diagnose(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("bundle", type=Path, help="directory holding record.json and tree/")
+    parser.add_argument("--repository", type=Path, help="a Git clone to use instead of tree/")
+    parser.add_argument("--plan", metavar="JOB", help="plan a repair of this failed job instead")
+
+
+def _run_diagnose(args: argparse.Namespace) -> int:
+    record = check_record(load_file(args.bundle / "record.json"))
+    index = open_index(args.repository or args.bundle / "tree", record["head"])
+    diagnosis = diagnose(index, record)
+    if args.plan:
+        emit(plan_patch(index, diagnosis, args.plan))
+        return OK
+    emit(diagnosis)
+    decided = all(f["verdict"] == "SUPPORTED" for f in diagnosis["failures"])
+    explained = bool(diagnosis["failures"]) or diagnosis["required_satisfied"]
+    return OK if decided and explained else NO_DECISION
+
+
 COMMANDS = (
     Command("impact", "list what changed paths can affect", _configure_impact, _run_impact),
     Command("source", "explain lines at an exact revision", _configure_source, _run_source),
+    Command("diagnose", "rank causes of a failed CI run", _configure_diagnose, _run_diagnose),
 )

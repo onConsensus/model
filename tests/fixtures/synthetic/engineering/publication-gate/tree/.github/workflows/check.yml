@@ -1,0 +1,22 @@
+name: check
+on: [pull_request]
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo ready
+  verify:
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Step 1
+        run: bundle exec jekyll build
+      - name: Step 2
+        run: ruby scripts/assert_embargo.rb _site
+  report:
+    needs: verify
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo done

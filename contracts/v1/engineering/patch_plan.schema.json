@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/patch_plan.schema.json",
+  "title": "Patch plan",
+  "description": "Steps for a supervised repair. It changes nothing and approves nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "state",
+    "base_revision",
+    "unmerged_base",
+    "diagnosis_digest",
+    "job",
+    "family",
+    "edit",
+    "test",
+    "writable_paths",
+    "affected_files",
+    "steps",
+    "evidence",
+    "applied"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "state": {
+      "const": "PROPOSED"
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "unmerged_base": {
+      "type": "boolean"
+    },
+    "diagnosis_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "job": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "family": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024
+    },
+    "edit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "locator",
+        "reason",
+        "by_person_only"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "locator": {
+          "$ref": "../core/common.schema.json#/$defs/locator"
+        },
+        "reason": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "by_person_only": {
+          "type": "boolean",
+          "description": "True for a protected path, or when no protected list was given."
+        }
+      }
+    },
+    "test": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest",
+        "content"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "content": {
+          "type": "string",
+          "maxLength": 8000
+        }
+      }
+    },
+    "writable_paths": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/path"
+      },
+      "uniqueItems": true
+    },
+    "affected_files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "number",
+          "action",
+          "role",
+          "text"
+        ],
+        "properties": {
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "role": {
+            "enum": [
+              "author",
+              "operator",
+              "verifier",
+              "scientific_reviewer",
+              "editor",
+              "release_owner"
+            ]
+          },
+          "text": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "evidence": {
+      "description": "Three separate kinds. One never stands in for another.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build",
+        "visual",
+        "device"
+      ],
+      "properties": {
+        "build": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "needed",
+            "state"
+          ],
+          "properties": {
+            "needed": {
+              "type": "boolean"
+            },
+            "state": {
+              "const": "NOT_RUN"
+            }
+          }
+        },
+        "visual": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "needed",
+            "state"
+          ],
+          "properties": {
+            "needed": {
+              "type": "boolean"
+            },
+            "state": {
+              "const": "NOT_RUN"
+            }
+          }
+        },
+        "device": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "needed",
+            "state"
+          ],
+          "properties": {
+            "needed": {
+              "type": "boolean"
+            },
+            "state": {
+              "const": "NOT_RUN"
+            }
+          }
+        }
+      }
+    },
+    "applied": {
+      "const": false
+    }
+  }
+}

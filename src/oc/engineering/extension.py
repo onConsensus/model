@@ -9,6 +9,8 @@ EXTENSION = Extension(
     tools=(
         Tool("engineering.impact", "read", "List what changed paths can affect at one revision"),
         Tool("engineering.source", "read", "Explain lines of a file at one revision"),
+        Tool("engineering.diagnose", "read", "Classify a CI run and rank causes of a failure"),
+        Tool("engineering.plan", "propose", "Plan a supervised repair of one supported cause"),
     ),
     commands=COMMANDS,
     reasons=EngineeringReason,
