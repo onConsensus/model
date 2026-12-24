@@ -1,0 +1,99 @@
+{
+  "custodian_ref": "fixture-custodian",
+  "disputed_statuses": [
+    "disputed"
+  ],
+  "evidence": {
+    "columns": [
+      "Evidence ID",
+      "Fixture ID",
+      "Programme",
+      "Link",
+      "SHA-256",
+      "Result",
+      "Entered by",
+      "Entered (UTC)",
+      "State",
+      "Corrects"
+    ],
+    "roles": {
+      "author": "Entered by",
+      "corrects": "Corrects",
+      "evidence_id": "Evidence ID",
+      "project": "Programme",
+      "recorded_at": "Entered (UTC)",
+      "resource_id": "Fixture ID",
+      "result": "Result",
+      "source_digest": "SHA-256",
+      "status": "State",
+      "url": "Link"
+    },
+    "title": "Evidence"
+  },
+  "evidence_id_prefix": "FIX-EV-",
+  "excluded_registers": [
+    "fixture-other-register"
+  ],
+  "kinds": [
+    {
+      "destination": "studies",
+      "value": "study"
+    },
+    {
+      "destination": "research_leads",
+      "value": "lead"
+    },
+    {
+      "destination": "release_receipts",
+      "value": "release receipt"
+    }
+  ],
+  "project": "onconsensus",
+  "project_names": [
+    "onConsensus"
+  ],
+  "register_id": "fixture-register",
+  "register_version": "fixture-7",
+  "resources": {
+    "columns": [
+      "Fixture ID",
+      "Other names",
+      "Programme",
+      "Type",
+      "Title",
+      "Link",
+      "Revision",
+      "SHA-256",
+      "Statement",
+      "Entered by",
+      "Entered (UTC)",
+      "State",
+      "Corrects",
+      "Supersedes",
+      "Result",
+      "Topic",
+      "Priority",
+      "Next step",
+      "Notes"
+    ],
+    "roles": {
+      "aliases": "Other names",
+      "author": "Entered by",
+      "claim": "Statement",
+      "corrects": "Corrects",
+      "kind": "Type",
+      "project": "Programme",
+      "recorded_at": "Entered (UTC)",
+      "resource_id": "Fixture ID",
+      "result": "Result",
+      "source_digest": "SHA-256",
+      "source_revision": "Revision",
+      "status": "State",
+      "supersedes": "Supersedes",
+      "title": "Title",
+      "url": "Link"
+    },
+    "title": "Resources"
+  },
+  "schema_version": "1.0"
+}

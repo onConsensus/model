@@ -1,0 +1,9 @@
+Fixture ID,Other names,Programme,Type,Title,Link,Revision,SHA-256,Statement,Entered by,Entered (UTC),State,Corrects,Supersedes,Result,Topic,Priority,Next step,Notes
+FIX-1,,onConsensus,study,Synthetic title FIX-1,https://example.invalid/FIX-1,r1,,Synthetic statement FIX-1,fixture-person,2025-11-01T09:00:00Z,,,,"Holds in simulation, see FIX-EV-1 and FIX-EV-2.",,,,
+FIX-2,FIX-OLD-2,onConsensus,lead,Synthetic title FIX-2,https://example.invalid/FIX-2,r1,,Synthetic statement FIX-2,fixture-person,2025-11-01T09:00:00Z,,,,,,,,
+FIX-3,,onConsensus,release receipt,Synthetic title FIX-3,https://example.invalid/FIX-3,r1,,Synthetic statement FIX-3,fixture-person,2025-11-01T09:00:00Z,,FIX-2,,,,,,
+FIX-3,,onConsensus,release receipt,Synthetic title FIX-3,https://example.invalid/FIX-3,r1,,Synthetic statement FIX-3,fixture-person,2025-11-01T09:00:00Z,,FIX-2,,,,,,
+FIX-4,,onConsensus,study,Synthetic title FIX-4,https://example.invalid/FIX-4,r1,,Synthetic statement FIX-4,fixture-person,2025-11-01T09:00:00Z,,FIX-NOWHERE,,,,,,
+FIX-5,,onConsensus,study,Synthetic title FIX-5,https://example.invalid/FIX-5,r1,,Synthetic statement FIX-5,fixture-person,2025-11-01T09:00:00Z,Disputed,,,,,,,
+FIX-6,,Another programme,study,Synthetic title FIX-6,https://example.invalid/FIX-6,r1,,Synthetic statement FIX-6,fixture-person,2025-11-01T09:00:00Z,,,,,,,,
+,,onConsensus,study,Synthetic title ,https://example.invalid/,r1,,Synthetic statement ,fixture-person,2025-11-01T09:00:00Z,,,,,,,,

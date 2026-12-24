@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "release_owner"
+        ],
+        "controller": "fixture-custodian",
+        "identity_ref": "fixture-custodian",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": null
+    },
+    {
+      "at": "2026-01-02T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-02T00:00:00Z",
+        "decision_type": "register_confirmation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-custodian",
+        "outcome": "APPROVE",
+        "receipt_id": "fixture-custodian-register-confirmation-02",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-custodian",
+          "statement": "oc-decision: APPROVE register_confirmation sha256:9a4b66c0c9b2cd720b4c4aecd6ba891c36246a7e32865065d45300d9dc164e53"
+        },
+        "subject_digest": "sha256:9a4b66c0c9b2cd720b4c4aecd6ba891c36246a7e32865065d45300d9dc164e53",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:f2485649724f9e42434bec1e58071b4ce3b09cddc5a09cbf500c8f821aba30d5"
+    }
+  ],
+  "project": "onconsensus",
+  "schema_version": "1.0"
+}

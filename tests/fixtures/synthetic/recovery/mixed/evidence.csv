@@ -1,0 +1,4 @@
+Evidence ID,Fixture ID,Programme,Link,SHA-256,Result,Entered by,Entered (UTC),State,Corrects
+FIX-EV-1,FIX-1,onConsensus,,,,fixture-person,2025-11-02T09:00:00Z,,
+FIX-EV-2,FIX-1,onConsensus,,,,fixture-person,2025-11-02T09:00:00Z,,
+FIX-EV-3,FIX-404,onConsensus,,,,fixture-person,2025-11-02T09:00:00Z,,
