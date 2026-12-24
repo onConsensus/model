@@ -1,0 +1,231 @@
+{
+  "bindings": [
+    {
+      "anchor": {
+        "kind": "sentence",
+        "name": "Tidewheel had a lower"
+      },
+      "facts": [
+        "tide-median"
+      ],
+      "reviewed_digest": null
+    },
+    {
+      "anchor": {
+        "kind": "sentence",
+        "name": "That covers"
+      },
+      "facts": [
+        "tide-finished"
+      ],
+      "reviewed_digest": null
+    },
+    {
+      "anchor": {
+        "kind": "table_cell",
+        "name": "tide:latency/1/2"
+      },
+      "facts": [
+        "tide-median"
+      ],
+      "reviewed_digest": null
+    },
+    {
+      "anchor": {
+        "kind": "table_cell",
+        "name": "tide:latency/1/3"
+      },
+      "facts": [
+        "tide-finished"
+      ],
+      "reviewed_digest": null
+    },
+    {
+      "anchor": {
+        "kind": "table_cell",
+        "name": "tide:latency/2/2"
+      },
+      "facts": [
+        "lock-median"
+      ],
+      "reviewed_digest": null
+    },
+    {
+      "anchor": {
+        "kind": "table_cell",
+        "name": "tide:latency/2/3"
+      },
+      "facts": [
+        "lock-finished"
+      ],
+      "reviewed_digest": null
+    },
+    {
+      "anchor": {
+        "kind": "caption",
+        "name": "images/latency.svg"
+      },
+      "facts": [
+        "tide-median"
+      ],
+      "reviewed_digest": null
+    }
+  ],
+  "facts": [
+    {
+      "assessment": null,
+      "assumptions": [
+        "partial synchrony"
+      ],
+      "contradicts": [],
+      "denominator": null,
+      "denominator_pointer": null,
+      "effect": "comparison",
+      "fact_id": "tide-median",
+      "missing_cases": null,
+      "place": null,
+      "pointer": "/tide/median_ms",
+      "population": [
+        "four servers"
+      ],
+      "quantifier": "most",
+      "source": {
+        "digest": "sha256:1a7714e6182a5492c9a4d8ca215a33396f3f4b29bd07a89260e5c94dd7981c2e",
+        "kind": "repository_file",
+        "path": "result.json",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:study-1",
+        "sensitivity": "public",
+        "source_id": "result"
+      },
+      "statistic": "median",
+      "unit": "ms",
+      "value": "41.25"
+    },
+    {
+      "assessment": null,
+      "assumptions": [
+        "partial synchrony"
+      ],
+      "contradicts": [],
+      "denominator": null,
+      "denominator_pointer": null,
+      "effect": "comparison",
+      "fact_id": "lock-median",
+      "missing_cases": null,
+      "place": null,
+      "pointer": "/lock/median_ms",
+      "population": [
+        "four servers"
+      ],
+      "quantifier": "most",
+      "source": {
+        "digest": "sha256:1a7714e6182a5492c9a4d8ca215a33396f3f4b29bd07a89260e5c94dd7981c2e",
+        "kind": "repository_file",
+        "path": "result.json",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:study-1",
+        "sensitivity": "public",
+        "source_id": "result"
+      },
+      "statistic": "median",
+      "unit": "ms",
+      "value": "55.5"
+    },
+    {
+      "assessment": null,
+      "assumptions": [
+        "partial synchrony"
+      ],
+      "contradicts": [],
+      "denominator": "40",
+      "denominator_pointer": "/tide/started",
+      "effect": "comparison",
+      "fact_id": "tide-finished",
+      "missing_cases": 2,
+      "place": null,
+      "pointer": "/tide/finished",
+      "population": [
+        "four servers"
+      ],
+      "quantifier": "most",
+      "source": {
+        "digest": "sha256:1a7714e6182a5492c9a4d8ca215a33396f3f4b29bd07a89260e5c94dd7981c2e",
+        "kind": "repository_file",
+        "path": "result.json",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:study-1",
+        "sensitivity": "public",
+        "source_id": "result"
+      },
+      "statistic": null,
+      "unit": "runs",
+      "value": "38"
+    },
+    {
+      "assessment": null,
+      "assumptions": [
+        "partial synchrony"
+      ],
+      "contradicts": [],
+      "denominator": "40",
+      "denominator_pointer": "/lock/started",
+      "effect": "comparison",
+      "fact_id": "lock-finished",
+      "missing_cases": 0,
+      "place": null,
+      "pointer": "/lock/finished",
+      "population": [
+        "four servers"
+      ],
+      "quantifier": "most",
+      "source": {
+        "digest": "sha256:1a7714e6182a5492c9a4d8ca215a33396f3f4b29bd07a89260e5c94dd7981c2e",
+        "kind": "repository_file",
+        "path": "result.json",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:study-1",
+        "sensitivity": "public",
+        "source_id": "result"
+      },
+      "statistic": null,
+      "unit": "runs",
+      "value": "40"
+    }
+  ],
+  "figures": [
+    {
+      "axes": [
+        {
+          "label": "Latency",
+          "unit": "ms"
+        },
+        {
+          "label": "Servers",
+          "unit": null
+        }
+      ],
+      "data_table": "tide:latency",
+      "legend": [
+        "Tidewheel",
+        "Locking"
+      ],
+      "name": "images/latency.svg",
+      "source": {
+        "digest": "sha256:6e4a7340a3f452144f04b00f1b308e7c5a41a86a4f61a5b45a16a854fc983af2",
+        "kind": "repository_file",
+        "path": "latency.svg",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:study-1",
+        "sensitivity": "public",
+        "source_id": "latency"
+      }
+    }
+  ],
+  "schema_version": "1.0"
+}

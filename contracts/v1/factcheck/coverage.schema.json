@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/factcheck/coverage.schema.json",
+  "title": "What result bindings cover",
+  "description": "The website's own checker decides whether a binding passes. This explains what such a pass means.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "study",
+    "status",
+    "article",
+    "authoritative_check",
+    "never_covered",
+    "claims",
+    "unmarked_sentences_with_numbers"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "study": {
+      "type": "string"
+    },
+    "status": {
+      "type": "string"
+    },
+    "article": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "authoritative_check": {
+      "type": "string"
+    },
+    "never_covered": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim",
+          "type",
+          "field",
+          "covers",
+          "recorded_but_not_shown",
+          "domain_recorded",
+          "places",
+          "tables",
+          "uses"
+        ],
+        "properties": {
+          "claim": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string"
+          },
+          "field": {
+            "type": "string"
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "recorded_but_not_shown": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "domain_recorded": {
+            "type": "boolean"
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start_line",
+                "end_line",
+                "kind",
+                "open"
+              ],
+              "properties": {
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "kind": {
+                  "type": "string"
+                },
+                "open": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          },
+          "tables": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "uses": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "unmarked_sentences_with_numbers": {
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      }
+    }
+  }
+}
