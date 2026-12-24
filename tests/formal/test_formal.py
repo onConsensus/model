@@ -483,6 +483,16 @@ class Records(Base):
 
 
 class Cli(Base):
+    def test_a_dossier_file_with_its_own_sources(self):
+        known = ("--evidence", str(FIXTURE / "evidence.json"))
+        for name, code in (("chain", 0), ("changed-assumption", 3)):
+            args = ("formal", "review", "--file", str(FIXTURE / f"{name}.json"))
+            self.assertEqual(oc_testing.run_cli(*args, *known)[0], code)
+            # Without its register the sources are unknown and nothing is reviewed.
+            self.assertEqual(
+                oc_testing.run_cli(*args)[1]["error"]["code"], "SYSTEMS_SOURCE_UNKNOWN"
+            )
+
     def test_exit_codes(self):
         for args, code in (
             (("list",), 0),

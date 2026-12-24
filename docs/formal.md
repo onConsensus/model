@@ -22,6 +22,9 @@ PYTHONPATH=src python -m oc formal overlap a,b,c a,b,c,d,e
 | `overlap` | Whether the majorities of two small sets always meet, with the smallest exception |
 | `verify` | Whether the cited lines still match local checkouts |
 
+A dossier of your own needs `--file` and, for its sources, `--evidence` with an
+evidence register.
+
 `review` exits with `0` if everything is supported, `4` if something is open and
 `3` if something is rejected or invalidated.
 

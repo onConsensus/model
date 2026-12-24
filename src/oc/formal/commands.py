@@ -55,7 +55,8 @@ def _review(args: argparse.Namespace) -> int:
         if found is None:
             raise OcError(FormalReason.FORMAL_REFERENCE_UNKNOWN, "no dossier has this name")
     else:
-        found = Dossier(load_file(args.file), sources())
+        known = sources() if args.evidence is None else Register(load_file(args.evidence))
+        found = Dossier(load_file(args.file), known)
     sheet = review(found, args.without)
     emit(sheet)
     states = {row["state"] for rows in sheet["sheet"].values() for row in rows}
@@ -98,6 +99,7 @@ def configure(parser: argparse.ArgumentParser) -> None:
     which = sub.add_mutually_exclusive_group(required=True)
     which.add_argument("name", nargs="?", help="a dossier of this package")
     which.add_argument("--file", type=Path, help="a dossier file")
+    sub.add_argument("--evidence", type=Path, help="evidence register that --file cites")
     sub.add_argument(
         "--without", action="append", default=[], metavar="STATEMENT", help="suppose it fails"
     )
