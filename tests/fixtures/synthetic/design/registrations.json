@@ -1,0 +1,25 @@
+{
+  "records": [
+    {
+      "first_result_at": null,
+      "holdouts": [
+        "days-1-20"
+      ],
+      "plan_digest": "sha256:d6826c4c7879091696828269165d9ae36333a6f85026aef0554f9a604a14e884",
+      "registered_at": "2026-01-05T00:00:00Z",
+      "revision": "git:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "study": "synthetic-queue",
+      "version": 1
+    },
+    {
+      "first_result_at": null,
+      "holdouts": [],
+      "plan_digest": "sha256:8b49b97fc4ce17cd74f38e8362801fbd65af96795e933fb4c2c918aea925a2b4",
+      "registered_at": "2026-01-05T00:00:00Z",
+      "revision": "git:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "study": "synthetic-sweep",
+      "version": 1
+    }
+  ],
+  "schema_version": "1.0"
+}

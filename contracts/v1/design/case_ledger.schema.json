@@ -1,0 +1,100 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/design/case_ledger.schema.json",
+  "title": "Planned case ledger",
+  "description": "Every case a plan commits to, before any of them runs.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "plan_version",
+    "plan_digest",
+    "count",
+    "splits",
+    "negative_controls",
+    "cases",
+    "ledger_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "plan_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "splits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "negative_controls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "pair_id",
+          "split",
+          "negative_control",
+          "params"
+        ],
+        "properties": {
+          "case_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "pair_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+          },
+          "split": {
+            "enum": [
+              "development",
+              "evaluation",
+              "confirmation"
+            ]
+          },
+          "negative_control": {
+            "type": "boolean"
+          },
+          "params": {
+            "type": "object",
+            "additionalProperties": {
+              "type": [
+                "string",
+                "integer"
+              ]
+            }
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "ledger_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

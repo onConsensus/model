@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/design/review.schema.json",
+  "title": "Design review",
+  "description": "Which design rules a plan meets. It says nothing about whether the study should run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "plan_version",
+    "plan_digest",
+    "class",
+    "supports",
+    "causal_effect_identified",
+    "comparisons",
+    "findings",
+    "verdict",
+    "authorizes_execution"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "plan_version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "class": {
+      "enum": [
+        "exploratory",
+        "retrospective",
+        "confirmatory",
+        "replication"
+      ]
+    },
+    "supports": {
+      "description": "The strongest use this design allows.",
+      "enum": [
+        "exploration",
+        "description",
+        "confirmation"
+      ]
+    },
+    "causal_effect_identified": {
+      "type": "boolean"
+    },
+    "comparisons": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      }
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "authorizes_execution": {
+      "const": false
+    }
+  }
+}

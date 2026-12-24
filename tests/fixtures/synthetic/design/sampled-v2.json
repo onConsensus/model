@@ -1,0 +1,168 @@
+{
+  "allocation": {
+    "method": "randomized",
+    "rule": "each day draws its arrivals once and serves them under both arms",
+    "seed_rule": "SHA-256 of the registering commit and the day"
+  },
+  "baseline": "one",
+  "cases": {
+    "grids": [
+      {
+        "case_id": "{counters}-d{day}",
+        "constraints": [],
+        "factors": [
+          {
+            "digits": 0,
+            "levels": [
+              "one",
+              "two"
+            ],
+            "name": "counters",
+            "range": null
+          },
+          {
+            "digits": 2,
+            "levels": null,
+            "name": "day",
+            "range": {
+              "from": 1,
+              "step": 1,
+              "to": 20
+            }
+          }
+        ],
+        "negative_control": false,
+        "pair_id": "d{day}",
+        "split": "confirmation"
+      }
+    ],
+    "kind": "sample",
+    "listed": [
+      {
+        "case_id": "control-one-one",
+        "negative_control": true,
+        "pair_id": null,
+        "params": {
+          "counters": "one"
+        },
+        "split": "confirmation"
+      }
+    ],
+    "planned_cases": 41
+  },
+  "class": "confirmatory",
+  "contrasts": 1,
+  "controls": [
+    {
+      "expected": "one against one differs by 0",
+      "kind": "negative",
+      "name": "same-arm"
+    },
+    {
+      "expected": "agrees with queueing theory",
+      "kind": "oracle",
+      "name": "closed-form"
+    }
+  ],
+  "endpoints": [
+    {
+      "denominator": "customers served",
+      "name": "mean-wait",
+      "role": "primary",
+      "rule": "supported if the whole interval is below 0"
+    }
+  ],
+  "estimand": {
+    "frame": "simulated days of the invented arrival model",
+    "population": "simulated days of the invented arrival model",
+    "quantity": "difference of mean waits, two counters minus one",
+    "unit": "minutes"
+  },
+  "exclusions": [],
+  "exposure": {
+    "data": "unseen",
+    "holdouts": [
+      {
+        "id": "days-1-20",
+        "scored_by": []
+      }
+    ]
+  },
+  "factors": [
+    {
+      "meaning": "open counters",
+      "name": "counters",
+      "role": "treatment"
+    },
+    {
+      "meaning": "simulated day",
+      "name": "day",
+      "role": "block"
+    }
+  ],
+  "hypothesis": {
+    "null": "The mean waits are equal.",
+    "refuted_by": "The interval for the difference contains 0 or lies above it.",
+    "statement": "Two counters give a shorter mean wait than one."
+  },
+  "missingness": {
+    "censored": "counts as waiting until closing time",
+    "failed": "stays in the plan and blocks the result",
+    "missing": "blocks the result",
+    "zero_response": "a day without customers has no mean and is reported"
+  },
+  "multiplicity": {
+    "correction": "none",
+    "family_size": 1,
+    "justification": "one primary endpoint and one contrast"
+  },
+  "question": "Does a second counter shorten the wait in an invented shop?",
+  "repeats": {
+    "independent": true,
+    "per_case": 1,
+    "seeds": "fresh"
+  },
+  "replicates": null,
+  "schema_version": "1.0",
+  "size": {
+    "alpha": "0.05",
+    "basis": "power",
+    "justification": "20 paired days detect one minute at a spread of 1.5 minutes",
+    "power": "0.8",
+    "power_not_applicable": null,
+    "smallest_effect": "1",
+    "target_half_width": null
+  },
+  "stopping": {
+    "adjustment": null,
+    "interim_looks": 0,
+    "kind": "fixed",
+    "outcome_dependent": false,
+    "rule": "all planned days run once, in order"
+  },
+  "study": "synthetic-queue",
+  "supersedes": {
+    "changes": [
+      "stopping"
+    ],
+    "digest": "sha256:d6826c4c7879091696828269165d9ae36333a6f85026aef0554f9a604a14e884",
+    "reason": "the order of the days was not stated",
+    "version": 1
+  },
+  "treatments": [
+    "one",
+    "two"
+  ],
+  "uncertainty": {
+    "clustered_by": "day",
+    "confidence": "0.95",
+    "method": "t interval over day means",
+    "source": "monte_carlo"
+  },
+  "unit": {
+    "clustered_by": "day",
+    "experimental": "day",
+    "observation": "customer"
+  },
+  "version": 2
+}

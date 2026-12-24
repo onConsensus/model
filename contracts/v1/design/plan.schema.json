@@ -1,0 +1,820 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/design/plan.schema.json",
+  "title": "Study plan",
+  "description": "A structured research design. Text states intent; every member with a fixed vocabulary is checked by a rule.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "version",
+    "class",
+    "question",
+    "hypothesis",
+    "estimand",
+    "unit",
+    "factors",
+    "treatments",
+    "baseline",
+    "contrasts",
+    "controls",
+    "allocation",
+    "repeats",
+    "cases",
+    "size",
+    "uncertainty",
+    "endpoints",
+    "multiplicity",
+    "stopping",
+    "exclusions",
+    "missingness",
+    "exposure",
+    "supersedes",
+    "replicates"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "class": {
+      "description": "Only confirmatory and replication plans can support a confirmation.",
+      "enum": [
+        "exploratory",
+        "retrospective",
+        "confirmatory",
+        "replication"
+      ]
+    },
+    "question": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "hypothesis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "null",
+        "refuted_by"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "null": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "refuted_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "estimand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "quantity",
+        "unit",
+        "population",
+        "frame"
+      ],
+      "properties": {
+        "quantity": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "unit": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "population": {
+          "description": "The population the estimate speaks about.",
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "frame": {
+          "description": "What is actually observed or enumerated.",
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      }
+    },
+    "unit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "experimental",
+        "observation",
+        "clustered_by"
+      ],
+      "properties": {
+        "experimental": {
+          "description": "The smallest thing that receives a treatment.",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "observation": {
+          "description": "What one row measures.",
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "clustered_by": {
+          "description": "Rows sharing this are dependent.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        }
+      }
+    },
+    "factors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "role",
+          "meaning"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "role": {
+            "enum": [
+              "treatment",
+              "block",
+              "stratum",
+              "nuisance"
+            ]
+          },
+          "meaning": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "treatments": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "baseline": {
+      "description": "The treatment every contrast is made against.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+    },
+    "contrasts": {
+      "description": "Comparisons made for each primary endpoint.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "controls": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "expected"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "kind": {
+            "enum": [
+              "positive",
+              "negative",
+              "oracle"
+            ]
+          },
+          "expected": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "allocation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "rule",
+        "seed_rule"
+      ],
+      "properties": {
+        "method": {
+          "enum": [
+            "every_combination",
+            "randomized",
+            "observational"
+          ]
+        },
+        "rule": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "seed_rule": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "repeats": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per_case",
+        "independent",
+        "seeds"
+      ],
+      "properties": {
+        "per_case": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "independent": {
+          "type": "boolean"
+        },
+        "seeds": {
+          "enum": [
+            "none",
+            "shared",
+            "fresh"
+          ]
+        }
+      }
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "planned_cases",
+        "grids",
+        "listed"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "exhaustive",
+            "fixed",
+            "sample"
+          ]
+        },
+        "planned_cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "grids": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "factors",
+              "constraints",
+              "case_id",
+              "pair_id",
+              "split",
+              "negative_control"
+            ],
+            "properties": {
+              "factors": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "name",
+                    "levels",
+                    "range",
+                    "digits"
+                  ],
+                  "properties": {
+                    "name": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "levels": {
+                      "description": "Listed levels. Exactly one of levels and range is not null.",
+                      "type": [
+                        "array",
+                        "null"
+                      ],
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": [
+                          "string",
+                          "integer"
+                        ]
+                      }
+                    },
+                    "range": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": false,
+                      "required": [
+                        "from",
+                        "to",
+                        "step"
+                      ],
+                      "properties": {
+                        "from": {
+                          "type": "integer"
+                        },
+                        "to": {
+                          "type": "integer"
+                        },
+                        "step": {
+                          "type": "integer",
+                          "minimum": 1
+                        }
+                      }
+                    },
+                    "digits": {
+                      "description": "Integers are zero-padded to this width in identifiers. 0 means no padding.",
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 12
+                    }
+                  }
+                },
+                "minItems": 1
+              },
+              "constraints": {
+                "type": "array",
+                "items": {
+                  "description": "Combinations that violate this do not exist and are not missing.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "factor",
+                    "relation",
+                    "other"
+                  ],
+                  "properties": {
+                    "factor": {
+                      "type": "string",
+                      "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+                    },
+                    "relation": {
+                      "enum": [
+                        "lt",
+                        "le",
+                        "gt",
+                        "ge",
+                        "eq",
+                        "ne"
+                      ]
+                    },
+                    "other": {
+                      "description": "A level, or the name of another factor.",
+                      "type": [
+                        "string",
+                        "integer"
+                      ]
+                    }
+                  }
+                }
+              },
+              "case_id": {
+                "description": "Template over factor names, such as w{total}-h{house}.",
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "pair_id": {
+                "description": "Template of the pair or cluster a case belongs to.",
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "split": {
+                "enum": [
+                  "development",
+                  "evaluation",
+                  "confirmation"
+                ]
+              },
+              "negative_control": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "listed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "case_id",
+              "pair_id",
+              "split",
+              "negative_control",
+              "params"
+            ],
+            "properties": {
+              "case_id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "pair_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+              },
+              "split": {
+                "enum": [
+                  "development",
+                  "evaluation",
+                  "confirmation"
+                ]
+              },
+              "negative_control": {
+                "type": "boolean"
+              },
+              "params": {
+                "type": "object",
+                "additionalProperties": {
+                  "type": [
+                    "string",
+                    "integer"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "size": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "justification",
+        "power_not_applicable",
+        "alpha",
+        "power",
+        "smallest_effect",
+        "target_half_width"
+      ],
+      "properties": {
+        "basis": {
+          "enum": [
+            "enumeration",
+            "power",
+            "precision"
+          ]
+        },
+        "justification": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "power_not_applicable": {
+          "description": "Why no power calculation applies. Required for an enumeration.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "alpha": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "power": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "smallest_effect": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "target_half_width": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "method",
+        "confidence",
+        "clustered_by"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "none",
+            "monte_carlo",
+            "sampling"
+          ]
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "confidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "clustered_by": {
+          "description": "The dependence the method accounts for.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        }
+      }
+    },
+    "endpoints": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "role",
+          "denominator",
+          "rule"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "role": {
+            "enum": [
+              "primary",
+              "secondary"
+            ]
+          },
+          "denominator": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "rule": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "multiplicity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "family_size",
+        "correction",
+        "justification"
+      ],
+      "properties": {
+        "family_size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "correction": {
+          "enum": [
+            "none",
+            "bonferroni",
+            "holm"
+          ]
+        },
+        "justification": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      }
+    },
+    "stopping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "interim_looks",
+        "outcome_dependent",
+        "adjustment",
+        "rule"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "fixed",
+            "sequential"
+          ]
+        },
+        "interim_looks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outcome_dependent": {
+          "type": "boolean"
+        },
+        "adjustment": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "rule": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      }
+    },
+    "exclusions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "rule",
+          "uses_outcome"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "rule": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "uses_outcome": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "missingness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "failed",
+        "missing",
+        "censored",
+        "zero_response"
+      ],
+      "properties": {
+        "failed": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "missing": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "censored": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "zero_response": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      }
+    },
+    "exposure": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "data",
+        "holdouts"
+      ],
+      "properties": {
+        "data": {
+          "enum": [
+            "unseen",
+            "partly_scored",
+            "scored"
+          ]
+        },
+        "holdouts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "scored_by"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "scored_by": {
+                "description": "Earlier work that already saw outcomes of this holdout.",
+                "type": "array",
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/text"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "supersedes": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "digest",
+        "reason",
+        "changes"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "reason": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "changes": {
+          "description": "Top-level members that differ.",
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        }
+      }
+    },
+    "replicates": {
+      "description": "Digest of the edition or result a replication targets.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}
