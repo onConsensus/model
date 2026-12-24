@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/claims/graph.schema.json",
+  "title": "Claim graph",
+  "description": "An append-only, hash-linked log. Each body is checked against the contract named by its kind.",
+  "$defs": {
+    "number": {
+      "description": "A decimal number as text. Its number of decimals is the precision it is stated at.",
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]{0,30})(\\.[0-9]{1,30})?$"
+    },
+    "setting": {
+      "description": "Where a result was obtained, or where a claim says it holds.",
+      "enum": [
+        "simulation",
+        "testbed",
+        "field",
+        "formal",
+        "editorial"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "project": {
+      "$ref": "../core/common.schema.json#/$defs/project"
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "at",
+          "previous",
+          "body"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "claim",
+              "evidence",
+              "edge",
+              "status",
+              "publication"
+            ]
+          },
+          "at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "previous": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "body": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}
