@@ -104,6 +104,8 @@ class _Parser:
         found = self.peek()
         if found == (0, "---"):
             self.pos += 1
+        elif found and found[1].startswith(("--- ", "%")):
+            self.fail("content on a document marker and directives are not supported")
         node = self.block(0)
         if self.peek() is not None:
             self.fail("unexpected content")
