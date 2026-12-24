@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/literature/orders.schema.json",
+  "title": "Recorded orders",
+  "description": "The output of a reranking model for exactly these questions and this corpus.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "corpus_digest",
+    "orders"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "corpus_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "orders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question",
+          "works"
+        ],
+        "properties": {
+          "question": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "works": {
+            "type": "array",
+            "items": {
+              "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+            }
+          }
+        }
+      }
+    }
+  }
+}

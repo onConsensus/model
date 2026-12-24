@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5555/lit.batch",
+  "type": "proceedings-article",
+  "title": [
+   "Batching Agreement"
+  ],
+  "author": [
+   {
+    "given": "Ada",
+    "family": "Quill"
+   },
+   {
+    "given": "Bo",
+    "family": "Rånd"
+   }
+  ],
+  "container-title": [
+   "Proceedings of the Invented Symposium on Quorums"
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2019
+    ]
+   ]
+  },
+  "abstract": "<jats:p>SECRET ABSTRACT</jats:p>",
+  "score": 1.5
+ }
+}

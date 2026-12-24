@@ -1,0 +1,266 @@
+{
+  "captures": [
+    {
+      "digest": "sha256:304188798402bd94c4aff9f580924d771531992660e90c4cca3ba5b1f8de17bf",
+      "path": "tide.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:6b5e068bbd5e5906c8b98bd27f70c8f19d99c0afba06b69fb31e4a901bf7de87",
+      "path": "fast.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:0a5e94de5fbc12c42b9b07c1aea5d651760898cd5df8dc82a55e20240e4212e1",
+      "path": "fast.err.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:7141d521543c99c4daf58e039a12c335f945ba2daa12a1d91b7a65ef1b90a08d",
+      "path": "harbour.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:f28720e8fa357d3a40c057c9cd76bec75e131b4e385b8032d5541e2033db4a44",
+      "path": "production.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:e2632f0c8d29c543d3bb482cbcd42b7cf188c2915e32d8a01f8bd79b287f3a4e",
+      "path": "lease.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:a9cb3fddfa1776cc7dc7dde10414316ee170470459f131d08a9f58f5ef6dd846",
+      "path": "drift.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:4733aa66c6ebde361731b4b49c3a4f001b9281515c612cc37214beceace0979e",
+      "path": "sign.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:bec167013e6a1b71d9579dd4ea27a9d73b3a0aa94ad9da0738e02a17d334c4b5",
+      "path": "batch.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:8b825ae9b8519230db6c71319d6c6d746c9ecbaba6c83ddc4625116979027b21",
+      "path": "wait.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:478d02baf9ec91ffdbc7b4afd93094fee3b4c6449d3a31b4fa480b09d51a3cae",
+      "path": "cross.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:ebf93830477cfc91c567fb4cdba00f18c88a74ce9e7ce468471e4f7ef5af9def",
+      "path": "sealed.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:988f285b3e1dcef0378a18aea71bb1b2c5117f1962f1db0ca0e3d110f60b4d08",
+      "path": "early.xml",
+      "provider": "arxiv",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    }
+  ],
+  "holdings": [
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:0576b9531457ec446d3b8a6500b51f28c312e6158020a2653340ddbcb2b80350",
+        "kind": "publication",
+        "path": "tide.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "tide"
+      },
+      "url": "https://library.example/tide",
+      "version": "doi:10.5555/lit.tide"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:d1b3cc8c774a462cc6a1e0f6a9b9d8d66214682dada7f4cbe4f9d5dd4a9ae4f2",
+        "kind": "publication",
+        "path": "fast.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "fast"
+      },
+      "url": "https://library.example/fast",
+      "version": "doi:10.5555/lit.fast"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:2d2951ca6a038d41c8f577a83517684609b3304a741252731562fc274c7729cb",
+        "kind": "publication",
+        "path": "fast-err.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "fast-err"
+      },
+      "url": "https://library.example/fast.err",
+      "version": "doi:10.5555/lit.fast.err"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:852bc95e09cecc258226b2f28b651886661711d255c3d23937925081c7fbf14f",
+        "kind": "publication",
+        "path": "harbour.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "harbour"
+      },
+      "url": "https://library.example/harbour",
+      "version": "doi:10.5555/lit.harbour"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:d89c42c3a69ef41d122c08697921c7af2dc4e341d435c861349d473d3893b9dc",
+        "kind": "publication",
+        "path": "lease.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "lease"
+      },
+      "url": "https://library.example/lease",
+      "version": "doi:10.5555/lit.lease"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:b6d795eff3010f71fee820f55295a6409b1dae0a2e1f5d0f3fcdac2c1851fe35",
+        "kind": "publication",
+        "path": "drift.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "drift"
+      },
+      "url": "https://library.example/drift",
+      "version": "doi:10.5555/lit.drift"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:e5091e3e0bdd92b1b9a0df79ccc80aecbc71a37249a4df214af7a5c95b6ee84a",
+        "kind": "publication",
+        "path": "sign.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "sign"
+      },
+      "url": "https://library.example/sign",
+      "version": "doi:10.5555/lit.sign"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:1578c3d46ce9b7e38c1c0eb9a4ad702b6ce3a6675f15ea04c544f3e2a0ffe0c6",
+        "kind": "publication",
+        "path": "batch.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "batch"
+      },
+      "url": "https://library.example/batch",
+      "version": "doi:10.5555/lit.batch"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:5671227dc8be93d231ab7342d4989673ae4a2d486ff74d541d6ed7f0e771655d",
+        "kind": "publication",
+        "path": "wait.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "wait"
+      },
+      "url": "https://library.example/wait",
+      "version": "doi:10.5555/lit.wait"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:ab8e0cfdab755c86c7465ddb34eaa241e9c674c2e77d0a1c65e6dd242b1c3568",
+        "kind": "publication",
+        "path": "cross.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "cross"
+      },
+      "url": "https://library.example/cross",
+      "version": "doi:10.5555/lit.cross"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:c2426a54841baa093da3f476c63e732700af6fe7eb53a91f75abae8c3cd4f034",
+        "kind": "publication",
+        "path": "sealed.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "sealed"
+      },
+      "url": "https://library.example/sealed",
+      "version": "doi:10.5555/lit.sealed"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:1d762473a7e1b047aba27ce8a9501b27535d55093848787a1972905da14deec1",
+        "kind": "publication",
+        "path": "early.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "early"
+      },
+      "url": "https://library.example/early",
+      "version": "arxiv:9912.00010v1"
+    }
+  ],
+  "schema_version": "1.0",
+  "venue_aliases": []
+}

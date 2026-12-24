@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/literature/questions.schema.json",
+  "title": "Questions with known answers",
+  "description": "`works` is empty when the right answer is that nothing was found.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "questions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "text",
+          "works",
+          "notes",
+          "opposing"
+        ],
+        "properties": {
+          "question_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "text": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "works": {
+            "type": "array",
+            "items": {
+              "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            }
+          },
+          "opposing": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            }
+          }
+        }
+      }
+    }
+  }
+}
