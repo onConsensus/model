@@ -1,0 +1,203 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/sandbox/worker_receipt.schema.json",
+  "title": "Worker receipt",
+  "description": "What one disposable worker did. Output text is recorded by digest only.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "job_digest",
+    "task_digest",
+    "as_of",
+    "base_revision",
+    "source_digest",
+    "command_id",
+    "status",
+    "exit_code",
+    "reason_codes",
+    "backend",
+    "guarantees",
+    "limits",
+    "stdout_digest",
+    "stderr_digest",
+    "artifacts",
+    "proposal_digest",
+    "cleanup",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "job_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "job_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "task_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "source_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "command_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "status": {
+      "enum": [
+        "COMPLETED",
+        "FAILED",
+        "TIMED_OUT",
+        "CANCELLED",
+        "REJECTED"
+      ],
+      "description": "FAILED: the command returned nonzero. REJECTED: it ended, but its output was refused."
+    },
+    "exit_code": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "backend": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "guarantees": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_ms",
+        "cpu_seconds",
+        "memory_bytes",
+        "processes",
+        "scratch_bytes",
+        "output_bytes"
+      ],
+      "properties": {
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600000
+        },
+        "cpu_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        },
+        "processes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "scratch_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 17179869184
+        },
+        "output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        }
+      }
+    },
+    "stdout_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "stderr_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "digest",
+          "size"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "size": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "proposal_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Digest of the stored proposal artifact, or null."
+    },
+    "cleanup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "processes_gone",
+        "source_unchanged",
+        "storage"
+      ],
+      "properties": {
+        "processes_gone": {
+          "type": "boolean"
+        },
+        "source_unchanged": {
+          "type": "boolean"
+        },
+        "storage": {
+          "const": "memory",
+          "description": "The worker had no writable host path, so its storage went with its processes."
+        }
+      }
+    },
+    "receipt_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

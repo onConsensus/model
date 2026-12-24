@@ -63,3 +63,69 @@ embargoes, signatures, timestamps, visual baselines, licences and workflows. A
 task can protect more paths, not fewer.
 
 Deletions, binary files and CRLF files are not supported. A person makes those.
+
+## Workers
+
+A job runs one allowlisted command against one exact source tree:
+
+1. Authorize the command, role and lease.
+2. Check the backend's isolation from inside a worker. **If any guarantee is
+   not demonstrated, nothing runs** (`SANDBOX_ISOLATION_UNAVAILABLE`).
+3. Check that the source is the tree the job names.
+4. Run. The program sees `/src` (read-only), `/work` (scratch) and `/out` (results).
+5. Kill every remaining process, then check the source again.
+6. Refuse all output if any file is undeclared, missing, a link or a device.
+7. For a proposal, check the lease again, then build the diff.
+8. Store outputs under their digests, read them back, and write a receipt.
+
+A refusal before step 4 is an error and nothing ran. After that there is always
+a receipt: `COMPLETED`, `FAILED`, `TIMED_OUT`, `CANCELLED` or `REJECTED`. Only a
+`COMPLETED` job has artifacts.
+
+The receipt holds no program output, only its digest, because output can quote
+the source. The text stays in the local `state` directory.
+
+### Isolation on Linux
+
+`NamespaceBackend` uses unprivileged user, mount, PID, network, IPC and UTS
+namespaces. It needs no container engine, daemon or root.
+
+| Guarantee | How |
+|---|---|
+| `non_root`, `no_capabilities`, `no_new_privileges` | Runs as `nobody` with every capability dropped and nested namespaces disabled |
+| `read_only_source`, `hidden_host_files` | A new root with only `/usr`, the Python prefix and `/src`, all read-only |
+| `no_network` | An empty network namespace. Not even loopback is up |
+| `private_processes` | Its own PID namespace. When its first process ends, the kernel kills the rest |
+| `resource_limits` | CPU, memory, processes, open files, file size and total scratch and output space |
+
+Scratch and output live in memory, so cleanup does not depend on deleting
+files. If the host process is killed, the worker dies with it.
+
+Check a machine:
+
+```bash
+PYTHONPATH=src python -m oc sandbox probe
+```
+
+Ubuntu 23.10 and later forbid unprivileged user namespaces by default. There,
+as root, on macOS and on Windows, the probe fails and jobs are refused. On a
+Mac, run jobs in a Linux virtual machine. Whether to relax the Ubuntu setting on
+a workstation is the owner's decision; an AppArmor profile for one interpreter
+is narrower than the system-wide switch that CI uses on its disposable runner.
+
+### Known limits
+
+- The worker shares the host kernel. This does not contain a kernel exploit, so
+  do not run hostile code in it. There is no system call filter yet.
+- The memory limit applies to each process. The ceiling for a job is
+  `memory_bytes × processes` plus scratch and output.
+- `/usr` is visible to the worker. Do not keep secrets there.
+- A worker can read the CPU model and similar hardware facts.
+- `oc sandbox run` offers one command, `python.unittest`. Adding a command is a
+  reviewed code change.
+
+### Read-only reviewers
+
+`ReviewerView` gives a reviewer the status, artifacts and proposal of a job,
+each checked against its digest. It has no method that writes. Reviewers can
+submit test jobs under their own role but not jobs that propose changes.
