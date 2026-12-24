@@ -1,0 +1,18 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+/build/
+/dist/
+.venv/
+.mypy_cache/
+.ruff_cache/
+.coverage
+
+# Local state is never tracked: private caches, leases, worker output, models.
+/.oc/
+/var/
+*.gguf
+*.safetensors
+.env
+.env.*
