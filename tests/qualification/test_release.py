@@ -64,6 +64,15 @@ class Readiness(Case):
         document["areas"][0]["revision"] = None
         self.assertIn(R.QUALIFICATION_NOT_PUBLISHED, self.area(document)["reason_codes"])
 
+    def test_open_defects_and_areas_nobody_reviewed(self) -> None:
+        for found, code in (
+            (["A dispute is dropped"], R.QUALIFICATION_DEFECT_OPEN),
+            (None, R.QUALIFICATION_NOT_REVIEWED),
+        ):
+            document = release()
+            document["areas"][0]["open_defects"] = found
+            self.assertEqual(self.area(document)["reason_codes"], [code])
+
     def test_freeze_needs_the_current_scorer(self) -> None:
         old = components() | {"scorer": name("old scorer")}
         self.assertReason(

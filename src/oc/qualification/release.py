@@ -2,7 +2,8 @@
 
 A check counts only if it completed with `success` on the exact revision that is
 to be frozen. A check that is missing, skipped, neutral or still running did not
-pass.
+pass. An area with a known open defect, or one that only its author has looked
+at, is not ready either.
 """
 
 from __future__ import annotations
@@ -54,6 +55,10 @@ def readiness(release: Any) -> dict[str, Any]:
         interfaces = sorted(set(area["required_interfaces"]) - set(area["published_interfaces"]))
         if interfaces:
             codes.add(R.QUALIFICATION_INTERFACE_MISSING.value)
+        if area["open_defects"] is None:
+            codes.add(R.QUALIFICATION_NOT_REVIEWED.value)
+        elif area["open_defects"]:
+            codes.add(R.QUALIFICATION_DEFECT_OPEN.value)
         if area["revision"] is None:
             codes.add(R.QUALIFICATION_NOT_PUBLISHED.value)
         areas.append(

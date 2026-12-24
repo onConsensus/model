@@ -29,7 +29,8 @@
           "revision",
           "required_checks",
           "required_interfaces",
-          "published_interfaces"
+          "published_interfaces",
+          "open_defects"
         ],
         "properties": {
           "area": {
@@ -69,6 +70,17 @@
           },
           "published_interfaces": {
             "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            },
+            "uniqueItems": true
+          },
+          "open_defects": {
+            "description": "Known defects that are not fixed. null if nobody other than the author looked for any.",
+            "type": [
+              "array",
+              "null"
+            ],
             "items": {
               "$ref": "../core/common.schema.json#/$defs/text"
             },

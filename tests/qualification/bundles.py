@@ -51,6 +51,7 @@ def release(**changes: Any) -> dict[str, Any]:
             "required_checks": CHECKS,
             "required_interfaces": [f"{area}/result"],
             "published_interfaces": [f"{area}/result", f"{area}/extra"],
+            "open_defects": [],
         }
         for number, area in enumerate(("claims", "index", "retrieval", "review", "router"), 1)
     ]

@@ -34,10 +34,26 @@ well.
 
 | Areas | State |
 |---|---|
-| core #2, sandbox #12, recovery #3, rights #5, claims #7, retrieval #14, index #4, engineering #24, bibliography #8, literature #20, citations #21, manifest #9, design #13, statistics #15, runtime #28 | Published, both required checks passed. Not merged |
-| review #6 | Published. Its ledger refuses the nine decision types that #27, #30 and #31 need |
-| router #19 | Published. `route_event` does not fit the operations event |
-| #11, #16, #17, #18, #22, #23, #25, #26, #29 | Nothing published |
+| Published, with known open defects | #4, #5, #6, #7, #8, #9, #12, #13, #14, #15, #19, #20, #21, #24, #28 |
+| Published, not yet reviewed by anyone but their authors | core #2, editions #22, factcheck #23, evaluation #10, operations #27, and this area with gap #31 |
+| Published, reviewed without a finding | recovery #3 |
+| Nothing published | #11, #16, #17, #18, #25, #26, #29 |
+
+The review was made by the author of this area with adversarial inputs. It is
+not independent and not complete. Each defect is described with a way to
+reproduce it on the issue of its area. The most serious ones let a claim pass
+that should not:
+
+- a new claim revision drops open objections (#7);
+- wrong quotations and numbers count as verified, and a formula can hide the
+  rest of an article from the check (#21);
+- too few clusters or a mixture of missing blocks still gives `SUPPORTED` (#15);
+- a replay plan is `READY` with an unknown right, and a cut ledger is
+  `completed` (#9);
+- editing a model card widens what a qualified model may do (#19).
+
+None of the published branches is merged. The review ledger also refuses the nine
+decision types that #27, #30 and #31 need.
 
 The nine types are `suite_custody`, `qualification_run`, `qualification_result`,
 `supervised_use`, `generation_activation`, `generation_reinstatement`,

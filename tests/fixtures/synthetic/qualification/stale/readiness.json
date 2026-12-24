@@ -45,7 +45,7 @@
     }
   ],
   "outcome": "NOT_READY",
-  "readiness_digest": "sha256:cafde9f6f93eefe65689aa026dbb157a4f3bf44c5cfd517dd3115f632aa778a9",
-  "release_digest": "sha256:491de81c8e85a51c04fca925f0b27cde7e2d44960d3a148628e25def030f67e9",
+  "readiness_digest": "sha256:e00c108394172a16dc7cb8b6585bb518fae33efc30c78c6da140848f88f58a85",
+  "release_digest": "sha256:f0989f53f2c14c884d9622c321ad92aa7857040c852b2a34b0ec4b620f53fc86",
   "schema_version": "1.0"
 }
