@@ -1,0 +1,149 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/analysis.schema.json",
+  "title": "Analysis",
+  "description": "Failures grouped by the first stage that failed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "observations_digest",
+    "basis",
+    "cases",
+    "failures",
+    "clusters",
+    "unknown_stages",
+    "analysis_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "observations_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "basis": {
+      "enum": [
+        "MEASURED",
+        "SIMULATED"
+      ]
+    },
+    "cases": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "failures": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "clusters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "failures",
+          "studies",
+          "families",
+          "repeated",
+          "repairs"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "review_design",
+              "execution",
+              "missing_source",
+              "eligibility",
+              "stale_revision",
+              "parsing",
+              "tool_selection",
+              "retrieval",
+              "reasoning",
+              "unattributed"
+            ]
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "studies": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "families": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "scientific_research",
+                "distributed_systems",
+                "defensive_cryptography",
+                "editorial_decisions",
+                "engineering",
+                "governance"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "repeated": {
+            "type": "boolean"
+          },
+          "repairs": {
+            "description": "Kinds of repair that address this stage, least expensive first.",
+            "type": "array",
+            "items": {
+              "enum": [
+                "rights_review",
+                "review_repair",
+                "source_work",
+                "parser_repair",
+                "retrieval_improvement",
+                "workflow_change",
+                "runtime_upgrade",
+                "model_adaptation",
+                "private_storage"
+              ]
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "unknown_stages": {
+      "description": "The stage that has to be examined before an unattributed failure can be assigned.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "failures"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "review_design",
+              "execution",
+              "missing_source",
+              "eligibility",
+              "stale_revision",
+              "parsing",
+              "tool_selection",
+              "retrieval",
+              "reasoning"
+            ]
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "analysis_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

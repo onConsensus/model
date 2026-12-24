@@ -136,6 +136,7 @@ class Gate(Case):
     def test_decisions_of_another_kind_or_time_do_not_count(self) -> None:
         for change in (
             {"decision_type": "editor_review"},
+            {"subject_digest": name("something else")},
             {"expires": "2026-01-20T11:59:59Z"},
             {"decided_at": "2026-01-20T12:00:01Z"},
         ):

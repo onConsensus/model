@@ -1,0 +1,161 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/observations.schema.json",
+  "title": "Observations",
+  "description": "Failed cases and what is known about each stage of them. Held-out cases are refused.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "split",
+    "basis",
+    "evidence_digest",
+    "cases",
+    "failures"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "operations",
+        "qualification",
+        "reserve"
+      ]
+    },
+    "basis": {
+      "enum": [
+        "MEASURED",
+        "SIMULATED"
+      ]
+    },
+    "evidence_digest": {
+      "description": "The report or event log these come from.",
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "cases": {
+      "description": "All attempted cases, including the ones that passed.",
+      "type": "integer",
+      "minimum": 0
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_digest",
+          "study_digest",
+          "family",
+          "outcome",
+          "stages"
+        ],
+        "properties": {
+          "case_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "study_digest": {
+            "description": "Failures with the same study are related and count once as a repetition.",
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "family": {
+            "enum": [
+              "scientific_research",
+              "distributed_systems",
+              "defensive_cryptography",
+              "editorial_decisions",
+              "engineering",
+              "governance"
+            ]
+          },
+          "outcome": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "stages": {
+            "description": "What was established for each stage. reasoning is judged by a run that was given the right evidence.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "review_design",
+              "execution",
+              "missing_source",
+              "eligibility",
+              "stale_revision",
+              "parsing",
+              "tool_selection",
+              "retrieval",
+              "reasoning"
+            ],
+            "properties": {
+              "review_design": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "execution": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "missing_source": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "eligibility": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "stale_revision": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "parsing": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "tool_selection": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "retrieval": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "reasoning": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

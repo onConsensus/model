@@ -144,6 +144,8 @@ def components() -> dict[str, Any]:
 
 
 class Reviews:
+    """Answers with every decision it has, so callers must check the subject."""
+
     def __init__(self) -> None:
         self.held: list[HumanDecision] = []
 
@@ -156,7 +158,7 @@ class Reviews:
         )  # fmt: skip
 
     def decisions(self, subject_digest: str, as_of: str) -> Sequence[HumanDecision]:
-        return [item for item in self.held if item.subject_digest == subject_digest]
+        return list(self.held)
 
 
 def stale() -> dict[str, Any]:

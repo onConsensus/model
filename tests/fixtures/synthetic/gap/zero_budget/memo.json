@@ -1,0 +1,136 @@
+{
+  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "approved_scope": null,
+  "as_of": "2026-01-20T12:00:00Z",
+  "basis": "MEASURED",
+  "decision": "PENDING_OWNER_DECISION",
+  "expires": "2026-04-19T00:00:00Z",
+  "memo_digest": "sha256:80c5198c58c01f9f15baa5547ef2e99dffa29c91b5dc80c5abb4def0553d89ff",
+  "next_step": "retrieval_improvement",
+  "options": [
+    {
+      "cash_microusd": 0,
+      "checks": [],
+      "cost_per_additional_task_high_microusd": null,
+      "cost_per_additional_task_microusd": null,
+      "counterevidence": [],
+      "kind": "keep_local",
+      "option_id": "keep_local",
+      "outcome": "AVAILABLE",
+      "rollback_owner_ref": null,
+      "total_microusd": 0
+    },
+    {
+      "cash_microusd": 0,
+      "checks": [],
+      "cost_per_additional_task_high_microusd": null,
+      "cost_per_additional_task_microusd": null,
+      "counterevidence": [],
+      "kind": "stop",
+      "option_id": "stop",
+      "outcome": "AVAILABLE",
+      "rollback_owner_ref": null,
+      "total_microusd": 0
+    },
+    {
+      "cash_microusd": null,
+      "checks": [
+        {
+          "check": "assessed",
+          "outcome": "UNKNOWN",
+          "reason_codes": [
+            "GAP_NOT_ASSESSED"
+          ]
+        }
+      ],
+      "cost_per_additional_task_high_microusd": null,
+      "cost_per_additional_task_microusd": null,
+      "counterevidence": [],
+      "kind": "private_storage",
+      "option_id": "private_storage",
+      "outcome": "PENDING",
+      "rollback_owner_ref": null,
+      "total_microusd": null
+    },
+    {
+      "cash_microusd": 160000000,
+      "checks": [
+        {
+          "check": "repair",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "gap",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "gap.measured",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "rights",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "cost",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "budget",
+          "outcome": "FAIL",
+          "reason_codes": [
+            "GAP_OVER_BUDGET"
+          ]
+        },
+        {
+          "check": "comparison",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "gain",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "value",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "counterevidence",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "rollback_owner",
+          "outcome": "PASS",
+          "reason_codes": []
+        }
+      ],
+      "cost_per_additional_task_high_microusd": 4960357,
+      "cost_per_additional_task_microusd": 2533334,
+      "counterevidence": [
+        "SMALL_SAMPLE"
+      ],
+      "kind": "retrieval_improvement",
+      "option_id": "retrieval-improvement",
+      "outcome": "BLOCKED",
+      "rollback_owner_ref": "owner-one",
+      "total_microusd": 760000000
+    }
+  ],
+  "plan_digest": "sha256:2af037af4e3c191b67ce5cddce418bfeb112e310c2b903c6e9c5413ba6653819",
+  "proposed_option_id": null,
+  "reason_codes": [
+    "GAP_NO_OPTION_READY"
+  ],
+  "recommendation": "KEEP_LOCAL",
+  "schema_version": "1.0",
+  "verdict_digest": null
+}
