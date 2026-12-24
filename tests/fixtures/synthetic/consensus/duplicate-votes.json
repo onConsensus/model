@@ -1,0 +1,66 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "epoch": 0,
+      "index": 1,
+      "node": "a",
+      "phase": "COMMIT",
+      "type": "vote",
+      "value": "red"
+    },
+    {
+      "at": 1,
+      "epoch": 0,
+      "index": 1,
+      "node": "b",
+      "phase": "COMMIT",
+      "type": "vote",
+      "value": "red"
+    },
+    {
+      "at": 2,
+      "epoch": 0,
+      "index": 1,
+      "node": "b",
+      "phase": "COMMIT",
+      "type": "vote",
+      "value": "red"
+    },
+    {
+      "at": 3,
+      "epoch": 0,
+      "index": 1,
+      "node": "b",
+      "phase": "COMMIT",
+      "type": "vote",
+      "value": "red"
+    }
+  ],
+  "model": {
+    "fault_model": "BYZANTINE",
+    "initial_configuration": {
+      "learners": [],
+      "outgoing": [],
+      "voters": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "weights": {}
+    },
+    "max_faulty": 1,
+    "timing": "PARTIAL_SYNCHRONY"
+  },
+  "profile": "pbft",
+  "provenance": {
+    "implementation": null,
+    "implementation_version": null,
+    "kind": "SYNTHETIC",
+    "source": null
+  },
+  "recording": "COMPLETE",
+  "schema_version": "1.0",
+  "trace_id": "duplicate-votes"
+}

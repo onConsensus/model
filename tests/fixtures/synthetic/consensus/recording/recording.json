@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "frames": [
+        {
+          "at": "start",
+          "node_groups": [
+            {
+              "applied_index": 3,
+              "commit_index": 3,
+              "learners": "",
+              "members": "ABCDE",
+              "online": true,
+              "outgoing_voters": "CDE",
+              "stored_index": 3,
+              "voters": "ABC"
+            }
+          ]
+        },
+        {
+          "at": "later",
+          "node_groups": [
+            {
+              "applied_index": 3,
+              "commit_index": 3,
+              "learners": "",
+              "members": "DE",
+              "online": false,
+              "outgoing_voters": "CDE",
+              "stored_index": 3,
+              "voters": "ABC"
+            },
+            {
+              "applied_index": 3,
+              "commit_index": 3,
+              "learners": "",
+              "members": "ABC",
+              "online": true,
+              "outgoing_voters": "CDE",
+              "stored_index": 4,
+              "voters": "ABC"
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "engine": "example.org/invented-raft v0.0.1",
+  "synthetic": "This file imitates the layout of a recorded result. Nothing in it was run."
+}

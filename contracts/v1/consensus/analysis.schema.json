@@ -1,0 +1,311 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/consensus/analysis.schema.json",
+  "title": "Trace analysis",
+  "description": "What one trace shows, with safety and progress kept apart.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "trace_id",
+    "trace_digest",
+    "profile",
+    "provenance",
+    "model",
+    "recording",
+    "timeline",
+    "safety",
+    "progress",
+    "finality",
+    "faults",
+    "unresolved",
+    "guarantees",
+    "conformance"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "trace_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "trace_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "profile": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "provenance": {
+      "type": "object"
+    },
+    "model": {
+      "type": "object"
+    },
+    "recording": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "UNKNOWN"
+      ]
+    },
+    "timeline": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "position",
+          "at",
+          "type",
+          "summary",
+          "state",
+          "codes",
+          "quorum"
+        ],
+        "properties": {
+          "position": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "at": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "type": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "summary": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          },
+          "quorum": {
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "witnesses",
+        "reason_codes",
+        "scope"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "VIOLATION_WITNESSED",
+            "DISAGREEMENT_OUTSIDE_MODEL",
+            "NO_VIOLATION_OBSERVED",
+            "UNRESOLVED"
+          ]
+        },
+        "witnesses": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      }
+    },
+    "progress": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "liveness",
+        "positions",
+        "reason_codes",
+        "scope"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "DECISION_OBSERVED",
+            "DECISION_REPORTED",
+            "NO_DECISION_OBSERVED"
+          ]
+        },
+        "liveness": {
+          "enum": [
+            "NOT_ESTABLISHED"
+          ],
+          "description": "A finite trace never establishes an eventual property."
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "uniqueItems": true
+        },
+        "scope": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      }
+    },
+    "finality": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "positions",
+        "reason_codes"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "FINAL_UNDER_MODEL",
+            "INCLUDED_ONLY",
+            "NOT_OBSERVED",
+            "NOT_DEFINED"
+          ]
+        },
+        "positions": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "faults": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "conflicting_voters",
+        "weight"
+      ],
+      "properties": {
+        "conflicting_voters": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          }
+        },
+        "weight": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "unresolved": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "position",
+          "detail",
+          "needs"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "position": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "detail": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "needs": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "guarantees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "card_id",
+          "facet",
+          "evidence",
+          "reason_codes",
+          "statement"
+        ],
+        "properties": {
+          "card_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "facet": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "evidence": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          },
+          "statement": {
+            "type": "object",
+            "description": "A systems facet with its citations."
+          }
+        }
+      }
+    },
+    "conformance": {
+      "enum": [
+        "NOT_ASSESSED"
+      ],
+      "description": "One trace does not show that an implementation follows a protocol."
+    }
+  }
+}

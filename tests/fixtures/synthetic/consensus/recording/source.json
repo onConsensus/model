@@ -1,0 +1,10 @@
+{
+  "digest": "sha256:1295e50553ba86d12e763e30e19509f4f38217eb054cdf11b1a2f25a7cd7cd2d",
+  "kind": "evidence_package",
+  "path": "recording.json",
+  "project": "onconsensus",
+  "repository": "onConsensus/synthetic",
+  "revision": "fixture:consensus-v1",
+  "sensitivity": "public",
+  "source_id": "rec.invented"
+}

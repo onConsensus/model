@@ -1,0 +1,40 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "index": 800,
+      "node": "a",
+      "type": "included",
+      "value": "payment"
+    },
+    {
+      "at": 1,
+      "index": 800,
+      "node": "b",
+      "type": "included",
+      "value": "payment"
+    },
+    {
+      "at": 2,
+      "node": "a",
+      "type": "removed",
+      "value": "payment"
+    }
+  ],
+  "model": {
+    "fault_model": "BYZANTINE",
+    "initial_configuration": null,
+    "max_faulty": 1,
+    "timing": "PARTIAL_SYNCHRONY"
+  },
+  "profile": "nakamoto-work",
+  "provenance": {
+    "implementation": null,
+    "implementation_version": null,
+    "kind": "SYNTHETIC",
+    "source": null
+  },
+  "recording": "COMPLETE",
+  "schema_version": "1.0",
+  "trace_id": "included-only"
+}

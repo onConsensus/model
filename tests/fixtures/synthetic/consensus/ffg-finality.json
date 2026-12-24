@@ -1,0 +1,97 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "index": 40,
+      "node": "a",
+      "type": "included",
+      "value": "payment"
+    },
+    {
+      "at": 1,
+      "epoch": 1,
+      "node": "a",
+      "phase": "LINK",
+      "source_epoch": 0,
+      "source_value": "block-0",
+      "type": "vote",
+      "value": "block-1"
+    },
+    {
+      "at": 2,
+      "epoch": 1,
+      "node": "b",
+      "phase": "LINK",
+      "source_epoch": 0,
+      "source_value": "block-0",
+      "type": "vote",
+      "value": "block-1"
+    },
+    {
+      "at": 3,
+      "epoch": 1,
+      "node": "c",
+      "phase": "LINK",
+      "source_epoch": 0,
+      "source_value": "block-0",
+      "type": "vote",
+      "value": "block-1"
+    },
+    {
+      "at": 4,
+      "epoch": 2,
+      "node": "a",
+      "phase": "LINK",
+      "source_epoch": 1,
+      "source_value": "block-1",
+      "type": "vote",
+      "value": "block-2"
+    },
+    {
+      "at": 5,
+      "epoch": 2,
+      "node": "b",
+      "phase": "LINK",
+      "source_epoch": 1,
+      "source_value": "block-1",
+      "type": "vote",
+      "value": "block-2"
+    },
+    {
+      "at": 6,
+      "epoch": 2,
+      "node": "c",
+      "phase": "LINK",
+      "source_epoch": 1,
+      "source_value": "block-1",
+      "type": "vote",
+      "value": "block-2"
+    }
+  ],
+  "model": {
+    "fault_model": "BYZANTINE",
+    "initial_configuration": {
+      "learners": [],
+      "outgoing": [],
+      "voters": [
+        "a",
+        "b",
+        "c",
+        "d"
+      ],
+      "weights": {}
+    },
+    "max_faulty": 1,
+    "timing": "PARTIAL_SYNCHRONY"
+  },
+  "profile": "casper-ffg",
+  "provenance": {
+    "implementation": null,
+    "implementation_version": null,
+    "kind": "SYNTHETIC",
+    "source": null
+  },
+  "recording": "COMPLETE",
+  "schema_version": "1.0",
+  "trace_id": "ffg-finality"
+}

@@ -1,0 +1,68 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "node": "c",
+      "type": "down"
+    },
+    {
+      "at": 1,
+      "node": "b",
+      "type": "down"
+    },
+    {
+      "at": 2,
+      "epoch": 1,
+      "index": 1,
+      "node": "a",
+      "type": "proposed",
+      "value": "red"
+    },
+    {
+      "at": 3,
+      "node": "b",
+      "type": "recovered"
+    },
+    {
+      "at": 4,
+      "entry_epoch": 1,
+      "index": 1,
+      "node": "b",
+      "type": "stored",
+      "value": "red"
+    },
+    {
+      "at": 5,
+      "epoch": 1,
+      "index": 1,
+      "node": "a",
+      "type": "committed",
+      "value": "red"
+    }
+  ],
+  "model": {
+    "fault_model": "CRASH",
+    "initial_configuration": {
+      "learners": [],
+      "outgoing": [],
+      "voters": [
+        "a",
+        "b",
+        "c"
+      ],
+      "weights": {}
+    },
+    "max_faulty": 1,
+    "timing": "PARTIAL_SYNCHRONY"
+  },
+  "profile": "raft",
+  "provenance": {
+    "implementation": null,
+    "implementation_version": null,
+    "kind": "SYNTHETIC",
+    "source": null
+  },
+  "recording": "COMPLETE",
+  "schema_version": "1.0",
+  "trace_id": "delayed-return"
+}
