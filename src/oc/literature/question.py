@@ -26,8 +26,8 @@ _IGNORED = frozenset(
     "a an and any are as at be been by can compare compared could do does evidence for from "
     "had has have how if in into is it its literature may more most much no not of on or paper "
     "papers published report reported reports say says should show shows studies study "
-    "than that the their there these this those to under us use used versus vs was were what when where whether "
-    "which who why will with without work works would".split()
+    "than that the their there these this those to under us use used versus vs was were what "
+    "when where whether which who why will with without work works would".split()
 )
 _PUBLISHED_BY = re.compile(r"\b(?:as of|until|up to|before the end of)\s+(\d{4}(?:-\d{2}){0,2})\b")
 
