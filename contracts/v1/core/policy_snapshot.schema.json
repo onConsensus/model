@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/core/policy_snapshot.schema.json",
+  "title": "Synthetic policy snapshot",
+  "description": "The minimal grant list core uses offline. contracts/v1/rights owns real evaluation.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "rules"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "project": {
+      "$ref": "common.schema.json#/$defs/project"
+    },
+    "rules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "action",
+          "result",
+          "expires"
+        ],
+        "properties": {
+          "source_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "action": {
+            "enum": [
+              "acquire",
+              "store",
+              "index",
+              "embed",
+              "retrieve_local",
+              "transfer_hosted",
+              "commercial_reuse",
+              "train",
+              "redistribute"
+            ]
+          },
+          "result": {
+            "enum": [
+              "ALLOW",
+              "DENY"
+            ]
+          },
+          "expires": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          }
+        }
+      }
+    }
+  }
+}

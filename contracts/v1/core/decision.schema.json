@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/core/decision.schema.json",
+  "title": "Decision",
+  "description": "The outcome of one machine check. It is never a human approval: contracts/v1/review owns those.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "check",
+    "subject_digest",
+    "policy_revision",
+    "as_of",
+    "required",
+    "outcome",
+    "reason_codes",
+    "decided_by"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "check": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "subject_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "policy_revision": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "as_of": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "required": {
+      "type": "boolean"
+    },
+    "outcome": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "reason_codes": {
+      "description": "Empty only for PASS.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/reason_code"
+      }
+    },
+    "decided_by": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "const": "machine"
+        },
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        }
+      }
+    }
+  }
+}

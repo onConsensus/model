@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/core/common.schema.json",
+  "title": "Common definitions",
+  "description": "Shared value types. Other areas reference these with ../core/common.schema.json.",
+  "$defs": {
+    "version": {
+      "description": "major.minor. A consumer refuses an unknown major and a minor newer than its own.",
+      "const": "1.0"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{0,63}$"
+    },
+    "timestamp": {
+      "description": "UTC, whole seconds.",
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "revision": {
+      "description": "An exact revision. Branch names and other moving references are not allowed.",
+      "type": "string",
+      "pattern": "^(git:[0-9a-f]{40}|git:[0-9a-f]{64}|fixture:[a-z0-9][a-z0-9.-]{0,63})$"
+    },
+    "path": {
+      "description": "Relative POSIX path without . or .. segments.",
+      "type": "string",
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*//)(?!.*/$)(?!.*(?:^|/)\\.\\.?(?:/|$))[^\\\\\\u0000-\\u001f]+$"
+    },
+    "reason_code": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+      "maxLength": 64
+    },
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "locator": {
+      "description": "Inclusive line span and the digest of its exact bytes. Locators stand in for quotations.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_line",
+        "end_line",
+        "span_digest"
+      ],
+      "properties": {
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "span_digest": {
+          "$ref": "common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "sensitivity": {
+      "enum": [
+        "public",
+        "internal",
+        "restricted"
+      ]
+    },
+    "basis": {
+      "description": "What kind of support an assertion has. One basis never implies another.",
+      "enum": [
+        "STATED",
+        "INFERRED",
+        "MEASURED",
+        "REPRODUCED",
+        "HUMAN_APPROVED",
+        "READER_VISIBLE"
+      ]
+    }
+  }
+}
