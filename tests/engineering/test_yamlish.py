@@ -35,7 +35,8 @@ class Yaml(Case):
 
     def test_refused_rather_than_guessed(self) -> None:
         for text in (
-            "--- {}\n", "a: 1\na: 2\n", "a: &x 1\n", "a: *x\n", "<<: {b: c}\n", "a: !tag 1\n", "a: [x, [y]]\n",
+            "--- {}\n",
+            "a: 1\na: 2\n", "a: &x 1\n", "a: *x\n", "<<: {b: c}\n", "a: !tag 1\n", "a: [x, [y]]\n",
             "a: 'open\n", "a: [x\n", "\ta: 1\n", "a: 1\n  b: 2\n", "a:\n    b: 1\n  c: 2\n",
             "a: |2\n  x\n", 'a: "\\q"\n', "a: 1\n- b\n",
         ):  # fmt: skip
