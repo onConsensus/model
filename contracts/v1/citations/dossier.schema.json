@@ -1,0 +1,240 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/citations/dossier.schema.json",
+  "title": "Source dossier of one article",
+  "description": "`outcome` is about identity, version, place and words. Whether the source supports the sentence is `support`, which only a recorded human decision settles.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "article",
+    "library",
+    "policy_revision",
+    "citations",
+    "problems"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "article": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "library": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "note",
+          "number",
+          "line",
+          "url",
+          "version",
+          "source_digest",
+          "places",
+          "checks",
+          "excerpts",
+          "support",
+          "support_code",
+          "outcome"
+        ],
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "number": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "../bibliography/shared.schema.json#/$defs/place"
+            }
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "$ref": "dossier.schema.json#/$defs/check"
+            }
+          },
+          "excerpts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "place",
+                "digest",
+                "text"
+              ],
+              "properties": {
+                "place": {
+                  "type": "string"
+                },
+                "digest": {
+                  "$ref": "../core/common.schema.json#/$defs/digest"
+                },
+                "text": {
+                  "description": "Null unless the words may be passed on.",
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "support": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "start_line",
+                "end_line",
+                "sentence_digest",
+                "subject_digest",
+                "state",
+                "receipts"
+              ],
+              "properties": {
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "sentence_digest": {
+                  "$ref": "../core/common.schema.json#/$defs/digest"
+                },
+                "subject_digest": {
+                  "$ref": "../core/common.schema.json#/$defs/digest"
+                },
+                "state": {
+                  "enum": [
+                    "pending",
+                    "decided"
+                  ]
+                },
+                "receipts": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "../core/common.schema.json#/$defs/digest"
+                  }
+                }
+              }
+            }
+          },
+          "support_code": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "verified_locator",
+              "mismatch",
+              "inaccessible",
+              "wrong_version",
+              "pending_interpretation"
+            ]
+          }
+        }
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "$ref": "dossier.schema.json#/$defs/check"
+      }
+    }
+  },
+  "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check",
+        "outcome",
+        "code",
+        "detail",
+        "line"
+      ],
+      "properties": {
+        "check": {
+          "enum": [
+            "identity",
+            "version",
+            "attribution",
+            "date",
+            "access",
+            "place",
+            "quotation",
+            "value",
+            "note"
+          ]
+        },
+        "outcome": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "code": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$"
+        },
+        "detail": {
+          "type": "string"
+        },
+        "line": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}
