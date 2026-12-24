@@ -340,6 +340,9 @@ class CommandLine(Base):
         self.assertEqual(run("piece.json"), run("piece.json"))
         self.assertEqual(run("piece.json")[0], 0)
         self.assertEqual(run("proposed.json")[0], 4)
+        text = self.tempdir() / "report.md"
+        code, report = run("piece.json", "--text", str(text))
+        self.assertEqual((code, text.read_text()), (0, render(report)))
 
     def test_text(self) -> None:
         text = render(self.review(proposed(), illustrations=[]))

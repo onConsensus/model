@@ -6,7 +6,7 @@ approves nothing, opens no pull request and publishes nothing. Refers to
 [#26](https://github.com/onConsensus/model/issues/26).
 
 ```bash
-PYTHONPATH=src python -m oc editorial review ../website --revision <commit> <draft.md> <piece.json> --as-of 2026-12-20T00:00:00Z --citations <dossier.json> --factcheck <queue.json> --text
+PYTHONPATH=src python -m oc editorial review ../website --revision <commit> <draft.md> <piece.json> --as-of 2026-12-20T00:00:00Z --citations <dossier.json> --factcheck <queue.json> --text <new-report.md>
 ```
 
 ```bash

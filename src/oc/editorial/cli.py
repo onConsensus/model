@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import sys
 from pathlib import Path
 
 from oc.core.canonical import load_file
@@ -24,7 +23,7 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     one.add_argument("--as-of", required=True)
     one.add_argument("--citations", type=Path, help="output of `oc citations check`")
     one.add_argument("--factcheck", type=Path, help="output of `oc factcheck review`")
-    one.add_argument("--text", action="store_true", help="print Markdown")
+    one.add_argument("--text", type=Path, metavar="FILE", help="also write Markdown to a new file")
     every = kinds.add_parser("survey", help="count open questions over a snapshot")
     add_repository(every)
     every.add_argument("--as-of", required=True)
@@ -41,9 +40,9 @@ def _run(args: argparse.Namespace) -> int:
         load_file(args.factcheck) if args.factcheck else None,
     )  # fmt: skip
     if args.text:
-        sys.stdout.write(render(report))
-    else:
-        emit(report)
+        with args.text.open("x", encoding="utf-8") as file:  # never replaces a file
+            file.write(render(report))
+    emit(report)
     if any(p["outcome"] == "FAIL" for p in report["problems"]):
         return REFUSED
     return OK if all(s["state"] == "done" for s in report["stages"]) else NO_DECISION
