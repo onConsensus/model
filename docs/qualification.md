@@ -32,11 +32,8 @@ can be frozen. All branches merge without a conflict, and the merged tree passes
 its tests, lint and types. That shows that the parts fit, not that they answer
 well.
 
-| Areas | State |
-|---|---|
-| Published, with known open defects | #2, #4, #5, #6, #7, #8, #9, #12, #13, #14, #15, #19, #20, #21, #22, #23, #24, #28 |
-| Published, reviewed, no known open defect | recovery #3, evaluation #10, operations #27, and this area with gap #31 |
-| Nothing published | #11, #16, #17, #18, #25, #26, #29 |
+Every planned issue has a published branch with passing checks. All of them have
+known open defects, except recovery (#3), evaluation (#10) and operations (#27).
 
 The author of this area arranged the review, with AI agents and adversarial
 inputs. It is not independent and not complete. It found 17 defects in the
@@ -52,7 +49,11 @@ serious ones let something pass that should not:
   `completed` (#9);
 - editing a model card widens what a qualified model may do (#19);
 - "38%" passes against "38 runs" in the fact check (#23);
-- a withdrawn edition can still be shown as live (#22).
+- a withdrawn edition can still be shown as live (#22);
+- a partial correction makes a blocked answer usable again (#29);
+- an embargo file that cannot be read counts as no embargo (#26);
+- a decision is final under faults that the protocol cannot tolerate (#18);
+- a bounded proof check supports a claim for every n (#17).
 
 None of the published branches is merged. The review ledger also refuses the nine
 decision types that #27, #30 and #31 need.
