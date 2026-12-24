@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/replication/authorization.schema.json",
+  "title": "Replication authorization",
+  "description": "One person's permission for one exact request.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_digest",
+    "authorized_by",
+    "kind",
+    "authorized_at",
+    "expires",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "request_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "authorized_by": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "kind": {
+      "enum": [
+        "human",
+        "agent",
+        "service"
+      ]
+    },
+    "authorized_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "expires": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "receipt_digest": {
+      "description": "The decision as the person recorded it.",
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

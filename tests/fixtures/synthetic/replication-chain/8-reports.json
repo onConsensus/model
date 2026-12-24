@@ -1,0 +1,242 @@
+[
+  {
+    "attempt_digest": "sha256:8d2c174af40b7d34058ae633a0ee9dfe292886942ee4cc6237cbf2dbf3e0ad68",
+    "attempt_id": "replication-1",
+    "authorization_digest": "sha256:4e9919b7247528b96b6e9675848406392060190d401cdf58759859b70a1be990",
+    "cases": {
+      "completed": 8,
+      "excluded": 0,
+      "failed": 0,
+      "missing": [],
+      "planned": 8
+    },
+    "ci_conclusion": null,
+    "conclusion": {
+      "attempt": "INCONCLUSIVE",
+      "same": true,
+      "source": "INCONCLUSIVE"
+    },
+    "deviations": [],
+    "evidence_locator": "synthetic/replication-1",
+    "findings": [
+      {
+        "check": "authorization",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "binding",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "cases",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "evidence",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "label",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "metrics",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "operator",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "plan",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      }
+    ],
+    "independence": {
+      "environment": true,
+      "implementation": true,
+      "inputs": true,
+      "operator": true,
+      "seeds": false
+    },
+    "label": "INDEPENDENT_REPLICATION",
+    "limitations": [
+      "seeds not recorded on both sides"
+    ],
+    "metrics": [
+      {
+        "attempt": "0.375",
+        "delta": "-0.250",
+        "metric": "share of heads",
+        "source": "0.625",
+        "tolerance": {
+          "kind": "absolute",
+          "limit": "0.125"
+        },
+        "unit": "share",
+        "within": false
+      }
+    ],
+    "next_reviewer": {
+      "must_not_be": [
+        "synthetic-author",
+        "synthetic-other"
+      ],
+      "role": "scientific_reviewer",
+      "task": "examine why the attempt and its source differ"
+    },
+    "outcome": "DISAGREES",
+    "planned_label": "INDEPENDENT_REPLICATION",
+    "report_digest": "sha256:ad431142fbae15cd0d3dc70619168f34756e1360e9f43a99686d6b2d06024f8a",
+    "request_digest": "sha256:4244d02a0c4ee87dd863a33abb16217ec8d8145c96517bb8bfc981a67df1ebc7",
+    "schema_version": "1.0",
+    "source_digest": "sha256:d5a0feff8a0e463e96b3390c5e449544e577f47ca5f4a3b9fc3a81b9edc842d2",
+    "study": "experiment-synthetic-coin",
+    "unplanned_metrics": [],
+    "verdict": "PASS"
+  },
+  {
+    "attempt_digest": "sha256:1e7fc1acc563ae880b6f9c6eef8c7adc630913434ca2cfb830608e681622535e",
+    "attempt_id": "replication-2",
+    "authorization_digest": "sha256:5764ec3cbf15031e3734dbf6336a7520aa424d15f717c632c4594d351c94d118",
+    "cases": {
+      "completed": 8,
+      "excluded": 0,
+      "failed": 0,
+      "missing": [],
+      "planned": 8
+    },
+    "ci_conclusion": null,
+    "conclusion": {
+      "attempt": "INCONCLUSIVE",
+      "same": true,
+      "source": "INCONCLUSIVE"
+    },
+    "deviations": [],
+    "evidence_locator": "synthetic/replication-2",
+    "findings": [
+      {
+        "check": "authorization",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "binding",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "cases",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "evidence",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "label",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "metrics",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "operator",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      },
+      {
+        "check": "plan",
+        "code": null,
+        "outcome": "PASS",
+        "required": true,
+        "subject": ""
+      }
+    ],
+    "independence": {
+      "environment": true,
+      "implementation": true,
+      "inputs": true,
+      "operator": true,
+      "seeds": false
+    },
+    "label": "INDEPENDENT_REPLICATION",
+    "limitations": [
+      "seeds not recorded on both sides"
+    ],
+    "metrics": [
+      {
+        "attempt": "0.625",
+        "delta": "0.000",
+        "metric": "share of heads",
+        "source": "0.625",
+        "tolerance": {
+          "kind": "absolute",
+          "limit": "0.125"
+        },
+        "unit": "share",
+        "within": true
+      }
+    ],
+    "next_reviewer": {
+      "must_not_be": [
+        "synthetic-author",
+        "synthetic-other"
+      ],
+      "role": "verifier",
+      "task": "decide whether this report may be called a replication"
+    },
+    "outcome": "AGREES",
+    "planned_label": "INDEPENDENT_REPLICATION",
+    "report_digest": "sha256:1b24c62c6909d87ae05c5ea01acff12b450a5206d62f127e24bcc35826a0018e",
+    "request_digest": "sha256:bfc003512505494dc465dfbdf38b2660587d55579d889dc2822ac4ff93aecdd2",
+    "schema_version": "1.0",
+    "source_digest": "sha256:d5a0feff8a0e463e96b3390c5e449544e577f47ca5f4a3b9fc3a81b9edc842d2",
+    "study": "experiment-synthetic-coin",
+    "unplanned_metrics": [],
+    "verdict": "PASS"
+  }
+]

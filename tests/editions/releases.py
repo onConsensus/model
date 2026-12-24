@@ -148,8 +148,10 @@ def release(digest: str) -> dict[str, Any]:
 class Editions:
     """The archive with editions. Tests change `documents`, then call `files()`."""
 
-    def __init__(self, rehearsal: bool = False, released: bool = False) -> None:
-        self.site = archive.Site()
+    def __init__(
+        self, rehearsal: bool = False, released: bool = False, site: archive.Site | None = None
+    ) -> None:
+        self.site = site or archive.Site()
         self.documents = {"1.0": self.document(edition(self.site, rehearsal=rehearsal))}
         self.status = {"1.0": "rehearsal" if rehearsal else "released" if released else "candidate"}
         if released:

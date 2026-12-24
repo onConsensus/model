@@ -1,0 +1,60 @@
+{
+  "attempt_id": "source",
+  "cases": {
+    "completed": 41,
+    "excluded": 0,
+    "failed": 0,
+    "ledger_digest": "sha256:1bf6c32bbab94d7f34eae8a8617d4228497a315c268f25ca91d2a0a45cce6ad4",
+    "missing": [],
+    "planned": 41
+  },
+  "ci_conclusion": "success",
+  "completed_at": "2026-01-10T11:00:00Z",
+  "conclusion": "SUPPORTED",
+  "data": {
+    "basis": "execution",
+    "inputs": [
+      "sha256:79ea1acdec1df1d1d6037af9d275e88a7be3e0144350167bafbc05bab8da91e8"
+    ],
+    "output_digest": "sha256:05e965184c64448a3435866d00a7a0e82c82bdfc0a4295d071957e4c6ffdf369",
+    "seeds": [
+      "seed-1"
+    ]
+  },
+  "deviations": [],
+  "environment": {
+    "controller": "synthetic-author",
+    "digest": "sha256:0f68967e2ef60a9180ca203881bb5b800edd5002d698e97e2f47ee0fd06ba11c",
+    "run_id": "9000000001"
+  },
+  "evidence": [
+    "sha256:28292ef7a389b6f9bbb619f7285ce8802b382cb94c898d0f947e2e378cbbae7b"
+  ],
+  "implementation": {
+    "derived_from_source": false,
+    "digest": "sha256:8e06a96ab7192fc2bee52440d17c132a532fcf2a89380c15d64f5d817fd92239"
+  },
+  "metrics": [
+    {
+      "metric": "mean-wait",
+      "unit": "minutes",
+      "value": "-1.50"
+    },
+    {
+      "metric": "served",
+      "unit": "customers",
+      "value": "4000"
+    }
+  ],
+  "operator": {
+    "controller": "synthetic-author",
+    "identity_ref": "synthetic-author",
+    "kind": "human"
+  },
+  "request_digest": null,
+  "result_digest": "sha256:3ec57737edf333eea29ba2f514316aeb211ff4643c819483b8a276801039c45f",
+  "schema_version": "1.0",
+  "started_at": "2026-01-10T10:00:00Z",
+  "state": "COMPLETED",
+  "study": "synthetic-queue"
+}
