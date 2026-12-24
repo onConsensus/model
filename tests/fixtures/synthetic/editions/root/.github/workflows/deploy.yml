@@ -1,0 +1,20 @@
+jobs:
+  decide:
+    runs-on: none
+  build:
+    needs: decide
+  verify:
+    needs: build
+  publish:
+    needs: [build, verify]
+  postverify:
+    needs:
+      - build
+      - publish
+  rollback:
+    runs-on: none
+  rollback_publish:
+    needs: rollback
+  rollback_postverify:
+    needs: [rollback, rollback_publish]
+permissions: {}

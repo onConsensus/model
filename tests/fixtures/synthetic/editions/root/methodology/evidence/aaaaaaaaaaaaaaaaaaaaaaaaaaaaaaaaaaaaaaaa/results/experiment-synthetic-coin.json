@@ -1,0 +1,10 @@
+{
+  "checks": {
+    "biased_coin_is_detected": true,
+    "every_toss_counted": true
+  },
+  "heads": 5,
+  "seed_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+  "share": 0.625,
+  "tosses": 8
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/editions/workflow_map.schema.json",
+  "title": "Publication workflow map",
+  "description": "The website's release steps, explained and compared with its workflow files. No workflow is started.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflows",
+    "findings",
+    "verdict",
+    "invokes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "workflows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "purpose",
+          "namespace",
+          "digest",
+          "jobs"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "purpose": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "namespace": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "needs",
+                "does",
+                "human_gate",
+                "present"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "maxLength": 4000
+                },
+                "needs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "maxLength": 4000
+                  }
+                },
+                "does": {
+                  "$ref": "../core/common.schema.json#/$defs/text"
+                },
+                "human_gate": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 4000
+                },
+                "present": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      }
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "invokes": {
+      "const": false
+    }
+  }
+}

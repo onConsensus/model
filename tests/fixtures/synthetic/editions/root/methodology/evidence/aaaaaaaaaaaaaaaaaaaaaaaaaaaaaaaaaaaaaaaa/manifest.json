@@ -1,0 +1,46 @@
+{
+  "files": {
+    "inputs/_drafts/experiment-synthetic-coin.md": {
+      "bytes": 162,
+      "sha256": "2cfa1e143c46ecb95dc6d1afcbffd2a4257bcaf96cc9df776568a05f0aa28762"
+    },
+    "inputs/methodology/experiment-synthetic-coin/claims.json": {
+      "bytes": 237,
+      "sha256": "2279abf51b7641308790768995ab08569b04d25d68e7ee207db389bfe4ec371c"
+    },
+    "inputs/methodology/experiment-synthetic-coin/experiment.py": {
+      "bytes": 76,
+      "sha256": "7bf3c25e81c5320b54591614f5c724b7cb32fc221dd87630f1dc735c9d689996"
+    },
+    "inputs/methodology/experiment-synthetic-coin/go.mod": {
+      "bytes": 28,
+      "sha256": "b0a5c7d57a85f06e606ec4568d0d9cffacad96feaa60b04de14098fd3848616a"
+    },
+    "inputs/methodology/experiment-synthetic-coin/go.sum": {
+      "bytes": 42,
+      "sha256": "85acff914bcbcb821ac4fddadafc1d139152dc05535be4f6d9d91a8aff94538f"
+    },
+    "inputs/methodology/experiment-synthetic-coin/protocol/v1.json": {
+      "bytes": 1453,
+      "sha256": "d68c7e5beb32c1099055d2886c20681167a85c488782262b8adea6498e870e38"
+    },
+    "inputs/methodology/experiment-synthetic-coin/tosses.csv": {
+      "bytes": 42,
+      "sha256": "8224845a9fbb23d0f0855aff2009cd0d4f645e58a452b35333ec27397c92d9f2"
+    },
+    "inputs/scripts/run_experiments.py": {
+      "bytes": 76,
+      "sha256": "7bf3c25e81c5320b54591614f5c724b7cb32fc221dd87630f1dc735c9d689996"
+    },
+    "receipt.json": {
+      "bytes": 2582,
+      "sha256": "48b2f37ba7dbf323f75c624d2a02195a03c3e1ba63575b255baa38bf8714d352"
+    },
+    "results/experiment-synthetic-coin.json": {
+      "bytes": 198,
+      "sha256": "e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209"
+    }
+  },
+  "schema_version": 1,
+  "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
