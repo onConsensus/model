@@ -25,6 +25,26 @@ Both end with exit code 4, no decision. The first release has a check that
 passed on an older revision and one that was skipped. The handoff is always
 `PENDING_INDEPENDENT_QUALIFICATION`, whatever goes in.
 
+## State on 2026-12-24
+
+`readiness` over the branches published that day says `NOT_READY`, so nothing
+can be frozen. All branches merge without a conflict, and the merged tree passes
+its tests, lint and types. That shows that the parts fit, not that they answer
+well.
+
+| Areas | State |
+|---|---|
+| core #2, sandbox #12, recovery #3, rights #5, claims #7, retrieval #14, index #4, engineering #24, bibliography #8, literature #20, citations #21, manifest #9, design #13, statistics #15, runtime #28 | Published, both required checks passed. Not merged |
+| review #6 | Published. Its ledger refuses the nine decision types that #27, #30 and #31 need |
+| router #19 | Published. `route_event` does not fit the operations event |
+| #11, #16, #17, #18, #22, #23, #25, #26, #29 | Nothing published |
+
+The nine types are `suite_custody`, `qualification_run`, `qualification_result`,
+`supervised_use`, `generation_activation`, `generation_reinstatement`,
+`operations_restart`, `policy_activation` and `investment_scope`. Until the
+ledger accepts them, no such decision can be recorded, and everything that needs
+one stays pending or stopped.
+
 ## Who does what
 
 | Person | Does | Must not |
@@ -88,8 +108,8 @@ the failed cases and gives implementers only family and failure class.
 ## Limits
 
 - The digests prove that documents belong together. They do not prove who made
-  them. That rests on the review registry (#6), which does not exist yet, so the
-  command line can never get past `PENDING`.
+  them. That rests on the review ledger (#6). The command line does not read one yet,
+  so it can never get past `PENDING`.
 - The list of implementers is a statement. Leaving someone off it is not
   detected.
 - `check_runs` are taken as given. The evaluator should fetch them from the CI
