@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/manifest/environment.schema.json",
+  "title": "Replay environment",
+  "description": "What an operator states about the machine meant for a replay. An absent member is unknown.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "tools": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 4000
+      },
+      "description": "Tool name to its reported version."
+    },
+    "staged_modules": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "version",
+          "sum"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "sum": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "available_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "network": {
+      "enum": [
+        "none",
+        "available"
+      ]
+    }
+  }
+}

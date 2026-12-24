@@ -1,0 +1,17 @@
+{
+  "available_bytes": 1000000,
+  "network": "none",
+  "schema_version": "1.0",
+  "staged_modules": [
+    {
+      "path": "example.invalid/dice",
+      "sum": "h1:synthetic=",
+      "version": "v1.0.0"
+    }
+  ],
+  "tools": {
+    "git": "2.43.0",
+    "go": "go1.27.4",
+    "python": "3.12.12"
+  }
+}

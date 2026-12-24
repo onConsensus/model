@@ -1,0 +1,718 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/manifest/reproducibility.schema.json",
+  "title": "Reproducibility manifest",
+  "description": "What one study in one evidence package needs to be repeated. It is a description, never proof that a repetition took place.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "evidence_class",
+    "run_state",
+    "protocol",
+    "article",
+    "implementation",
+    "package",
+    "inputs",
+    "toolchain",
+    "parameters",
+    "seeds",
+    "execution",
+    "observation",
+    "resources",
+    "rights_as_of",
+    "policy_revision",
+    "findings",
+    "verdict",
+    "establishes_reproduction",
+    "manifest_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "evidence_class": {
+      "description": "Class of the protocol inside the package. A package without one is unregistered.",
+      "enum": [
+        "exploratory",
+        "retrospective",
+        "confirmatory",
+        "independent_replication",
+        "unregistered"
+      ]
+    },
+    "run_state": {
+      "enum": [
+        "completed",
+        "partial",
+        "failed",
+        "unknown"
+      ]
+    },
+    "protocol": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "version",
+        "digest",
+        "class",
+        "data_exposure"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "class": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "data_exposure": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        }
+      }
+    },
+    "article": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "slug",
+        "path",
+        "digest",
+        "claims_digest"
+      ],
+      "properties": {
+        "slug": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "path": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "claims_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_commit",
+        "source_modified",
+        "workflow_digest",
+        "scripts",
+        "command"
+      ],
+      "properties": {
+        "source_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "source_modified": {
+          "type": "boolean"
+        },
+        "workflow_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "scripts": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "digest"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "../core/common.schema.json#/$defs/path"
+              },
+              "digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              }
+            }
+          }
+        },
+        "command": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "manifest_digest",
+        "receipt_digest",
+        "files",
+        "bytes",
+        "inputs"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "manifest_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "receipt_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inputs": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "inputs": {
+      "description": "The inputs the protocol names. A stated licence is a quotation, not a permission.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "source_id",
+          "digest",
+          "location",
+          "stated_licence",
+          "stated_redistributable",
+          "permission"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "source_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "location": {
+            "enum": [
+              "package",
+              "repository",
+              "missing"
+            ]
+          },
+          "stated_licence": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "stated_redistributable": {
+            "type": "boolean"
+          },
+          "permission": {
+            "enum": [
+              "ALLOW",
+              "DENY",
+              "UNKNOWN"
+            ]
+          }
+        }
+      }
+    },
+    "toolchain": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "runtimes",
+        "platform",
+        "machine",
+        "image",
+        "lockfiles",
+        "modules"
+      ],
+      "properties": {
+        "runtimes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "platform": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "machine": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "image": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "name",
+            "version",
+            "digest"
+          ],
+          "properties": {
+            "name": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 4000
+            },
+            "version": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "maxLength": 4000
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "lockfiles": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "digest"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "../core/common.schema.json#/$defs/path"
+              },
+              "digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              }
+            }
+          }
+        },
+        "modules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "version",
+              "sum"
+            ],
+            "properties": {
+              "path": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "version": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "sum": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              }
+            }
+          }
+        }
+      }
+    },
+    "parameters": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "inclusion",
+        "planned_cases",
+        "grid"
+      ],
+      "properties": {
+        "inclusion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "planned_cases": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "grid": {
+          "type": [
+            "object",
+            "null"
+          ]
+        }
+      }
+    },
+    "seeds": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule",
+        "depends_on",
+        "seed_commit",
+        "distinct_in_ledger"
+      ],
+      "properties": {
+        "rule": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "depends_on": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        },
+        "seed_commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "distinct_in_ledger": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "execution": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "attempt",
+        "event",
+        "actor",
+        "started_at",
+        "completed_at",
+        "conclusion",
+        "attempts"
+      ],
+      "properties": {
+        "run_id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "attempt": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "event": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "actor": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "started_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "completed_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "conclusion": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "attempts": {
+          "description": "Every recorded attempt, failed ones included.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "attempt",
+              "conclusion",
+              "event",
+              "actor",
+              "head_sha",
+              "started_at",
+              "completed_at"
+            ],
+            "properties": {
+              "attempt": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "conclusion": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "event": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "actor": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "head_sha": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "started_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              },
+              "completed_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "maxLength": 4000
+              }
+            }
+          }
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest",
+        "controls",
+        "ledger"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "controls": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "ledger": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "rows",
+            "completed",
+            "censored",
+            "failed",
+            "missing",
+            "duplicates",
+            "interrupted"
+          ],
+          "properties": {
+            "rows": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "completed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "censored": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "duplicates": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "interrupted": {
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "rights_as_of": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "policy_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "finding.schema.json"
+      }
+    },
+    "verdict": {
+      "description": "The weakest required finding.",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "establishes_reproduction": {
+      "const": false
+    },
+    "manifest_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

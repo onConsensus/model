@@ -1,0 +1,176 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/manifest/catalog.schema.json",
+  "title": "Evidence catalog",
+  "description": "Protocols, packages, results and editions found at one revision. Derived from the archive, never a second register.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocols",
+    "packages",
+    "results",
+    "editions",
+    "exploratory"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "protocols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "study",
+          "version",
+          "path",
+          "digest",
+          "class"
+        ],
+        "properties": {
+          "study": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "class": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "packages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "source_commit",
+          "run_id",
+          "attempt",
+          "completed_at",
+          "receipt_digest",
+          "studies"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "source_commit": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "run_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "attempt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "completed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "receipt_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "studies": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            }
+          }
+        }
+      }
+    },
+    "results": {
+      "description": "Packages that share a result digest. They remain different packages.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "study",
+          "digest",
+          "packages"
+        ],
+        "properties": {
+          "study": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "packages": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/path"
+            }
+          }
+        }
+      }
+    },
+    "editions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "study",
+          "version",
+          "path",
+          "edition_digest"
+        ],
+        "properties": {
+          "study": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "version": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "edition_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          }
+        }
+      }
+    },
+    "exploratory": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/path"
+      }
+    }
+  }
+}
