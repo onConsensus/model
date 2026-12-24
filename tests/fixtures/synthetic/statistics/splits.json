@@ -1,0 +1,48 @@
+{
+  "grouped": true,
+  "records": [
+    {
+      "content_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+      "group": "site-0",
+      "id": "case-0",
+      "split": "development"
+    },
+    {
+      "content_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000001",
+      "group": "site-1",
+      "id": "case-1",
+      "split": "development"
+    },
+    {
+      "content_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000002",
+      "group": "site-2",
+      "id": "case-2",
+      "split": "development"
+    },
+    {
+      "content_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000003",
+      "group": "site-3",
+      "id": "case-3",
+      "split": "evaluation"
+    },
+    {
+      "content_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000004",
+      "group": "site-4",
+      "id": "case-4",
+      "split": "evaluation"
+    },
+    {
+      "content_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000005",
+      "group": "site-5",
+      "id": "case-5",
+      "split": "confirmation"
+    },
+    {
+      "content_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000006",
+      "group": "site-6",
+      "id": "case-6",
+      "split": "confirmation"
+    }
+  ],
+  "schema_version": "1.0"
+}
