@@ -1,0 +1,73 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "private-suite-v1",
+  "status": "PROPOSED",
+  "reserve_cases_per_family": 10,
+  "families": {
+    "scientific_research": {
+      "cases": 20,
+      "refusals": 6,
+      "task_types": {
+        "source_lookup": 3,
+        "assumption_check": 3,
+        "contradiction_search": 4,
+        "evidence_status": 4,
+        "statistical_check": 3,
+        "reproduction_check": 3
+      }
+    },
+    "distributed_systems": {
+      "cases": 20,
+      "refusals": 6,
+      "task_types": {
+        "source_lookup": 3,
+        "assumption_check": 4,
+        "contradiction_search": 3,
+        "evidence_status": 3,
+        "trace_analysis": 7
+      }
+    },
+    "defensive_cryptography": {
+      "cases": 20,
+      "refusals": 6,
+      "task_types": {
+        "source_lookup": 3,
+        "assumption_check": 4,
+        "conformance_check": 5,
+        "trace_analysis": 3,
+        "evidence_status": 3,
+        "authority_check": 2
+      }
+    },
+    "editorial_decisions": {
+      "cases": 20,
+      "refusals": 6,
+      "task_types": {
+        "editorial_check": 10,
+        "contradiction_search": 3,
+        "authority_check": 4,
+        "evidence_status": 3
+      }
+    },
+    "engineering": {
+      "cases": 20,
+      "refusals": 6,
+      "task_types": {
+        "ci_diagnosis": 8,
+        "change_review": 8,
+        "evidence_status": 2,
+        "source_lookup": 2
+      }
+    },
+    "governance": {
+      "cases": 20,
+      "refusals": 6,
+      "task_types": {
+        "source_lookup": 3,
+        "contradiction_search": 4,
+        "authority_check": 8,
+        "evidence_status": 5
+      }
+    }
+  }
+}

@@ -1,0 +1,158 @@
+{
+  "areas": [
+    {
+      "area": "claims",
+      "issues": [
+        1
+      ],
+      "published_interfaces": [
+        "claims/result",
+        "claims/extra"
+      ],
+      "required_checks": [
+        "Tests",
+        "Static checks"
+      ],
+      "required_interfaces": [
+        "claims/result"
+      ],
+      "revision": "git:0000000000000000000000000000000000000001"
+    },
+    {
+      "area": "index",
+      "issues": [
+        2
+      ],
+      "published_interfaces": [
+        "index/result",
+        "index/extra"
+      ],
+      "required_checks": [
+        "Tests",
+        "Static checks"
+      ],
+      "required_interfaces": [
+        "index/result"
+      ],
+      "revision": "git:0000000000000000000000000000000000000002"
+    },
+    {
+      "area": "retrieval",
+      "issues": [
+        3
+      ],
+      "published_interfaces": [
+        "retrieval/result",
+        "retrieval/extra"
+      ],
+      "required_checks": [
+        "Tests",
+        "Static checks"
+      ],
+      "required_interfaces": [
+        "retrieval/result"
+      ],
+      "revision": "git:0000000000000000000000000000000000000003"
+    },
+    {
+      "area": "review",
+      "issues": [
+        4
+      ],
+      "published_interfaces": [
+        "review/result",
+        "review/extra"
+      ],
+      "required_checks": [
+        "Tests",
+        "Static checks"
+      ],
+      "required_interfaces": [
+        "review/result"
+      ],
+      "revision": "git:0000000000000000000000000000000000000004"
+    },
+    {
+      "area": "router",
+      "issues": [
+        5
+      ],
+      "published_interfaces": [
+        "router/result",
+        "router/extra"
+      ],
+      "required_checks": [
+        "Tests",
+        "Static checks"
+      ],
+      "required_interfaces": [
+        "router/result"
+      ],
+      "revision": "git:0000000000000000000000000000000000000005"
+    }
+  ],
+  "check_runs": [
+    {
+      "conclusion": "success",
+      "name": "Tests",
+      "revision": "git:0000000000000000000000000000000000000001",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Static checks",
+      "revision": "git:0000000000000000000000000000000000000001",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Tests",
+      "revision": "git:0000000000000000000000000000000000000002",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Static checks",
+      "revision": "git:0000000000000000000000000000000000000002",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Tests",
+      "revision": "git:0000000000000000000000000000000000000003",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Static checks",
+      "revision": "git:0000000000000000000000000000000000000003",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Tests",
+      "revision": "git:0000000000000000000000000000000000000004",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Static checks",
+      "revision": "git:0000000000000000000000000000000000000004",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Tests",
+      "revision": "git:0000000000000000000000000000000000000005",
+      "status": "completed"
+    },
+    {
+      "conclusion": "success",
+      "name": "Static checks",
+      "revision": "git:0000000000000000000000000000000000000005",
+      "status": "completed"
+    }
+  ],
+  "release_id": "synthetic-candidate",
+  "schema_version": "1.0"
+}

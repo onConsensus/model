@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/verdict.schema.json",
+  "title": "Verdict",
+  "description": "The outcome of one qualification review. At best it proposes supervised use to the owner.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "freeze_digest",
+    "report_digest",
+    "baseline_report_digest",
+    "custody_digest",
+    "as_of",
+    "outcome",
+    "checks",
+    "metrics",
+    "resources",
+    "limitations",
+    "needs_owner_decision",
+    "grants_qualification",
+    "grants_publication",
+    "verdict_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "freeze_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "report_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "baseline_report_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "custody_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "outcome": {
+      "enum": [
+        "PENDING",
+        "BLOCKED",
+        "BELOW_CRITERIA",
+        "PROPOSE_SUPERVISED_USE"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check",
+          "scope",
+          "outcome",
+          "reason_codes"
+        ],
+        "properties": {
+          "check": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "scope": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "outcome": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN"
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "metrics": {
+      "description": "Rates by family, from the aggregate report.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": {
+          "$ref": "../evaluation/common.schema.json#/$defs/rate"
+        }
+      }
+    },
+    "resources": {
+      "description": "Time and cost of both runs on the same cases. null means unknown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "baseline"
+      ],
+      "properties": {
+        "candidate": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "attempts",
+            "p95_ms",
+            "tokens",
+            "cost_microusd",
+            "reviewer_minutes"
+          ],
+          "properties": {
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "p95_ms": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cost_microusd": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "reviewer_minutes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        },
+        "baseline": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "attempts",
+            "p95_ms",
+            "tokens",
+            "cost_microusd",
+            "reviewer_minutes"
+          ],
+          "properties": {
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "p95_ms": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cost_microusd": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "reviewer_minutes": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "needs_owner_decision": {
+      "const": true
+    },
+    "grants_qualification": {
+      "const": false
+    },
+    "grants_publication": {
+      "const": false
+    },
+    "verdict_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

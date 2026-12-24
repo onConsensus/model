@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/custody.schema.json",
+  "title": "Custody",
+  "description": "The custodian's statement about a sealed suite and its reserve. It names no case.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "custodian_ref",
+    "evaluator_ref",
+    "suite_digest",
+    "reserve_digest",
+    "plan_digest",
+    "contamination_digest",
+    "composition",
+    "reserve_cases_per_family",
+    "used_suite_digests",
+    "custody_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "custodian_ref": {
+      "description": "An opaque reference to a person. Never a name or an address.",
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "evaluator_ref": {
+      "description": "An opaque reference to a person. Never a name or an address.",
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "reserve_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "contamination_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "composition": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cases",
+          "refusals"
+        ],
+        "properties": {
+          "cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "refusals": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "reserve_cases_per_family": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "used_suite_digests": {
+      "description": "Suites that any candidate has already been scored on.",
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true
+    },
+    "custody_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

@@ -1,0 +1,125 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/release.schema.json",
+  "title": "Release",
+  "description": "What each implementation area has published for one release candidate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release_id",
+    "areas",
+    "check_runs"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "release_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "area",
+          "issues",
+          "revision",
+          "required_checks",
+          "required_interfaces",
+          "published_interfaces"
+        ],
+        "properties": {
+          "area": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "issues": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "revision": {
+            "description": "null while nothing is published.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^git:[0-9a-f]{40}$"
+          },
+          "required_checks": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "required_interfaces": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            },
+            "uniqueItems": true
+          },
+          "published_interfaces": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "check_runs": {
+      "description": "As the CI service reported them, each for an exact revision.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "name",
+          "status",
+          "conclusion"
+        ],
+        "properties": {
+          "revision": {
+            "$ref": "../core/common.schema.json#/$defs/revision"
+          },
+          "name": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "status": {
+            "enum": [
+              "queued",
+              "in_progress",
+              "completed"
+            ]
+          },
+          "conclusion": {
+            "enum": [
+              "success",
+              "failure",
+              "neutral",
+              "cancelled",
+              "skipped",
+              "timed_out",
+              "action_required",
+              "stale",
+              "startup_failure",
+              null
+            ]
+          }
+        }
+      }
+    }
+  }
+}
