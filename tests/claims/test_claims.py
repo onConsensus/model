@@ -437,7 +437,7 @@ class Interface(Tracing):
 
     def test_command_line(self) -> None:
         for name, expected in (("supported", (0, "supported")), ("disputed", (4, "disputed"))):
-            arguments = ("trace", "claim", CLAIM_ID, str(FIXTURES / "claims" / name))
+            arguments = ("claim", CLAIM_ID, str(FIXTURES / "claims" / name))
             code, output = run_cli(*arguments, "--as-of", AS_OF)
             self.assertEqual((code, output["outcome"]), expected)
             self.assertEqual(run_cli(*arguments, "--as-of", AS_OF), (code, output))

@@ -5,10 +5,14 @@ how both change. A trace says what is known at one time. It does not say that a
 claim is true.
 
 ```bash
-PYTHONPATH=src python -m oc trace claim one-leader-rate tests/fixtures/synthetic/claims/disputed --as-of 2026-01-15T12:00:00Z
+PYTHONPATH=src python -m oc claim one-leader-rate tests/fixtures/synthetic/claims/disputed --as-of 2026-01-15T12:00:00Z
 ```
 
 Exit codes: `0` every check passed, `4` `NO_DECISION`.
+
+#7 asks for `oc trace claim`. The index area registers `oc trace`, and one name
+cannot have two owners, so this is `oc claim` until the areas agree. The handler
+is public (`configure_trace`, `run_trace`) and a shared command can call it.
 
 ## The graph
 

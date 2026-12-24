@@ -15,8 +15,9 @@ from oc.review.ledger import ReviewLedger
 from oc.rights.policy import RightsPolicy
 
 
-def _configure(parser: argparse.ArgumentParser) -> None:
-    parser.add_argument("kind", choices=("claim",))
+# `oc trace` belongs to the index area, and two areas cannot register one name.
+# These two functions are public so that a shared command can offer them too.
+def configure_trace(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("claim_id")
     parser.add_argument(
         "bundle", type=Path, help="directory holding graph.json, reviews.json and policy.json"
@@ -25,7 +26,7 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--audience", default="operator")
 
 
-def _run(args: argparse.Namespace) -> int:
+def run_trace(args: argparse.Namespace) -> int:
     reviews = ReviewLedger(load_file(args.bundle / "reviews.json"))
     rights = RightsPolicy.load(args.bundle / "policy.json", reviews)
     graph = ClaimGraph(
@@ -41,7 +42,7 @@ def _run(args: argparse.Namespace) -> int:
 EXTENSION = Extension(
     area="claims",
     tools=(Tool("claim.trace", "read", "Show a claim's evidence, reviews and disputes at a time"),),
-    commands=(Command("trace", "trace a claim at a given time", _configure, _run),),
+    commands=(Command("claim", "trace a claim at a given time", configure_trace, run_trace),),
     reasons=ClaimsReason,
     issues=(7,),
 )
