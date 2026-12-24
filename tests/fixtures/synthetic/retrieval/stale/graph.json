@@ -1,0 +1,155 @@
+{
+  "entries": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [
+          {
+            "assumption_id": "clocks",
+            "state": "tested",
+            "statement": "Clocks do not drift."
+          }
+        ],
+        "claim_id": "one-leader-rate",
+        "denominator": {
+          "of": "simulated runs",
+          "value": 40
+        },
+        "nature": "observation",
+        "object": {
+          "type": "proportion",
+          "unit": "percent",
+          "value": "95"
+        },
+        "population_id": "forty-runs",
+        "predicate": "kept one leader in",
+        "previous_revision": null,
+        "qualifier": "without message loss",
+        "revision": 1,
+        "setting": "simulation",
+        "sources": [
+          {
+            "basis": "MEASURED",
+            "locator": {
+              "end_line": 2,
+              "span_digest": "sha256:b424c5c32f6c6089e1d68b3f76b8ed52b93ee5a3111914a1ace0425b3a626b8e",
+              "start_line": 1
+            },
+            "source": {
+              "digest": "sha256:0eb905bb0342318d0bbd70eb69d678ee9b8a1dc5182f984842b7e5f56edbb1d6",
+              "kind": "evidence_package",
+              "path": "open/run-a.json",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:claims-v1",
+              "sensitivity": "public",
+              "source_id": "run-a"
+            }
+          }
+        ],
+        "statement": "95 percent of 40 simulated runs kept one leader.",
+        "subject": {
+          "id": "synthetic-protocol",
+          "type": "protocol"
+        },
+        "uncertainty": {
+          "lower": "83.1",
+          "method": "synthetic interval",
+          "upper": "99.4"
+        },
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2026-07-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": null
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "controls": "passed",
+        "evidence_id": "run-a",
+        "finding": "positive",
+        "measurement": {
+          "denominator": 40,
+          "numerator": 38,
+          "unit": "percent",
+          "value": "95.0"
+        },
+        "operator_ref": "operator-run-a",
+        "package_id": "package-run-a",
+        "population_id": "forty-runs",
+        "result_digest": "sha256:d2bf0fb5faba9ce210665af623cc7cdd545a7ac04c5e6d44f7c7fa59210f7d37",
+        "run_id": "run-run-a",
+        "setting": "simulation",
+        "source": {
+          "digest": "sha256:9177d7ea90abdf76570eea016339e478b9b81631019829b86b736778d14ae4b2",
+          "kind": "repository_file",
+          "path": "open/lease.md",
+          "project": "onconsensus",
+          "repository": "onConsensus/synthetic",
+          "revision": "fixture:claims-v1",
+          "sensitivity": "public",
+          "source_id": "lease"
+        },
+        "valid_until": "2026-07-01T00:00:00Z"
+      },
+      "kind": "evidence",
+      "previous": "sha256:1e3e6c0a563a85a70cec27b485fb0874a28f02e89ae50f35693dcccf59f74bd9"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "relation": "supports",
+        "source": "sha256:a15f86d3b918b13b82ca8dcc7251f8b5c1e46dc35fca18caacd7a07e19a36ae0",
+        "target": "sha256:5b25a582cb4ac1381b4f093779dd11eff54424029e3f04f93474afc29af50246"
+      },
+      "kind": "edge",
+      "previous": "sha256:1528f041f9cefeb0af5902952fa96d79679c3b48d91b04a09b61ce7ea7600a13"
+    },
+    {
+      "at": "2026-01-02T00:00:00Z",
+      "body": {
+        "controls": "passed",
+        "evidence_id": "run-c",
+        "finding": "negative",
+        "measurement": {
+          "denominator": 40,
+          "numerator": 38,
+          "unit": "percent",
+          "value": "95.0"
+        },
+        "operator_ref": "operator-run-c",
+        "package_id": "package-run-c",
+        "population_id": "forty-runs",
+        "result_digest": "sha256:d2bf0fb5faba9ce210665af623cc7cdd545a7ac04c5e6d44f7c7fa59210f7d37",
+        "run_id": "run-run-c",
+        "setting": "simulation",
+        "source": {
+          "digest": "sha256:065d64ba3d1eeac26fc13955699a3fe821fb8df9f366363db18cf0670cfd6cd9",
+          "kind": "repository_file",
+          "path": "open/clock.md",
+          "project": "onconsensus",
+          "repository": "onConsensus/synthetic",
+          "revision": "fixture:claims-v1",
+          "sensitivity": "public",
+          "source_id": "clock"
+        },
+        "valid_until": "2026-07-01T00:00:00Z"
+      },
+      "kind": "evidence",
+      "previous": "sha256:7d2dd37e0e937223717027992e9e1edf9c5a56da8a07aad0e91d74ebea0654d8"
+    },
+    {
+      "at": "2026-01-02T00:00:00Z",
+      "body": {
+        "relation": "contradicts",
+        "source": "sha256:c7edc930134a8582b72ccc29826d06cf15f3b3062c723852abfcb938c2b9d5fb",
+        "target": "sha256:5b25a582cb4ac1381b4f093779dd11eff54424029e3f04f93474afc29af50246"
+      },
+      "kind": "edge",
+      "previous": "sha256:e086d1950f538c4de498a49d9e389620123f9cb56305f8b46c3c63278b19a170"
+    }
+  ],
+  "project": "onconsensus",
+  "schema_version": "1.0"
+}

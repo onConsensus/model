@@ -14,24 +14,14 @@ from oc.core.canonical import load_file, pretty
 from oc.core.errors import OcError
 from oc.recovery.reasons import RecoveryReason as R
 from oc.recovery.reconcile import check_report, report_digest
-
-_IGNORED = (".oc", "var")  # both are in this repository's .gitignore
+from oc.rights.private import private_directory
 
 
 class PrivateState:
     """A directory of reports, each named by its digest and never overwritten."""
 
     def __init__(self, directory: Path) -> None:
-        self._directory = directory.resolve()
-        for parent in (self._directory, *self._directory.parents):
-            if (parent / ".git").exists():
-                inside = self._directory.relative_to(parent).parts
-                if not inside or inside[0] not in _IGNORED:
-                    raise OcError(
-                        R.RECOVERY_STATE_UNSAFE, "private reports cannot be kept in a checkout"
-                    )
-                break
-        self._directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+        self._directory = private_directory(directory, R.RECOVERY_STATE_UNSAFE)
 
     @contextmanager
     def lock(self) -> Iterator[None]:

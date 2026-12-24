@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/retrieval/response.schema.json",
+  "title": "Retrieval response",
+  "description": "Ranked places to look, never their text. Blocked records are not named or counted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_digest",
+    "query_digest",
+    "hits",
+    "exclusion_codes",
+    "generation",
+    "lineage",
+    "response_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "task_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "query_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "hits": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rank",
+          "role",
+          "source",
+          "locator",
+          "methods"
+        ],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "role": {
+            "description": "counterevidence follows the ranked results and is not subject to the limit.",
+            "enum": [
+              "result",
+              "counterevidence"
+            ]
+          },
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "locator": {
+            "$ref": "../core/common.schema.json#/$defs/locator"
+          },
+          "methods": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "enum": [
+                "exact",
+                "lexical",
+                "vector",
+                "claims"
+              ]
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "exclusion_codes": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "generation": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "lineage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policy_revision",
+        "sources"
+      ],
+      "properties": {
+        "policy_revision": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "sources": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "response_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
