@@ -41,7 +41,7 @@
             "$ref": "../core/common.schema.json#/$defs/id"
           },
           "identity_ref": {
-            "$ref": "../core/common.schema.json#/$defs/text"
+            "$ref": "../core/common.schema.json#/$defs/id"
           },
           "decided_at": {
             "$ref": "../core/common.schema.json#/$defs/timestamp"

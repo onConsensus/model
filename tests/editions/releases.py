@@ -266,7 +266,7 @@ def decision(digest: str, kind: str = "scientific_review") -> dict[str, Any]:
         "subject_digest": digest,
         "decision_type": kind,
         "role": "scientific_reviewer",
-        "identity_ref": "person:synthetic-reviewer",
+        "identity_ref": "synthetic-reviewer",
         "decided_at": "2026-01-20T00:00:00Z",
         "expires": None,
     }
