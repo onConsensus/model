@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/ledger.schema.json",
+  "title": "Review ledger",
+  "description": "An append-only, hash-linked log. Each body is checked against the contract named by its kind.",
+  "$defs": {
+    "role": {
+      "enum": [
+        "author",
+        "operator",
+        "verifier",
+        "scientific_reviewer",
+        "editor",
+        "release_owner"
+      ]
+    },
+    "decision_type": {
+      "enum": [
+        "editorial_acceptance",
+        "editorial_sole_owner",
+        "scientific_review",
+        "replication_confirmation",
+        "claim_retraction",
+        "dispute_resolution",
+        "rights_interpretation",
+        "rights_grant",
+        "embargo_lift",
+        "register_confirmation",
+        "release",
+        "model_qualification",
+        "hosted_transfer"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "entries"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "project": {
+      "$ref": "../core/common.schema.json#/$defs/project"
+    },
+    "entries": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "at",
+          "previous",
+          "body"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "identity",
+              "subject",
+              "contribution",
+              "assignment",
+              "recusal",
+              "receipt"
+            ]
+          },
+          "at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "previous": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "body": {
+            "type": "object"
+          }
+        }
+      }
+    }
+  }
+}

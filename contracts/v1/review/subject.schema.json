@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/subject.schema.json",
+  "title": "Review subject",
+  "description": "One exact revision of something that needs decisions. A new digest for the same subject_id is a new revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject_id",
+    "digest",
+    "required"
+  ],
+  "properties": {
+    "subject_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "required": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "ledger.schema.json#/$defs/decision_type"
+      }
+    }
+  }
+}
