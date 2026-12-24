@@ -1,0 +1,141 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/key_history.schema.json",
+  "title": "Key history",
+  "description": "Public keys and their recorded events. It holds no private key.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "history_id",
+    "synthetic",
+    "known_until",
+    "keys"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "history_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "known_until": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp",
+      "description": "Events after this time are unknown."
+    },
+    "keys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "key_id",
+          "algorithm",
+          "public_key",
+          "public_key_digest",
+          "holder",
+          "purposes",
+          "events"
+        ],
+        "properties": {
+          "key_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "algorithm": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "public_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]+$",
+            "minLength": 2,
+            "maxLength": 4000
+          },
+          "public_key_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "holder": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "label",
+              "support"
+            ],
+            "properties": {
+              "label": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "support": {
+                "$ref": "common.schema.json#/$defs/support"
+              }
+            },
+            "description": "Who is said to hold the key. This is an association, not an identity check."
+          },
+          "purposes": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true,
+            "description": "null: not recorded."
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "at",
+                "cause",
+                "support"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "ACTIVATED",
+                    "EXPIRES",
+                    "REVOKED",
+                    "COMPROMISED"
+                  ]
+                },
+                "at": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
+                  "description": "null: the event is known and its time is not. For COMPROMISED, the earliest time that cannot be excluded."
+                },
+                "cause": {
+                  "enum": [
+                    "ROTATION",
+                    "RETIREMENT",
+                    "COMPROMISE",
+                    "UNKNOWN",
+                    null
+                  ],
+                  "description": "Set for REVOKED only."
+                },
+                "support": {
+                  "$ref": "common.schema.json#/$defs/support"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

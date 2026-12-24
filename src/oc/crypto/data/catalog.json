@@ -1,0 +1,3683 @@
+{
+ "cards": [
+  {
+   "card_id": "hash",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 156,
+        "span_digest": "sha256:c52aa65fc7ec7c81cd8a2f8a9f49a1c9c2778757d14d98a662b37749d65b4e97",
+        "start_line": 153
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Publishing a digest does not make the source private.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 516,
+        "span_digest": "sha256:b321342526ebff619a18606fe1c6cbe05ff1842fa669ff1438e25887f57c493d",
+        "start_line": 508
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "The same object must be encoded in one canonical form before hashing.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 541,
+        "span_digest": "sha256:6c2f3c80fe52a0ec153293a43fdfe367c64955a9ecc2f2ec85deb1ab363613af",
+        "start_line": 538
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "Naming exact bytes, such as a key by the hash of its canonical form.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6335,
+        "span_digest": "sha256:e7377b43f608244f29e4b09592aa00d13dad2caf4f42e78c4535ce34483d6387",
+        "start_line": 6333
+       },
+       "source_id": "src.tls13"
+      }
+     ],
+     "gap": null,
+     "statement": "Collision resistance is assumed of the underlying function, and the output must be long enough.",
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 84,
+        "span_digest": "sha256:57405694e2ef3596f0020caa9cfc30ee179cbe7cd38a3c459a53df8a7b0137fb",
+        "start_line": 82
+       },
+       "source_id": "src.verify.page"
+      },
+      {
+       "locator": {
+        "end_line": 174,
+        "span_digest": "sha256:d7e6e76d8af394751d9604e1b0f224bb087d98320f297630137d2fe34bcbef32",
+        "start_line": 170
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "A matching digest shows that bytes match. It does not show when, by whom or whether they are true.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6335,
+        "span_digest": "sha256:cccfd8831a0dff338ae886e554aaf7c4c1129d1ba6df8c761992457e90fa28af",
+        "start_line": 6330
+       },
+       "source_id": "src.tls13"
+      }
+     ],
+     "gap": null,
+     "statement": "A collision-resistant function makes it infeasible to find two different inputs with the same output.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Cryptographic hash function",
+   "node_id": "integrity",
+   "subject_version": "As used by RFC 9846 and the TUF specification",
+   "works": []
+  },
+  {
+   "card_id": "merkle-tree",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1687,
+        "span_digest": "sha256:b123fce5ddf21e6fcfd9b2bd8809075b5ea132890efa53d24e13baa54bb21bf2",
+        "start_line": 1680
+       },
+       "source_id": "src.glossary"
+      },
+      {
+       "locator": {
+        "end_line": 20,
+        "span_digest": "sha256:c1406ee1c087e48a354c94dac8092f5ab373ee4fe1909015cfe7c79a7ff99184",
+        "start_line": 16
+       },
+       "source_id": "src.oz.merkle"
+      },
+      {
+       "locator": {
+        "end_line": 42,
+        "span_digest": "sha256:d0db13a38785924cb4ab7e5e40a1e90bd6f31b6be5874eddc7cf9347d7770e6f",
+        "start_line": 39
+       },
+       "source_id": "src.oz.merkle"
+      }
+     ],
+     "gap": null,
+     "statement": "Leaf order and encoding are part of the commitment. One library sorts each pair and warns against 64-byte leaf values.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1359,
+        "span_digest": "sha256:1157cca3cc9c48ebc1b6207c6393975b8af38def0f185b2bd6a36a1c37569978",
+        "start_line": 1356
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Checking one entry of a large set without the other entries.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:3981f12a9102cdfc2ee3898a9242ade3bfc5a0754e3ee02327910db2ffd76286",
+        "start_line": 26
+       },
+       "source_id": "src.oz.merkle"
+      }
+     ],
+     "gap": null,
+     "statement": "Trees built with non-commutative hashing need extra logic that this library lacks.",
+     "values": []
+    },
+    "library_version": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 2,
+        "span_digest": "sha256:adb29fdc996c7104591a636c9805399f3ffdc50d46ddbc18bffd307ab959d86e",
+        "start_line": 2
+       },
+       "source_id": "src.oz.merkle"
+      },
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:3981f12a9102cdfc2ee3898a9242ade3bfc5a0754e3ee02327910db2ffd76286",
+        "start_line": 26
+       },
+       "source_id": "src.oz.merkle"
+      }
+     ],
+     "gap": null,
+     "statement": "OpenZeppelin MerkleProof, last updated in v5.6.0. It supports commutative hashing only.",
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 15,
+        "span_digest": "sha256:ab455acfa186c24926777bd918a77c591ab310a85a0c015faa93139c58aaf1b0",
+        "start_line": 15
+       },
+       "source_id": "src.note.protocols-for-public-key-cryptosystems"
+      }
+     ],
+     "gap": null,
+     "statement": "A matching path binds an entry to one directory. What that says about a person depends on enrollment.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1355,
+        "span_digest": "sha256:12876260ee2c222254c208d4135e524d11201b0b10303008645139ec0fcb2de7",
+        "start_line": 1352
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Sibling hashes let a verifier trace one leaf to a known root.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 13,
+        "span_digest": "sha256:cb5dc0ea0a3955fb1f1d59082a8eeaf96ad75684e350c27c346ceaedf714cb8e",
+        "start_line": 13
+       },
+       "source_id": "src.note.protocols-for-public-key-cryptosystems"
+      }
+     ],
+     "gap": null,
+     "statement": "The root has to come from a trusted source.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Merkle tree and inclusion proof",
+   "node_id": "integrity",
+   "subject_version": "onConsensus glossary and annotation",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.protocols-for-public-key-cryptosystems"
+    }
+   ]
+  },
+  {
+   "card_id": "timestamp",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:56eff5690b17864b773d605e6b6ce693cf15b0ef8a50546a1da33e247f31fe75",
+        "start_line": 14
+       },
+       "source_id": "src.note.how-to-time-stamp-a-digital-document"
+      }
+     ],
+     "gap": null,
+     "statement": "The service can work from the digest alone.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 107,
+        "span_digest": "sha256:a690ed2afb9369a0203dc8fdc3391bcd2632a39921900510e1ddacedd43019ad",
+        "start_line": 104
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "The complete source file, not the rendered page, its layout or linked files.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 803,
+        "span_digest": "sha256:b0d0ba1c8f80b4acedada7a229fc2690c98d4d8ee86514b3b0aa4766859c4d85",
+        "start_line": 799
+       },
+       "source_id": "src.glossary"
+      },
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:56eff5690b17864b773d605e6b6ce693cf15b0ef8a50546a1da33e247f31fe75",
+        "start_line": 14
+       },
+       "source_id": "src.note.how-to-time-stamp-a-digital-document"
+      }
+     ],
+     "gap": null,
+     "statement": "Showing that a document existed before a date while its content stays with the owner.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 43,
+        "span_digest": "sha256:e5b6842f3a03ea99d81e080f9df2daf8c0679243330682114e9496ab24a91277",
+        "start_line": 43
+       },
+       "source_id": "src.verify.page"
+      },
+      {
+       "locator": {
+        "end_line": 109,
+        "span_digest": "sha256:9a3406dfb64e21c2137917dab24de43fecb75245fa77762e4f5e40b2b5afc6ed",
+        "start_line": 104
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Changed bytes need a new association; an earlier proof covers the earlier revision only.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 84,
+        "span_digest": "sha256:57405694e2ef3596f0020caa9cfc30ee179cbe7cd38a3c459a53df8a7b0137fb",
+        "start_line": 82
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "It identifies no exact writing time, author, factual accuracy or agreement.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 798,
+        "span_digest": "sha256:b15c40e998df5d68eb55b9ae0119420daed1b2b043e9fdff1c3a00abb59b214d",
+        "start_line": 796
+       },
+       "source_id": "src.glossary"
+      },
+      {
+       "locator": {
+        "end_line": 83,
+        "span_digest": "sha256:5a5479507996e200c82354c71d3a6df722818c34764b4cf43b397d518eb87840",
+        "start_line": 82
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Particular bytes existed by a given time.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Cryptographic timestamp",
+   "node_id": "integrity",
+   "subject_version": "onConsensus verification page and glossary",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.how-to-time-stamp-a-digital-document"
+    }
+   ]
+  },
+  {
+   "card_id": "digital-signature",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 547,
+        "span_digest": "sha256:8fc4faca24c8add765e1a89806fe1c7ee0d039a47af5e47f061296d4e2074031",
+        "start_line": 545
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "The signature covers the canonical form of the metadata.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1197,
+        "span_digest": "sha256:2e188097d64c53330df77cfa079ffb2b2eabc466e122783035f43247962b79b5",
+        "start_line": 1195
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Letting anyone with the public key check which message was signed.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 208,
+        "span_digest": "sha256:e0dedd2390bed3d2fa93098899ef667a37b14f85fcee336582ea98f204661a96",
+        "start_line": 207
+       },
+       "source_id": "src.tuf"
+      },
+      {
+       "locator": {
+        "end_line": 734,
+        "span_digest": "sha256:b6619a335ae52921a5e0f13b4af5184baf4592112284f7743af602faac04b3db",
+        "start_line": 730
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "Clients must not trust expired metadata, and every key must be revocable.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1198,
+        "span_digest": "sha256:b5f34005c59e73a10d26fe2189e8d85b400cbfe92188136c74f3f427b328105d",
+        "start_line": 1197
+       },
+       "source_id": "src.glossary"
+      },
+      {
+       "locator": {
+        "end_line": 1202,
+        "span_digest": "sha256:e4dda2018a85f0395209d791c13b3e7e53cc1f509b25be1ddae8eea4041545f2",
+        "start_line": 1199
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Connecting the key to a person or role needs a separate trustworthy record.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1197,
+        "span_digest": "sha256:2e188097d64c53330df77cfa079ffb2b2eabc466e122783035f43247962b79b5",
+        "start_line": 1195
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "The holder of the private key matching a public key signed this message.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Digital signature",
+   "node_id": "signature",
+   "subject_version": "onConsensus glossary",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.rsa"
+    }
+   ]
+  },
+  {
+   "card_id": "threshold-signature",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 436,
+        "span_digest": "sha256:470b44f892527a0dd693f01891c269cb6ef53880d7473724d34e8422d8507486",
+        "start_line": 433
+       },
+       "source_id": "src.frost.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Commitment lists must be sorted by participant identifier.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 99,
+        "span_digest": "sha256:c8e4149a8c8add0a2ff2f40819ab94272ccd4ce9c1b1c0390de8960a4a9d03f3",
+        "start_line": 97
+       },
+       "source_id": "src.frost.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Distributing trust and adding redundancy for one secret key.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 129,
+        "span_digest": "sha256:44ae1dfc54454b9ce5cc372c6043f2c77e57e2d2df83775a3f644b9f357f6705",
+        "start_line": 126
+       },
+       "source_id": "src.frost.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Two ciphersuites give signatures that an RFC 8032 verifier accepts.",
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1306,
+        "span_digest": "sha256:f54c953f17ac3858bb91807ac7a93d131847e6a89fe2f70ecaecbab2dc61f006",
+        "start_line": 1303
+       },
+       "source_id": "src.frost.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "The document requires an abort on failure and does not say what follows.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 100,
+        "span_digest": "sha256:d79e7d6794b0359680e9e6a5b72633307b80c2cc57f5032c4179f5b809eb73ce",
+        "start_line": 99
+       },
+       "source_id": "src.frost.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "It depends on a prime-order group and a cryptographic hash function.",
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 118,
+        "span_digest": "sha256:441f80bd586c305c796034bbe02b6d603b10414e9cdedcd3b0f2b667a2d16448",
+        "start_line": 115
+       },
+       "source_id": "src.frost.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "An adversary is assumed to corrupt strictly fewer participants than the threshold.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 99,
+        "span_digest": "sha256:dba0130d46e63c4a206ff717b622dedc89af6607c1287e40403851344c1377c5",
+        "start_line": 96
+       },
+       "source_id": "src.frost.draft"
+      },
+      {
+       "locator": {
+        "end_line": 352,
+        "span_digest": "sha256:4cf0f30a36f8156c19af1cc7c0c6296b38aa9abf430a804ee6f44c4a42d78a68",
+        "start_line": 350
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "At least a threshold of share holders cooperated to sign this message under one group key.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 135,
+        "span_digest": "sha256:6c0e2944ca80ecd7f33ac0bc53e22f328c1becf5fcf8b1e27ff68363e01270df",
+        "start_line": 134
+       },
+       "source_id": "src.frost.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Key generation is out of scope. Generation by a trusted dealer is described for completeness.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "FROST threshold signature",
+   "node_id": "signature",
+   "subject_version": "Internet-Draft source at the registered revision",
+   "works": []
+  },
+  {
+   "card_id": "bls-aggregate",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 406,
+        "span_digest": "sha256:49af75e4e6ad363c4e16f6fcae23ee543260802dc133148eb5fb7f6fc3793712",
+        "start_line": 405
+       },
+       "source_id": "src.bls.draft"
+      },
+      {
+       "locator": {
+        "end_line": 1203,
+        "span_digest": "sha256:9a066578128fc2de8947d6160c443dfcda32071faa93b5281482931263506280",
+        "start_line": 1200
+       },
+       "source_id": "src.bls.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Two size variants and several ciphersuites exist. The domain separation tag is part of each ciphersuite.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 251,
+        "span_digest": "sha256:bb8f007b20ca248fbe0ffa6d73d627613601f50197b6d2b2d00ac101e0f98282",
+        "start_line": 249
+       },
+       "source_id": "src.bls.draft"
+      },
+      {
+       "locator": {
+        "end_line": 421,
+        "span_digest": "sha256:0b83f5a1a29c02bce63a786250c84e970cadd9260d85bfcaa7ea31c25535c492",
+        "start_line": 418
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Replacing many signatures by one, for example when several validators sign the same vote.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1645,
+        "span_digest": "sha256:9d16c2128432dd2d540625bd9547ecd3ee40a881daddbf7a70b025837ec2a647",
+        "start_line": 1641
+       },
+       "source_id": "src.bls.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "The draft marks its test vectors as still to be added.",
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 8,
+        "span_digest": "sha256:f1d42b9e4d7a8972df09849f442792e31a38ba8430cd7bb9c1942fadd2210bc5",
+        "start_line": 5
+       },
+       "source_id": "src.bls.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "The document is a draft that expires on 7 January 2027.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1659,
+        "span_digest": "sha256:34a118192663cf7f27110483e0fc5c887e2b38bfc7c567d24e87e8b2ee28b868",
+        "start_line": 1647
+       },
+       "source_id": "src.bls.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Security is argued in separate papers for the signature, the basic, the augmented and the possession schemes.",
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 801,
+        "span_digest": "sha256:d2e4bb82264d262416df0052550ee12ffd905068111ff88f273b2ef8d5cc9fe2",
+        "start_line": 797
+       },
+       "source_id": "src.bls.draft"
+      },
+      {
+       "locator": {
+        "end_line": 928,
+        "span_digest": "sha256:8d26a52646b83a6355e927f13a88c16452ffc5ef25f9168225e27c62450fa9ff",
+        "start_line": 922
+       },
+       "source_id": "src.bls.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "In the basic scheme the messages of one aggregate must be distinct. Other schemes lift this under their own conditions.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 251,
+        "span_digest": "sha256:bb8f007b20ca248fbe0ffa6d73d627613601f50197b6d2b2d00ac101e0f98282",
+        "start_line": 249
+       },
+       "source_id": "src.bls.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "One signature authenticates a list of messages and public keys.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 256,
+        "span_digest": "sha256:02b2588838a4a81e1ee67cd7453fae7ca702f901df4435cd24605b388a9fadce",
+        "start_line": 253
+       },
+       "source_id": "src.bls.draft"
+      },
+      {
+       "locator": {
+        "end_line": 780,
+        "span_digest": "sha256:9c255d428b960ea613cec352fe55be90a2e0e827aed5c08ff697f0e22a01e359",
+        "start_line": 777
+       },
+       "source_id": "src.bls.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Keys need protection against specially crafted keys: distinct messages, message augmentation or proof of possession.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "BLS signature and aggregation",
+   "node_id": "signature",
+   "subject_version": "draft-irtf-cfrg-bls-signature-07, expires 7 January 2027",
+   "works": []
+  },
+  {
+   "card_id": "key-rotation",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 547,
+        "span_digest": "sha256:8fc4faca24c8add765e1a89806fe1c7ee0d039a47af5e47f061296d4e2074031",
+        "start_line": 545
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "Signatures cover the canonical form of the metadata.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 123,
+        "span_digest": "sha256:b9941436eb216e7547f8e91cdbd372385bad5d560ec2ac384b3ba077acbc066c",
+        "start_line": 121
+       },
+       "source_id": "src.tuf"
+      },
+      {
+       "locator": {
+        "end_line": 307,
+        "span_digest": "sha256:28584c7d34333ae6cfa43fe2fca7ff7b7c824cd18a0f05503421ba30d7f3885e",
+        "start_line": 303
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "Limiting the harm of a compromised key.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 19,
+        "span_digest": "sha256:95dadc5957ab8228d25e2338c8e38dd72d2d6e5ad61f97f6f36bc52df2bb6acd",
+        "start_line": 19
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "Specification version 1.0.37.",
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1341,
+        "span_digest": "sha256:ea4d056c3c73637f11fec46f2b9fb55aa07b4d7ffda847acc90225eacaaf3165",
+        "start_line": 1335
+       },
+       "source_id": "src.tuf"
+      },
+      {
+       "locator": {
+        "end_line": 734,
+        "span_digest": "sha256:5b736e53423204d7cdc8486f54d1dbb21bcd43cab89018a52d5a4d6b97c77d8d",
+        "start_line": 733
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "Each key counts once towards the threshold. Expired metadata must not be trusted.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 195,
+        "span_digest": "sha256:47c2398903d28872ee471472e645c62438ffd5ead5e95741045e3dcf7dd1efc9",
+        "start_line": 193
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "Fewer than a threshold of keys are compromised.",
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 309,
+        "span_digest": "sha256:11f2f788d3cb3d898c485b06c4f509a08b2517214942eaeb67465ae381c755ee",
+        "start_line": 307
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "If a threshold of root keys is compromised, recovery has to happen out of band.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1335,
+        "span_digest": "sha256:e1083e878e911d4776b10d8d2f95e09df8865746724fee9d8379e7860560cb41",
+        "start_line": 1331
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "A new root of trust is accepted only with a threshold of old keys and a threshold of new keys.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 301,
+        "span_digest": "sha256:208052dc20508ecca7eadec0d3b2ca8e8eb3ba1bb28fa98b3cf2c2e846d8b049",
+        "start_line": 300
+       },
+       "source_id": "src.tuf"
+      }
+     ],
+     "gap": null,
+     "statement": "Clients must ship with trusted root keys.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Key rotation and revocation",
+   "node_id": "key",
+   "subject_version": "The Update Framework Specification 1.0.37",
+   "works": []
+  },
+  {
+   "card_id": "forward-secrecy",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6231,
+        "span_digest": "sha256:b713eb8b6f2057c0090d3513bc0cc37614d068588b73b657886588eeecec023f",
+        "start_line": 6229
+       },
+       "source_id": "src.tls13"
+      }
+     ],
+     "gap": null,
+     "statement": "Protecting past sessions against later key leakage.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 15,
+        "span_digest": "sha256:87cd5ebe845e3f7148a4814b4025f4369b1c62c2de8b0e20433cf844f9b27560",
+        "start_line": 4
+       },
+       "source_id": "src.tls13"
+      }
+     ],
+     "gap": null,
+     "statement": "RFC 9846, July 2026.",
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6183,
+        "span_digest": "sha256:53cb66cb791ff40e87944597bc48b1fc075ac1f2a9a82cda404010e4b6a2fa56",
+        "start_line": 6181
+       },
+       "source_id": "src.tls13"
+      },
+      {
+       "locator": {
+        "end_line": 1038,
+        "span_digest": "sha256:0f95756f451384ecf4eefa629974934d792bfb6176e95d7681938c2292936b1d",
+        "start_line": 1036
+       },
+       "source_id": "src.tls13"
+      }
+     ],
+     "gap": null,
+     "statement": "The property is lost in PSK-only mode, and early data does not have it.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6181,
+        "span_digest": "sha256:801bd1440d6f5b371597e516ccef7690042c26ec142e444cd315605e5c632dfe",
+        "start_line": 6175
+       },
+       "source_id": "src.tls13"
+      }
+     ],
+     "gap": null,
+     "statement": "The session key and all material that could recreate it have been erased.",
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6233,
+        "span_digest": "sha256:5699040a2734334d046f67138cdfcdc47538461b3c5eaefe4e9e89ba236929f7",
+        "start_line": 6229
+       },
+       "source_id": "src.tls13"
+      }
+     ],
+     "gap": null,
+     "statement": "It works in one direction only. Later keys are not protected without a new asymmetric key establishment.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6176,
+        "span_digest": "sha256:c4145c64e688ecc3745631445e1c53cae49afc4683608de7133f6f867e1989fc",
+        "start_line": 6171
+       },
+       "source_id": "src.tls13"
+      }
+     ],
+     "gap": null,
+     "statement": "Compromise of a long-term key after the handshake does not compromise the earlier session key.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Forward secrecy",
+   "node_id": "key",
+   "subject_version": "RFC 9846 source at the registered revision",
+   "works": []
+  },
+  {
+   "card_id": "secret-sharing",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1000,
+        "span_digest": "sha256:e3bef7512670dff8c087a4afee57bd70b3c79096ffe7d52048b6a9b561f2d34d",
+        "start_line": 998
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Fewer shares than the threshold disclose nothing about the secret.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 15,
+        "span_digest": "sha256:b63c3adeeb3182da1a96bbe1c32a7103e5ec640ec160eeab0da07b377423f411",
+        "start_line": 15
+       },
+       "source_id": "src.note.how-to-share-a-secret"
+      }
+     ],
+     "gap": null,
+     "statement": "Balancing the loss of shares against their exposure.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 35,
+        "span_digest": "sha256:08dfcdb67c68aca65565628acac57c66bc7c07c146efce981ce0ccaf82cbefb7",
+        "start_line": 35
+       },
+       "source_id": "src.note.how-to-share-a-secret"
+      }
+     ],
+     "gap": null,
+     "statement": "Once the secret is rebuilt, whoever sees it can keep a copy.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1000,
+        "span_digest": "sha256:e3bef7512670dff8c087a4afee57bd70b3c79096ffe7d52048b6a9b561f2d34d",
+        "start_line": 998
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "The other coefficients are chosen uniformly at random.",
+     "values": []
+    },
+    "scope": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1000,
+        "span_digest": "sha256:16d387913ef5ae027d3a645c9e9f59da9e7bacaba28a9812315955bbe529c9b6",
+        "start_line": 996
+       },
+       "source_id": "src.glossary"
+      },
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:862616cb1b5d3da02ee63ada08ab49ef88733a84d6752c101903aaa2c7525736",
+        "start_line": 13
+       },
+       "source_id": "src.note.how-to-share-a-secret"
+      }
+     ],
+     "gap": null,
+     "statement": "Any threshold of genuine shares recovers the secret; fewer reveal nothing about it.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 35,
+        "span_digest": "sha256:08dfcdb67c68aca65565628acac57c66bc7c07c146efce981ce0ccaf82cbefb7",
+        "start_line": 35
+       },
+       "source_id": "src.note.how-to-share-a-secret"
+      }
+     ],
+     "gap": null,
+     "statement": "The dealer issues genuine shares.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Shamir secret sharing",
+   "node_id": "sharing",
+   "subject_version": "onConsensus glossary and annotation",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.how-to-share-a-secret"
+    }
+   ]
+  },
+  {
+   "card_id": "verifiable-secret-sharing",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 20,
+        "span_digest": "sha256:88d6cbcfd8300f3c9e5067f664d8464a66eaf0c8e687c80260ea861a6af2893d",
+        "start_line": 20
+       },
+       "source_id": "src.note.pedersen-verifiable-secret-sharing"
+      }
+     ],
+     "gap": null,
+     "statement": "With honest sharing, the commitments and fewer shares than the threshold leave the distribution of the secret unchanged.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 28,
+        "span_digest": "sha256:5099f992b58bde40bd9be9ce3cca4e5ad5eacccd84987dbf21cb8ea5d3fb9bda",
+        "start_line": 28
+       },
+       "source_id": "src.note.pedersen-verifiable-secret-sharing"
+      }
+     ],
+     "gap": null,
+     "statement": "Checking a share before relying on it.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 21,
+        "span_digest": "sha256:15d829c12efa680576170bcfa9f2cc1aee4727f5e169299a3bb4b1941b009491",
+        "start_line": 21
+       },
+       "source_id": "src.note.pedersen-verifiable-secret-sharing"
+      }
+     ],
+     "gap": null,
+     "statement": "Consistency holds only if the dealer cannot compute the discrete logarithm that relates the two generators.",
+     "values": []
+    },
+    "scope": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 19,
+        "span_digest": "sha256:246880c39885eba688f1b161dca3785b055c893544f42d45a604762f46bf673f",
+        "start_line": 19
+       },
+       "source_id": "src.note.pedersen-verifiable-secret-sharing"
+      }
+     ],
+     "gap": null,
+     "statement": "A recipient’s share fits the public commitments.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Pedersen verifiable secret sharing",
+   "node_id": "sharing",
+   "subject_version": "onConsensus annotation",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.pedersen-verifiable-secret-sharing"
+    }
+   ]
+  },
+  {
+   "card_id": "multiparty-computation",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 42,
+        "span_digest": "sha256:1d516b6fc2288aa07b5589289c787b5cde40cbc1611ae84e945830ece8f6287c",
+        "start_line": 42
+       },
+       "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+      }
+     ],
+     "gap": null,
+     "statement": "The output itself can disclose an input, for example when all other parties know their own.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 19,
+        "span_digest": "sha256:e90d70be5ac2a3ea821bf2ad85ead5ce2b91a60452b10373ec959c96aa863cbf",
+        "start_line": 19
+       },
+       "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+      }
+     ],
+     "gap": null,
+     "statement": "Computing on private inputs with part of the work done in advance.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 20,
+        "span_digest": "sha256:6b9774420104880565bac7cce530cc0ce00659b92f9677c1c8f25e3f6e613591",
+        "start_line": 19
+       },
+       "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+      }
+     ],
+     "gap": null,
+     "statement": "The parties obtain a function of their inputs from local operations and opened masked differences.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 30,
+        "span_digest": "sha256:3ea0860bfa722919acdcef38bd5b343e612fab4772a9d4e071195a678186e1ba",
+        "start_line": 30
+       },
+       "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+      }
+     ],
+     "gap": null,
+     "statement": "The worked account assumes that the services follow the protocol, keep shares apart and get correct preprocessing.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Multiparty computation with prepared randomness",
+   "node_id": "sharing",
+   "subject_version": "onConsensus annotation",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.efficient-multiparty-protocols-using-circuit-randomization"
+    }
+   ]
+  },
+  {
+   "card_id": "commitment",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 156,
+        "span_digest": "sha256:c52aa65fc7ec7c81cd8a2f8a9f49a1c9c2778757d14d98a662b37749d65b4e97",
+        "start_line": 153
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "The digest gives no confidentiality. The source may be readable elsewhere.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 171,
+        "span_digest": "sha256:c93ec6d9af4444d03316f971404648d690dfaa336f055a852ec51de3299e47d3",
+        "start_line": 170
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "The digest covers the complete source, including its front matter.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 150,
+        "span_digest": "sha256:062460ae934c0309b30c69ae45dc9ac44c858f337affd0e4bee0b26ab5d9e032",
+        "start_line": 147
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Fixing content now and showing it later.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 163,
+        "span_digest": "sha256:8614e0d424bba155ad6c1204373a816155e2ae8799b43d33a4cb0c9f1e0ff860",
+        "start_line": 160
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "A changed source is reported as a mismatch and does not replace the commitment.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 174,
+        "span_digest": "sha256:94b8fd3376f331c773d8c9fd53a5865e897d7b56e71fdfd07ad8ade05360f516",
+        "start_line": 171
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Earlier publication needs its own evidence. A digest shown after release does not establish it.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 171,
+        "span_digest": "sha256:c93ec6d9af4444d03316f971404648d690dfaa336f055a852ec51de3299e47d3",
+        "start_line": 170
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "The disclosed bytes match the digest that was published earlier.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Hash commitment with later disclosure",
+   "node_id": "commitment",
+   "subject_version": "onConsensus verification page",
+   "works": []
+  },
+  {
+   "card_id": "commit-reveal",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 156,
+        "span_digest": "sha256:c52aa65fc7ec7c81cd8a2f8a9f49a1c9c2778757d14d98a662b37749d65b4e97",
+        "start_line": 153
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Waiting is a display rule here, not secrecy.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 150,
+        "span_digest": "sha256:3456a17baf208fb7a087d99bb3a8172b9302fb7860a4cd7efebb9fb61530c33a",
+        "start_line": 145
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Holding back content until a declared time or block.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 163,
+        "span_digest": "sha256:bf8c44e0f311a81f51f3cd97b60b3c43b8f7cd722327db365c9e9dcf80a9009e",
+        "start_line": 145
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Commitment, waiting period, reveal and comparison are separate events.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 151,
+        "span_digest": "sha256:055c25731fa84a7599ad9cc6dca80afbdadb39a8070fee63312d711aa604fe32",
+        "start_line": 149
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "Reaching the time does not itself reveal anything; someone has to publish.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 163,
+        "span_digest": "sha256:8614e0d424bba155ad6c1204373a816155e2ae8799b43d33a4cb0c9f1e0ff860",
+        "start_line": 160
+       },
+       "source_id": "src.verify.page"
+      },
+      {
+       "locator": {
+        "end_line": 171,
+        "span_digest": "sha256:c93ec6d9af4444d03316f971404648d690dfaa336f055a852ec51de3299e47d3",
+        "start_line": 170
+       },
+       "source_id": "src.verify.page"
+      }
+     ],
+     "gap": null,
+     "statement": "What was revealed is what was committed.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Commit and reveal",
+   "node_id": "commitment",
+   "subject_version": "onConsensus verification page",
+   "works": []
+  },
+  {
+   "card_id": "kzg-commitment",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:53965fe3babfbf2f790aef93bc5d002816a2923a5b3a1647cdaa3b013106ab4d",
+        "start_line": 22
+       },
+       "source_id": "src.note.kzg-polynomial-commitments"
+      },
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:640962ee13fa396d0f67daef981b49b3bbde4eec3ac0b151d6043ed834f2c1a6",
+        "start_line": 37
+       },
+       "source_id": "src.note.kzg-polynomial-commitments"
+      }
+     ],
+     "gap": null,
+     "statement": "The basic commitment is deterministic, so a guess can be checked. A randomized construction hides more.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 207,
+        "span_digest": "sha256:cdd9b50f5e74c76c4ac0bf2a9f3338ff5d6bffc3877cd5f6f9eebf720252049e",
+        "start_line": 205
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Checking a claimed value against a blob’s commitment without reading the blob.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 68,
+        "span_digest": "sha256:f946aa6785e4bf21e59c6a2053384c9ce74fd2205879d78b94bf28440b2bbdf4",
+        "start_line": 65
+       },
+       "source_id": "src.ckzg.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "All bindings are tested against the consensus reference tests.",
+     "values": []
+    },
+    "library_version": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 34,
+        "span_digest": "sha256:10c45e5550d46be80139183e44f9276c4397addd92af7f0c1a9b6c546becaf1d",
+        "start_line": 28
+       },
+       "source_id": "src.ckzg.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "C-KZG-4844 implements the functions specified for Deneb and Fulu.",
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:640962ee13fa396d0f67daef981b49b3bbde4eec3ac0b151d6043ed834f2c1a6",
+        "start_line": 37
+       },
+       "source_id": "src.note.kzg-polynomial-commitments"
+      }
+     ],
+     "gap": null,
+     "statement": "An opening says nothing about whether other values can be retrieved or whether the data is accurate.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 204,
+        "span_digest": "sha256:4a8bc5ecafe6ec8143b7244e559509227ccdfc900ecb8c5ca05bb2ad600c066f",
+        "start_line": 200
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "The committed polynomial has this value at this point.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 35,
+        "span_digest": "sha256:1dcfda47321fd764619fbecf07c2f75b84a6dd73eff299d4bf0b482d04681b53",
+        "start_line": 35
+       },
+       "source_id": "src.note.kzg-polynomial-commitments"
+      },
+      {
+       "locator": {
+        "end_line": 655,
+        "span_digest": "sha256:fe815efcf4d9b0415a2f3acd8d9f17feb2b6aa947c01f0d1236332e24a7f99c3",
+        "start_line": 652
+       },
+       "source_id": "src.glossary"
+      },
+      {
+       "locator": {
+        "end_line": 55,
+        "span_digest": "sha256:ca94cae6383907a02f5464464b24b286a2f4637661106c76b02ac80b801e5e33",
+        "start_line": 52
+       },
+       "source_id": "src.ckzg.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "Public parameters encode powers of a secret that must stay unknown. The library treats its setup file as trustworthy.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "KZG polynomial commitment",
+   "node_id": "commitment",
+   "subject_version": "onConsensus annotation; C-KZG-4844 at the registered revision",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.kzg-polynomial-commitments"
+    }
+   ]
+  },
+  {
+   "card_id": "fri",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 26,
+        "span_digest": "sha256:367b642a350d8a34389eb0e5a144d1a060f97df8c34f1a968f9e46c4a6be5b3a",
+        "start_line": 19
+       },
+       "source_id": "src.fri.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "Field, extension, blowup factor, hash function, folding factor and last layer size are all configurable.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 4,
+        "span_digest": "sha256:27a0a875cce1a72dbeb94bf2e24999062731ec6ae205bddf67f9f06a68d68e46",
+        "start_line": 4
+       },
+       "source_id": "src.fri.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "Low-degree testing inside a STARK.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 12,
+        "span_digest": "sha256:3311307acd477cda8d66e62fbbe08adcdafc04a0a229e125ef42f90e667b8c3a",
+        "start_line": 12
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "Used by a research library that has not been audited.",
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 4,
+        "span_digest": "sha256:27a0a875cce1a72dbeb94bf2e24999062731ec6ae205bddf67f9f06a68d68e46",
+        "start_line": 4
+       },
+       "source_id": "src.fri.readme"
+      },
+      {
+       "locator": {
+        "end_line": 26,
+        "span_digest": "sha256:367b642a350d8a34389eb0e5a144d1a060f97df8c34f1a968f9e46c4a6be5b3a",
+        "start_line": 19
+       },
+       "source_id": "src.fri.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "The verifier is convinced by a small number of queries, so parameters decide the strength.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 4,
+        "span_digest": "sha256:27a0a875cce1a72dbeb94bf2e24999062731ec6ae205bddf67f9f06a68d68e46",
+        "start_line": 4
+       },
+       "source_id": "src.fri.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "A committed set of evaluations belongs to a polynomial of bounded degree.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "FRI proximity test",
+   "node_id": "commitment",
+   "subject_version": "Winterfell crate at the registered revision",
+   "works": []
+  },
+  {
+   "card_id": "zero-knowledge-proof",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:f186ca688787a56caa0c1a48a075fbeacc9caf5c473c9cd91e303b1f64a7c4d9",
+        "start_line": 14
+       },
+       "source_id": "src.note.the-knowledge-complexity-of-interactive-proof-systems"
+      }
+     ],
+     "gap": null,
+     "statement": "Defined by comparison with an efficient simulation.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 24,
+        "span_digest": "sha256:bf5bbe346ac4f8693bfb7798edd2df2c30b9ca4552f8f044968775faa93d0391",
+        "start_line": 24
+       },
+       "source_id": "src.note.the-knowledge-complexity-of-interactive-proof-systems"
+      }
+     ],
+     "gap": null,
+     "statement": "Convincing a verifier without handing over the witness.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 16,
+        "span_digest": "sha256:b49c6d8d50c48f790d1914fbc67109f7d6d6118a76bf336e5dff1b9b8233c6a5",
+        "start_line": 16
+       },
+       "source_id": "src.note.the-knowledge-complexity-of-interactive-proof-systems"
+      }
+     ],
+     "gap": null,
+     "statement": "Soundness and zero knowledge are separate properties.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:f186ca688787a56caa0c1a48a075fbeacc9caf5c473c9cd91e303b1f64a7c4d9",
+        "start_line": 14
+       },
+       "source_id": "src.note.the-knowledge-complexity-of-interactive-proof-systems"
+      },
+      {
+       "locator": {
+        "end_line": 24,
+        "span_digest": "sha256:bf5bbe346ac4f8693bfb7798edd2df2c30b9ca4552f8f044968775faa93d0391",
+        "start_line": 24
+       },
+       "source_id": "src.note.the-knowledge-complexity-of-interactive-proof-systems"
+      }
+     ],
+     "gap": null,
+     "statement": "The claim holds, and the verifier learns only what it could have generated from the public statement.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Interactive zero-knowledge proof",
+   "node_id": "proof",
+   "subject_version": "onConsensus annotation",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.the-knowledge-complexity-of-interactive-proof-systems"
+    }
+   ]
+  },
+  {
+   "card_id": "snark",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+        "start_line": 22
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "gap": null,
+     "statement": "Zero knowledge concerns the private witness, not the public statement.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 39,
+        "span_digest": "sha256:f7a35f00d9b0dbffad66add13f8adac7a96253001f29d0aa0755bd3366b3f655",
+        "start_line": 39
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "gap": null,
+     "statement": "The statement has to tie public inputs to authenticated records if their origin matters.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 21,
+        "span_digest": "sha256:7d8b7c5350296911712b85dbe0d2d2d534c75fa682f2e88b401354b555f1384b",
+        "start_line": 20
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "gap": null,
+     "statement": "Short proofs about arithmetic circuits.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 31,
+        "span_digest": "sha256:1b87112f319218c8ae433567f7a16bb8eeb8a6bca0580e02b3b37f53d688021d",
+        "start_line": 31
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 39,
+        "span_digest": "sha256:f7a35f00d9b0dbffad66add13f8adac7a96253001f29d0aa0755bd3366b3f655",
+        "start_line": 39
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "gap": null,
+     "statement": "A proof answers the question that the circuit encodes, which can be weaker than the question a report states.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 20,
+        "span_digest": "sha256:e34f5c38fda11ab5c69cb9ced2523bda9a328831437a092acbc8d7fc3f274458",
+        "start_line": 20
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:fc3760edf69fc9621111d84d8318a0614c6e48e8744bbce95b49772f1d62324f",
+        "start_line": 29
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "gap": null,
+     "statement": "The prover knows a private assignment that satisfies the stated relation.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+        "start_line": 22
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:c929f1258fcfe9aa387a6fc77481c26435540ca2e5fa749148da054727d35221",
+        "start_line": 37
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "gap": null,
+     "statement": "Parameters are specific to the relation and come from a setup step.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Groth16 SNARK",
+   "node_id": "proof",
+   "subject_version": "onConsensus annotation",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.groth16"
+    }
+   ]
+  },
+  {
+   "card_id": "stark",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 40,
+        "span_digest": "sha256:f8d1384168ff02ff61218f0b8a2fe35dc0ccd655cb5022d92a83688d290c085b",
+        "start_line": 40
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "This library does not provide perfect zero knowledge, so proofs may leak secret inputs.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 59,
+        "span_digest": "sha256:24375e9d2e6f934788bb669d7d2ed1109a64217b6b678cd345282d4b762eba26",
+        "start_line": 59
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "Computations are described in an algebraic intermediate representation.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 18,
+        "span_digest": "sha256:1f866ce9fe5d5403f7b5b7321697e74a71286a37da6426503afd90ee89f4a264",
+        "start_line": 16
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "Integrity proofs for large computations.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 12,
+        "span_digest": "sha256:3311307acd477cda8d66e62fbbe08adcdafc04a0a229e125ef42f90e667b8c3a",
+        "start_line": 12
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "A research project. It has not been audited and is not ready for production.",
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 16,
+        "span_digest": "sha256:ccb83d8fcec4ef3acf15987cb3b789c037b6751c52f6fc10103d0a3ce0cb98a4",
+        "start_line": 16
+       },
+       "source_id": "src.stark.readme"
+      },
+      {
+       "locator": {
+        "end_line": 375,
+        "span_digest": "sha256:d6066714fbf9c54d5d96f155d78c11f5a9c7f53ec8009bdeec36974ab58e5bcc",
+        "start_line": 374
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "Few cryptographic assumptions. The example sets a minimum of conjectured security.",
+     "values": []
+    },
+    "scope": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 16,
+        "span_digest": "sha256:ccb83d8fcec4ef3acf15987cb3b789c037b6751c52f6fc10103d0a3ce0cb98a4",
+        "start_line": 16
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "A computation was executed correctly.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 16,
+        "span_digest": "sha256:ccb83d8fcec4ef3acf15987cb3b789c037b6751c52f6fc10103d0a3ce0cb98a4",
+        "start_line": 16
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "No initial trusted setup.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "STARK",
+   "node_id": "proof",
+   "subject_version": "Winterfell library at the registered revision",
+   "works": []
+  },
+  {
+   "card_id": "vrf",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 24,
+        "span_digest": "sha256:286360ca7647e2141ff1561dc85180c20accb82179222bb60585a77ca4fd46a3",
+        "start_line": 23
+       },
+       "source_id": "src.vrf.draft"
+      },
+      {
+       "locator": {
+        "end_line": 147,
+        "span_digest": "sha256:eb7e034fd97ab078b3013a733394639b61ab62bc4591f5107105c37fad38c004",
+        "start_line": 145
+       },
+       "source_id": "src.vrf.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Preventing enumeration of data structures that are based on hashes.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 131,
+        "span_digest": "sha256:55233276c14b178f563052f726f95ede39a4db38b0515cd9d5556d5a7d0110ee",
+        "start_line": 127
+       },
+       "source_id": "src.vrf.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "The draft contains test vectors for its RSA and elliptic curve suites.",
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 8,
+        "span_digest": "sha256:320d1807c0e8a5eddbf1358f2eb1cf502e242c7f147fc388c5525baaee422f2b",
+        "start_line": 8
+       },
+       "source_id": "src.vrf.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "This draft has expired. A later standard was not retrieved.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 26,
+        "span_digest": "sha256:034413c732d1fc016cefd405f869d63adf452fcd3433d07054ebd2cb9f96b3a5",
+        "start_line": 24
+       },
+       "source_id": "src.vrf.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Secure in the random oracle model.",
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 351,
+        "span_digest": "sha256:739fa76866a6c7297c2613f03aa0ae1000c988500d01c08e6554d35e79112715",
+        "start_line": 346
+       },
+       "source_id": "src.vrf.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Those variants must not be used where keys may be generated by an adversary.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 23,
+        "span_digest": "sha256:6ac8e2461f549b552aff211bb3e80feb82161d03140d9ff4919d6c705983ab70",
+        "start_line": 20
+       },
+       "source_id": "src.vrf.draft"
+      },
+      {
+       "locator": {
+        "end_line": 143,
+        "span_digest": "sha256:20f9cee7ab2e25446bcb4fe5bd33aceb0e0f6c6a2f5a1eb30fa4e2887f1f60aa",
+        "start_line": 140
+       },
+       "source_id": "src.vrf.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "This output belongs to this input under this public key.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 334,
+        "span_digest": "sha256:63fff65869b34be656cbd15af67035cdb24c3cf21e1e40a11815a8681b48fb66",
+        "start_line": 325
+       },
+       "source_id": "src.vrf.draft"
+      },
+      {
+       "locator": {
+        "end_line": 344,
+        "span_digest": "sha256:ca7037219025bb04e0bcc8560f2f4a455a1ed6a3199639dcc8f777f4a045c2e0",
+        "start_line": 341
+       },
+       "source_id": "src.vrf.draft"
+      }
+     ],
+     "gap": null,
+     "statement": "Some variants guarantee uniqueness only if the keys were generated as specified.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Verifiable random function",
+   "node_id": "randomness",
+   "subject_version": "Internet-Draft of 9 August 2022, expired 10 February 2023",
+   "works": []
+  },
+  {
+   "card_id": "vdf",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 13,
+        "span_digest": "sha256:2d73236594f9da2c31f664c10b1d2fd6f14dbfbba115f9bece63b04765b1abeb",
+        "start_line": 12
+       },
+       "source_id": "src.vdf.readme"
+      },
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:69335442c95233525566f17a90adc6afa0808e3dad94dbbeb4f86f670a2d6f87",
+        "start_line": 21
+       },
+       "source_id": "src.vdf.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "Proofs of time that nodes of one network validate.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:ef102ea0bcbf5ef2a3a7082c87186745f2b66066e5e77346e0160f38cbbc9c2a",
+        "start_line": 12
+       },
+       "source_id": "src.vdf.readme"
+      }
+     ],
+     "gap": null,
+     "statement": "chiavdf publishes a client and the bindings that validate the proofs.",
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "statement": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Verifiable delay function",
+   "node_id": "randomness",
+   "subject_version": "chiavdf at the registered revision",
+   "works": []
+  },
+  {
+   "card_id": "differential-privacy",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 17,
+        "span_digest": "sha256:d9f72b8ea8a567c7e9382c9338992a230946d879da6ccd427960b6bc152f7233",
+        "start_line": 13
+       },
+       "source_id": "src.dp.attack"
+      }
+     ],
+     "gap": null,
+     "statement": "An upper bound on what an attacker learns is set by epsilon and delta.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 30,
+        "span_digest": "sha256:60579d17b981878b506a633289c5937df12d91546b78ce2c366d64ccf449f8c3",
+        "start_line": 23
+       },
+       "source_id": "src.dp.attack"
+      },
+      {
+       "locator": {
+        "end_line": 40,
+        "span_digest": "sha256:d83113e2be5f147dc8e13b1523e4914056065ca69002cae24dab782a43f23229",
+        "start_line": 39
+       },
+       "source_id": "src.dp.attack"
+      }
+     ],
+     "gap": null,
+     "statement": "Publishing statistics once or periodically. An interactive setting is not covered by these libraries.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_PRIMARY_NOT_RETRIEVED",
+      "detail": "The original publication could not be retrieved, and nothing read here states it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 30,
+        "span_digest": "sha256:f08024d2ab9782b50f08158173e8883f6c04deb12462c8fcbd9dc8d019c9611c",
+        "start_line": 26
+       },
+       "source_id": "src.dp.attack"
+      }
+     ],
+     "gap": null,
+     "statement": "Repeated releases use up a budget that the publisher has to account for.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 38,
+        "span_digest": "sha256:95a7b4364542ab7f4e84b019b6f52135238338a2cd1e00602324e341b358c4db",
+        "start_line": 35
+       },
+       "source_id": "src.dp.intro"
+      },
+      {
+       "locator": {
+        "end_line": 15,
+        "span_digest": "sha256:4f9e9138ea242f137e036ec861477208458a435b34bf75145da0d0020daf826b",
+        "start_line": 15
+       },
+       "source_id": "src.note.calibrating-noise-to-sensitivity"
+      }
+     ],
+     "gap": null,
+     "statement": "Contributions of one unit are bounded, and noise is scaled to that bound.",
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 813,
+        "span_digest": "sha256:f4a41ee8eee17ff5ec091948d409188b6a36fdfdc400593b426f672d92513673",
+        "start_line": 812
+       },
+       "source_id": "src.glossary"
+      },
+      {
+       "locator": {
+        "end_line": 33,
+        "span_digest": "sha256:7053b7313eceedd46d6b0769cb29129ab254e355449eba5ff0ea5398152beefa",
+        "start_line": 29
+       },
+       "source_id": "src.dp.intro"
+      }
+     ],
+     "gap": null,
+     "statement": "The bound depends on the parameters and on what counts as one contribution.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 813,
+        "span_digest": "sha256:6453783619e9a27ecc40c6de611df20f0ae5439fc39e6bf099dcd8890f879e44",
+        "start_line": 810
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Changing one protected contribution changes the probability of any observable result by a bounded amount.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 48,
+        "span_digest": "sha256:c17834b70727e48769754ea2fc4982e2b4daac73c3dbf27ff46e663cdedd460d",
+        "start_line": 44
+       },
+       "source_id": "src.dp.attack"
+      }
+     ],
+     "gap": null,
+     "statement": "The raw data sits on trusted compute nodes.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Differential privacy",
+   "node_id": "privacy",
+   "subject_version": "Google libraries at the registered revision; onConsensus glossary",
+   "works": [
+    {
+     "section": null,
+     "work_id": "work.calibrating-noise-to-sensitivity"
+    }
+   ]
+  },
+  {
+   "card_id": "randomized-response",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 245,
+        "span_digest": "sha256:417db93147f83f0d8275127f923347735ecd319a846d14e40e341065f6516201",
+        "start_line": 244
+       },
+       "source_id": "src.rr.protocol"
+      }
+     ],
+     "gap": null,
+     "statement": "With a flip probability of one quarter, every report has a local privacy loss of ln 3.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 252,
+        "span_digest": "sha256:f44495a523bfa894965e874729555e926a08e4a091224e6cebfb69484cf67cc8",
+        "start_line": 252
+       },
+       "source_id": "src.rr.protocol"
+      }
+     ],
+     "gap": null,
+     "statement": "Estimating a rate from noisy individual reports.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 245,
+        "span_digest": "sha256:417db93147f83f0d8275127f923347735ecd319a846d14e40e341065f6516201",
+        "start_line": 244
+       },
+       "source_id": "src.rr.protocol"
+      },
+      {
+       "locator": {
+        "end_line": 252,
+        "span_digest": "sha256:f44495a523bfa894965e874729555e926a08e4a091224e6cebfb69484cf67cc8",
+        "start_line": 252
+       },
+       "source_id": "src.rr.protocol"
+      }
+     ],
+     "gap": null,
+     "statement": "The estimate can be biased when groups respond at different rates. Accuracy and privacy are separate questions.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1,
+        "span_digest": "sha256:501b50c429da08a05dfaaec35b49847484db9c0d7767594a5c3007edbdc42c5e",
+        "start_line": 1
+       },
+       "source_id": "src.rr.code"
+      },
+      {
+       "locator": {
+        "end_line": 11,
+        "span_digest": "sha256:cd48b1a24fc65761291006c4a38d085d456473d327f4af8671f69944f6bf0408",
+        "start_line": 11
+       },
+       "source_id": "src.rr.code"
+      }
+     ],
+     "gap": null,
+     "statement": "Each report is flipped with a known probability, so one report does not settle the true answer.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Randomized response",
+   "node_id": "privacy",
+   "subject_version": "onConsensus registered protocol and experiment code",
+   "works": []
+  },
+  {
+   "card_id": "secure-aggregation",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 322,
+        "span_digest": "sha256:f1514bc8e9f9076bdc4bf2ef04da4145c64662aa19e035c7e25cde45a8ce7099",
+        "start_line": 319
+       },
+       "source_id": "src.vdaf"
+      },
+      {
+       "locator": {
+        "end_line": 6206,
+        "span_digest": "sha256:f587ac037c5109024f162b560ccdbe6e63071f57afd45abceb0183a0a21a9568",
+        "start_line": 6203
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "gap": null,
+     "statement": "The aggregate itself can reveal a lot. A batch of one reveals its measurement.",
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 315,
+        "span_digest": "sha256:0d549abf6c240fab15fd1e1f715c47614a5285a6cb1c023ae03f022a9d724159",
+        "start_line": 313
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "gap": null,
+     "statement": "Sums and similar statistics over many clients.",
+     "values": []
+    },
+    "interoperability": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6862,
+        "span_digest": "sha256:e41cd6c10c36f0f4d0b5d4f1718dc2edf8e7b5a3fdecdbbf5a33630ed7d5ed79",
+        "start_line": 6857
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "gap": null,
+     "statement": "Test vectors are published with the draft.",
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The sources read for this card do not state it."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6223,
+        "span_digest": "sha256:0f46c9d45cb70ef8cf6515022b28550ebffcd4c63793ebab1be960e79bcd558a",
+        "start_line": 6220
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "gap": null,
+     "statement": "Aggregators exchange the verification key in advance.",
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6159,
+        "span_digest": "sha256:39e586bb2820fea80061967be23d310a8099e7c385ef66054673cc9d62e01bc6",
+        "start_line": 6153
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "gap": null,
+     "statement": "Channels between honest clients and honest aggregators are not controlled by the attacker.",
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6211,
+        "span_digest": "sha256:c8c489740156e8f080fcf5ba24559484d9777f4309b6b808c4f02920a698a330",
+        "start_line": 6194
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "gap": null,
+     "statement": "It does not provide differential privacy, protection against false clients, or detection of a dishonest aggregator.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 282,
+        "span_digest": "sha256:9f0335d231f2a1c65e9793613a2abc19876b0a4b80ac14d9ce1d950ef3cacb2a",
+        "start_line": 274
+       },
+       "source_id": "src.vdaf"
+      },
+      {
+       "locator": {
+        "end_line": 6191,
+        "span_digest": "sha256:3b2cb021feb5a4e9ca174e20c2bb3d66b48645eceb78e2e8fc301ba6b0d119c8",
+        "start_line": 6186
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "gap": null,
+     "statement": "The collector learns the aggregate, and no server sees an individual measurement.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 279,
+        "span_digest": "sha256:524f5c23dda94540dff738027ab4a870c0abc9efadf3fc1e97bb49dfe4e8c20e",
+        "start_line": 277
+       },
+       "source_id": "src.vdaf"
+      },
+      {
+       "locator": {
+        "end_line": 1094,
+        "span_digest": "sha256:bca9172b5c471fd6da4bdea4d8451a860a2639414db9e94f93563d590bf88e7e",
+        "start_line": 1089
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "gap": null,
+     "statement": "At least one aggregation server is honest and does not collude.",
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Verifiable distributed aggregation",
+   "node_id": "privacy",
+   "subject_version": "Internet-Draft source at the registered revision",
+   "works": []
+  }
+ ],
+ "catalog_version": "crypto-2026-12-24.1",
+ "distinctions": [
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 1198,
+      "span_digest": "sha256:ebab9fc107c12f65c37cd16e99974ff5b699f3dfd2b9b27fb833aef68499923f",
+      "start_line": 1195
+     },
+     "source_id": "src.glossary"
+    },
+    {
+     "locator": {
+      "end_line": 84,
+      "span_digest": "sha256:57405694e2ef3596f0020caa9cfc30ee179cbe7cd38a3c459a53df8a7b0137fb",
+      "start_line": 82
+     },
+     "source_id": "src.verify.page"
+    }
+   ],
+   "left": "digital-signature",
+   "right": "timestamp",
+   "statement": "A signature ties bytes to a key. A timestamp ties bytes to a time bound. Neither implies the other."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 352,
+      "span_digest": "sha256:4cf0f30a36f8156c19af1cc7c0c6296b38aa9abf430a804ee6f44c4a42d78a68",
+      "start_line": 350
+     },
+     "source_id": "src.glossary"
+    },
+    {
+     "locator": {
+      "end_line": 417,
+      "span_digest": "sha256:541536b7e80b041b66753b97a2edbbe99a192d502e87661936a3ebe0f6f27db4",
+      "start_line": 414
+     },
+     "source_id": "src.glossary"
+    }
+   ],
+   "left": "threshold-signature",
+   "right": "bls-aggregate",
+   "statement": "A threshold signature is checked against one group key. An aggregate is checked against the signers’ public keys."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 345,
+      "span_digest": "sha256:9370c08dd814ba7598b7f8a527a5eaa415efe9476a59fd85b1f0fb22128c5c39",
+      "start_line": 324
+     },
+     "source_id": "src.vdaf"
+    }
+   ],
+   "left": "secure-aggregation",
+   "right": "differential-privacy",
+   "statement": "Aggregation limits what the computing parties see. Differential privacy limits what the published result reveals."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 22,
+      "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+      "start_line": 22
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 16,
+      "span_digest": "sha256:ccb83d8fcec4ef3acf15987cb3b789c037b6751c52f6fc10103d0a3ce0cb98a4",
+      "start_line": 16
+     },
+     "source_id": "src.stark.readme"
+    }
+   ],
+   "left": "snark",
+   "right": "stark",
+   "statement": "Groth16 needs parameters for each relation. A STARK needs no initial trusted setup."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 174,
+      "span_digest": "sha256:d7e6e76d8af394751d9604e1b0f224bb087d98320f297630137d2fe34bcbef32",
+      "start_line": 170
+     },
+     "source_id": "src.verify.page"
+    }
+   ],
+   "left": "commitment",
+   "right": "timestamp",
+   "statement": "A commitment fixes content. Showing when it was published takes separate evidence."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 6233,
+      "span_digest": "sha256:5699040a2734334d046f67138cdfcdc47538461b3c5eaefe4e9e89ba236929f7",
+      "start_line": 6229
+     },
+     "source_id": "src.tls13"
+    },
+    {
+     "locator": {
+      "end_line": 307,
+      "span_digest": "sha256:28584c7d34333ae6cfa43fe2fca7ff7b7c824cd18a0f05503421ba30d7f3885e",
+      "start_line": 303
+     },
+     "source_id": "src.tuf"
+    }
+   ],
+   "left": "forward-secrecy",
+   "right": "key-rotation",
+   "statement": "Forward secrecy protects earlier sessions. Rotation replaces keys for later use."
+  }
+ ],
+ "implementations": [],
+ "observations": [],
+ "schema_version": "1.0",
+ "taxonomy": [
+  {
+   "label": "Integrity and authenticated records",
+   "node_id": "integrity",
+   "parent": null
+  },
+  {
+   "label": "Signatures",
+   "node_id": "signature",
+   "parent": null
+  },
+  {
+   "label": "Key lifecycle",
+   "node_id": "key",
+   "parent": null
+  },
+  {
+   "label": "Sharing and joint computation",
+   "node_id": "sharing",
+   "parent": null
+  },
+  {
+   "label": "Commitments",
+   "node_id": "commitment",
+   "parent": null
+  },
+  {
+   "label": "Proof systems",
+   "node_id": "proof",
+   "parent": null
+  },
+  {
+   "label": "Verifiable randomness and delay",
+   "node_id": "randomness",
+   "parent": null
+  },
+  {
+   "label": "Statistical privacy and aggregation",
+   "node_id": "privacy",
+   "parent": null
+  }
+ ]
+}

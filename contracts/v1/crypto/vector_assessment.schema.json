@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/vector_assessment.schema.json",
+  "title": "Vector assessment",
+  "description": "Whether a vector set may be used and what its recorded run shows.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "set_id",
+    "record_digest",
+    "use",
+    "conformance",
+    "reason_codes",
+    "security"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "set_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "record_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "use": {
+      "enum": [
+        "ADMITTED",
+        "REFUSED",
+        "UNKNOWN"
+      ]
+    },
+    "conformance": {
+      "enum": [
+        "VECTORS_PASSED",
+        "VECTORS_FAILED",
+        "NOT_COMPARABLE",
+        "UNKNOWN"
+      ],
+      "description": "VECTORS_PASSED covers the listed cases of one library version and nothing else."
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "security": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "Passing vectors is not a security proof."
+    }
+  }
+}

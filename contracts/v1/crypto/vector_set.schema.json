@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/vector_set.schema.json",
+  "title": "Test vector set",
+  "description": "A set of public test vectors, the right to use it, and one recorded run. The vectors themselves are never copied here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "set_id",
+    "synthetic",
+    "card_id",
+    "source",
+    "specification",
+    "input_format",
+    "rights",
+    "approval",
+    "private_material",
+    "run"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "set_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "card_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "source": {
+      "$ref": "../core/source_ref.schema.json"
+    },
+    "specification": {
+      "$ref": "common.schema.json#/$defs/specification"
+    },
+    "input_format": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "rights": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "licence",
+        "support"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "GRANTED",
+            "DENIED",
+            "UNKNOWN"
+          ]
+        },
+        "licence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "support": {
+          "$ref": "common.schema.json#/$defs/support"
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "support"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "APPROVED",
+            "REFUSED",
+            "PENDING"
+          ]
+        },
+        "support": {
+          "$ref": "common.schema.json#/$defs/support"
+        }
+      },
+      "description": "The decision of a person to use this set here."
+    },
+    "private_material": {
+      "enum": [
+        "NONE",
+        "PRESENT",
+        "UNKNOWN"
+      ],
+      "description": "Whether the file holds private keys, even test keys."
+    },
+    "run": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "library",
+        "specification",
+        "input_format",
+        "passed",
+        "failed",
+        "skipped",
+        "support"
+      ],
+      "properties": {
+        "library": {
+          "$ref": "common.schema.json#/$defs/library"
+        },
+        "specification": {
+          "$ref": "common.schema.json#/$defs/specification"
+        },
+        "input_format": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "passed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "support": {
+          "$ref": "common.schema.json#/$defs/support"
+        }
+      }
+    }
+  }
+}

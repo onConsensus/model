@@ -1,0 +1,52 @@
+{
+  "approval": {
+    "state": "APPROVED",
+    "support": {
+      "digest": "sha256:0d8520e4cbf1e77f785b8b98c83b03a701f4bd7a948eaddba239353d3fe9b34a",
+      "path": "approval.txt"
+    }
+  },
+  "card_id": "digital-signature",
+  "input_format": "Raw bytes, hex in JSON",
+  "private_material": "NONE",
+  "rights": {
+    "licence": null,
+    "state": "UNKNOWN",
+    "support": null
+  },
+  "run": {
+    "failed": 0,
+    "input_format": "Raw bytes, hex in JSON",
+    "library": {
+      "name": "invented-library",
+      "version": "1.0"
+    },
+    "passed": 5,
+    "skipped": 0,
+    "specification": {
+      "name": "Invented specification",
+      "revision": "fixture 1"
+    },
+    "support": {
+      "digest": "sha256:bf9da3f7c996d7b31e73d2587c27c5a4e7041310f8da38e2fc38a5d6e5f66285",
+      "path": "run.txt"
+    }
+  },
+  "schema_version": "1.0",
+  "set_id": "vectors",
+  "source": {
+    "digest": "sha256:cb4e99741550ef226f7891bcd7b5fb1a4d3c5f61388157515d9730a32ec32ef4",
+    "kind": "repository_file",
+    "path": "vectors.json",
+    "project": "onconsensus",
+    "repository": "onConsensus/synthetic",
+    "revision": "fixture:crypto-v1",
+    "sensitivity": "public",
+    "source_id": "src.invented-vectors"
+  },
+  "specification": {
+    "name": "Invented specification",
+    "revision": "fixture 1"
+  },
+  "synthetic": true
+}

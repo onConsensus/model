@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/proof_assessment.schema.json",
+  "title": "Proof assessment",
+  "description": "A recorded proof read against its statement, setup and disclosure.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "record_digest",
+    "outcome",
+    "statement",
+    "setup",
+    "disclosure",
+    "provenance",
+    "reason_codes",
+    "claim_truth",
+    "implementation_conformance"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "record_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "record_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "outcome": {
+      "enum": [
+        "RECORDED_VALID",
+        "RECORDED_INVALID",
+        "UNKNOWN"
+      ],
+      "description": "What the record says. Nothing was verified here."
+    },
+    "statement": {
+      "enum": [
+        "MATCHES",
+        "DIFFERS",
+        "UNKNOWN"
+      ]
+    },
+    "setup": {
+      "enum": [
+        "DOCUMENTED",
+        "NOT_NEEDED",
+        "UNKNOWN"
+      ]
+    },
+    "disclosure": {
+      "enum": [
+        "CLAIMED_PRIVATE",
+        "MAY_DISCLOSE",
+        "NOT_PRIVATE",
+        "UNKNOWN"
+      ],
+      "description": "NOT_PRIVATE: the witness was not meant to be private."
+    },
+    "provenance": {
+      "enum": [
+        "MATCHES",
+        "INVALID",
+        "MISSING",
+        "NOT_CHECKED"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "claim_truth": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "A proof covers its formal statement only."
+    },
+    "implementation_conformance": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "A valid proof does not show that the library follows its specification."
+    }
+  }
+}
