@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/candidates.schema.json",
+  "title": "Candidates",
+  "description": "Models to consider for measurement. Claims were read from public pages and are not verified facts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "recorded_at",
+    "candidates"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "recorded_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "candidate_id",
+          "kind",
+          "hosting",
+          "repository",
+          "claimed_license",
+          "claimed_context_tokens",
+          "claim_source",
+          "verified"
+        ],
+        "properties": {
+          "candidate_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "generate",
+              "embed",
+              "rerank"
+            ]
+          },
+          "hosting": {
+            "enum": [
+              "local",
+              "hosted"
+            ]
+          },
+          "repository": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "claimed_license": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 100
+          },
+          "claimed_context_tokens": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "claim_source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300
+          },
+          "verified": {
+            "const": false
+          }
+        }
+      }
+    }
+  }
+}

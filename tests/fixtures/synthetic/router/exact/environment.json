@@ -1,0 +1,12 @@
+{
+  "available_memory_bytes": 8589934592,
+  "installed_cards": [
+    "fake-local",
+    "fake-small"
+  ],
+  "offline": true,
+  "runtimes": [
+    "fake"
+  ],
+  "schema_version": "1.0"
+}

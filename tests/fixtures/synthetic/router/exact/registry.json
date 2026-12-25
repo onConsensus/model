@@ -1,0 +1,65 @@
+{
+  "cards": [
+    {
+      "allowed_sensitivity": [
+        "public",
+        "internal"
+      ],
+      "artifact": {
+        "digest": "sha256:ea95f9ea305933d1da59f55c955856ece0869b7d67a373bcbf41710b49c20ae9",
+        "repository": "synthetic/fake-local",
+        "revision": "0000000000000000000000000000000000000000"
+      },
+      "capabilities": [
+        "citations",
+        "code"
+      ],
+      "card_id": "fake-local",
+      "context_tokens": 8192,
+      "cost": {
+        "input_microusd_per_million_tokens": 0,
+        "output_microusd_per_million_tokens": 0
+      },
+      "family": "synthetic-a",
+      "hosting": "local",
+      "input_modalities": [
+        "text"
+      ],
+      "kind": "generate",
+      "license": {
+        "id": "synthetic-license",
+        "text_digest": "sha256:8178ac72b28d77fcb851fcd301583182bd05d9663ed2ec8131e60f057c2795f7"
+      },
+      "max_output_tokens": 1024,
+      "memory_bytes": {
+        "basis": "ESTIMATED",
+        "value": 4294967296
+      },
+      "p95_latency_ms": {
+        "basis": "ESTIMATED",
+        "value": 500
+      },
+      "qualifications": [
+        {
+          "decision_digest": "sha256:22a9a4810ffb953eae0af2121c213297b127955b9d596fb8e05b7735369e98dd",
+          "evaluation_digest": "sha256:2984d3a32e38ad341ebc7495bba4cf073e7ba3e96027cc4c4100ade386394959",
+          "expires": "2026-07-01T00:00:00Z",
+          "max_complexity": "medium",
+          "operations": [
+            "literature.summarize"
+          ],
+          "role": "literature"
+        }
+      ],
+      "quantization": {
+        "bits": 16,
+        "method": "none"
+      },
+      "runtime": "fake",
+      "schema_version": "1.0",
+      "state": "active",
+      "valid_until": "2026-07-01T00:00:00Z"
+    }
+  ],
+  "schema_version": "1.0"
+}

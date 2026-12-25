@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/router/route.schema.json",
+  "title": "Route",
+  "description": "Where a step may run and why every alternative was refused. A route is not an approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_digest",
+    "request_digest",
+    "registry_digest",
+    "environment_digest",
+    "policy_revision",
+    "as_of",
+    "kind",
+    "operation",
+    "role",
+    "tool",
+    "card_id",
+    "card_digest",
+    "reason_codes",
+    "considered",
+    "grants_approval",
+    "route_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "task_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "request_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "registry_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "environment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "kind": {
+      "enum": [
+        "DETERMINISTIC",
+        "MODEL",
+        "ABSTAIN"
+      ]
+    },
+    "operation": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "role": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "tool": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "card_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 128
+    },
+    "card_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "considered": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "card_id",
+          "eligible",
+          "reason_codes"
+        ],
+        "properties": {
+          "card_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "grants_approval": {
+      "const": false
+    },
+    "route_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
