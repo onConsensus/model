@@ -1,0 +1,312 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/impact.schema.json",
+  "title": "Change impact",
+  "description": "Static connections from changed paths. It shows what to check, not that anything works.",
+  "$defs": {
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "line",
+        "target",
+        "relation",
+        "resolved"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "A path, or a directory ending in / for any file below it."
+        },
+        "relation": {
+          "enum": [
+            "includes",
+            "layout",
+            "config",
+            "member",
+            "lists",
+            "data",
+            "asset",
+            "imports",
+            "mentions",
+            "tests",
+            "documents",
+            "runs",
+            "written_by"
+          ]
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "False when the text does not settle the target."
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "needed",
+        "state"
+      ],
+      "properties": {
+        "needed": {
+          "type": "boolean"
+        },
+        "state": {
+          "const": "NOT_RUN"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "event",
+    "changed",
+    "affected",
+    "workflows",
+    "evidence",
+    "unknowns"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "event": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "present",
+          "kind"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "present": {
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "template",
+              "data",
+              "style",
+              "script",
+              "test",
+              "workflow",
+              "config",
+              "experiment",
+              "evidence",
+              "vendored",
+              "draft",
+              "document",
+              "other",
+              null
+            ]
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "kind",
+          "certainty",
+          "via"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "kind": {
+            "enum": [
+              "page",
+              "template",
+              "data",
+              "style",
+              "script",
+              "test",
+              "workflow",
+              "config",
+              "experiment",
+              "evidence",
+              "vendored",
+              "draft",
+              "document",
+              "other",
+              "absent"
+            ]
+          },
+          "certainty": {
+            "enum": [
+              "certain",
+              "possible"
+            ]
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "$ref": "#/$defs/edge"
+            },
+            "minItems": 1
+          }
+        }
+      }
+    },
+    "workflows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "name",
+          "state",
+          "jobs"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "state": {
+            "description": "Decided from path filters only. Branch filters and job conditions are not evaluated.",
+            "enum": [
+              "TRIGGERED",
+              "FILTERED_OUT",
+              "NOT_SUBSCRIBED",
+              "UNKNOWN"
+            ]
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "job",
+                "line",
+                "needs",
+                "conditional",
+                "permissions",
+                "uses_affected"
+              ],
+              "properties": {
+                "job": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "needs": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024
+                  }
+                },
+                "conditional": {
+                  "type": "boolean"
+                },
+                "permissions": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "description": "Permission to level. null means the repository default applies.",
+                  "additionalProperties": {
+                    "type": "string"
+                  }
+                },
+                "uses_affected": {
+                  "enum": [
+                    "yes",
+                    "possibly",
+                    "no"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "description": "Three separate kinds. One never stands in for another.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "build",
+        "visual",
+        "device"
+      ],
+      "properties": {
+        "build": {
+          "$ref": "#/$defs/evidence"
+        },
+        "visual": {
+          "$ref": "#/$defs/evidence"
+        },
+        "device": {
+          "$ref": "#/$defs/evidence"
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        }
+      }
+    }
+  }
+}
