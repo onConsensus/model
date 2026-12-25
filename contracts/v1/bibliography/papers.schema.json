@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/bibliography/papers.schema.json",
+  "title": "Works the publication annotates",
+  "description": "`local_url` is the annotation. `paper_url` belongs to the work.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "papers",
+    "review"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "papers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "local_url",
+          "paper_url",
+          "identity",
+          "links",
+          "digest"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "local_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "paper_url": {
+            "type": "string"
+          },
+          "identity": {
+            "$ref": "shared.schema.json#/$defs/identifier"
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation",
+                "target"
+              ],
+              "properties": {
+                "relation": {
+                  "type": "string"
+                },
+                "target": {
+                  "$ref": "shared.schema.json#/$defs/identifier"
+                }
+              }
+            }
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/review"
+      }
+    }
+  }
+}

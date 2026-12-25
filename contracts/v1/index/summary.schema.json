@@ -1,0 +1,106 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/index/summary.schema.json",
+  "title": "Index summary",
+  "description": "Coverage and digest of one index. The digest is equal for a clean and an incremental build.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "graph_digest",
+    "files",
+    "kinds",
+    "collections",
+    "relations",
+    "blobs_read",
+    "blobs_reused",
+    "coverage",
+    "unknowns",
+    "changes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "graph_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "files": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "collections": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "relations": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "blobs_read": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "blobs_reused": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "files",
+          "read",
+          "skipped"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "read": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/unknown"
+      }
+    },
+    "changes": {}
+  }
+}

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <entry>
+    <id>http://arxiv.org/abs/9912.00010v1</id>
+    <updated>2021-01-01T00:00:00Z</updated>
+    <title>Tidewheel: An Early Report</title>
+    <summary>SECRET ABSTRACT</summary>
+    <author><name>Ada Quill</name></author>
+    <author><name>Bo Rand</name></author>
+    <arxiv:doi>10.5555/lit.tide</arxiv:doi>
+    <link href="http://arxiv.org/abs/9912.00010v1" rel="alternate" type="text/html"/>
+    <link href="http://arxiv.org/pdf/9912.00010v1" rel="related" type="application/pdf"/>
+  </entry>
+</feed>

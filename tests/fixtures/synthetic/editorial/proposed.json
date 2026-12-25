@@ -1,0 +1,130 @@
+{
+  "brief": {
+    "question": "Do terns return?",
+    "scope": "One colony",
+    "written_by": "person-ben"
+  },
+  "contributions": [
+    {
+      "evidence_digest": null,
+      "identity_ref": "person-ada",
+      "kind": "text",
+      "origin": "human"
+    },
+    {
+      "evidence_digest": null,
+      "identity_ref": "person-helper",
+      "kind": "copy_edit",
+      "origin": "machine"
+    }
+  ],
+  "decisions": [],
+  "disclosures": [
+    {
+      "author_slug": "ada",
+      "reviewed_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "author_slug": "ben",
+      "reviewed_at": "2026-02-01T00:00:00Z"
+    }
+  ],
+  "illustrations": [
+    {
+      "origin": "human",
+      "path": "images/roof.svg"
+    },
+    {
+      "origin": "machine",
+      "path": "images/tern.jpg"
+    }
+  ],
+  "observations": [
+    {
+      "at": "2026-04-20T00:00:00Z",
+      "evidence_digest": "sha256:a86946c81db05296343d52c2ea21c60fcc53dc291ae829ef07fd0c6ae2196662",
+      "expires": null,
+      "kind": "pull_request",
+      "public": true,
+      "state": "open",
+      "subject_digest": "sha256:6173812003f65ec843fd8de4abf78aced964c0e169d31b1cff1239219d1b4923"
+    },
+    {
+      "at": "2026-04-20T00:00:00Z",
+      "evidence_digest": "sha256:b20ff7b655fd3e0ad55bd5d9926f8d3f0bd7c450535a2adfcb5e708edbc9c7cc",
+      "expires": null,
+      "kind": "checks",
+      "public": true,
+      "state": "success",
+      "subject_digest": "sha256:6173812003f65ec843fd8de4abf78aced964c0e169d31b1cff1239219d1b4923"
+    }
+  ],
+  "people": [
+    {
+      "author_slug": "ada",
+      "controller": null,
+      "identity_ref": "person-ada",
+      "kind": "human",
+      "role": "author"
+    },
+    {
+      "author_slug": "ben",
+      "controller": null,
+      "identity_ref": "person-ben",
+      "kind": "human",
+      "role": "editor"
+    },
+    {
+      "author_slug": null,
+      "controller": null,
+      "identity_ref": "person-cy",
+      "kind": "human",
+      "role": "scientific_reviewer"
+    },
+    {
+      "author_slug": null,
+      "controller": null,
+      "identity_ref": "person-di",
+      "kind": "human",
+      "role": "fact_checker"
+    },
+    {
+      "author_slug": null,
+      "controller": "person-ada",
+      "identity_ref": "person-helper",
+      "kind": "machine",
+      "role": "assistant"
+    }
+  ],
+  "records": [
+    {
+      "at": "2026-04-10T00:00:00Z",
+      "evidence_digest": "sha256:fb336dfee83d152a5507c85a915b7cb49c1da1c98992a1aa3b8fd59182e62d63",
+      "expires": null,
+      "identity_ref": "person-ada",
+      "outcome": "accepted",
+      "stage": "dossier",
+      "subject_digest": "sha256:5f075e75382996d241c2ad59e3e0a990a56883e22b86f34d3d4bcddbb47ff6d2"
+    },
+    {
+      "at": "2026-04-10T00:00:00Z",
+      "evidence_digest": "sha256:41babc61bff6214a0039ded5cbe1e48e079aea6cf9872ee8b59d9ec80814d2c1",
+      "expires": null,
+      "identity_ref": "person-ada",
+      "outcome": "accepted",
+      "stage": "outline",
+      "subject_digest": "sha256:5f075e75382996d241c2ad59e3e0a990a56883e22b86f34d3d4bcddbb47ff6d2"
+    },
+    {
+      "at": "2026-04-10T00:00:00Z",
+      "evidence_digest": "sha256:bddaaba75d632128c37aacb2ae952443eb517f5f2cf16b19b469a5de128f1979",
+      "expires": null,
+      "identity_ref": "person-ada",
+      "outcome": "accepted",
+      "stage": "draft",
+      "subject_digest": "sha256:6173812003f65ec843fd8de4abf78aced964c0e169d31b1cff1239219d1b4923"
+    }
+  ],
+  "schema_version": "1.0",
+  "slug": "tern-returns"
+}

@@ -1,0 +1,62 @@
+{
+  "captures": [
+    {
+      "digest": "sha256:a093ba20e753d58529ee93f6b64c46259f404b51082e6eb6dd5e6a86a0276ea0",
+      "path": "crossref-conference.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:d7f3d139054d31c6c99c2b2b048361224db370c2c72b692151bd307a2ddcdee0",
+      "path": "crossref-other.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:412d383ddab31838bb218a8b5eb910f589664b95b94f82f85457f56a1b563394",
+      "path": "arxiv-1.xml",
+      "provider": "arxiv",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:f11a37cad0946ca2385b59cedf96eec3398a19276fce4ea6494580e6df463d47",
+      "path": "arxiv-2.xml",
+      "provider": "arxiv",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    }
+  ],
+  "holdings": [
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:c7a66b8a25552ec54fb57df1e1ae00175c89b17e0c76139e7506b4388af122c4",
+        "kind": "publication",
+        "path": "tide-conference.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "tide-conference"
+      },
+      "url": "https://library.example/tide/7.pdf",
+      "version": "doi:10.5555/tide.2025.7"
+    },
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:b016cd5eb65de0761adeb0175c8907e77962b5f542a22c7565e270b289d4d8d0",
+        "kind": "publication",
+        "path": "tide-preprint-2.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "tide-preprint-2"
+      },
+      "url": "https://arxiv.org/pdf/9912.00001v2",
+      "version": "arxiv:9912.00001v2"
+    }
+  ],
+  "schema_version": "1.0",
+  "venue_aliases": []
+}

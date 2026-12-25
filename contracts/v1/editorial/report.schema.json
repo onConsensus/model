@@ -1,0 +1,352 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/editorial/report.schema.json",
+  "title": "Editorial review report",
+  "description": "Advice for an editor. No field in it is an approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "slug",
+    "draft",
+    "revision",
+    "as_of",
+    "label",
+    "readiness",
+    "stages",
+    "problems",
+    "people",
+    "suggestions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "slug": {
+      "type": "string"
+    },
+    "draft": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "label": {
+      "enum": [
+        "proposed",
+        "merged",
+        "published"
+      ]
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "draft_ready",
+        "reviewed",
+        "approved",
+        "published"
+      ],
+      "properties": {
+        "draft_ready": {
+          "type": "boolean"
+        },
+        "reviewed": {
+          "type": "boolean"
+        },
+        "approved": {
+          "type": "boolean"
+        },
+        "published": {
+          "type": "boolean"
+        }
+      }
+    },
+    "stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "state",
+          "owner",
+          "evidence",
+          "expires",
+          "codes",
+          "next_action"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "brief",
+              "dossier",
+              "outline",
+              "draft",
+              "technical_review",
+              "fact_check",
+              "editorial_review",
+              "author_decision",
+              "publication_pr",
+              "checks",
+              "release",
+              "monitoring"
+            ]
+          },
+          "state": {
+            "enum": [
+              "done",
+              "open",
+              "outdated",
+              "blocked"
+            ]
+          },
+          "owner": {
+            "type": "string"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            }
+          },
+          "expires": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "next_action": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "problems": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "outcome",
+          "code",
+          "where",
+          "detail",
+          "count",
+          "editor_may_settle"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "brief",
+              "dossier",
+              "outline",
+              "draft",
+              "technical_review",
+              "fact_check",
+              "editorial_review",
+              "author_decision",
+              "publication_pr",
+              "checks",
+              "release",
+              "monitoring"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "FAIL",
+              "UNKNOWN"
+            ]
+          },
+          "code": {
+            "type": "string"
+          },
+          "where": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "editor_may_settle": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "people": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "authors",
+        "editors"
+      ],
+      "properties": {
+        "authors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "editors": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "suggestions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "related",
+        "possible_duplicates",
+        "sources",
+        "reading",
+        "glossary"
+      ],
+      "properties": {
+        "related": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "shared"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "shared": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "possible_duplicates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "title_overlap_percent",
+              "published"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "title_overlap_percent": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "published": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "paper",
+              "cited_by"
+            ],
+            "properties": {
+              "paper": {
+                "type": "string"
+              },
+              "cited_by": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "reading": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "near"
+            ],
+            "properties": {
+              "path": {
+                "type": "string"
+              },
+              "near": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        },
+        "glossary": {
+          "type": "array",
+          "items": {
+            "$ref": "report.schema.json#/$defs/term"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "term",
+        "other"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "unknown_term",
+            "other_wording",
+            "names_another_term",
+            "name_shared"
+          ]
+        },
+        "term": {
+          "type": "string"
+        },
+        "other": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

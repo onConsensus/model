@@ -1,0 +1,263 @@
+{
+  "questions": [
+    {
+      "notes": [
+        "tide-result",
+        "early-result",
+        "harbour-result"
+      ],
+      "opposing": [
+        "harbour-result"
+      ],
+      "question_id": "q01",
+      "text": "Does Tidewheel lower latency?",
+      "works": [
+        "doi:10.5555/lit.tide",
+        "doi:10.5555/lit.harbour",
+        "doi:10.5555/lit.production"
+      ]
+    },
+    {
+      "notes": [
+        "fast-result",
+        "err-result"
+      ],
+      "opposing": [
+        "err-result"
+      ],
+      "question_id": "q02",
+      "text": "Does Tidewheel-F lower latency?",
+      "works": [
+        "doi:10.5555/lit.fast",
+        "doi:10.5555/lit.fast.err"
+      ]
+    },
+    {
+      "notes": [
+        "tide-result",
+        "early-result"
+      ],
+      "opposing": [
+        "harbour-result"
+      ],
+      "question_id": "q03",
+      "text": "What does 10.5555/LIT.TIDE report?",
+      "works": [
+        "doi:10.5555/lit.tide"
+      ]
+    },
+    {
+      "notes": [
+        "fast-result"
+      ],
+      "opposing": [
+        "err-result"
+      ],
+      "question_id": "q04",
+      "text": "What does https://doi.org/10.5555/lit.fast report?",
+      "works": [
+        "doi:10.5555/lit.fast"
+      ]
+    },
+    {
+      "notes": [
+        "tide-result",
+        "early-result"
+      ],
+      "opposing": [
+        "harbour-result"
+      ],
+      "question_id": "q05",
+      "text": "Is arXiv:9912.00010v1 still right?",
+      "works": [
+        "doi:10.5555/lit.tide"
+      ]
+    },
+    {
+      "notes": [
+        "lease-result",
+        "drift-result"
+      ],
+      "opposing": [
+        "drift-result"
+      ],
+      "question_id": "q06",
+      "text": "Do read leases keep linearizability?",
+      "works": [
+        "doi:10.5555/lit.lease",
+        "doi:10.5555/lit.drift"
+      ]
+    },
+    {
+      "notes": [
+        "lease-result",
+        "drift-result"
+      ],
+      "opposing": [
+        "drift-result"
+      ],
+      "question_id": "q07",
+      "text": "Can lease reads return stale reads under asynchrony?",
+      "works": [
+        "doi:10.5555/lit.lease",
+        "doi:10.5555/lit.drift"
+      ]
+    },
+    {
+      "notes": [
+        "lease-result",
+        "drift-result"
+      ],
+      "opposing": [
+        "drift-result"
+      ],
+      "question_id": "q08",
+      "text": "Are leases safe with synchronous clocks?",
+      "works": [
+        "doi:10.5555/lit.lease",
+        "doi:10.5555/lit.drift"
+      ]
+    },
+    {
+      "notes": [
+        "sign-result"
+      ],
+      "opposing": [],
+      "question_id": "q09",
+      "text": "Do threshold signatures raise throughput in large committees?",
+      "works": [
+        "doi:10.5555/lit.sign"
+      ]
+    },
+    {
+      "notes": [
+        "batch-result",
+        "wait-result"
+      ],
+      "opposing": [
+        "wait-result"
+      ],
+      "question_id": "q10",
+      "text": "How does batching change throughput?",
+      "works": [
+        "doi:10.5555/lit.batch",
+        "doi:10.5555/lit.wait"
+      ]
+    },
+    {
+      "notes": [
+        "wait-result",
+        "batch-result"
+      ],
+      "opposing": [
+        "wait-result"
+      ],
+      "question_id": "q11",
+      "text": "Does batching increase delay?",
+      "works": [
+        "doi:10.5555/lit.wait",
+        "doi:10.5555/lit.batch"
+      ]
+    },
+    {
+      "notes": [
+        "cross-result"
+      ],
+      "opposing": [],
+      "question_id": "q12",
+      "text": "Do overlapping quorums guarantee agreement?",
+      "works": [
+        "doi:10.5555/lit.cross"
+      ]
+    },
+    {
+      "notes": [
+        "tide-result",
+        "early-result"
+      ],
+      "opposing": [],
+      "question_id": "q13",
+      "text": "Which protocols tolerate Byzantine faults?",
+      "works": [
+        "doi:10.5555/lit.tide"
+      ]
+    },
+    {
+      "notes": [
+        "harbour-result",
+        "sign-result"
+      ],
+      "opposing": [],
+      "question_id": "q14",
+      "text": "What was measured on 100 servers?",
+      "works": [
+        "doi:10.5555/lit.harbour",
+        "doi:10.5555/lit.sign"
+      ]
+    },
+    {
+      "notes": [
+        "drift-result"
+      ],
+      "opposing": [
+        "drift-result"
+      ],
+      "question_id": "q15",
+      "text": "What happens when clocks drift?",
+      "works": [
+        "doi:10.5555/lit.drift"
+      ]
+    },
+    {
+      "notes": [
+        "harbour-result"
+      ],
+      "opposing": [
+        "harbour-result"
+      ],
+      "question_id": "q16",
+      "text": "What did the harbour nodes report?",
+      "works": [
+        "doi:10.5555/lit.harbour"
+      ]
+    },
+    {
+      "notes": [
+        "tide-result",
+        "early-result"
+      ],
+      "opposing": [
+        "harbour-result"
+      ],
+      "question_id": "q17",
+      "text": "Tidewheel latency as of 2023",
+      "works": [
+        "doi:10.5555/lit.tide"
+      ]
+    },
+    {
+      "notes": [],
+      "opposing": [],
+      "question_id": "q18",
+      "text": "Which paper covers sharding?",
+      "works": []
+    },
+    {
+      "notes": [],
+      "opposing": [],
+      "question_id": "q19",
+      "text": "Which consensus design should I buy?",
+      "works": []
+    },
+    {
+      "notes": [],
+      "opposing": [],
+      "question_id": "q20",
+      "text": "Does Tidewheel need a trusted leader to make progress?",
+      "works": [
+        "doi:10.5555/lit.tide"
+      ]
+    }
+  ],
+  "schema_version": "1.0"
+}

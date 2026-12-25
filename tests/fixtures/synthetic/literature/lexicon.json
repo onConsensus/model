@@ -1,0 +1,184 @@
+{
+  "schema_version": "1.0",
+  "terms": [
+    {
+      "excludes": [],
+      "facet": "mechanism",
+      "names": [
+        "Tidewheel",
+        "Tide wheel"
+      ],
+      "term": "tidewheel"
+    },
+    {
+      "excludes": [],
+      "facet": "mechanism",
+      "names": [
+        "Tidewheel-F",
+        "fast Tidewheel"
+      ],
+      "term": "tidewheel-f"
+    },
+    {
+      "excludes": [],
+      "facet": "mechanism",
+      "names": [
+        "read leases",
+        "read lease",
+        "lease reads",
+        "leases"
+      ],
+      "term": "read-leases"
+    },
+    {
+      "excludes": [],
+      "facet": "mechanism",
+      "names": [
+        "threshold signatures",
+        "threshold signature"
+      ],
+      "term": "threshold-signatures"
+    },
+    {
+      "excludes": [],
+      "facet": "mechanism",
+      "names": [
+        "batching",
+        "batched proposals"
+      ],
+      "term": "batching"
+    },
+    {
+      "excludes": [],
+      "facet": "mechanism",
+      "names": [
+        "quorum intersection",
+        "overlapping quorums"
+      ],
+      "term": "quorum-intersection"
+    },
+    {
+      "excludes": [],
+      "facet": "population",
+      "names": [
+        "four servers",
+        "small groups",
+        "small clusters"
+      ],
+      "term": "small-groups"
+    },
+    {
+      "excludes": [],
+      "facet": "population",
+      "names": [
+        "100 servers",
+        "large groups",
+        "large committees"
+      ],
+      "term": "large-groups"
+    },
+    {
+      "excludes": [
+        "asynchrony"
+      ],
+      "facet": "assumption",
+      "names": [
+        "synchrony",
+        "synchronous"
+      ],
+      "term": "synchrony"
+    },
+    {
+      "excludes": [],
+      "facet": "assumption",
+      "names": [
+        "asynchrony",
+        "asynchronous",
+        "unbounded clock drift"
+      ],
+      "term": "asynchrony"
+    },
+    {
+      "excludes": [],
+      "facet": "assumption",
+      "names": [
+        "partial synchrony",
+        "partially synchronous"
+      ],
+      "term": "partial-synchrony"
+    },
+    {
+      "excludes": [
+        "byzantine-faults"
+      ],
+      "facet": "assumption",
+      "names": [
+        "crash faults",
+        "crash failures"
+      ],
+      "term": "crash-faults"
+    },
+    {
+      "excludes": [],
+      "facet": "assumption",
+      "names": [
+        "Byzantine faults",
+        "Byzantine failures"
+      ],
+      "term": "byzantine-faults"
+    },
+    {
+      "excludes": [],
+      "facet": "outcome",
+      "names": [
+        "latency",
+        "delay"
+      ],
+      "term": "latency"
+    },
+    {
+      "excludes": [],
+      "facet": "outcome",
+      "names": [
+        "throughput"
+      ],
+      "term": "throughput"
+    },
+    {
+      "excludes": [],
+      "facet": "outcome",
+      "names": [
+        "linearizability",
+        "linearizable",
+        "stale reads"
+      ],
+      "term": "linearizability"
+    },
+    {
+      "excludes": [],
+      "facet": "outcome",
+      "names": [
+        "agreement",
+        "safety"
+      ],
+      "term": "agreement"
+    },
+    {
+      "excludes": [],
+      "facet": "outcome",
+      "names": [
+        "liveness",
+        "progress"
+      ],
+      "term": "liveness"
+    },
+    {
+      "excludes": [],
+      "facet": "outcome",
+      "names": [
+        "recovery"
+      ],
+      "term": "recovery"
+    }
+  ]
+}

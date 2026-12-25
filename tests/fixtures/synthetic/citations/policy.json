@@ -1,0 +1,24 @@
+{
+  "project": "onconsensus",
+  "rules": [
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "tide-conference"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "tide-preprint-2"
+    },
+    {
+      "action": "redistribute",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "tide-conference"
+    }
+  ],
+  "schema_version": "1.0"
+}

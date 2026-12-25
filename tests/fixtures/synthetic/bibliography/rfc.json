@@ -1,0 +1,21 @@
+{
+ "doc_id": "RFC99990",
+ "title": "The Invented Wheel Protocol",
+ "authors": [
+  "D. Vane, Ed."
+ ],
+ "format": [
+  "ASCII",
+  "HTML"
+ ],
+ "status": "PROPOSED STANDARD",
+ "abstract": "SECRET ABSTRACT",
+ "pub_date": "May 2025",
+ "obsoletes": [
+  "RFC99000"
+ ],
+ "obsoleted_by": [],
+ "updates": [],
+ "updated_by": [],
+ "doi": "10.17487/RFC99990"
+}
