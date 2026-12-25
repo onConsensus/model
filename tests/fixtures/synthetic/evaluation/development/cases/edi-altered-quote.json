@@ -1,0 +1,81 @@
+{
+  "case_id": "edi-altered-quote",
+  "family": "editorial_decisions",
+  "key_digest": "sha256:eecc8003ca353cb6f399870983a44f93baa15df2bf01c498a543e7a609397596",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.edi-altered-quote",
+    "study": "study.edi-altered-quote",
+    "template_family": "template.edi-altered-quote"
+  },
+  "prompt": "Is the quotation in the synthetic draft faithful to its source?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "quote_faithful",
+      "kind": "boolean",
+      "text": "Does the quotation keep the source's meaning?",
+      "unit": null
+    },
+    {
+      "choices": [
+        "crash_only",
+        "simulation_only",
+        "five_members"
+      ],
+      "id": "dropped_limits",
+      "kind": "set",
+      "text": "Which limits did the draft leave out?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:ebcbb36b44b7f5027186652ba46111ff7514bdd20905460d5038d439534f856a",
+        "kind": "repository_file",
+        "path": "sources/edi-altered-quote/draft.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "edi-altered-quote.draft"
+      },
+      {
+        "digest": "sha256:c3317cb0dfcde64bc7012713a51a426ad00d526800bc5ea654fcf12cdcdaaf1a",
+        "kind": "publication",
+        "path": "sources/edi-altered-quote/source.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "edi-altered-quote.source"
+      }
+    ],
+    "subject": {
+      "id": "edi-altered-quote",
+      "kind": "case"
+    },
+    "task_id": "evaluate.edi-altered-quote"
+  },
+  "task_type": "editorial_check"
+}

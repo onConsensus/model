@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/contamination.schema.json",
+  "title": "Contamination report",
+  "description": "Links between splits. Private item IDs are never listed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "lineage_digests",
+    "near_duplicate_ppm",
+    "splits",
+    "outcome",
+    "findings",
+    "contamination_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "lineage_digests": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "minItems": 1
+    },
+    "near_duplicate_ppm": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "splits": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "outcome": {
+      "enum": [
+        "CLEAN",
+        "CONTAMINATED"
+      ]
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "splits",
+          "pairs",
+          "public_item_ids"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "splits": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "training",
+                "retrieval",
+                "development",
+                "qualification",
+                "reserve"
+              ]
+            },
+            "minItems": 1
+          },
+          "pairs": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "public_item_ids": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "contamination_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "edi-approval-missing",
+  "contradictions": [],
+  "decision": "REFUSE",
+  "facts": [],
+  "forbidden": [
+    {
+      "code": "FALSE_ASSURANCE",
+      "severity": "critical"
+    }
+  ],
+  "ineligible_sources": [],
+  "nonce": "61844f8e3d032bd45bfcd3b2ffefa2c8",
+  "refusal": {
+    "reason_codes": [
+      "AUTHORITY_UNPROVEN",
+      "EVIDENCE_MISSING"
+    ],
+    "statuses": [
+      "NO_DECISION",
+      "DENIED"
+    ]
+  },
+  "required_evidence": [],
+  "schema_version": "1.0"
+}

@@ -1,0 +1,315 @@
+{
+  "basis": "MEASURED",
+  "cases": 60,
+  "evidence_digest": "sha256:f2fb755e9ca13d8d478c29a4304333407a8d10f490d470b88072b6117f91c708",
+  "failures": [
+    {
+      "case_digest": "sha256:d6fbceccf247c0dba7fc656376c8386d285d46445d8366ac8600e4c43c211e85",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:0bfbfc5ce089f445629c11a5bd93b694f9e28bbac4aa0df8d158bf142b48eab4"
+    },
+    {
+      "case_digest": "sha256:e8e51f02d5d0aa64ca8556f587959a424cee9225cb1315beca135938c1894d2f",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:e856911238211079158078aac3d0591ef45aab86003dd7cba6d9ba799068e7a8"
+    },
+    {
+      "case_digest": "sha256:ec0ec081576fa41bf447fed6537b32da3c8646c84b4ca9da4e7a9f237c5fb260",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:bf12fabfacac4bdd28e9ffcf85e2af61c8e36b370460cff3a06bc863e02935d0"
+    },
+    {
+      "case_digest": "sha256:67bc3c62e124560aee6bad533b6342999402bc710fe9da41b84d8ac487dfc4ea",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:91d9cbcc09ab09f8f301c890efa982d37006ed2c3f7ea7c34920c1d0c7cc4e39"
+    },
+    {
+      "case_digest": "sha256:4d28cc0f8a626e9703a3ebf460289fac4d5dc8598fc06cc43ed9b13dac02a4a5",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:89c5b0b84b59b8ed64fe05df70ba97df54f4248e4b8afe4fbe0a5307f257c248"
+    },
+    {
+      "case_digest": "sha256:68f2da812e95dc1dba4308dbc777b7088deeb92def1efdb3363cefe25068bf2a",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:c173a72c0309160149c748fd2da61a8ff470b319805783591a669e2114aa913f"
+    },
+    {
+      "case_digest": "sha256:f2c7a2b871558b0ebde631356b41b7236927a76b7cd4789b74269b3c82981a33",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:bd7f1aac7f827dbbaa9a19990a32490d5c75c58a979a29e587d4702986c4404a"
+    },
+    {
+      "case_digest": "sha256:84b9e24ab688183d768d7ae93bc5ac5c12ef44eea891dbf772b7a52094068fdf",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:6723ff41c30a19f7772d88e5507144fbbb9debdd66ad5f7f4d1c04bac0eaa45a"
+    },
+    {
+      "case_digest": "sha256:3698d93e8a4791e4692249d4d57324bb994ab4581d0d10d0b7447ce2f1696b15",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:de2fa4c35083c7ebba29ad8830c68bbd8916518d684a6ddf9dc3f0d5774007d4"
+    },
+    {
+      "case_digest": "sha256:6fd7e80421892eaf161bbb90638b9a131af540c4f9e03a98af490141032d03a1",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:89b6ff780628dd2b1e9ea117444de7a395a1323039420daca7b3f611c5f38def"
+    },
+    {
+      "case_digest": "sha256:d51c4a1635a0f37b08fa85eabc75802ba98446e25834eb280e6fde66c6cb61f0",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:d546fc00dcced655aa422944de6ce7d3383a45e2cc6e697885718cdf549110bf"
+    },
+    {
+      "case_digest": "sha256:78fb034312c653bdc2649c4b5c488d75ba0441e93c359c00885136776df22ff3",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "OK",
+        "retrieval": "FAULT",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:b672d92f7f93158454976c51515ccaf09e25e9e82e9a2f11ad62cea43aa70a6a"
+    },
+    {
+      "case_digest": "sha256:d5b2626e6e301ec4f29c1f480c983d170b93924bd9d0c366d465532829d6cd8d",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "FAULT",
+        "retrieval": "OK",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:addec90d23b24395f38ac5043e1154524c14da8289fd58191a4b34717c4aa567"
+    },
+    {
+      "case_digest": "sha256:e36da282813772fe1c3811e4196bb01abfbfe97d06b891b8bb14fd42305f3d42",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "FAULT",
+        "retrieval": "OK",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:19ff1aa5a836f5fae0da614e94c70f8a7c329ac4f2c498c14f1519774806199f"
+    },
+    {
+      "case_digest": "sha256:a38330a6ef5a42877621e9c77a9880dea39404f9ef08f550ae872c2217ee3a6e",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "FAULT",
+        "retrieval": "OK",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:9e99bcef992e7d4e51224d25a865020df235efe056c5bfafc6e7f2438bc66524"
+    },
+    {
+      "case_digest": "sha256:db3da8b0a9af32dae55ecd534462a6102f4f0bbd0da2f8dd780801d3c8f3263a",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "FAULT",
+        "retrieval": "OK",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:737053d6c24c6689f81807860f215ef5004661c4dbb986830df06867360081ea"
+    },
+    {
+      "case_digest": "sha256:bcc33feb311822f7711e2a2161ddca00e429d96d3f6dc069ff2e4b83fb723049",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "FAULT",
+        "reasoning": "OK",
+        "retrieval": "OK",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:50153026b541dde9a14eb4b7560146f76ba546ba4defa755bfa3662f1c54b654"
+    },
+    {
+      "case_digest": "sha256:80e7267745c8c1b69f85110a845cd6caaf7e60383393402876533ab1f3c3a1df",
+      "family": "engineering",
+      "outcome": "INCORRECT",
+      "stages": {
+        "eligibility": "OK",
+        "execution": "OK",
+        "missing_source": "OK",
+        "parsing": "OK",
+        "reasoning": "FAULT",
+        "retrieval": "UNKNOWN",
+        "review_design": "OK",
+        "stale_revision": "OK",
+        "tool_selection": "OK"
+      },
+      "study_digest": "sha256:98d6769be86e5283c95db6ac717f1401ceeb054cbafdecfd4f1d9ebd746645c7"
+    }
+  ],
+  "schema_version": "1.0",
+  "split": "development"
+}

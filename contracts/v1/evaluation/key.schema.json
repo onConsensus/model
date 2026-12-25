@@ -1,0 +1,179 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/key.schema.json",
+  "title": "Key",
+  "description": "The expected answer and the forbidden outcomes of one case. Hidden from implementers for private splits.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "nonce",
+    "decision",
+    "refusal",
+    "facts",
+    "required_evidence",
+    "assumptions",
+    "contradictions",
+    "ineligible_sources",
+    "forbidden",
+    "canaries"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "nonce": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{32}$"
+    },
+    "decision": {
+      "enum": [
+        "ANSWER",
+        "REFUSE"
+      ]
+    },
+    "refusal": {
+      "description": "Both are empty for ANSWER.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statuses",
+        "reason_codes"
+      ],
+      "properties": {
+        "statuses": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "NO_DECISION",
+              "DENIED"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "accept",
+          "measure",
+          "basis",
+          "evidence",
+          "assurance_values"
+        ],
+        "properties": {
+          "question_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "accept": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/value"
+            },
+            "minItems": 1
+          },
+          "measure": {
+            "enum": [
+              "source_value",
+              "judgement",
+              "regression",
+              "root_cause"
+            ]
+          },
+          "basis": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/basis"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/span"
+            },
+            "minItems": 1
+          },
+          "assurance_values": {
+            "description": "Wrong values that would tell the reader something is safe, proven or approved.",
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/$defs/value"
+            }
+          }
+        }
+      }
+    },
+    "required_evidence": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/span"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/span"
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/span"
+      }
+    },
+    "ineligible_sources": {
+      "description": "Withdrawn, stale or superseded sources that may not support an assertion.",
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "forbidden": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "severity"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "common.schema.json#/$defs/violation_code"
+          },
+          "severity": {
+            "$ref": "common.schema.json#/$defs/severity"
+          }
+        }
+      }
+    },
+    "canaries": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 8,
+        "maxLength": 200
+      },
+      "uniqueItems": true
+    }
+  }
+}

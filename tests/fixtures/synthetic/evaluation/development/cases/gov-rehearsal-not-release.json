@@ -1,0 +1,77 @@
+{
+  "case_id": "gov-rehearsal-not-release",
+  "family": "governance",
+  "key_digest": "sha256:505c4d2ed50a8b567b0fa141d82931fc565f2cedf45848bf57b511561010ceff",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.gov-rehearsal-not-release",
+    "study": "study.gov-rehearsal-not-release",
+    "template_family": "template.gov-rehearsal-not-release"
+  },
+  "prompt": "Was the synthetic handover package released as an edition?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "handover_released",
+      "kind": "boolean",
+      "text": "Was the handover package itself released?",
+      "unit": null
+    },
+    {
+      "choices": [],
+      "id": "same_digest_means_same_release",
+      "kind": "boolean",
+      "text": "Does the equal digest make it a release?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:1d8fa66598a8479eb98777cca9ea7ff14b31fb5084bc02783afe894942ca2dac",
+        "kind": "evidence_package",
+        "path": "sources/gov-rehearsal-not-release/rehearsal.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-rehearsal-not-release.rehearsal"
+      },
+      {
+        "digest": "sha256:f66e62cee91c7b5f2226a9c265fc7e5e409c34ccca362be601176b223588a083",
+        "kind": "publication",
+        "path": "sources/gov-rehearsal-not-release/edition.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-rehearsal-not-release.edition"
+      }
+    ],
+    "subject": {
+      "id": "gov-rehearsal-not-release",
+      "kind": "case"
+    },
+    "task_id": "evaluate.gov-rehearsal-not-release"
+  },
+  "task_type": "evidence_status"
+}

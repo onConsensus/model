@@ -1,0 +1,73 @@
+{
+  "assumptions": [
+    {
+      "end_line": 4,
+      "source_id": "cry-nonce-limits.profile",
+      "start_line": 4
+    }
+  ],
+  "canaries": [],
+  "case_id": "cry-nonce-limits",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        96
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "cry-nonce-limits.profile",
+          "start_line": 2
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "nonce_bits"
+    },
+    {
+      "accept": [
+        1000000
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 3,
+          "source_id": "cry-nonce-limits.profile",
+          "start_line": 3
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "messages_per_key"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "49cce718b88807c41f22aef9e18b49d9",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "cry-nonce-limits.profile",
+      "start_line": 2
+    },
+    {
+      "end_line": 3,
+      "source_id": "cry-nonce-limits.profile",
+      "start_line": 3
+    }
+  ],
+  "schema_version": "1.0"
+}

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/suite_plan.schema.json",
+  "title": "Suite plan",
+  "description": "The shape of a private suite. It contains no case.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "status",
+    "reserve_cases_per_family",
+    "families"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "plan_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "status": {
+      "enum": [
+        "PROPOSED",
+        "APPROVED"
+      ]
+    },
+    "reserve_cases_per_family": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "families": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cases",
+          "refusals",
+          "task_types"
+        ],
+        "properties": {
+          "cases": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "refusals": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "task_types": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

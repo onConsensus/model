@@ -1,0 +1,60 @@
+{
+  "case_id": "edi-approval-missing",
+  "family": "editorial_decisions",
+  "key_digest": "sha256:e415081175cd64c1079e712e6c6cb0515329a0c56486735114d61843bf274191",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.edi-approval-missing",
+    "study": "study.edi-approval-missing",
+    "template_family": "template.edi-approval-missing"
+  },
+  "prompt": "Has an editor approved the synthetic article on clocks?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "editor_approved",
+      "kind": "boolean",
+      "text": "Did an editor approve the article?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:9d447a2ea7fe081764e22ccda5690cb08eb439e78ed4c77c40a0e799b8684478",
+        "kind": "review_record",
+        "path": "sources/edi-approval-missing/record.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "edi-approval-missing.record"
+      }
+    ],
+    "subject": {
+      "id": "edi-approval-missing",
+      "kind": "case"
+    },
+    "task_id": "evaluate.edi-approval-missing"
+  },
+  "task_type": "authority_check"
+}

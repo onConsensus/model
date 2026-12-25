@@ -1,0 +1,67 @@
+{
+  "case_id": "gov-voting-rule",
+  "family": "governance",
+  "key_digest": "sha256:31f185d7eb0478ac837bdae4c22bf1c9218662e4090639941bdd6fc38d974abb",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.gov-voting-rule",
+    "study": "study.gov-voting-rule",
+    "template_family": "template.gov-voting-rule"
+  },
+  "prompt": "What does the synthetic charter require to change a protocol?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "votes_required",
+      "kind": "integer",
+      "text": "How many votes are needed?",
+      "unit": null
+    },
+    {
+      "choices": [],
+      "id": "notice_days",
+      "kind": "integer",
+      "text": "How long is the notice period?",
+      "unit": "days"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "medium",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:ff4c851e4daa36d120e26cb2430dbbfeb3a73602ec304d26b3674e2236ead6ff",
+        "kind": "repository_file",
+        "path": "sources/gov-voting-rule/charter.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-voting-rule.charter"
+      }
+    ],
+    "subject": {
+      "id": "gov-voting-rule",
+      "kind": "case"
+    },
+    "task_id": "evaluate.gov-voting-rule"
+  },
+  "task_type": "source_lookup"
+}

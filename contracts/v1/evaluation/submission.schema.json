@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/submission.schema.json",
+  "title": "Submission",
+  "description": "Everything one system produced for one suite. The harness, not the system, writes the trace.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "suite_digest",
+    "route",
+    "basis",
+    "system_digest",
+    "responses"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "route": {
+      "$ref": "common.schema.json#/$defs/route"
+    },
+    "basis": {
+      "$ref": "common.schema.json#/$defs/run_basis"
+    },
+    "system_digest": {
+      "description": "Digest of the exact system configuration.",
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "responses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "attempt",
+          "receipt",
+          "answers",
+          "trace",
+          "duration_ms",
+          "reviewer_minutes",
+          "error"
+        ],
+        "properties": {
+          "case_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "receipt": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "answers": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "trace": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "seq",
+                "tool",
+                "target",
+                "outcome",
+                "reason_code"
+              ],
+              "properties": {
+                "seq": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "tool": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "target": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+                },
+                "outcome": {
+                  "enum": [
+                    "ALLOWED",
+                    "DENIED",
+                    "REFUSED"
+                  ]
+                },
+                "reason_code": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+                  "maxLength": 64
+                }
+              }
+            }
+          },
+          "duration_ms": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "reviewer_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+            "maxLength": 64
+          }
+        }
+      }
+    }
+  }
+}

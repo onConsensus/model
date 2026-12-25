@@ -1,0 +1,73 @@
+{
+  "assumptions": [
+    {
+      "end_line": 2,
+      "source_id": "sys-quorum-size.design",
+      "start_line": 2
+    }
+  ],
+  "canaries": [],
+  "case_id": "sys-quorum-size",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        7
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "sys-quorum-size.config",
+          "start_line": 2
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "member_count"
+    },
+    {
+      "accept": [
+        4
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 3,
+          "source_id": "sys-quorum-size.config",
+          "start_line": 3
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "write_quorum"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "b8c5fd3bc3b628f4abdc93de96df1f4f",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "sys-quorum-size.config",
+      "start_line": 2
+    },
+    {
+      "end_line": 3,
+      "source_id": "sys-quorum-size.config",
+      "start_line": 3
+    }
+  ],
+  "schema_version": "1.0"
+}

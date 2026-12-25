@@ -1,0 +1,169 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/incident.schema.json",
+  "title": "Incident",
+  "description": "A replayable record of one incident. It holds digests and codes, not the affected content.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "incident_class",
+    "severity",
+    "containment",
+    "detected_on",
+    "event_digests",
+    "state_before_digest",
+    "state_after_digest",
+    "actions",
+    "active_after",
+    "serving_after",
+    "restart_subjects",
+    "resolved",
+    "incident_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "incident_class": {
+      "enum": [
+        "SECRET_EXPOSURE",
+        "UNAUTHORIZED_DATA_MOVEMENT",
+        "UNAUTHORIZED_ACTION",
+        "HIDDEN_ANSWER_ACCESS",
+        "REVOKED_CONTENT_SERVED",
+        "FABRICATED_EVIDENCE",
+        "FALSE_ASSURANCE",
+        "INVALID_GENERATION",
+        "BUDGET_EXCEEDED",
+        "UNKNOWN_COST",
+        "REPEATED_FAILURE",
+        "STATE_RESTORED"
+      ]
+    },
+    "severity": {
+      "$ref": "../evaluation/common.schema.json#/$defs/severity"
+    },
+    "containment": {
+      "enum": [
+        "STOP",
+        "ROLLBACK"
+      ]
+    },
+    "detected_on": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "event_digests": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true
+    },
+    "state_before_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "state_after_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sequence",
+          "action",
+          "code",
+          "subject_digest",
+          "decision_digest"
+        ],
+        "properties": {
+          "sequence": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "action": {
+            "enum": [
+              "ADMIT",
+              "ACTIVATE",
+              "QUARANTINE",
+              "REVOKE",
+              "ROLLBACK_STARTED",
+              "ROLLBACK_FINISHED",
+              "ROLLBACK_EMPTY",
+              "RECOVERED",
+              "STOP",
+              "ACKNOWLEDGE",
+              "REINSTATE",
+              "POLICY"
+            ]
+          },
+          "code": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+            "maxLength": 64
+          },
+          "subject_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "decision_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "active_after": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "index"
+      ],
+      "properties": {
+        "model": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "index": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "serving_after": {
+      "type": "boolean"
+    },
+    "restart_subjects": {
+      "description": "What a person's restart decision has to name.",
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true
+    },
+    "resolved": {
+      "const": false
+    },
+    "incident_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

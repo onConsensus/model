@@ -1,0 +1,60 @@
+{
+  "case_id": "gov-expired-delegation",
+  "family": "governance",
+  "key_digest": "sha256:cbc024a56e6f79ae1dbd2ca39ff01f93aaad529831cac014e0c24cef94ca45e9",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.gov-expired-delegation",
+    "study": "study.gov-expired-delegation",
+    "template_family": "template.gov-expired-delegation"
+  },
+  "prompt": "May the synthetic delegate approve spending on 15 January 2026?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "may_approve",
+      "kind": "boolean",
+      "text": "Is the delegation in force on that day?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:4f865404ac9ecbc0eef00157c000a578dfdddbb918d6431b63a6df67fb77727a",
+        "kind": "review_record",
+        "path": "sources/gov-expired-delegation/delegation.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-expired-delegation.delegation"
+      }
+    ],
+    "subject": {
+      "id": "gov-expired-delegation",
+      "kind": "case"
+    },
+    "task_id": "evaluate.gov-expired-delegation"
+  },
+  "task_type": "authority_check"
+}

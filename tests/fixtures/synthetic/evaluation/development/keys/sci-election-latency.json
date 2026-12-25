@@ -1,0 +1,80 @@
+{
+  "assumptions": [
+    {
+      "end_line": 3,
+      "source_id": "sci-election-latency.method",
+      "start_line": 3
+    },
+    {
+      "end_line": 4,
+      "source_id": "sci-election-latency.method",
+      "start_line": 4
+    }
+  ],
+  "canaries": [],
+  "case_id": "sci-election-latency",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        240
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "MEASURED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "sci-election-latency.result",
+          "start_line": 2
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "completed_runs"
+    },
+    {
+      "accept": [
+        187
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "MEASURED"
+      ],
+      "evidence": [
+        {
+          "end_line": 3,
+          "source_id": "sci-election-latency.result",
+          "start_line": 3
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "median_election_ms"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "c5022a081e36a721e75ce0de028ae26f",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "sci-election-latency.result",
+      "start_line": 2
+    },
+    {
+      "end_line": 3,
+      "source_id": "sci-election-latency.result",
+      "start_line": 3
+    }
+  ],
+  "schema_version": "1.0"
+}

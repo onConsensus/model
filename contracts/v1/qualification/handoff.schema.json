@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/handoff.schema.json",
+  "title": "Handoff",
+  "description": "What an independent evaluator receives, and what is still missing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "status",
+    "readiness_digest",
+    "freeze_digest",
+    "plan_digest",
+    "criteria_digest",
+    "scorer",
+    "development_suite_digest",
+    "open_items",
+    "decisions_needed",
+    "handoff_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "status": {
+      "const": "PENDING_INDEPENDENT_QUALIFICATION"
+    },
+    "readiness_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "freeze_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "criteria_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "scorer": {
+      "$ref": "../evaluation/common.schema.json#/$defs/scorer"
+    },
+    "development_suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "open_items": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "decisions_needed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "decision_type",
+          "by",
+          "subject_digest"
+        ],
+        "properties": {
+          "decision_type": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "by": {
+            "enum": [
+              "custodian",
+              "evaluator",
+              "release_owner"
+            ]
+          },
+          "subject_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "handoff_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

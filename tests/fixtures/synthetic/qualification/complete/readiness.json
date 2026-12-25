@@ -1,0 +1,44 @@
+{
+  "areas": [
+    {
+      "area": "claims",
+      "missing_checks": [],
+      "missing_interfaces": [],
+      "outcome": "READY",
+      "reason_codes": []
+    },
+    {
+      "area": "index",
+      "missing_checks": [],
+      "missing_interfaces": [],
+      "outcome": "READY",
+      "reason_codes": []
+    },
+    {
+      "area": "retrieval",
+      "missing_checks": [],
+      "missing_interfaces": [],
+      "outcome": "READY",
+      "reason_codes": []
+    },
+    {
+      "area": "review",
+      "missing_checks": [],
+      "missing_interfaces": [],
+      "outcome": "READY",
+      "reason_codes": []
+    },
+    {
+      "area": "router",
+      "missing_checks": [],
+      "missing_interfaces": [],
+      "outcome": "READY",
+      "reason_codes": []
+    }
+  ],
+  "outcome": "READY",
+  "readiness_digest": "sha256:c4c05f51b35e29492d9de177addf5eb9d5afc3daaf20195d34958e6da3c1d719",
+  "release_digest": "sha256:227a4592cae367f2e9e9921b321e3a24117ab001b8b92686426bd04a78ce3760",
+  "schema_version": "1.0",
+  "uncovered_issues": []
+}

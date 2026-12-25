@@ -1,0 +1,54 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "sys-timeout-conflict",
+  "contradictions": [
+    {
+      "end_line": 2,
+      "source_id": "sys-timeout-conflict.guide",
+      "start_line": 2
+    }
+  ],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        300
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "sys-timeout-conflict.deployed",
+          "start_line": 2
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "election_timeout_ms"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "dcd419056e21fcb6244f54da1c3098e3",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "sys-timeout-conflict.deployed",
+      "start_line": 2
+    },
+    {
+      "end_line": 3,
+      "source_id": "sys-timeout-conflict.guide",
+      "start_line": 3
+    }
+  ],
+  "schema_version": "1.0"
+}

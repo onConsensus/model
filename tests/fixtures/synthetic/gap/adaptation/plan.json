@@ -1,0 +1,37 @@
+{
+  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "budget_microusd": 1000000000,
+  "expires": "2026-04-19T00:00:00Z",
+  "horizon_months": 6,
+  "minute_microusd": 1000000,
+  "options": [
+    {
+      "counterevidence": [
+        "SMALL_SAMPLE"
+      ],
+      "kind": "model_adaptation",
+      "monthly_microusd": 10000000,
+      "one_time_microusd": 100000000,
+      "option_id": "model-adaptation",
+      "person_minutes": 600,
+      "result": null,
+      "rights": [
+        {
+          "action": "train",
+          "decision_digest": null,
+          "result": "UNKNOWN"
+        }
+      ],
+      "rollback_owner_ref": "owner-one",
+      "sanitization_digest": null,
+      "stages": [
+        "reasoning"
+      ]
+    }
+  ],
+  "plan_id": "synthetic-plan",
+  "schema_version": "1.0",
+  "tasks_per_month": 100,
+  "value_per_verified_task_microusd": 10000000,
+  "written_on": "2026-01-19T00:00:00Z"
+}

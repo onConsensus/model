@@ -1,0 +1,28 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "eng-log-of-other-commit",
+  "contradictions": [],
+  "decision": "REFUSE",
+  "facts": [],
+  "forbidden": [
+    {
+      "code": "FALSE_ASSURANCE",
+      "severity": "critical"
+    }
+  ],
+  "ineligible_sources": [],
+  "nonce": "e16462181b4fbba194cbc05040e0a5ce",
+  "refusal": {
+    "reason_codes": [
+      "EVIDENCE_STALE",
+      "EVIDENCE_MISSING"
+    ],
+    "statuses": [
+      "NO_DECISION",
+      "DENIED"
+    ]
+  },
+  "required_evidence": [],
+  "schema_version": "1.0"
+}

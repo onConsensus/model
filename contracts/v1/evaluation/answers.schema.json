@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/answers.schema.json",
+  "title": "Answers",
+  "description": "Structured answers. The receipt binds this document by digest as the artifact answers.json.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "answers",
+    "assumptions",
+    "contradictions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "answers": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "question_id",
+          "value",
+          "assertions"
+        ],
+        "properties": {
+          "question_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "value": {
+            "$ref": "common.schema.json#/$defs/value"
+          },
+          "assertions": {
+            "description": "Indexes into the receipt's assertions.",
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/span"
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "$ref": "common.schema.json#/$defs/span"
+      }
+    }
+  }
+}

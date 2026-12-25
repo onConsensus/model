@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/assessment.schema.json",
+  "title": "Assessment",
+  "description": "One report against one set of criteria.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "report_digest",
+    "criteria_digest",
+    "basis",
+    "outcome",
+    "checks",
+    "programme_targets",
+    "grants_qualification",
+    "assessment_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "criteria_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "basis": {
+      "$ref": "common.schema.json#/$defs/run_basis"
+    },
+    "outcome": {
+      "enum": [
+        "MEETS_CRITERIA",
+        "BELOW_CRITERIA",
+        "UNKNOWN"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "check",
+          "scope",
+          "outcome",
+          "observed",
+          "target",
+          "reason_codes"
+        ],
+        "properties": {
+          "check": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "scope": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "outcome": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN"
+            ]
+          },
+          "observed": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "target": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "programme_targets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "status",
+          "correct",
+          "of"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "status": {
+            "const": "NOT_MEASURED"
+          },
+          "correct": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "of": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "grants_qualification": {
+      "const": false
+    },
+    "assessment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

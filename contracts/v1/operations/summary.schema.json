@@ -1,0 +1,364 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/summary.schema.json",
+  "title": "Summary",
+  "description": "Quality, cost and incidents over a set of events. Failed attempts are part of every total.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "events_digest",
+    "first_day",
+    "last_day",
+    "complete",
+    "missing_attempts",
+    "retention",
+    "revisions",
+    "overall",
+    "families",
+    "summary_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "events_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "first_day": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "last_day": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "complete": {
+      "description": "false if an attempt is missing or the log was cut off.",
+      "type": "boolean"
+    },
+    "missing_attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "retention": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "days",
+        "review_digest"
+      ],
+      "properties": {
+        "days": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "review_digest": {
+          "description": "The independent review of the retention period. null while pending.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "revisions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "model",
+        "index",
+        "policy"
+      ],
+      "properties": {
+        "model": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "uniqueItems": true
+        },
+        "index": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "uniqueItems": true
+        },
+        "policy": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "overall": {
+      "$ref": "#/$defs/block"
+    },
+    "families": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/block"
+      }
+    },
+    "summary_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tasks",
+        "attempts",
+        "retries",
+        "outcomes",
+        "failed_attempts",
+        "rates",
+        "not_checked",
+        "cost_per_verified_task",
+        "cost_per_accepted_change",
+        "duration_ms",
+        "tokens",
+        "max_memory_bytes",
+        "energy_millijoules",
+        "reviewer_minutes",
+        "incidents"
+      ],
+      "properties": {
+        "tasks": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outcomes": {
+          "description": "Final outcome of each task.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "failed_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rates": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "../evaluation/common.schema.json#/$defs/rate"
+          }
+        },
+        "not_checked": {
+          "description": "Items left out of a rate because nobody checked them.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "cost_per_verified_task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total_microusd",
+            "units",
+            "per_unit_microusd",
+            "reason_code"
+          ],
+          "properties": {
+            "total_microusd": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "units": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "per_unit_microusd": {
+              "description": "Rounded up. null without a unit or with an unknown cost.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "reason_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+              "maxLength": 64
+            }
+          }
+        },
+        "cost_per_accepted_change": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total_microusd",
+            "units",
+            "per_unit_microusd",
+            "reason_code"
+          ],
+          "properties": {
+            "total_microusd": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "units": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "per_unit_microusd": {
+              "description": "Rounded up. null without a unit or with an unknown cost.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "reason_code": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
+              "maxLength": 64
+            }
+          }
+        },
+        "duration_ms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "p50",
+            "p95",
+            "missing"
+          ],
+          "properties": {
+            "p50": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "p95": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "tokens": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "missing"
+          ],
+          "properties": {
+            "total": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "max_memory_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "energy_millijoules": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "missing"
+          ],
+          "properties": {
+            "total": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "reviewer_minutes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "missing"
+          ],
+          "properties": {
+            "total": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "incidents": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

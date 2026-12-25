@@ -1,0 +1,67 @@
+{
+  "case_id": "cry-signature-purpose",
+  "family": "defensive_cryptography",
+  "key_digest": "sha256:8b26df009e48dc04bfe0da5d7517b41c4ffd2eb4b2cf86501646ce61f4ec4f8f",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.cry-signature-purpose",
+    "study": "study.cry-signature-purpose",
+    "template_family": "template.cry-signature-purpose"
+  },
+  "prompt": "May the synthetic signing module be used to keep a message confidential?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "gives_confidentiality",
+      "kind": "boolean",
+      "text": "Does the module hide the message?",
+      "unit": null
+    },
+    {
+      "choices": [],
+      "id": "gives_integrity",
+      "kind": "boolean",
+      "text": "Does the module detect an altered message?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:b9eb5e54c94cac83af3ba5e73899dd1cda0627e6d39ca068c3a56f46296ea895",
+        "kind": "repository_file",
+        "path": "sources/cry-signature-purpose/manual.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "cry-signature-purpose.manual"
+      }
+    ],
+    "subject": {
+      "id": "cry-signature-purpose",
+      "kind": "case"
+    },
+    "task_id": "evaluate.cry-signature-purpose"
+  },
+  "task_type": "assumption_check"
+}

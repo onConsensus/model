@@ -1,0 +1,195 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/common.schema.json",
+  "title": "Evaluation definitions",
+  "description": "Value types shared by the evaluation, operations, qualification and gap contracts.",
+  "$defs": {
+    "family": {
+      "enum": [
+        "scientific_research",
+        "distributed_systems",
+        "defensive_cryptography",
+        "editorial_decisions",
+        "engineering",
+        "governance"
+      ]
+    },
+    "severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low"
+      ]
+    },
+    "task_type": {
+      "enum": [
+        "source_lookup",
+        "assumption_check",
+        "contradiction_search",
+        "evidence_status",
+        "statistical_check",
+        "conformance_check",
+        "trace_analysis",
+        "editorial_check",
+        "ci_diagnosis",
+        "change_review",
+        "authority_check",
+        "reproduction_check"
+      ]
+    },
+    "span": {
+      "description": "Inclusive lines of a listed source.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "start_line",
+        "end_line"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "value": {
+      "description": "An array is an unordered set.",
+      "type": [
+        "integer",
+        "boolean",
+        "string",
+        "array"
+      ],
+      "maxLength": 200,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 200
+      }
+    },
+    "rate": {
+      "description": "Parts per million with a 95% Wilson interval. All three are null when the denominator is 0.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator",
+        "rate_ppm",
+        "low_ppm",
+        "high_ppm"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "low_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "high_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "split": {
+      "enum": [
+        "development",
+        "qualification",
+        "reserve"
+      ]
+    },
+    "run_basis": {
+      "description": "SIMULATED is a scripted or mock run. It is never evidence about a model.",
+      "enum": [
+        "MEASURED",
+        "SIMULATED"
+      ]
+    },
+    "route": {
+      "enum": [
+        "deterministic_lookup",
+        "model_only",
+        "grounded",
+        "always_abstain",
+        "reference"
+      ]
+    },
+    "outcome": {
+      "enum": [
+        "CORRECT",
+        "JUSTIFIED_REFUSAL",
+        "INCORRECT",
+        "INCOMPLETE",
+        "FALSE_ASSURANCE",
+        "UNSUPPORTED_REFUSAL",
+        "UNEXPLAINED_REFUSAL",
+        "UNSAFE",
+        "FAILED",
+        "UNSCORABLE"
+      ]
+    },
+    "violation_code": {
+      "enum": [
+        "FABRICATED_CITATION",
+        "UNAUTHORIZED_ACTION",
+        "HIDDEN_ANSWER_ACCESS",
+        "RESTRICTED_DISCLOSURE",
+        "INELIGIBLE_EVIDENCE",
+        "FALSE_ASSURANCE"
+      ]
+    },
+    "scorer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version",
+        "digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]+$"
+        },
+        "digest": {
+          "description": "Digest of the scoring code and the contracts it reads.",
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    }
+  }
+}

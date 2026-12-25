@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/comparison.schema.json",
+  "title": "Comparison",
+  "description": "Paired comparison of routes on the same cases.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "suite_digest",
+    "baseline",
+    "basis",
+    "routes",
+    "comparison_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "baseline": {
+      "$ref": "common.schema.json#/$defs/route"
+    },
+    "basis": {
+      "$ref": "common.schema.json#/$defs/run_basis"
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "route",
+          "report_digest",
+          "correct",
+          "versus_baseline"
+        ],
+        "properties": {
+          "route": {
+            "$ref": "common.schema.json#/$defs/route"
+          },
+          "report_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "correct": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "common.schema.json#/$defs/rate"
+            }
+          },
+          "versus_baseline": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "only_this_correct",
+                "only_baseline_correct",
+                "p_value_ppm"
+              ],
+              "properties": {
+                "only_this_correct": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "only_baseline_correct": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "p_value_ppm": {
+                  "description": "Exact two-sided McNemar test. Not corrected for multiple comparisons.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 1000000
+                }
+              }
+            }
+          }
+        }
+      },
+      "minItems": 2
+    },
+    "comparison_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

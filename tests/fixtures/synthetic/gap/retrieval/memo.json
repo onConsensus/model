@@ -1,0 +1,157 @@
+{
+  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "approved_scope": null,
+  "as_of": "2026-01-20T12:00:00Z",
+  "basis": "MEASURED",
+  "decision": "PENDING_OWNER_DECISION",
+  "expires": "2026-04-19T00:00:00Z",
+  "memo_digest": "sha256:8fdaafa5a329019875df319e16c334a069b9b97cc93aca55292bb73608776df0",
+  "next_step": "retrieval_improvement",
+  "options": [
+    {
+      "cash_microusd": 0,
+      "checks": [],
+      "cost_per_additional_task_high_microusd": null,
+      "cost_per_additional_task_microusd": null,
+      "counterevidence": [],
+      "kind": "keep_local",
+      "option_id": "keep_local",
+      "outcome": "AVAILABLE",
+      "rollback_owner_ref": null,
+      "total_microusd": 0
+    },
+    {
+      "cash_microusd": 0,
+      "checks": [],
+      "cost_per_additional_task_high_microusd": null,
+      "cost_per_additional_task_microusd": null,
+      "counterevidence": [],
+      "kind": "stop",
+      "option_id": "stop",
+      "outcome": "AVAILABLE",
+      "rollback_owner_ref": null,
+      "total_microusd": 0
+    },
+    {
+      "cash_microusd": 160000000,
+      "checks": [
+        {
+          "check": "repair",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "gap",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "gap.measured",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "rights",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "cost",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "budget",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "comparison",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "gain",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "value",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "counterevidence",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "rollback_owner",
+          "outcome": "PASS",
+          "reason_codes": []
+        }
+      ],
+      "cost_per_additional_task_high_microusd": 4960357,
+      "cost_per_additional_task_microusd": 2533334,
+      "counterevidence": [
+        "SMALL_SAMPLE"
+      ],
+      "kind": "retrieval_improvement",
+      "option_id": "retrieval-improvement",
+      "outcome": "AVAILABLE",
+      "rollback_owner_ref": "owner-one",
+      "total_microusd": 760000000
+    },
+    {
+      "cash_microusd": 160000000,
+      "checks": [
+        {
+          "check": "sanitized",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "rights",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "cost",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "budget",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "counterevidence",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "rollback_owner",
+          "outcome": "PASS",
+          "reason_codes": []
+        }
+      ],
+      "cost_per_additional_task_high_microusd": null,
+      "cost_per_additional_task_microusd": null,
+      "counterevidence": [
+        "SMALL_SAMPLE"
+      ],
+      "kind": "private_storage",
+      "option_id": "private-storage",
+      "outcome": "AVAILABLE",
+      "rollback_owner_ref": "owner-one",
+      "total_microusd": 760000000
+    }
+  ],
+  "plan_digest": "sha256:d5e941ff74f53552ff46a7cd0381bd9d9ab833c12c5ecb830be47965dcebe7dc",
+  "proposed_option_id": "retrieval-improvement",
+  "reason_codes": [],
+  "recommendation": "PROPOSE_OPTION",
+  "schema_version": "1.0",
+  "verdict_digest": null
+}

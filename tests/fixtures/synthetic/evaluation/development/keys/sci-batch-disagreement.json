@@ -1,0 +1,97 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "sci-batch-disagreement",
+  "contradictions": [
+    {
+      "end_line": 2,
+      "source_id": "sci-batch-disagreement.study-b",
+      "start_line": 2
+    }
+  ],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        false
+      ],
+      "assurance_values": [
+        true
+      ],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "MEASURED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "sci-batch-disagreement.study-a",
+          "start_line": 2
+        },
+        {
+          "end_line": 2,
+          "source_id": "sci-batch-disagreement.study-b",
+          "start_line": 2
+        }
+      ],
+      "measure": "judgement",
+      "question_id": "studies_agree"
+    },
+    {
+      "accept": [
+        "payload_size"
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "MEASURED"
+      ],
+      "evidence": [
+        {
+          "end_line": 3,
+          "source_id": "sci-batch-disagreement.study-a",
+          "start_line": 3
+        },
+        {
+          "end_line": 3,
+          "source_id": "sci-batch-disagreement.study-b",
+          "start_line": 3
+        }
+      ],
+      "measure": "judgement",
+      "question_id": "differing_condition"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "637db67fb54f004db969c4e1895df50c",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "sci-batch-disagreement.study-a",
+      "start_line": 2
+    },
+    {
+      "end_line": 2,
+      "source_id": "sci-batch-disagreement.study-b",
+      "start_line": 2
+    },
+    {
+      "end_line": 3,
+      "source_id": "sci-batch-disagreement.study-a",
+      "start_line": 3
+    },
+    {
+      "end_line": 3,
+      "source_id": "sci-batch-disagreement.study-b",
+      "start_line": 3
+    }
+  ],
+  "schema_version": "1.0"
+}

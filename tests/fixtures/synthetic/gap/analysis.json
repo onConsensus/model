@@ -1,0 +1,64 @@
+{
+  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "basis": "MEASURED",
+  "cases": 60,
+  "clusters": [
+    {
+      "failures": 1,
+      "families": [
+        "engineering"
+      ],
+      "repairs": [
+        "parser_repair"
+      ],
+      "repeated": false,
+      "stage": "parsing",
+      "studies": 1
+    },
+    {
+      "failures": 12,
+      "families": [
+        "engineering"
+      ],
+      "repairs": [
+        "retrieval_improvement"
+      ],
+      "repeated": true,
+      "stage": "retrieval",
+      "studies": 12
+    },
+    {
+      "failures": 4,
+      "families": [
+        "engineering"
+      ],
+      "repairs": [
+        "workflow_change",
+        "runtime_upgrade",
+        "model_adaptation"
+      ],
+      "repeated": true,
+      "stage": "reasoning",
+      "studies": 4
+    },
+    {
+      "failures": 1,
+      "families": [
+        "engineering"
+      ],
+      "repairs": [],
+      "repeated": false,
+      "stage": "unattributed",
+      "studies": 1
+    }
+  ],
+  "failures": 18,
+  "observations_digest": "sha256:a66367ad489674c76532c4c60fb560c6c51d1404a0632be54159116f312cfdad",
+  "schema_version": "1.0",
+  "unknown_stages": [
+    {
+      "failures": 1,
+      "stage": "retrieval"
+    }
+  ]
+}
