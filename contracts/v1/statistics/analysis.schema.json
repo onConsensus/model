@@ -1,0 +1,483 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/analysis.schema.json",
+  "title": "Statistical analysis request",
+  "description": "Aggregated counts and what one wants to say about them. It never holds rows about people.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "metric",
+    "unit",
+    "claim",
+    "observed",
+    "allocation",
+    "confounders",
+    "unit_of_analysis",
+    "error_source",
+    "confidence",
+    "family",
+    "target_half_width",
+    "accounting",
+    "data",
+    "missing_arms",
+    "rule"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "metric": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "unit": {
+      "description": "Unit of the metric.",
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "population",
+        "horizon"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "descriptive",
+            "association",
+            "causal"
+          ]
+        },
+        "population": {
+          "description": "The population the claim is about.",
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "horizon": {
+          "description": "How far the claim reaches, in the horizon unit.",
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "observed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "population",
+        "frame",
+        "selection",
+        "horizon",
+        "horizon_unit"
+      ],
+      "properties": {
+        "population": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "frame": {
+          "description": "The population the cases were selected from.",
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "selection": {
+          "enum": [
+            "complete",
+            "random",
+            "convenience",
+            "self_selected",
+            "unknown"
+          ]
+        },
+        "horizon": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "horizon_unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "allocation": {
+      "enum": [
+        "every_combination",
+        "randomized",
+        "observational"
+      ]
+    },
+    "confounders": {
+      "description": "Known differences between the arms other than the treatment.",
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/text"
+      }
+    },
+    "unit_of_analysis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "observation",
+        "clustered_by"
+      ],
+      "properties": {
+        "observation": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "clustered_by": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        }
+      }
+    },
+    "error_source": {
+      "description": "Enumeration has no error, Monte Carlo error shrinks with more simulation, sampling error with more units.",
+      "enum": [
+        "enumeration",
+        "monte_carlo",
+        "sampling"
+      ]
+    },
+    "confidence": {
+      "description": "For the whole family of comparisons.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "family": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "size",
+        "correction"
+      ],
+      "properties": {
+        "size": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "correction": {
+          "enum": [
+            "none",
+            "bonferroni"
+          ]
+        }
+      }
+    },
+    "target_half_width": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+    },
+    "accounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planned",
+        "excluded",
+        "missing",
+        "no_response"
+      ],
+      "properties": {
+        "planned": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "excluded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reason",
+              "count",
+              "depends_on_outcome"
+            ],
+            "properties": {
+              "reason": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "depends_on_outcome": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_response": {
+          "description": "Units that answered nothing. They are not failures and not successes.",
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "arms",
+        "pairs",
+        "blocks",
+        "bounds"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "proportion",
+            "difference",
+            "paired_difference",
+            "mean"
+          ]
+        },
+        "arms": {
+          "description": "One arm for a proportion, two for a difference (second minus first).",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "events",
+              "total",
+              "clusters"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+              },
+              "events": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "total": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "clusters": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "events",
+                    "total"
+                  ],
+                  "properties": {
+                    "events": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "total": {
+                      "type": "integer",
+                      "minimum": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "maxItems": 2
+        },
+        "pairs": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "both",
+            "only_first",
+            "only_second",
+            "neither"
+          ],
+          "properties": {
+            "both": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "only_first": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "only_second": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "neither": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "blocks": {
+          "description": "Values of independent, equally weighted blocks.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+          }
+        },
+        "bounds": {
+          "description": "The range a block value can take. Needed to bound missing blocks.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "low",
+            "high"
+          ],
+          "properties": {
+            "low": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            "high": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            }
+          }
+        }
+      }
+    },
+    "missing_arms": {
+      "description": "Missing units by arm. Without it, any split between the arms is possible.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "integer",
+        "minimum": 0
+      },
+      "maxItems": 2
+    },
+    "rule": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "unit",
+        "supported_if",
+        "refuted_if",
+        "plan_digest",
+        "frozen_at",
+        "observed_at"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+        },
+        "unit": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "supported_if": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "relation",
+            "threshold"
+          ],
+          "properties": {
+            "relation": {
+              "enum": [
+                "gt",
+                "ge",
+                "lt",
+                "le",
+                "eq"
+              ]
+            },
+            "threshold": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            }
+          }
+        },
+        "refuted_if": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "relation",
+            "threshold"
+          ],
+          "properties": {
+            "relation": {
+              "enum": [
+                "gt",
+                "ge",
+                "lt",
+                "le",
+                "eq"
+              ]
+            },
+            "threshold": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            }
+          }
+        },
+        "plan_digest": {
+          "description": "The registered plan that fixed this rule.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "frozen_at": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+        },
+        "observed_at": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        }
+      }
+    }
+  }
+}
