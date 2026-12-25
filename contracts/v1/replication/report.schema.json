@@ -1,0 +1,336 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/replication/report.schema.json",
+  "title": "Discrepancy report",
+  "description": "A source and one attempt, metric by metric. Agreement is not a confirmed replication.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "attempt_id",
+    "source_digest",
+    "request_digest",
+    "attempt_digest",
+    "authorization_digest",
+    "planned_label",
+    "label",
+    "independence",
+    "outcome",
+    "metrics",
+    "conclusion",
+    "cases",
+    "deviations",
+    "limitations",
+    "unplanned_metrics",
+    "ci_conclusion",
+    "evidence_locator",
+    "next_reviewer",
+    "findings",
+    "verdict",
+    "report_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "attempt_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "source_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "request_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "attempt_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "authorization_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "planned_label": {
+      "enum": [
+        "SAME_SOURCE_REPLAY",
+        "ALTERNATIVE_IMPLEMENTATION",
+        "INDEPENDENT_RECOUNT",
+        "FRESH_REPEAT",
+        "INDEPENDENT_REPLICATION"
+      ]
+    },
+    "label": {
+      "enum": [
+        "SAME_SOURCE_REPLAY",
+        "ALTERNATIVE_IMPLEMENTATION",
+        "INDEPENDENT_RECOUNT",
+        "FRESH_REPEAT",
+        "INDEPENDENT_REPLICATION"
+      ]
+    },
+    "independence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operator",
+        "environment",
+        "implementation",
+        "inputs",
+        "seeds"
+      ],
+      "properties": {
+        "operator": {
+          "type": "boolean"
+        },
+        "environment": {
+          "type": "boolean"
+        },
+        "implementation": {
+          "type": "boolean"
+        },
+        "inputs": {
+          "type": "boolean"
+        },
+        "seeds": {
+          "type": "boolean"
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "AGREES",
+        "DISAGREES",
+        "INCOMPLETE",
+        "NOT_EVALUABLE"
+      ]
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "unit",
+          "source",
+          "attempt",
+          "delta",
+          "tolerance",
+          "within"
+        ],
+        "properties": {
+          "metric": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "unit": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "attempt": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "delta": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tolerance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "limit"
+            ],
+            "properties": {
+              "kind": {
+                "type": "string",
+                "maxLength": 4000
+              },
+              "limit": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            }
+          },
+          "within": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "conclusion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "attempt",
+        "same"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "SUPPORTED",
+            "REFUTED",
+            "INCONCLUSIVE",
+            null
+          ]
+        },
+        "attempt": {
+          "enum": [
+            "SUPPORTED",
+            "REFUTED",
+            "INCONCLUSIVE",
+            null
+          ]
+        },
+        "same": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planned",
+        "completed",
+        "failed",
+        "excluded",
+        "missing"
+      ],
+      "properties": {
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "deviations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "affects"
+        ],
+        "properties": {
+          "what": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "affects": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "unplanned_metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/text"
+      }
+    },
+    "ci_conclusion": {
+      "enum": [
+        "success",
+        "failure",
+        null
+      ]
+    },
+    "evidence_locator": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "next_reviewer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "task",
+        "must_not_be"
+      ],
+      "properties": {
+        "role": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "task": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "must_not_be": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      }
+    },
+    "verdict": {
+      "description": "Whether the comparison is valid, whatever it found.",
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

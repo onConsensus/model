@@ -1,0 +1,276 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/replication/attempt.schema.json",
+  "title": "Attempt receipt",
+  "description": "What one attempt did and measured. The source of a comparison is described the same way.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "attempt_id",
+    "study",
+    "request_digest",
+    "operator",
+    "environment",
+    "implementation",
+    "data",
+    "cases",
+    "state",
+    "ci_conclusion",
+    "started_at",
+    "completed_at",
+    "result_digest",
+    "metrics",
+    "conclusion",
+    "deviations",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "attempt_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "request_digest": {
+      "description": "Null for the original run.",
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "operator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "identity_ref",
+        "kind",
+        "controller"
+      ],
+      "properties": {
+        "identity_ref": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "kind": {
+          "enum": [
+            "human",
+            "agent",
+            "service"
+          ]
+        },
+        "controller": {
+          "description": "The person answerable for the operator. For a person, themself.",
+          "$ref": "../core/common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "controller",
+        "digest"
+      ],
+      "properties": {
+        "run_id": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "controller": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "derived_from_source"
+      ],
+      "properties": {
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "derived_from_source": {
+          "description": "Contains or adapts the source implementation.",
+          "type": "boolean"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "inputs",
+        "seeds",
+        "output_digest"
+      ],
+      "properties": {
+        "basis": {
+          "description": "Whether the study was run, or its recorded output was counted again.",
+          "enum": [
+            "execution",
+            "recorded_output"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          }
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        },
+        "output_digest": {
+          "description": "Raw output that this attempt made, or that it counted again.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger_digest",
+        "planned",
+        "completed",
+        "failed",
+        "excluded",
+        "missing"
+      ],
+      "properties": {
+        "ledger_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "completed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "missing": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "state": {
+      "enum": [
+        "COMPLETED",
+        "PARTIAL",
+        "FAILED"
+      ]
+    },
+    "ci_conclusion": {
+      "enum": [
+        "success",
+        "failure",
+        null
+      ]
+    },
+    "started_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "completed_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "result_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "unit",
+          "value"
+        ],
+        "properties": {
+          "metric": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "unit": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "value": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]{0,29})(\\.[0-9]{1,30})?$"
+          }
+        }
+      }
+    },
+    "conclusion": {
+      "enum": [
+        "SUPPORTED",
+        "REFUTED",
+        "INCONCLUSIVE",
+        null
+      ]
+    },
+    "deviations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "affects"
+        ],
+        "properties": {
+          "what": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "affects": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    "evidence": {
+      "description": "Files made by this attempt.",
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    }
+  }
+}
