@@ -27,6 +27,7 @@ PYTHONPATH=src python -m oc systems count tests/fixtures/synthetic/systems/case-
 | `count` | The result of a small invented vote under the rule as written |
 | `process` | Rules, stages, turnout and readings of one decision process |
 | `claims` | A card as a core claim record with its sources |
+| `graph` | Cards as typed claims in a claim graph |
 | `verify` | Whether every cited line still matches a local checkout |
 
 Exit code `4` means that the evidence does not allow a conclusion.
@@ -61,6 +62,45 @@ evidence of using it.
 quorum are all recorded, all stated by the reader, and equal. Unknown timing
 always gives `UNKNOWN`.
 
+## Cards in the claim graph
+
+`oc systems graph`, `oc crypto graph` and `oc formal graph` write typed claims for
+the [claim graph](claims.md) (#7). Without `--onto` they start a new graph.
+
+```bash
+PYTHONPATH=src python -m oc systems graph raft --at 2026-12-25T00:00:00Z --valid-until 2027-06-25T00:00:00Z
+```
+
+Use `--onto GRAPH` to extend a graph and `--report` to see only what would change.
+Write the output to a new file, not over the one it reads.
+
+| In the card | In the graph |
+|---|---|
+| Card or implementation | Subject, such as `protocol/raft` |
+| Facet | One claim, `systems.raft.quorum`, with the facet as predicate |
+| Comparable values | A `category` object. Without any, the object is `true`: the statement as worded |
+| Facets that a guarantee rests on | Assumptions, `stated`. Unrecorded ones are named in the qualifier |
+| Citations | Sources with basis `STATED` |
+| Gap | No claim. The report lists it |
+
+- **A citation is not evidence.** Claims start as `hypothesis`, or as `theorem` or
+  `observation` if a [dossier](formal.md) supports it. No evidence, review,
+  approval or publication is written, so no exported claim is `supported`.
+- **The setting is `editorial`** for cards. A simulation or field result cannot
+  support one directly.
+- **Exporting again adds nothing** unless something changed. A changed statement,
+  assumption, source or validity gives a new revision, and so does a change below
+  a derived claim.
+- **Doubts are kept.** The graph records disputes per revision, so a new revision
+  of a doubted claim starts as disputed, even if the doubt was settled before. A
+  person settles it again.
+- **A statement that a card no longer makes** is disputed with
+  `SYSTEMS_NO_LONGER_STATED`. Only a person can retract it. A card that is gone
+  altogether is not noticed.
+- **A person may raise the nature** of a claim. The export keeps that until the
+  statement changes.
+- Observations and distinctions are not exported: they hold several statements.
+
 ## Votes and institutions
 
 - A missing tie rule is never filled in. Every way of breaking the tie is tried;
@@ -79,8 +119,7 @@ they do not cover.
 ## Data
 
 `src/oc/systems/data/evidence.json` lists sources as core `SourceRef` values at
-exact revisions, so the index (#4) can resolve them. `oc systems claims` writes
-the minimal core claim record until the claim graph (#7) exists.
+exact revisions, so the index (#4) can resolve them.
 
 To check the citations, clone the listed repositories at the listed revisions
 into `<directory>/<owner>/<repository>` and run:

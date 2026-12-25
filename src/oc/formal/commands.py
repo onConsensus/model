@@ -13,11 +13,13 @@ from oc.core.errors import OcError
 from oc.core.extensions import Command
 from oc.core.paths import read_below
 from oc.core.schema import validate
+from oc.formal.claims import dossier_export
 from oc.formal.dossier import Dossier
 from oc.formal.reasons import FormalReason
 from oc.formal.records import ADAPTERS, enumerate_majorities, read
 from oc.formal.review import review
 from oc.systems.evidence import Citation, Register, verify
+from oc.systems.graph import configure_graph, run_graph
 
 DATA = Path(__file__).resolve().parent / "data"
 
@@ -49,15 +51,22 @@ def _list(_: argparse.Namespace) -> int:
     return OK
 
 
-def _review(args: argparse.Namespace) -> int:
+def _chosen(args: argparse.Namespace) -> Dossier:
     if args.name is not None:
         found = library().get(args.name)
         if found is None:
             raise OcError(FormalReason.FORMAL_REFERENCE_UNKNOWN, "no dossier has this name")
-    else:
-        known = sources() if args.evidence is None else Register(load_file(args.evidence))
-        found = Dossier(load_file(args.file), known)
-    sheet = review(found, args.without)
+        return found
+    known = sources() if args.evidence is None else Register(load_file(args.evidence))
+    return Dossier(load_file(args.file), known)
+
+
+def _graph(args: argparse.Namespace) -> int:
+    return run_graph(args, dossier_export(_chosen(args)))
+
+
+def _review(args: argparse.Namespace) -> int:
+    sheet = review(_chosen(args), args.without)
     emit(sheet)
     states = {row["state"] for rows in sheet["sheet"].values() for row in rows}
     if states & {"REJECTED", "INVALIDATED"}:
@@ -95,11 +104,19 @@ def configure(parser: argparse.ArgumentParser) -> None:
     actions = parser.add_subparsers(dest="action", required=True, metavar="ACTION")
     sub = actions.add_parser("list", help="list the dossiers")
     sub.set_defaults(_formal=_list)
-    sub = actions.add_parser("review", help="work out what the evidence supports")
-    which = sub.add_mutually_exclusive_group(required=True)
-    which.add_argument("name", nargs="?", help="a dossier of this package")
-    which.add_argument("--file", type=Path, help="a dossier file")
-    sub.add_argument("--evidence", type=Path, help="evidence register that --file cites")
+
+    def reader(action: str, text: str) -> argparse.ArgumentParser:
+        sub = actions.add_parser(action, help=text)
+        which = sub.add_mutually_exclusive_group(required=True)
+        which.add_argument("name", nargs="?", help="a dossier of this package")
+        which.add_argument("--file", type=Path, help="a dossier file")
+        sub.add_argument("--evidence", type=Path, help="evidence register that --file cites")
+        return sub
+
+    sub = reader("graph", "write a dossier as typed claims for the claim graph")
+    configure_graph(sub)
+    sub.set_defaults(_formal=_graph)
+    sub = reader("review", "work out what the evidence supports")
     sub.add_argument(
         "--without", action="append", default=[], metavar="STATEMENT", help="suppose it fails"
     )

@@ -1,0 +1,73 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/graph_report.schema.json",
+  "title": "Graph export report",
+  "description": "What an export added to a claim graph. It says nothing about whether a claim is supported.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "at",
+    "added",
+    "revised",
+    "unchanged",
+    "disputed",
+    "omitted"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "added": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    },
+    "revised": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    },
+    "unchanged": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    },
+    "disputed": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    },
+    "omitted": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item",
+          "reason_code"
+        ],
+        "properties": {
+          "item": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "reason_code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          }
+        }
+      }
+    }
+  }
+}

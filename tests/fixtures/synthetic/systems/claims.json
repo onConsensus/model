@@ -1,0 +1,785 @@
+{
+  "entries": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.lantern.fault_model",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "CRASH"
+        },
+        "population_id": null,
+        "predicate": "fault_model",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 4,
+              "span_digest": "sha256:0a6c37fa96c4e49ede4a6581d49ee6dd18b98daf254b4489573720e862db74c6",
+              "start_line": 4
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Members stop when they fail.",
+        "subject": {
+          "id": "lantern",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": null
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.lantern.safety_timing",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "ASYNCHRONOUS"
+        },
+        "population_id": null,
+        "predicate": "safety_timing",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 5,
+              "span_digest": "sha256:b7a0a79bb723208842f252ef3175e5b1c8de21e09be8d4b6809ae1b3e73cf884",
+              "start_line": 5
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Consistency does not depend on delay.",
+        "subject": {
+          "id": "lantern",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:e4ec5d64e77fe0bb5eaa4f91b8dab1d101903822011e5fe3fd732145a5ae8776"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.lantern.progress_timing",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "PARTIAL_SYNCHRONY"
+        },
+        "population_id": null,
+        "predicate": "progress_timing",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 6,
+              "span_digest": "sha256:049663718659c869a008c1336aa8ce4f842dfb6fcf88ab9768e22e1e3e9dd93e",
+              "start_line": 6
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "An unknown delay bound must hold.",
+        "subject": {
+          "id": "lantern",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:e53d1c4a5988832246f9d9132e33cbb49b695566492d73dda078f906c8057225"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.lantern.membership",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "FIXED"
+        },
+        "population_id": null,
+        "predicate": "membership",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 7,
+              "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+              "start_line": 7
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Members are fixed.",
+        "subject": {
+          "id": "lantern",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:79901aba6f1ccc47f7ed008987c214e663b3fa0922b533d997ce77b5b6133a4b"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.lantern.quorum",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "MAJORITY"
+        },
+        "population_id": null,
+        "predicate": "quorum",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 7,
+              "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+              "start_line": 7
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Any majority may decide.",
+        "subject": {
+          "id": "lantern",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:c1669d418342e90f5f460fe6f98595628d709d02cd5faa62daa4df309f4baca0"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [
+          {
+            "assumption_id": "fault_model",
+            "state": "stated",
+            "statement": "Members stop when they fail."
+          },
+          {
+            "assumption_id": "safety_timing",
+            "state": "stated",
+            "statement": "Consistency does not depend on delay."
+          },
+          {
+            "assumption_id": "membership",
+            "state": "stated",
+            "statement": "Members are fixed."
+          },
+          {
+            "assumption_id": "quorum",
+            "state": "stated",
+            "statement": "Any majority may decide."
+          }
+        ],
+        "claim_id": "systems.lantern.safety",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "boolean",
+          "unit": null,
+          "value": "true"
+        },
+        "population_id": null,
+        "predicate": "safety",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 5,
+              "span_digest": "sha256:b7a0a79bb723208842f252ef3175e5b1c8de21e09be8d4b6809ae1b3e73cf884",
+              "start_line": 5
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Logs stay consistent.",
+        "subject": {
+          "id": "lantern",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:58296a835e92474ac040464cdab0c2a60d08ee5eea996440a1ad46a309ee80c5"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [
+          {
+            "assumption_id": "fault_model",
+            "state": "stated",
+            "statement": "Members stop when they fail."
+          },
+          {
+            "assumption_id": "progress_timing",
+            "state": "stated",
+            "statement": "An unknown delay bound must hold."
+          },
+          {
+            "assumption_id": "membership",
+            "state": "stated",
+            "statement": "Members are fixed."
+          },
+          {
+            "assumption_id": "quorum",
+            "state": "stated",
+            "statement": "Any majority may decide."
+          }
+        ],
+        "claim_id": "systems.lantern.progress",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "boolean",
+          "unit": null,
+          "value": "true"
+        },
+        "population_id": null,
+        "predicate": "progress",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 6,
+              "span_digest": "sha256:049663718659c869a008c1336aa8ce4f842dfb6fcf88ab9768e22e1e3e9dd93e",
+              "start_line": 6
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Progress follows once messages are timely.",
+        "subject": {
+          "id": "lantern",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:6da1f9da725bb916ae41f396035f7cd052f67ced246fe80528e9e8e568577998"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.beacon.fault_model",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "CRASH"
+        },
+        "population_id": null,
+        "predicate": "fault_model",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 4,
+              "span_digest": "sha256:0a6c37fa96c4e49ede4a6581d49ee6dd18b98daf254b4489573720e862db74c6",
+              "start_line": 4
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Members stop when they fail.",
+        "subject": {
+          "id": "beacon",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:466a1b38c6e8e0233115909e68d61ed5f5b8aa06fdba9548d63ff7584ee8d0f3"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.beacon.safety_timing",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "ASYNCHRONOUS"
+        },
+        "population_id": null,
+        "predicate": "safety_timing",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 5,
+              "span_digest": "sha256:b7a0a79bb723208842f252ef3175e5b1c8de21e09be8d4b6809ae1b3e73cf884",
+              "start_line": 5
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Consistency does not depend on delay.",
+        "subject": {
+          "id": "beacon",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:56843aa7bc8407f5ba6a9270484a90231c1cde62aa683ee8b37345d96b95663a"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.beacon.membership",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "FIXED"
+        },
+        "population_id": null,
+        "predicate": "membership",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 7,
+              "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+              "start_line": 7
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Members are fixed.",
+        "subject": {
+          "id": "beacon",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:b2aa0c228035ff1f34aedb5dc86a672f61545346051067a982fafc1bffde4d42"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.beacon.quorum",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "MAJORITY"
+        },
+        "population_id": null,
+        "predicate": "quorum",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 7,
+              "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+              "start_line": 7
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Any majority may decide.",
+        "subject": {
+          "id": "beacon",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:0ed2eb8916b696a27f0afa3e08b3156ae2abbeb8d79be175da4ffb8485ff4b76"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [
+          {
+            "assumption_id": "fault_model",
+            "state": "stated",
+            "statement": "Members stop when they fail."
+          },
+          {
+            "assumption_id": "safety_timing",
+            "state": "stated",
+            "statement": "Consistency does not depend on delay."
+          },
+          {
+            "assumption_id": "membership",
+            "state": "stated",
+            "statement": "Members are fixed."
+          },
+          {
+            "assumption_id": "quorum",
+            "state": "stated",
+            "statement": "Any majority may decide."
+          }
+        ],
+        "claim_id": "systems.beacon.safety",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "boolean",
+          "unit": null,
+          "value": "true"
+        },
+        "population_id": null,
+        "predicate": "safety",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 5,
+              "span_digest": "sha256:b7a0a79bb723208842f252ef3175e5b1c8de21e09be8d4b6809ae1b3e73cf884",
+              "start_line": 5
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Logs stay consistent.",
+        "subject": {
+          "id": "beacon",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:46cfae3e6bdee123a8357b584e3567c8fa2781e2271cf861fd7b46abef1851ea"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [
+          {
+            "assumption_id": "fault_model",
+            "state": "stated",
+            "statement": "Members stop when they fail."
+          },
+          {
+            "assumption_id": "membership",
+            "state": "stated",
+            "statement": "Members are fixed."
+          },
+          {
+            "assumption_id": "quorum",
+            "state": "stated",
+            "statement": "Any majority may decide."
+          }
+        ],
+        "claim_id": "systems.beacon.progress",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "boolean",
+          "unit": null,
+          "value": "true"
+        },
+        "population_id": null,
+        "predicate": "progress",
+        "previous_revision": null,
+        "qualifier": "Subject version: synthetic. Strongest source: PRIMARY. Assumptions not recorded: progress_timing.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 6,
+              "span_digest": "sha256:049663718659c869a008c1336aa8ce4f842dfb6fcf88ab9768e22e1e3e9dd93e",
+              "start_line": 6
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Progress follows once messages are timely.",
+        "subject": {
+          "id": "beacon",
+          "type": "protocol"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:7b1eb131a65de0822236174a95b6d55bb1919fc65dc5e8b1dc6805f085a1c870"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assumptions": [],
+        "claim_id": "systems.impl.lantern.quorum",
+        "denominator": null,
+        "nature": "hypothesis",
+        "object": {
+          "type": "category",
+          "unit": null,
+          "value": "MAJORITY"
+        },
+        "population_id": null,
+        "predicate": "quorum",
+        "previous_revision": null,
+        "qualifier": "Subject version: Invented lantern library. Strongest source: PRIMARY.",
+        "revision": 1,
+        "setting": "editorial",
+        "sources": [
+          {
+            "basis": "STATED",
+            "locator": {
+              "end_line": 7,
+              "span_digest": "sha256:7a9aeca20fd4f69bd6cca071d6c164e5decb647bc05fa8762cb7868bff02f7b0",
+              "start_line": 7
+            },
+            "source": {
+              "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+              "kind": "repository_file",
+              "path": "handbook.md",
+              "project": "onconsensus",
+              "repository": "onConsensus/synthetic",
+              "revision": "fixture:systems-v1",
+              "sensitivity": "public",
+              "source_id": "src.handbook"
+            }
+          }
+        ],
+        "statement": "Any majority may decide.",
+        "subject": {
+          "id": "impl.lantern",
+          "type": "implementation"
+        },
+        "uncertainty": null,
+        "valid_from": "2026-01-01T00:00:00Z",
+        "valid_until": "2027-01-01T00:00:00Z"
+      },
+      "kind": "claim",
+      "previous": "sha256:0de1b81b0c593875c5c8df42c768cd9457aecd549337c61b6badb9cc34adb03e"
+    }
+  ],
+  "project": "onconsensus",
+  "schema_version": "1.0"
+}

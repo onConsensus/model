@@ -20,6 +20,7 @@ PYTHONPATH=src python -m oc formal overlap a,b,c a,b,c,d,e
 | `review` | What the evidence supports, and what falls if a statement fails |
 | `record` | A saved checker result as a verification record |
 | `overlap` | Whether the majorities of two small sets always meet, with the smallest exception |
+| `graph` | The dossier as typed claims for the claim graph |
 | `verify` | Whether the cited lines still match local checkouts |
 
 A dossier of your own needs `--file` and, for its sources, `--evidence` with an
@@ -27,6 +28,20 @@ evidence register.
 
 `review` exits with `0` if everything is supported, `4` if something is open and
 `3` if something is rejected or invalidated.
+
+## In the claim graph
+
+`oc formal graph` writes the statements as claims, under the rules in
+[systems](systems.md#cards-in-the-claim-graph).
+
+- Stipulated statements become assumptions. Other inputs become `derived_from`
+  links.
+- Quantified domains become the population. The graph does not let a claim rest on
+  one with another population, so a bounded check never carries a wider claim.
+- A rejected or invalidated statement is disputed, with the reason.
+- **Verification records are not exported as evidence.** They do not say who ran the
+  checker, and the graph judges independence by that. The report lists each one with
+  `FORMAL_OPERATOR_UNKNOWN`.
 
 ## A dossier
 

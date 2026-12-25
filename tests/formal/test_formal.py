@@ -13,13 +13,17 @@ from formal.cases import (
     statement,
     step,
 )
+from oc.claims.graph import ClaimLog, new_graph
+from oc.claims.trace import ClaimGraph, Terms
 from oc.core.contracts import SourceRef
 from oc.core.schema import validate
+from oc.formal.claims import dossier_export
 from oc.formal.commands import library
 from oc.formal.dossier import Dossier, with_pins
 from oc.formal.records import describe, enumerate_majorities, read
 from oc.formal.review import review
 from oc.systems.evidence import Register
+from oc.systems.graph import extend
 
 FIXTURE = oc_testing.FIXTURES / "formal"
 SOURCES = Register(cases.register())
@@ -109,6 +113,68 @@ class ReviewCases(Base):
 
     def test_members_need_names(self):
         self.assertReason("FORMAL_VACUOUS_DOMAIN", enumerate_majorities, ["a", ""], ["a", "b", ""])
+
+
+class Graph(Base):
+    """A dossier in the claim graph."""
+
+    AT, LATER, FAR = "2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z", "2027-01-01T00:00:00Z"
+
+    def add(self, document, graph=None, at=AT):
+        found = dossier_export(Dossier(document, SOURCES))
+        return extend(graph or new_graph(), found, at, self.FAR)
+
+    def claims(self, graph, at=AT):
+        nodes = {n.body["predicate"]: n for n in ClaimLog(graph).claims(at)}
+        return nodes, ClaimGraph(ClaimLog(graph), None, Terms(None, "sha256:" + "0" * 64))
+
+    def test_a_conclusion_rests_on_its_inputs(self):
+        graph, report = self.add(cases.chain())
+        nodes, _ = self.claims(graph)
+        edges = [e["body"] for e in graph["entries"] if e["kind"] == "edge"]
+        self.assertEqual(
+            [(e["relation"], e["source"], e["target"]) for e in edges],
+            [("derived_from", nodes["result"].digest, nodes["lemma"].digest)],
+        )
+        # A stipulated statement is a condition, not a claim.
+        self.assertEqual(sorted(nodes), ["lemma", "result", "unrelated"])
+        given = nodes["result"].body["assumptions"]
+        self.assertEqual([a["assumption_id"] for a in given], ["reliable"])
+        self.assertEqual(nodes["result"].body["nature"], "theorem")
+
+    def test_a_changed_input_revises_what_rests_on_it(self):
+        graph, _ = self.add(cases.chain())
+        document = cases.chain()
+        lemma = next(s for s in document["statements"] if s["statement_id"] == "lemma")
+        lemma["text"] = "Invented lemma, worded better"
+        # Read again and pinned, so nothing about the result itself is different.
+        document = with_pins(document)
+        graph, report = self.add(document, graph, self.LATER)
+        self.assertEqual(report["revised"], ["formal.case.lemma", "formal.case.result"])
+        self.assertEqual(report["disputed"], [])
+        log = ClaimLog(graph)
+        below, above = (log.current(f"formal.case.{n}", self.LATER) for n in ("lemma", "result"))
+        links = log.out_of(above, self.LATER, "derived_from")
+        self.assertEqual([link.target for link in links], [below])
+        self.assertEqual(self.add(document, graph, self.LATER)[0], graph)
+
+    def test_a_changed_assumption_puts_the_conclusion_in_dispute(self):
+        graph, _ = self.add(cases.chain())
+        graph, report = self.add(cases.changed(), graph, self.LATER)
+        self.assertEqual(report["disputed"], ["formal.case.lemma", "formal.case.result"])
+        self.assertEqual(report["unchanged"], ["formal.case.unrelated"])
+
+    def test_checks_keep_their_bounds(self):
+        graph, report = self.add(cases.membership())
+        nodes, reader = self.claims(graph)
+        self.assertEqual(nodes["one-more"].body["population_id"], "case.p12")
+        self.assertEqual(nodes["one-more"].body["nature"], "observation")
+        # The exception is visible although nobody is named who ran the check.
+        self.assertEqual(reader.trace("formal.case.two-more", self.AT)["outcome"], "disputed")
+        self.assertIn(
+            {"item": "formal.case.a", "reason_code": "FORMAL_OPERATOR_UNKNOWN"}, report["omitted"]
+        )
+        self.assertFalse([e for e in graph["entries"] if e["kind"] == "evidence"])
 
 
 class Fixtures(Base):

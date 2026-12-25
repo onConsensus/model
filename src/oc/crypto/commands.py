@@ -17,7 +17,9 @@ from oc.crypto.proofs import assess_proof, assess_vectors
 from oc.crypto.signatures import assess_signatures
 from oc.crypto.support import Shelf, catalog
 from oc.systems.catalog import compare
+from oc.systems.claims import card_export
 from oc.systems.evidence import verify
+from oc.systems.graph import configure_graph, run_graph
 
 
 def _cards(_: argparse.Namespace) -> int:
@@ -88,6 +90,10 @@ def _vectors(args: argparse.Namespace) -> int:
     return OK if result["conformance"] == "VECTORS_PASSED" else NO_DECISION
 
 
+def _graph(args: argparse.Namespace) -> int:
+    return run_graph(args, card_export(catalog(), "crypto", args.items))
+
+
 def _verify(args: argparse.Namespace) -> int:
     found = catalog()
     report = verify(found.sources, found.citations(), args.checkouts)
@@ -128,6 +134,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
     sub.add_argument("--use", help="the use you have in mind")
     reader("proof", "read a recorded proof", _proof)
     reader("vectors", "check whether test vectors may be used", _vectors)
+    sub = add("graph", "write cards as typed claims for the claim graph", _graph)
+    sub.add_argument("items", nargs="*", help="primitives; all if none is named")
+    configure_graph(sub)
     add("verify", "check the cited lines against local checkouts", _verify).add_argument(
         "checkouts", type=Path, help="folder with <owner>/<repository> checkouts"
     )

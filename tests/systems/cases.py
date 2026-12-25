@@ -14,8 +14,13 @@ from typing import Any
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import oc_testing
+from oc.claims.graph import new_graph
 from oc.core.canonical import digest_bytes, pretty
 from oc.core.paths import line_span
+from oc.systems.catalog import Catalog
+from oc.systems.claims import card_export
+from oc.systems.evidence import Register
+from oc.systems.graph import extend
 
 SOURCE = b"""# Invented protocol handbook
 
@@ -257,6 +262,27 @@ def process() -> dict[str, Any]:
     }
 
 
+def changed_catalog() -> dict[str, Any]:
+    """Later, one assumption reads differently and one guarantee lost its source."""
+    document = catalog()
+    facets = document["cards"][0]["facets"]
+    facets["quorum"] = fact("Two thirds must decide.", 7, "BYZANTINE_TWO_THIRDS")
+    facets["progress"] = gap("The passage was withdrawn.")
+    return document
+
+
+T0, T1, FAR = "2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z", "2027-01-01T00:00:00Z"
+
+
+def graphs() -> dict[str, dict[str, Any]]:
+    """The invented catalog as claims, and the same graph after the change."""
+    register = Register(evidence())
+    first, _ = extend(new_graph(), card_export(Catalog(catalog(), register), "systems"), T0, FAR)
+    later = card_export(Catalog(changed_catalog(), register), "systems")
+    second, report = extend(first, later, T1, FAR)
+    return {"claims": first, "claims-changed": second, "claims-changed-report": report}
+
+
 def committed() -> dict[str, bytes]:
     stale = copy.deepcopy(process())
     stale["record_id"] = "garden-decision-stale"
@@ -267,6 +293,7 @@ def committed() -> dict[str, bytes]:
         "process.json": process(),
         "process-stale-rule.json": stale,
     } | {f"case-{name}.json": document for name, document in cases().items()}
+    documents |= {f"{name}.json": document for name, document in graphs().items()}
     return {"handbook.md": SOURCE} | {n: pretty(d).encode() for n, d in documents.items()}
 
 
