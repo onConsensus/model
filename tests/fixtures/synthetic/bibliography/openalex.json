@@ -1,0 +1,52 @@
+{
+ "id": "https://openalex.org/W99",
+ "doi": "https://doi.org/10.5555/Tide.2025.7",
+ "title": "Tidewheel: View Changes Without Locks",
+ "type": "article",
+ "publication_date": "2025-06-02",
+ "relevance_score": 0.25,
+ "authorships": [
+  {
+   "author": {
+    "display_name": "Ada Quill"
+   }
+  },
+  {
+   "author": {
+    "display_name": "Bo Rånd"
+   }
+  }
+ ],
+ "primary_location": {
+  "source": {
+   "display_name": "Symposium on Quorums (Invented)"
+  }
+ },
+ "abstract_inverted_index": {
+  "SECRET": [
+   0
+  ],
+  "ABSTRACT": [
+   1
+  ]
+ },
+ "locations": [
+  {
+   "landing_page_url": "https://doi.org/10.5555/Tide.2025.7",
+   "version": "publishedVersion"
+  },
+  {
+   "landing_page_url": "https://arxiv.org/abs/9912.00001",
+   "version": "submittedVersion"
+  },
+  {
+   "landing_page_url": "https://arxiv.org/abs/9912.00077",
+   "version": "submittedVersion"
+  },
+  {
+   "landing_page_url": "https://school.example/tide",
+   "pdf_url": "https://school.example/tide.pdf",
+   "version": "acceptedVersion"
+  }
+ ]
+}

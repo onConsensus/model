@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/bibliography/notes.schema.json",
+  "title": "Notes on versions",
+  "description": "Summaries in someone's own words, each tied to a held copy and an exact place. Never quotations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "notes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "notes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "note_id",
+          "version",
+          "kind",
+          "text",
+          "basis",
+          "origin",
+          "author",
+          "digest",
+          "places",
+          "targets"
+        ],
+        "properties": {
+          "note_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "version": {
+            "$ref": "shared.schema.json#/$defs/identifier"
+          },
+          "kind": {
+            "enum": [
+              "method",
+              "assumption",
+              "scope",
+              "result",
+              "limitation",
+              "artifact"
+            ]
+          },
+          "text": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "basis": {
+            "enum": [
+              "STATED",
+              "INFERRED"
+            ]
+          },
+          "origin": {
+            "enum": [
+              "human",
+              "machine"
+            ]
+          },
+          "author": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "places": {
+            "type": "array",
+            "items": {
+              "$ref": "shared.schema.json#/$defs/place"
+            },
+            "minItems": 1
+          },
+          "targets": {
+            "description": "Works or versions the note is about, for example the one a result contradicts.",
+            "type": "array",
+            "items": {
+              "$ref": "shared.schema.json#/$defs/identifier"
+            }
+          }
+        }
+      }
+    }
+  }
+}

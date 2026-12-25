@@ -1,0 +1,339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/bibliography/library.schema.json",
+  "title": "Works and versions",
+  "description": "Every value keeps the response that states it. Conflicts are shown and never settled here.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "works",
+    "links",
+    "review"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "works": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "work",
+          "versions"
+        ],
+        "properties": {
+          "work": {
+            "$ref": "shared.schema.json#/$defs/identifier"
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "kind",
+                "fields",
+                "abstract",
+                "peer_review",
+                "copies",
+                "held",
+                "notices",
+                "earlier_responses"
+              ],
+              "properties": {
+                "version": {
+                  "$ref": "shared.schema.json#/$defs/identifier"
+                },
+                "kind": {
+                  "$ref": "shared.schema.json#/$defs/kind"
+                },
+                "fields": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "state",
+                      "values"
+                    ],
+                    "properties": {
+                      "state": {
+                        "enum": [
+                          "single",
+                          "agreed",
+                          "conflict"
+                        ]
+                      },
+                      "values": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": false,
+                          "required": [
+                            "value",
+                            "sources"
+                          ],
+                          "properties": {
+                            "value": {
+                              "type": [
+                                "string",
+                                "array"
+                              ],
+                              "items": {
+                                "type": "string"
+                              }
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "$ref": "shared.schema.json#/$defs/source"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                },
+                "abstract": {
+                  "enum": [
+                    "present",
+                    "missing",
+                    "not_recorded"
+                  ]
+                },
+                "peer_review": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "state",
+                    "sources"
+                  ],
+                  "properties": {
+                    "state": {
+                      "enum": [
+                        "stated",
+                        "unknown"
+                      ]
+                    },
+                    "sources": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "shared.schema.json#/$defs/source"
+                      }
+                    }
+                  }
+                },
+                "copies": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "url",
+                      "media_types",
+                      "contents",
+                      "licences",
+                      "sources"
+                    ],
+                    "properties": {
+                      "url": {
+                        "type": "string"
+                      },
+                      "media_types": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "contents": {
+                        "type": "array",
+                        "items": {
+                          "enum": [
+                            "submitted",
+                            "accepted",
+                            "published",
+                            "unknown"
+                          ]
+                        }
+                      },
+                      "licences": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        }
+                      },
+                      "sources": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "shared.schema.json#/$defs/source"
+                        }
+                      }
+                    }
+                  }
+                },
+                "held": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "additionalProperties": false,
+                  "required": [
+                    "digest",
+                    "retrieved_at",
+                    "url"
+                  ],
+                  "properties": {
+                    "digest": {
+                      "$ref": "../core/common.schema.json#/$defs/digest"
+                    },
+                    "retrieved_at": {
+                      "$ref": "../core/common.schema.json#/$defs/timestamp"
+                    },
+                    "url": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "notices": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "relation",
+                      "by",
+                      "provider",
+                      "digest",
+                      "retrieved_at"
+                    ],
+                    "properties": {
+                      "relation": {
+                        "type": "string"
+                      },
+                      "by": {
+                        "$ref": "shared.schema.json#/$defs/identifier"
+                      },
+                      "provider": {
+                        "enum": [
+                          "crossref",
+                          "openalex",
+                          "dblp",
+                          "arxiv",
+                          "rfc_editor",
+                          "eips",
+                          "publisher",
+                          "site"
+                        ]
+                      },
+                      "digest": {
+                        "$ref": "../core/common.schema.json#/$defs/digest"
+                      },
+                      "retrieved_at": {
+                        "$ref": "../core/common.schema.json#/$defs/timestamp"
+                      }
+                    }
+                  }
+                },
+                "earlier_responses": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "provider",
+                      "digest",
+                      "retrieved_at"
+                    ],
+                    "properties": {
+                      "provider": {
+                        "enum": [
+                          "crossref",
+                          "openalex",
+                          "dblp",
+                          "arxiv",
+                          "rfc_editor",
+                          "eips",
+                          "publisher",
+                          "site"
+                        ]
+                      },
+                      "digest": {
+                        "$ref": "../core/common.schema.json#/$defs/digest"
+                      },
+                      "retrieved_at": {
+                        "$ref": "../core/common.schema.json#/$defs/timestamp"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "links": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "relation",
+          "target",
+          "provider",
+          "digest",
+          "retrieved_at",
+          "pointer"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "shared.schema.json#/$defs/identifier"
+          },
+          "relation": {
+            "type": "string"
+          },
+          "target": {
+            "$ref": "shared.schema.json#/$defs/identifier"
+          },
+          "provider": {
+            "enum": [
+              "crossref",
+              "openalex",
+              "dblp",
+              "arxiv",
+              "rfc_editor",
+              "eips",
+              "publisher",
+              "site"
+            ]
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "retrieved_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "pointer": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "review": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/review"
+      }
+    }
+  }
+}

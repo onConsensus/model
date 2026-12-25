@@ -1,0 +1,120 @@
+{
+  "schema_version": "1.0",
+  "texts": [
+    {
+      "complete": [
+        "page",
+        "section",
+        "theorem",
+        "table"
+      ],
+      "digest": "sha256:c7a66b8a25552ec54fb57df1e1ae00175c89b17e0c76139e7506b4388af122c4",
+      "method": "text_layer",
+      "parts": [
+        {
+          "heading": null,
+          "place": {
+            "first": "1",
+            "kind": "page",
+            "last": "1"
+          },
+          "text": "We study view changes."
+        },
+        {
+          "heading": null,
+          "place": {
+            "first": "2",
+            "kind": "page",
+            "last": "2"
+          },
+          "text": "In Tidewheel the leader never waits for a\nlock. It does not fol-\nlow that recovery is fast."
+        },
+        {
+          "heading": null,
+          "place": {
+            "first": "3",
+            "kind": "page",
+            "last": "3"
+          },
+          "text": "Theorem 2. Agreement holds if a majority is honest."
+        },
+        {
+          "heading": "Introduction",
+          "place": {
+            "first": "1",
+            "kind": "section",
+            "last": "1"
+          },
+          "text": "We study view changes."
+        },
+        {
+          "heading": "The common case",
+          "place": {
+            "first": "3.1",
+            "kind": "section",
+            "last": "3.1"
+          },
+          "text": "In Tidewheel the leader never waits for a\nlock. It does not fol-\nlow that recovery is fast."
+        },
+        {
+          "heading": null,
+          "place": {
+            "first": "2",
+            "kind": "theorem",
+            "last": "2"
+          },
+          "text": "Agreement holds if a majority is honest."
+        },
+        {
+          "heading": null,
+          "place": {
+            "first": "1",
+            "kind": "table",
+            "last": "1"
+          },
+          "text": "servers 4 median 41 ms worst 77 ms"
+        },
+        {
+          "heading": null,
+          "place": {
+            "first": "2",
+            "kind": "table",
+            "last": "2"
+          },
+          "text": "servers 100 median 1,250 ms worst 2,900 ms"
+        }
+      ],
+      "schema_version": "1.0",
+      "version": "doi:10.5555/tide.2025.7"
+    },
+    {
+      "complete": [
+        "page"
+      ],
+      "digest": "sha256:b016cd5eb65de0761adeb0175c8907e77962b5f542a22c7565e270b289d4d8d0",
+      "method": "text_layer",
+      "parts": [
+        {
+          "heading": null,
+          "place": {
+            "first": "1",
+            "kind": "page",
+            "last": "1"
+          },
+          "text": "We study view changes."
+        },
+        {
+          "heading": null,
+          "place": {
+            "first": "2",
+            "kind": "page",
+            "last": "2"
+          },
+          "text": "Unlike the first version, we now assume synchrony."
+        }
+      ],
+      "schema_version": "1.0",
+      "version": "arxiv:9912.00001v2"
+    }
+  ]
+}

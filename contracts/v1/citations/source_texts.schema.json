@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/citations/source_texts.schema.json",
+  "title": "Texts of held copies",
+  "description": "One text per version. Private wherever a copy is private.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "texts"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "texts": {
+      "type": "array",
+      "items": {
+        "$ref": "source_text.schema.json"
+      }
+    }
+  }
+}

@@ -1,0 +1,89 @@
+{
+  "captures": [
+    {
+      "digest": "sha256:a093ba20e753d58529ee93f6b64c46259f404b51082e6eb6dd5e6a86a0276ea0",
+      "path": "crossref-conference.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:4794ef1af6b9c692704110a7c62cefe21b297aa17de86dcbc16c1d83bdc7764f",
+      "path": "crossref-edition.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:d7f3d139054d31c6c99c2b2b048361224db370c2c72b692151bd307a2ddcdee0",
+      "path": "crossref-other.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:0daa860717ca37bba9f73eb19ab17748fc90bae6c6da17f825d0fdc08392606c",
+      "path": "crossref-erratum.json",
+      "provider": "crossref",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:412d383ddab31838bb218a8b5eb910f589664b95b94f82f85457f56a1b563394",
+      "path": "arxiv-1.xml",
+      "provider": "arxiv",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:f11a37cad0946ca2385b59cedf96eec3398a19276fce4ea6494580e6df463d47",
+      "path": "arxiv-2.xml",
+      "provider": "arxiv",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:a001ec4d01a35477da80e365b5d51dd760b737b5ec24384d8abe92a653160f6d",
+      "path": "openalex.json",
+      "provider": "openalex",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:cc8c485e1cf81e436e067ce3f5ad177f709cbb533fba092d900caaa122dad218",
+      "path": "dblp.json",
+      "provider": "dblp",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:3d7b651e50dcbae311a6377289f0d26a3fee1cad98f22f93454ef94c292d3f83",
+      "path": "rfc.json",
+      "provider": "rfc_editor",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:6e4ae5f9adfaec01ef12779a2ce5c4ae279d160412987af93bf673dd2227195c",
+      "path": "eip.md",
+      "provider": "eips",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    },
+    {
+      "digest": "sha256:a94edb96132b8a13425f12ec2271cfb4f1568d5847fb71dc40e1ac8de194c169",
+      "path": "publisher.html",
+      "provider": "publisher",
+      "retrieved_at": "2026-02-01T00:00:00Z"
+    }
+  ],
+  "holdings": [
+    {
+      "retrieved_at": "2026-02-01T00:00:00Z",
+      "source": {
+        "digest": "sha256:c7a66b8a25552ec54fb57df1e1ae00175c89b17e0c76139e7506b4388af122c4",
+        "kind": "publication",
+        "path": "tide-conference.pdf",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic-papers",
+        "revision": "fixture:papers-1",
+        "sensitivity": "public",
+        "source_id": "tide-conference"
+      },
+      "url": "https://library.example/tide/7.pdf",
+      "version": "doi:10.5555/tide.2025.7"
+    }
+  ],
+  "schema_version": "1.0",
+  "venue_aliases": []
+}
