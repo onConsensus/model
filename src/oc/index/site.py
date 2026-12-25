@@ -10,6 +10,7 @@ on a condition is reported as a possibility.
 
 from __future__ import annotations
 
+import datetime as dt
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
@@ -70,6 +71,20 @@ class Page:
     slug: str
     aliases: tuple[str, ...] = ()
     held: tuple[tuple[str, str], ...] = ()
+
+    def visible(self, as_of: str) -> bool:
+        """Whether nothing in the tree holds the page back at that time."""
+        now = dt.datetime.fromisoformat(as_of)
+        for reason, value in self.held:
+            if reason not in ("date", "embargo"):
+                return False
+            try:
+                start = dt.datetime.fromisoformat(re.sub(r" ([+-]\d{4})$", r"\1", value))
+            except ValueError:
+                return False
+            if (start if start.tzinfo else start.replace(tzinfo=dt.UTC)) > now:
+                return False
+        return True
 
     def to_dict(self) -> dict[str, Any]:
         return {

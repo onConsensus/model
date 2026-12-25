@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <entry>
+    <id>http://arxiv.org/abs/9912.00001v2</id>
+    <updated>2025-01-09T00:00:00Z</updated>
+    <title>Tidewheel: View Changes Without Locks</title>
+    <summary>SECRET ABSTRACT</summary>
+    <author><name>Ada Quill</name></author>
+    <author><name>Bo Rand</name></author>
+    <arxiv:doi>10.5555/Tide.2025.7</arxiv:doi><arxiv:journal_ref>Accepted, Peer-Reviewed Proc. Invented Symposium</arxiv:journal_ref>
+    <link href="http://arxiv.org/abs/9912.00001v2" rel="alternate" type="text/html"/>
+    <link href="http://arxiv.org/pdf/9912.00001v2" rel="related" type="application/pdf"/>
+  </entry>
+</feed>
