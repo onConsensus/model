@@ -1,0 +1,66 @@
+{
+  "schema_version": "1.0",
+  "recorded_at": "2026-12-24T00:00:00Z",
+  "candidates": [
+    {
+      "candidate_id": "qwen3.5-9b",
+      "kind": "generate",
+      "hosting": "local",
+      "repository": "Qwen/Qwen3.5-9B",
+      "claimed_license": "apache-2.0",
+      "claimed_context_tokens": 262144,
+      "claim_source": "search excerpts: licence tag on the official listing, context from mirrors of its card",
+      "verified": false
+    },
+    {
+      "candidate_id": "qwen3-coder-30b-a3b-instruct",
+      "kind": "generate",
+      "hosting": "local",
+      "repository": "Qwen/Qwen3-Coder-30B-A3B-Instruct",
+      "claimed_license": "apache-2.0",
+      "claimed_context_tokens": 262144,
+      "claim_source": "search excerpts: licence from the official card, context from a third-party host",
+      "verified": false
+    },
+    {
+      "candidate_id": "qwen3-embedding-0.6b",
+      "kind": "embed",
+      "hosting": "local",
+      "repository": "Qwen/Qwen3-Embedding-0.6B",
+      "claimed_license": "apache-2.0",
+      "claimed_context_tokens": 32768,
+      "claim_source": "search excerpts of the Qwen3 Embedding announcement, which says 32K",
+      "verified": false
+    },
+    {
+      "candidate_id": "qwen3-reranker-0.6b",
+      "kind": "rerank",
+      "hosting": "local",
+      "repository": "Qwen/Qwen3-Reranker-0.6B",
+      "claimed_license": "apache-2.0",
+      "claimed_context_tokens": 32768,
+      "claim_source": "search excerpts of the Qwen3 Embedding announcement, which says 32K",
+      "verified": false
+    },
+    {
+      "candidate_id": "gpt-5.4",
+      "kind": "generate",
+      "hosting": "hosted",
+      "repository": null,
+      "claimed_license": null,
+      "claimed_context_tokens": null,
+      "claim_source": null,
+      "verified": false
+    },
+    {
+      "candidate_id": "claude-sonnet-4.6",
+      "kind": "generate",
+      "hosting": "hosted",
+      "repository": null,
+      "claimed_license": null,
+      "claimed_context_tokens": null,
+      "claim_source": null,
+      "verified": false
+    }
+  ]
+}

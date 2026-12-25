@@ -1,0 +1,239 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/capacity_report.schema.json",
+  "title": "Capacity report",
+  "description": "Coverage and distributions. It never recommends a model.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_digest",
+    "cells",
+    "missing_cells",
+    "recommendation",
+    "reason_codes",
+    "report_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cell_id",
+          "attempts",
+          "succeeded",
+          "simulated",
+          "complete",
+          "load_ms",
+          "first_token_ms",
+          "total_ms",
+          "output_tokens_per_1000s",
+          "max_memory_bytes",
+          "energy_millijoules",
+          "cost_microusd",
+          "quality"
+        ],
+        "properties": {
+          "cell_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "succeeded": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "simulated": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "complete": {
+            "type": "boolean"
+          },
+          "load_ms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "p50",
+              "p95"
+            ],
+            "properties": {
+              "p50": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "p95": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          },
+          "first_token_ms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "p50",
+              "p95"
+            ],
+            "properties": {
+              "p50": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "p95": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          },
+          "total_ms": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "p50",
+              "p95"
+            ],
+            "properties": {
+              "p50": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "p95": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          },
+          "output_tokens_per_1000s": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "p50",
+              "p95"
+            ],
+            "properties": {
+              "p50": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "p95": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          },
+          "max_memory_bytes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "energy_millijoules": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "p50",
+              "p95"
+            ],
+            "properties": {
+              "p50": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              },
+              "p95": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 0
+              }
+            }
+          },
+          "cost_microusd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "quality": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "scored",
+              "passed"
+            ],
+            "properties": {
+              "scored": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passed": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "missing_cells": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "recommendation": {
+      "const": null
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
