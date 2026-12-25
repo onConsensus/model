@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/sandbox/lease.schema.json",
+  "title": "Lease",
+  "description": "Exclusive permission for one writer to change some paths on one base revision until a time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "token",
+    "task_id",
+    "repository",
+    "base_revision",
+    "writer",
+    "scope",
+    "acquired_at",
+    "expires_at",
+    "state"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "token": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Grows with every lease. Accept work only from the token that is active now."
+    },
+    "task_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$",
+      "maxLength": 200
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "writer": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "scope": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/path"
+      },
+      "minItems": 1,
+      "maxItems": 100,
+      "uniqueItems": true
+    },
+    "acquired_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "expires_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "state": {
+      "enum": [
+        "active",
+        "released",
+        "expired"
+      ]
+    }
+  }
+}

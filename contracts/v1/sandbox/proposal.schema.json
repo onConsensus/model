@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/sandbox/proposal.schema.json",
+  "title": "Proposal",
+  "description": "A change for a person to review. It has not been applied.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "base_revision",
+    "files",
+    "diff",
+    "diff_digest",
+    "applied"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "before",
+          "after"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "null for a new file"
+          },
+          "after": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          }
+        }
+      }
+    },
+    "diff": {
+      "type": "string"
+    },
+    "diff_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "applied": {
+      "const": false
+    }
+  }
+}
