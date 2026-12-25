@@ -1,0 +1,54 @@
+{
+  "actor_role": "operator",
+  "as_of": "2026-01-15T12:00:00Z",
+  "budget": {
+    "max_cost_microusd": 0,
+    "max_tokens": 0,
+    "max_tool_calls": 1,
+    "max_wall_ms": 1000
+  },
+  "policy_revision": "sha256:ee500c3c05408e3f6f45a407d52d0e879440181a877be116cc99d7417e37feb0",
+  "project": "onconsensus",
+  "purpose": "research_answer",
+  "requested_tools": [
+    "claim.explain"
+  ],
+  "schema_version": "1.0",
+  "source_refs": [
+    {
+      "digest": "sha256:a1c6fadab988947dff1bc411fdf1faa9f9e4afc88bebbb105fec614691aa2b8a",
+      "kind": "claim_record",
+      "path": "claims.json",
+      "project": "onconsensus",
+      "repository": "onConsensus/synthetic",
+      "revision": "fixture:core-v1",
+      "sensitivity": "public",
+      "source_id": "claims"
+    },
+    {
+      "digest": "sha256:a3d470fdf5afbd94589df79b595816f7aa7e6e186879e665f8a400356cf0365b",
+      "kind": "repository_file",
+      "path": "sources/notes.md",
+      "project": "onconsensus",
+      "repository": "onConsensus/synthetic",
+      "revision": "fixture:core-v1",
+      "sensitivity": "public",
+      "source_id": "notes"
+    },
+    {
+      "digest": "sha256:ee1ef7bc5a5776ffe6180f73a858e9bc774febf40dee0e1a5a5162b0f284a717",
+      "kind": "evidence_package",
+      "path": "sources/result.json",
+      "project": "onconsensus",
+      "repository": "onConsensus/synthetic",
+      "revision": "fixture:core-v1",
+      "sensitivity": "public",
+      "source_id": "result"
+    }
+  ],
+  "subject": {
+    "id": "synthetic-one-leader",
+    "kind": "claim"
+  },
+  "task_id": "synthetic-stale"
+}

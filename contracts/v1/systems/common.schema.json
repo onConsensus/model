@@ -1,0 +1,110 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/common.schema.json",
+  "title": "Specialist evidence types",
+  "description": "Shared by the systems, consensus, formal and crypto areas.",
+  "$defs": {
+    "token": {
+      "type": "string",
+      "pattern": "^[A-Z][A-Z0-9_]*$",
+      "maxLength": 64,
+      "description": "A controlled value. Only tokens are compared; prose never is."
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "locator"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "locator": {
+          "$ref": "../core/common.schema.json#/$defs/locator"
+        }
+      },
+      "description": "Exact lines of a source in the evidence register."
+    },
+    "gap": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "detail"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "../core/common.schema.json#/$defs/reason_code"
+        },
+        "detail": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      },
+      "description": "Why something is not known."
+    },
+    "facet": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "values",
+        "statement",
+        "citations",
+        "gap"
+      ],
+      "properties": {
+        "values": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/token"
+          },
+          "uniqueItems": true
+        },
+        "statement": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "common.schema.json#/$defs/citation"
+          }
+        },
+        "gap": {
+          "$ref": "common.schema.json#/$defs/gap"
+        }
+      },
+      "description": "Either a statement with at least one citation, or a named gap. Never both and never neither."
+    },
+    "work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "work_id",
+        "section"
+      ],
+      "properties": {
+        "work_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "section": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      },
+      "description": "A publication known by reference. See retrieval in the evidence register."
+    }
+  }
+}

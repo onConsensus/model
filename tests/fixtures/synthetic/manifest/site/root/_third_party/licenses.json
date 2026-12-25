@@ -1,0 +1,13 @@
+{
+  "modules": [
+    {
+      "confirmed_by": null,
+      "files": {
+        "zip": {
+          "path": "example.invalid/dice/@v/v1.0.0.zip"
+        }
+      },
+      "module": "example.invalid/dice"
+    }
+  ]
+}

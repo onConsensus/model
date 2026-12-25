@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/design/registrations.schema.json",
+  "title": "Registration records",
+  "description": "When each plan version was registered and first scored. Kept outside the plan, which never changes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "study",
+          "version",
+          "plan_digest",
+          "registered_at",
+          "revision",
+          "first_result_at",
+          "holdouts"
+        ],
+        "properties": {
+          "study": {
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "plan_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "registered_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "revision": {
+            "description": "The commit that registered the plan.",
+            "$ref": "../core/common.schema.json#/$defs/revision"
+          },
+          "first_result_at": {
+            "description": "When an outcome of a planned case was first seen, or null if none was.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "holdouts": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"
+            }
+          }
+        }
+      }
+    }
+  }
+}

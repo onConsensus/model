@@ -1,0 +1,10 @@
+{
+  "experiment-synthetic-coin": {
+    "versions": {
+      "1.0": {
+        "edition_digest": "9360f278760be4f7a31469c4f6b817353e94ceb419968ea2b6a917545fb63673",
+        "status": "rehearsal"
+      }
+    }
+  }
+}

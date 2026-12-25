@@ -1,0 +1,65 @@
+{
+  "accounting_digest": "sha256:f20c7ffec9be69cd737f0ad48b1687967a60aec794ce386943dc521a7b698c87",
+  "counts": {
+    "completed": 8
+  },
+  "denominators": {
+    "attempted": 8,
+    "planned": 8,
+    "with_output": 8
+  },
+  "duplicates": [],
+  "findings": [
+    {
+      "check": "case-reasons",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "cases-complete",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "cases-planned",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "cases-unique",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "ledger-complete",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "ledger-rows",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    }
+  ],
+  "ledger_digest": "sha256:9aa718e81a967c98c4c5512080e51a2eaf742e96a73c271a41b8493f77d7c7fd",
+  "planned": 8,
+  "retried": [],
+  "schema_version": "1.0",
+  "study": "experiment-synthetic-coin",
+  "sweep_complete": true,
+  "unplanned": [],
+  "unrecorded": [],
+  "verdict": "PASS"
+}

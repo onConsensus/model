@@ -1,0 +1,132 @@
+{
+  "attempt_digest": "sha256:0ca31a8238affe0a903e65881bcdfd33b2ab55f0f60755b3868704c2487a0bb2",
+  "attempt_id": "replication-2",
+  "authorization_digest": "sha256:0d9ae64d8be461f1a3987170c115330ba98b4f10cd0fd28b5740a2859386a30c",
+  "cases": {
+    "completed": 41,
+    "excluded": 0,
+    "failed": 0,
+    "missing": [],
+    "planned": 41
+  },
+  "ci_conclusion": null,
+  "conclusion": {
+    "attempt": "REFUTED",
+    "same": false,
+    "source": "SUPPORTED"
+  },
+  "deviations": [],
+  "evidence_locator": "synthetic/replication-2",
+  "findings": [
+    {
+      "check": "authorization",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "binding",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "cases",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "evidence",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "label",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "metrics",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "operator",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "plan",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    }
+  ],
+  "independence": {
+    "environment": true,
+    "implementation": true,
+    "inputs": false,
+    "operator": true,
+    "seeds": true
+  },
+  "label": "INDEPENDENT_REPLICATION",
+  "limitations": [
+    "shared inputs"
+  ],
+  "metrics": [
+    {
+      "attempt": "0.10",
+      "delta": "1.60",
+      "metric": "mean-wait",
+      "source": "-1.50",
+      "tolerance": {
+        "kind": "absolute",
+        "limit": "0.25"
+      },
+      "unit": "minutes",
+      "within": false
+    },
+    {
+      "attempt": "4100",
+      "delta": "100",
+      "metric": "served",
+      "source": "4000",
+      "tolerance": {
+        "kind": "relative",
+        "limit": "0.05"
+      },
+      "unit": "customers",
+      "within": true
+    }
+  ],
+  "next_reviewer": {
+    "must_not_be": [
+      "synthetic-author",
+      "synthetic-other"
+    ],
+    "role": "scientific_reviewer",
+    "task": "examine why the attempt and its source differ"
+  },
+  "outcome": "DISAGREES",
+  "planned_label": "INDEPENDENT_REPLICATION",
+  "report_digest": "sha256:d9acbbe2cec14839558b92bcb17c09c5c830317568114b7e31e9565800694eec",
+  "request_digest": "sha256:463d99d84efa6dbcb10064c35aed3f8dfed0d22ec6c608501af5377bd6d963eb",
+  "schema_version": "1.0",
+  "source_digest": "sha256:6ca2d753cc91a10392886a40608fc34d4a7ff0402d590f66ce69cd821f003cad",
+  "study": "synthetic-queue",
+  "unplanned_metrics": [],
+  "verdict": "PASS"
+}

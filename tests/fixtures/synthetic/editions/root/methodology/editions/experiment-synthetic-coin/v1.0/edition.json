@@ -1,0 +1,52 @@
+{
+  "edition": {
+    "analysis": {
+      "result": {
+        "path": "results/experiment-synthetic-coin.json",
+        "sha256": "e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209"
+      },
+      "scripts": [
+        {
+          "path": "methodology/experiment-synthetic-coin/experiment.py",
+          "sha256": "7bf3c25e81c5320b54591614f5c724b7cb32fc221dd87630f1dc735c9d689996"
+        }
+      ]
+    },
+    "article": {
+      "claims_sha256": "2279abf51b7641308790768995ab08569b04d25d68e7ee207db389bfe4ec371c",
+      "sha256": "2cfa1e143c46ecb95dc6d1afcbffd2a4257bcaf96cc9df776568a05f0aa28762",
+      "slug": "experiment-synthetic-coin",
+      "source_path": "_drafts/experiment-synthetic-coin.md"
+    },
+    "class": "confirmatory",
+    "dates": {
+      "run_completed_at": "2026-01-10T10:01:30Z"
+    },
+    "protocol": {
+      "path": "methodology/experiment-synthetic-coin/protocol/v1.json",
+      "registration": {
+        "commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+        "committed_at": "2026-01-05T01:00:00+01:00"
+      },
+      "sha256": "d68c7e5beb32c1099055d2886c20681167a85c488782262b8adea6498e870e38",
+      "version": 1
+    },
+    "rehearsal": true,
+    "runs": [
+      {
+        "run_id": "9000000001"
+      }
+    ],
+    "source": {
+      "commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "package": "methodology/evidence/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "package_manifest_sha256": "1488c27ccf92edb09b85a46ec215feb0d8a28ae90abb7c5871bcfb0570b25bfc"
+    },
+    "study": "experiment-synthetic-coin",
+    "supersedes": null,
+    "version": "1.0"
+  },
+  "edition_digest": "9360f278760be4f7a31469c4f6b817353e94ceb419968ea2b6a917545fb63673",
+  "release": null,
+  "schema_version": 1
+}

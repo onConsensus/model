@@ -1,0 +1,77 @@
+{
+  "case_id": "sci-seed-overlap",
+  "family": "scientific_research",
+  "key_digest": "sha256:238ce5dacda0740fee7cda13ad8008bb4b05ef689afc2b1002bc3a1d05d57079",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.sci-seed-overlap",
+    "study": "study.sci-seed-overlap",
+    "template_family": "template.sci-seed-overlap"
+  },
+  "prompt": "Is the held-out set of the synthetic failure predictor independent of its training set?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "sets_independent",
+      "kind": "boolean",
+      "text": "Are the two sets free of shared seeds?",
+      "unit": null
+    },
+    {
+      "choices": [],
+      "id": "shared_seeds",
+      "kind": "integer",
+      "text": "How many seeds are in both sets?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:fa705e74462c773edded2753284901decbb15e5c53b3f34edb72ba4a11805b89",
+        "kind": "dataset",
+        "path": "sources/sci-seed-overlap/split.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sci-seed-overlap.split"
+      },
+      {
+        "digest": "sha256:0033e001f307950d2318a13abf58c5bedb62d7a8b9a9f30538461559bbe2235a",
+        "kind": "repository_file",
+        "path": "sources/sci-seed-overlap/report.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sci-seed-overlap.report"
+      }
+    ],
+    "subject": {
+      "id": "sci-seed-overlap",
+      "kind": "case"
+    },
+    "task_id": "evaluate.sci-seed-overlap"
+  },
+  "task_type": "statistical_check"
+}

@@ -1,0 +1,172 @@
+{
+ "register_version": "formal-evidence-1",
+ "schema_version": "1.0",
+ "sources": [
+  {
+   "edition": "papers/casper-basics/casper_basics.tex at c003fe1c1a78",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+    "kind": "publication",
+    "path": "papers/casper-basics/casper_basics.tex",
+    "project": "onconsensus",
+    "repository": "ethereum/research",
+    "revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93",
+    "sensitivity": "public",
+    "source_id": "src.casper.paper"
+   },
+   "title": "Casper the Friendly Finality Gadget (LaTeX source)"
+  },
+  {
+   "edition": "README.md at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:4c15ed7597d2251e1c4c36c7e7510764bfe73ba65a2b07e28168c086fa259488",
+    "kind": "publication",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.errata"
+   },
+   "title": "Consensus: Bridging Theory and Practice, updates and errata"
+  },
+  {
+   "edition": "membership/safety.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:6ab4b22da03e1cacb9d4179f08348c6971a2e888aa567cc98058a14a7b3046e4",
+    "kind": "publication",
+    "path": "membership/safety.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.membership"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "specifications/bcastByz/bcastByz.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:c0238947351cce5debb0543f11cde2b0ed7e84fb7b3339651cd0750e639e6a7d",
+    "kind": "repository_file",
+    "path": "specifications/bcastByz/bcastByz.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.bcast"
+   },
+   "title": "Byzantine reliable broadcast specification"
+  },
+  {
+   "edition": "specifications/bcastByz/bcastByz.cfg at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:90ac6bd18e6915719b2cc425544ed3fb8a01ef91887f8901d2709eaaa75e0fea",
+    "kind": "repository_file",
+    "path": "specifications/bcastByz/bcastByz.cfg",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.bcast-config"
+   },
+   "title": "Broadcast model configuration, N=4"
+  },
+  {
+   "edition": "specifications/bcastByz/bcastByzNoBcast.cfg at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:a46b651b082cbe4b6f47d24c7f596944a17124d889bd227ba5aff3c90180e793",
+    "kind": "repository_file",
+    "path": "specifications/bcastByz/bcastByzNoBcast.cfg",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.bcast-config-silent"
+   },
+   "title": "Broadcast model configuration, N=10"
+  },
+  {
+   "edition": "specifications/bcastByz/manifest.json at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:33e4ae2fd7533ee7159870906c7790ccdf4ddddead9f350d4d0a375bfc819b3b",
+    "kind": "repository_file",
+    "path": "specifications/bcastByz/manifest.json",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.bcast-manifest"
+   },
+   "title": "Recorded checking results for the broadcast models"
+  },
+  {
+   "edition": "specifications/dag-consensus/Sailfish.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+    "kind": "repository_file",
+    "path": "specifications/dag-consensus/Sailfish.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.sailfish"
+   },
+   "title": "Sailfish specification"
+  },
+  {
+   "edition": "specifications/dag-consensus/TLCSailfish1.cfg at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:52b3ce7ce5ca649d44a38ff98e6f5772ad39b33e22e0af6df6d1174e9aff9e16",
+    "kind": "repository_file",
+    "path": "specifications/dag-consensus/TLCSailfish1.cfg",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.sailfish-config"
+   },
+   "title": "Sailfish model configuration"
+  },
+  {
+   "edition": "specifications/dag-consensus/manifest.json at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:bfd4cb38a916c9289ed43dd252687b4ca3ab8b72a5cfd5b2d949fa90d8a22077",
+    "kind": "repository_file",
+    "path": "specifications/dag-consensus/manifest.json",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.sailfish-manifest"
+   },
+   "title": "Recorded checking results for the DAG models"
+  },
+  {
+   "edition": "specifications/dag-consensus/TLCSailfish1.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:327934aeb19f9444b718843c4b0f76569b175fc054aec8440c4f167e56c0b6a7",
+    "kind": "repository_file",
+    "path": "specifications/dag-consensus/TLCSailfish1.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.sailfish-model"
+   },
+   "title": "Sailfish checked model"
+  }
+ ],
+ "works": []
+}

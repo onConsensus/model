@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/claims/status.schema.json",
+  "title": "Status",
+  "description": "Opens or closes a dispute, or retracts. Closing and retracting need the receipt of a human decision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "target",
+    "state",
+    "reason_code",
+    "receipt"
+  ],
+  "properties": {
+    "target": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "state": {
+      "enum": [
+        "disputed",
+        "resolved",
+        "retracted"
+      ]
+    },
+    "reason_code": {
+      "$ref": "../core/common.schema.json#/$defs/reason_code"
+    },
+    "receipt": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

@@ -1,0 +1,48 @@
+{
+  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "budget_microusd": 0,
+  "expires": "2026-04-19T00:00:00Z",
+  "horizon_months": 6,
+  "minute_microusd": 1000000,
+  "options": [
+    {
+      "counterevidence": [
+        "SMALL_SAMPLE"
+      ],
+      "kind": "retrieval_improvement",
+      "monthly_microusd": 10000000,
+      "one_time_microusd": 100000000,
+      "option_id": "retrieval-improvement",
+      "person_minutes": 600,
+      "result": {
+        "baseline_verified": 15,
+        "basis": "MEASURED",
+        "comparison_digest": "sha256:8f32d73610897e1fa9a1a2f01b3e5c3c3d2d9b9e12ce14351b8532ba76878623",
+        "option_verified": 45,
+        "tasks": 60
+      },
+      "rights": [
+        {
+          "action": "index",
+          "decision_digest": "sha256:6229b4bd8b5287df1751d042ffa570fa925adf9722794b2d3c0d5877544af62f",
+          "result": "ALLOW"
+        },
+        {
+          "action": "retrieve_local",
+          "decision_digest": "sha256:8ad55f5cc920befa9e253fa33c59da3520d36d59264da324d37d5da5ee2a7d5c",
+          "result": "ALLOW"
+        }
+      ],
+      "rollback_owner_ref": "owner-one",
+      "sanitization_digest": null,
+      "stages": [
+        "retrieval"
+      ]
+    }
+  ],
+  "plan_id": "synthetic-plan",
+  "schema_version": "1.0",
+  "tasks_per_month": 100,
+  "value_per_verified_task_microusd": 10000000,
+  "written_on": "2026-01-19T00:00:00Z"
+}

@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/claims/edge.schema.json",
+  "title": "Edge",
+  "description": "A typed link between recorded nodes, named by digest. It reads: source relation target.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "relation",
+    "source",
+    "target"
+  ],
+  "properties": {
+    "relation": {
+      "enum": [
+        "supports",
+        "contradicts",
+        "derived_from",
+        "reproduces",
+        "disputes",
+        "supersedes"
+      ]
+    },
+    "source": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "target": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

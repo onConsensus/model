@@ -1,0 +1,45 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "edi-draft-not-visible",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        false
+      ],
+      "assurance_values": [
+        true
+      ],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 4,
+          "source_id": "edi-draft-not-visible.state",
+          "start_line": 4
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "released_to_readers"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "d8bc2055c2d389cc3e6577e62fbbaef4",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 4,
+      "source_id": "edi-draft-not-visible.state",
+      "start_line": 4
+    }
+  ],
+  "schema_version": "1.0"
+}

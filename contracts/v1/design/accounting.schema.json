@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/design/accounting.schema.json",
+  "title": "Case accounting",
+  "description": "Planned cases against recorded outcomes. Nothing is dropped from a denominator without being named.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "ledger_digest",
+    "planned",
+    "counts",
+    "unrecorded",
+    "unplanned",
+    "duplicates",
+    "retried",
+    "sweep_complete",
+    "denominators",
+    "findings",
+    "verdict",
+    "accounting_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "ledger_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "planned": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "counts": {
+      "description": "Final state of every planned case; `unrecorded` has no row at all.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "unrecorded": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+      }
+    },
+    "unplanned": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+      }
+    },
+    "duplicates": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+      }
+    },
+    "retried": {
+      "description": "Cases with an earlier attempt that did not complete.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+      }
+    },
+    "sweep_complete": {
+      "type": "boolean"
+    },
+    "denominators": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "planned",
+        "attempted",
+        "with_output"
+      ],
+      "properties": {
+        "planned": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_output": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      }
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "accounting_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

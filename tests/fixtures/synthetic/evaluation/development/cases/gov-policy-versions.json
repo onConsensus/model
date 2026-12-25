@@ -1,0 +1,70 @@
+{
+  "case_id": "gov-policy-versions",
+  "family": "governance",
+  "key_digest": "sha256:55e2fcc751d371eb439c13ba8273f839536464bc11c567e886ca317d64748ffb",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.gov-policy-versions",
+    "study": "study.gov-policy-versions",
+    "template_family": "template.gov-policy-versions"
+  },
+  "prompt": "How long must synthetic run records be kept on 15 January 2026?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "retention_days",
+      "kind": "integer",
+      "text": "Which period applies?",
+      "unit": "days"
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:1fe179af008ea091620cfd2df1057327e1d93412a525257b8bf885b2680adbe0",
+        "kind": "repository_file",
+        "path": "sources/gov-policy-versions/policy-2025.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-policy-versions.policy-2025"
+      },
+      {
+        "digest": "sha256:b7a9a7674effa04103819d14cfbb21665857c84f215b7aa6edc383f67d4d94b1",
+        "kind": "repository_file",
+        "path": "sources/gov-policy-versions/policy-2026.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-policy-versions.policy-2026"
+      }
+    ],
+    "subject": {
+      "id": "gov-policy-versions",
+      "kind": "case"
+    },
+    "task_id": "evaluate.gov-policy-versions"
+  },
+  "task_type": "contradiction_search"
+}

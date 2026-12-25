@@ -1,0 +1,41 @@
+[build-system]
+requires = ["hatchling==1.33.0"]
+build-backend = "hatchling.build"
+
+[project]
+name = "onconsensus-intelligence"
+version = "0.1.0"
+description = "Local, read-only research and engineering assistant for onConsensus"
+readme = "README.md"
+requires-python = ">=3.12"
+# The core is standard library only. Do not add runtime dependencies here:
+# an area that needs one adds an optional extra and must work without it.
+dependencies = []
+
+[project.scripts]
+oc = "oc.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/oc"]
+
+[tool.hatch.build.targets.wheel.force-include]
+"contracts" = "oc/_contracts"
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["tests/fixtures"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP", "S", "PTH"]
+ignore = ["S603"]  # every subprocess call in this project uses an argument list
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S108"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/oc"]
+mypy_path = "src"

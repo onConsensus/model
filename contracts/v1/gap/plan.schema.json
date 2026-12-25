@@ -1,0 +1,252 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/plan.schema.json",
+  "title": "Comparison plan",
+  "description": "Repairs to compare on the same cases, with cost, rights and evidence for each.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "plan_id",
+    "analysis_digest",
+    "written_on",
+    "expires",
+    "budget_microusd",
+    "horizon_months",
+    "tasks_per_month",
+    "minute_microusd",
+    "value_per_verified_task_microusd",
+    "options"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "plan_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "analysis_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "written_on": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "expires": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "budget_microusd": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "horizon_months": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 60
+    },
+    "tasks_per_month": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "minute_microusd": {
+      "description": "What a minute of a person's time costs. null if not decided.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "value_per_verified_task_microusd": {
+      "description": "Set by the owner. null if not decided.",
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "option_id",
+          "kind",
+          "stages",
+          "one_time_microusd",
+          "monthly_microusd",
+          "person_minutes",
+          "rights",
+          "result",
+          "sanitization_digest",
+          "counterevidence",
+          "rollback_owner_ref"
+        ],
+        "properties": {
+          "option_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "rights_review",
+              "review_repair",
+              "source_work",
+              "parser_repair",
+              "retrieval_improvement",
+              "workflow_change",
+              "runtime_upgrade",
+              "model_adaptation",
+              "private_storage"
+            ]
+          },
+          "stages": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "review_design",
+                "execution",
+                "missing_source",
+                "eligibility",
+                "stale_revision",
+                "parsing",
+                "tool_selection",
+                "retrieval",
+                "reasoning"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "one_time_microusd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "monthly_microusd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "person_minutes": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "rights": {
+            "description": "One decision for each use. Permission for one use implies no other.",
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "action",
+                "result",
+                "decision_digest"
+              ],
+              "properties": {
+                "action": {
+                  "enum": [
+                    "acquire",
+                    "store",
+                    "index",
+                    "embed",
+                    "retrieve_local",
+                    "transfer_hosted",
+                    "commercial_reuse",
+                    "train",
+                    "redistribute"
+                  ]
+                },
+                "result": {
+                  "enum": [
+                    "ALLOW",
+                    "DENY",
+                    "UNKNOWN"
+                  ]
+                },
+                "decision_digest": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^sha256:[0-9a-f]{64}$"
+                }
+              }
+            }
+          },
+          "result": {
+            "description": "Both sides on the same tasks. null if not compared.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "basis",
+              "comparison_digest",
+              "tasks",
+              "baseline_verified",
+              "option_verified"
+            ],
+            "properties": {
+              "basis": {
+                "enum": [
+                  "MEASURED",
+                  "SIMULATED",
+                  "ESTIMATED"
+                ]
+              },
+              "comparison_digest": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "tasks": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "baseline_verified": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "option_verified": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          },
+          "sanitization_digest": {
+            "description": "For private_storage: the check that what is stored has no restricted content.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "counterevidence": {
+            "description": "What speaks against the option.",
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          },
+          "rollback_owner_ref": {
+            "description": "An opaque reference to a person. Never a name or an address.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+          }
+        }
+      }
+    }
+  }
+}

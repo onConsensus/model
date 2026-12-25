@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/assignment.schema.json",
+  "title": "Review assignment",
+  "description": "A person asked to make one independent decision on one exact subject.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assignment_id",
+    "subject_digest",
+    "decision_type",
+    "identity_ref"
+  ],
+  "properties": {
+    "assignment_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "subject_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "decision_type": {
+      "$ref": "ledger.schema.json#/$defs/decision_type"
+    },
+    "identity_ref": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    }
+  }
+}

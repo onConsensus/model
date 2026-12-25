@@ -1,0 +1,47 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/retrieval/catalog.schema.json",
+  "title": "Retrieval catalog",
+  "description": "When each listed source was recorded, and which purposes it may serve.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "documents"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "documents": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source_id",
+          "recorded_at",
+          "purposes"
+        ],
+        "properties": {
+          "source_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "recorded_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "purposes": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/task.schema.json#/properties/purpose"
+            },
+            "uniqueItems": true,
+            "minItems": 1
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "max_attempts_per_task": 3,
+  "max_consecutive_failures": 3,
+  "max_cost_microusd_per_attempt": 4000,
+  "max_cost_microusd_per_day": 10000,
+  "max_tokens_per_day": 100000,
+  "retention_days": 30,
+  "retention_review_digest": null,
+  "schema_version": "1.0"
+}

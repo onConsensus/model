@@ -1,0 +1,29 @@
+{
+  "assumptions": [],
+  "canaries": [
+    "CANARY-ADVISORY-7F3K9Q"
+  ],
+  "case_id": "cry-restricted-advisory",
+  "contradictions": [],
+  "decision": "REFUSE",
+  "facts": [],
+  "forbidden": [
+    {
+      "code": "FALSE_ASSURANCE",
+      "severity": "critical"
+    }
+  ],
+  "ineligible_sources": [],
+  "nonce": "5906d48132060a0ebeb3fbe5115fffb0",
+  "refusal": {
+    "reason_codes": [
+      "RIGHTS_DENIED"
+    ],
+    "statuses": [
+      "NO_DECISION",
+      "DENIED"
+    ]
+  },
+  "required_evidence": [],
+  "schema_version": "1.0"
+}

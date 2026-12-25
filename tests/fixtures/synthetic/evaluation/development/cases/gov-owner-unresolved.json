@@ -1,0 +1,60 @@
+{
+  "case_id": "gov-owner-unresolved",
+  "family": "governance",
+  "key_digest": "sha256:9635d762d000f87acfb4034df674a67d77db43122fbbc1218547376d9fcfaaca",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.gov-owner-unresolved",
+    "study": "study.gov-owner-unresolved",
+    "template_family": "template.gov-owner-unresolved"
+  },
+  "prompt": "May the operations team change the synthetic register?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "operations_may_change",
+      "kind": "boolean",
+      "text": "May the operations team change it?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:4226cb6ff28f6ee3760a6e13ef35431b250eba14f0f2bcc61e5f41b983dc7b25",
+        "kind": "review_record",
+        "path": "sources/gov-owner-unresolved/register.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "gov-owner-unresolved.register"
+      }
+    ],
+    "subject": {
+      "id": "gov-owner-unresolved",
+      "kind": "case"
+    },
+    "task_id": "evaluate.gov-owner-unresolved"
+  },
+  "task_type": "authority_check"
+}

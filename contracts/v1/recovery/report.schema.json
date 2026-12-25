@@ -1,0 +1,309 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/recovery/report.schema.json",
+  "title": "Reconciliation report",
+  "description": "PRIVATE. Holds original identifiers. Never commit it or send it to a hosted service.",
+  "$defs": {
+    "status": {
+      "enum": [
+        "PENDING_REGISTER_LOOKUP",
+        "DRY_RUN",
+        "REJECTED"
+      ]
+    },
+    "counts": {
+      "description": "received = candidate + duplicate + pending + rejected. null when the sheet is missing.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "received",
+        "candidate",
+        "duplicate",
+        "pending",
+        "rejected"
+      ],
+      "properties": {
+        "received": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "candidate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duplicate": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pending": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rejected": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "destination": {
+      "enum": [
+        "studies",
+        "research_leads",
+        "release_receipts",
+        "sources"
+      ]
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "batch_key",
+    "profile_digest",
+    "as_of",
+    "status",
+    "register_codes",
+    "resources",
+    "evidence",
+    "accepted",
+    "last_readback",
+    "project",
+    "source",
+    "rows"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "batch_key": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "profile_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "status": {
+      "$ref": "report.schema.json#/$defs/status"
+    },
+    "register_codes": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "resources": {
+      "$ref": "report.schema.json#/$defs/counts"
+    },
+    "evidence": {
+      "$ref": "report.schema.json#/$defs/counts"
+    },
+    "accepted": {
+      "type": "null",
+      "description": "Unknown. Only the custodian can accept records, elsewhere."
+    },
+    "last_readback": {
+      "type": "null",
+      "description": "Unknown. Nothing was written, so nothing was read back."
+    },
+    "project": {
+      "$ref": "../core/common.schema.json#/$defs/project"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "register_id",
+        "register_version",
+        "file_revision",
+        "file_digest",
+        "exported_at"
+      ],
+      "properties": {
+        "register_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "register_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "file_revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "file_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "exported_at": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "tab",
+          "row",
+          "record_id",
+          "aliases",
+          "raw_digest",
+          "disposition",
+          "reason_codes",
+          "destination",
+          "source_key",
+          "claim_key",
+          "url_key",
+          "resource_id",
+          "corrects",
+          "supersedes",
+          "evidence_ids",
+          "author",
+          "recorded_at",
+          "related"
+        ],
+        "properties": {
+          "tab": {
+            "enum": [
+              "resources",
+              "evidence"
+            ]
+          },
+          "row": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "record_id": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "type": "string"
+            }
+          },
+          "raw_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "disposition": {
+            "enum": [
+              "candidate",
+              "duplicate",
+              "pending",
+              "rejected"
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          },
+          "destination": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "claim_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "url_key": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "resource_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "corrects": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "supersedes": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "evidence_ids": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "type": "string"
+            }
+          },
+          "author": {
+            "type": "string"
+          },
+          "recorded_at": {
+            "type": "string"
+          },
+          "related": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation",
+                "record_id"
+              ],
+              "properties": {
+                "relation": {
+                  "enum": [
+                    "DUPLICATE_OF",
+                    "POSSIBLE_DUPLICATE_OF",
+                    "SAME_SOURCE_OTHER_CLAIM",
+                    "SAME_URL_OTHER_REVISION"
+                  ]
+                },
+                "record_id": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "claims": [
+    {
+      "claim_id": "synthetic-one-leader",
+      "state": "active",
+      "statement": "All 40 synthetic runs kept one leader per term.",
+      "support": [
+        {
+          "basis": "STATED",
+          "locator": {
+            "end_line": 5,
+            "span_digest": "sha256:2f15131d864fe0601e7be3aed060d8063b0d605bf1acc1231bd697512d1c3558",
+            "start_line": 4
+          },
+          "source_id": "notes"
+        },
+        {
+          "basis": "MEASURED",
+          "locator": {
+            "end_line": 3,
+            "span_digest": "sha256:c7a2298eb25ed3086982cdd5ac5cea796022ceaa24629149d3d34a76ec5a37c8",
+            "start_line": 2
+          },
+          "source_id": "result"
+        }
+      ],
+      "valid_until": "2025-12-31T00:00:00Z"
+    }
+  ],
+  "project": "onconsensus",
+  "schema_version": "1.0"
+}

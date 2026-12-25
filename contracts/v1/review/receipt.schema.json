@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/receipt.schema.json",
+  "title": "Human decision receipt",
+  "description": "A record of a decision a person made elsewhere. Recording one does not make it valid: oc.review assesses it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "receipt_id",
+    "subject_digest",
+    "decision_type",
+    "outcome",
+    "identity_ref",
+    "role",
+    "decided_at",
+    "expires",
+    "source",
+    "evidence",
+    "conflicts",
+    "supersedes"
+  ],
+  "properties": {
+    "receipt_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "subject_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "decision_type": {
+      "$ref": "ledger.schema.json#/$defs/decision_type"
+    },
+    "outcome": {
+      "enum": [
+        "APPROVE",
+        "REJECT",
+        "WITHDRAW"
+      ]
+    },
+    "identity_ref": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "role": {
+      "$ref": "ledger.schema.json#/$defs/role"
+    },
+    "decided_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "expires": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "permalink",
+        "posted_by",
+        "author_type",
+        "edited",
+        "statement"
+      ],
+      "properties": {
+        "permalink": {
+          "type": "string",
+          "pattern": "^https://[^\\s]+$",
+          "maxLength": 500
+        },
+        "posted_by": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "author_type": {
+          "enum": [
+            "user",
+            "bot",
+            "app"
+          ]
+        },
+        "edited": {
+          "type": "boolean"
+        },
+        "statement": {
+          "description": "The exact words. Only the prescribed form counts as consent.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "conflicts": {
+      "description": "Conflicts the person declared.",
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      }
+    },
+    "supersedes": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

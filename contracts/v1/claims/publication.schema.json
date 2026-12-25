@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/claims/publication.schema.json",
+  "title": "Publication",
+  "description": "That readers can see a claim. It is not evidence for the claim, and neither is a signature.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim",
+    "source",
+    "signed",
+    "state"
+  ],
+  "properties": {
+    "claim": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "source": {
+      "$ref": "../core/source_ref.schema.json"
+    },
+    "signed": {
+      "type": "boolean"
+    },
+    "state": {
+      "enum": [
+        "published",
+        "withdrawn"
+      ]
+    }
+  }
+}

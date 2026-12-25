@@ -1,0 +1,7 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/rights/span.schema.json",
+  "title": "Line span",
+  "description": "The lines a rights query asks about.",
+  "$ref": "../core/common.schema.json#/$defs/locator"
+}

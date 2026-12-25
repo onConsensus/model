@@ -1,0 +1,66 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "eng-affected-jobs",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        [
+          "unit",
+          "replay"
+        ]
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "eng-affected-jobs.change",
+          "start_line": 2
+        },
+        {
+          "end_line": 2,
+          "source_id": "eng-affected-jobs.jobs",
+          "start_line": 2
+        },
+        {
+          "end_line": 3,
+          "source_id": "eng-affected-jobs.jobs",
+          "start_line": 3
+        }
+      ],
+      "measure": "judgement",
+      "question_id": "affected_jobs"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "61b3ae632344d8d3e2f97f189a7412a6",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "eng-affected-jobs.change",
+      "start_line": 2
+    },
+    {
+      "end_line": 2,
+      "source_id": "eng-affected-jobs.jobs",
+      "start_line": 2
+    },
+    {
+      "end_line": 3,
+      "source_id": "eng-affected-jobs.jobs",
+      "start_line": 3
+    }
+  ],
+  "schema_version": "1.0"
+}

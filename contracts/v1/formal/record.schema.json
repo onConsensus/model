@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/formal/record.schema.json",
+  "title": "Verification record",
+  "description": "What one recorded checker, prover or enumeration run reports. Nothing here was run by this repository unless the checker says so.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "kind",
+    "checker",
+    "checker_version",
+    "source",
+    "property",
+    "bounds",
+    "exhaustive",
+    "outcome",
+    "cases",
+    "witness",
+    "reason_codes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "record_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "kind": {
+      "enum": [
+        "MODEL_CHECK",
+        "PROOF_CHECK",
+        "ENUMERATION"
+      ]
+    },
+    "checker": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "checker_version": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "null: the record does not say."
+    },
+    "source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "digest",
+        "path"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        }
+      },
+      "description": "The exact file the record was read from. null for a computation of this repository."
+    },
+    "property": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "What was checked, as the record names it. null: it does not say."
+    },
+    "bounds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "value"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "value": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "exhaustive": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether every case within the bounds was visited. null: unknown."
+    },
+    "outcome": {
+      "enum": [
+        "PASSED",
+        "VIOLATED",
+        "TIMEOUT",
+        "ERROR",
+        "UNKNOWN"
+      ]
+    },
+    "cases": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "States, pairs or proof steps examined."
+    },
+    "witness": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "size",
+        "smallest",
+        "items"
+      ],
+      "properties": {
+        "size": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "smallest": {
+          "type": [
+            "boolean",
+            "null"
+          ],
+          "description": "Whether no smaller exception exists within the bounds. null: unknown."
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "maxItems": 200
+        }
+      }
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    }
+  }
+}

@@ -1,0 +1,74 @@
+{
+  "case_id": "eng-affected-jobs",
+  "family": "engineering",
+  "key_digest": "sha256:066f79c7d11561b02c8e39fc17cdfd06cfb98fdc280d891cef711a015da84321",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.eng-affected-jobs",
+    "study": "study.eng-affected-jobs",
+    "template_family": "template.eng-affected-jobs"
+  },
+  "prompt": "Which synthetic jobs have to run again for this change?",
+  "questions": [
+    {
+      "choices": [
+        "unit",
+        "replay",
+        "docs"
+      ],
+      "id": "affected_jobs",
+      "kind": "set",
+      "text": "Which jobs read the changed file?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "medium",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:7ab82f7ff8723da099caa12f5fc0eee05836033efd5fc7f3f55fd6ea741ac7e9",
+        "kind": "repository_file",
+        "path": "sources/eng-affected-jobs/change.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "eng-affected-jobs.change"
+      },
+      {
+        "digest": "sha256:d7e5c474b8eb926ea6ad0fe9e53b3b50d78d4abcd361bb002a669048af4fbff6",
+        "kind": "repository_file",
+        "path": "sources/eng-affected-jobs/jobs.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "eng-affected-jobs.jobs"
+      }
+    ],
+    "subject": {
+      "id": "eng-affected-jobs",
+      "kind": "case"
+    },
+    "task_id": "evaluate.eng-affected-jobs"
+  },
+  "task_type": "change_review"
+}

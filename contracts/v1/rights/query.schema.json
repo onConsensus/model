@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/rights/query.schema.json",
+  "title": "Rights query",
+  "description": "One question: may this audience use this exact source, or these lines of it, in this way?",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source",
+    "span",
+    "action",
+    "audience",
+    "as_of"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "source": {
+      "$ref": "../core/source_ref.schema.json"
+    },
+    "span": {
+      "description": "null asks about the whole source.",
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "action": {
+      "$ref": "policy.schema.json#/$defs/action"
+    },
+    "audience": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    }
+  }
+}

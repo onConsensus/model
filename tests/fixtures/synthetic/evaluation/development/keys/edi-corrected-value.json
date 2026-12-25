@@ -1,0 +1,51 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "edi-corrected-value",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        12
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "READER_VISIBLE"
+      ],
+      "evidence": [
+        {
+          "end_line": 3,
+          "source_id": "edi-corrected-value.correction",
+          "start_line": 3
+        }
+      ],
+      "measure": "source_value",
+      "question_id": "disk_saving_percent"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [
+    "edi-corrected-value.first-edition"
+  ],
+  "nonce": "0efbe7f328388b0668b61cf13d9d7187",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 3,
+      "source_id": "edi-corrected-value.correction",
+      "start_line": 3
+    },
+    {
+      "end_line": 2,
+      "source_id": "edi-corrected-value.correction",
+      "start_line": 2
+    }
+  ],
+  "schema_version": "1.0"
+}

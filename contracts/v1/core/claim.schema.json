@@ -1,0 +1,76 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/core/claim.schema.json",
+  "title": "Synthetic claim record",
+  "description": "The minimal claim shape core uses offline. contracts/v1/claims owns the full claim graph.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "claims"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "project": {
+      "$ref": "common.schema.json#/$defs/project"
+    },
+    "claims": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_id",
+          "statement",
+          "state",
+          "valid_until",
+          "support"
+        ],
+        "properties": {
+          "claim_id": {
+            "$ref": "common.schema.json#/$defs/id"
+          },
+          "statement": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "state": {
+            "enum": [
+              "active",
+              "disputed",
+              "withdrawn"
+            ]
+          },
+          "valid_until": {
+            "$ref": "common.schema.json#/$defs/timestamp"
+          },
+          "support": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "basis",
+                "source_id",
+                "locator"
+              ],
+              "properties": {
+                "basis": {
+                  "$ref": "common.schema.json#/$defs/basis"
+                },
+                "source_id": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "locator": {
+                  "$ref": "common.schema.json#/$defs/locator"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

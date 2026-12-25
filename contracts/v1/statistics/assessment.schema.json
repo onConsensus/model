@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/assessment.schema.json",
+  "title": "Statistical assessment",
+  "description": "The effect, its uncertainty and the outcome of the registered rule. Negative and undecided outcomes are results.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "metric",
+    "unit",
+    "analysis_digest",
+    "estimate",
+    "uncertainty",
+    "missingness",
+    "outcome",
+    "plan_digest",
+    "rule_id",
+    "scope",
+    "findings",
+    "verdict",
+    "assessment_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "metric": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "unit": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "analysis_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "estimate": {
+      "description": "Null if the counts do not support one.",
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "exact",
+        "value",
+        "analysed",
+        "independent_units"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "proportion",
+            "difference",
+            "paired_difference",
+            "mean"
+          ]
+        },
+        "exact": {
+          "description": "As a fraction.",
+          "type": "string",
+          "pattern": "^-?[0-9]+(/[0-9]+)?$"
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "analysed": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "independent_units": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "method",
+        "confidence",
+        "per_comparison",
+        "interval",
+        "half_width",
+        "p_value",
+        "design_effect"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "enumeration",
+            "monte_carlo",
+            "sampling"
+          ]
+        },
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "confidence": {
+          "description": "For the family.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "per_comparison": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "interval": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "low",
+            "high"
+          ],
+          "properties": {
+            "low": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            "high": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            }
+          }
+        },
+        "half_width": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "p_value": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        },
+        "design_effect": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+        }
+      }
+    },
+    "missingness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "missing",
+        "no_response",
+        "excluded",
+        "worst_case"
+      ],
+      "properties": {
+        "missing": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "no_response": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "excluded": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "worst_case": {
+          "description": "Every value the estimate could take if the missing units were known. Not a confidence interval.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "low",
+            "high"
+          ],
+          "properties": {
+            "low": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            "high": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            }
+          }
+        }
+      }
+    },
+    "outcome": {
+      "enum": [
+        "SUPPORTED",
+        "REFUTED",
+        "INCONCLUSIVE",
+        "NOT_EVALUABLE"
+      ]
+    },
+    "plan_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "rule_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "population",
+        "claim",
+        "generalizes"
+      ],
+      "properties": {
+        "population": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "claim": {
+          "enum": [
+            "descriptive",
+            "association",
+            "causal"
+          ]
+        },
+        "generalizes": {
+          "type": "boolean"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      }
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "assessment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

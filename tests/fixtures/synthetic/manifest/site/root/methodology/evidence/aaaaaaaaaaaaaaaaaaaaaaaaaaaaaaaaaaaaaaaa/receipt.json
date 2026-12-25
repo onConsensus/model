@@ -1,0 +1,69 @@
+{
+  "actor": "synthetic-operator",
+  "attempt": "1",
+  "completed_at": "2026-01-10T10:01:25Z",
+  "event": "push",
+  "go_dependencies": {
+    "methodology/experiment-synthetic-coin": {
+      "go_version": "go1.27.4",
+      "modules": [
+        {
+          "path": "example.invalid/dice",
+          "sum": "h1:synthetic=",
+          "version": "v1.0.0"
+        },
+        {
+          "path": "example.invalid/coin",
+          "sum": "",
+          "version": ""
+        }
+      ]
+    }
+  },
+  "inputs": {
+    "_drafts/experiment-synthetic-coin.md": "2cfa1e143c46ecb95dc6d1afcbffd2a4257bcaf96cc9df776568a05f0aa28762",
+    "methodology/experiment-synthetic-coin/claims.json": "2279abf51b7641308790768995ab08569b04d25d68e7ee207db389bfe4ec371c",
+    "methodology/experiment-synthetic-coin/experiment.py": "7bf3c25e81c5320b54591614f5c724b7cb32fc221dd87630f1dc735c9d689996",
+    "methodology/experiment-synthetic-coin/go.mod": "b0a5c7d57a85f06e606ec4568d0d9cffacad96feaa60b04de14098fd3848616a",
+    "methodology/experiment-synthetic-coin/go.sum": "85acff914bcbcb821ac4fddadafc1d139152dc05535be4f6d9d91a8aff94538f",
+    "methodology/experiment-synthetic-coin/protocol/v1.json": "d68c7e5beb32c1099055d2886c20681167a85c488782262b8adea6498e870e38",
+    "methodology/experiment-synthetic-coin/tosses.csv": "8224845a9fbb23d0f0855aff2009cd0d4f645e58a452b35333ec27397c92d9f2",
+    "scripts/run_experiments.py": "7bf3c25e81c5320b54591614f5c724b7cb32fc221dd87630f1dc735c9d689996"
+  },
+  "machine": "x86_64",
+  "platform": "Linux-synthetic",
+  "replay": "python3 scripts/run_experiments.py",
+  "results": [
+    {
+      "controls": {
+        "biased_coin_is_detected": true,
+        "every_toss_counted": true
+      },
+      "result_sha256": "e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209",
+      "script_sha256": "7bf3c25e81c5320b54591614f5c724b7cb32fc221dd87630f1dc735c9d689996",
+      "study": "experiment-synthetic-coin",
+      "verified_article_values": [
+        {
+          "claim": "heads",
+          "expected": "5 of 8",
+          "field": "heads"
+        }
+      ]
+    }
+  ],
+  "run_id": "9000000001",
+  "runner_image": {
+    "os": "ubuntu24",
+    "version": "20260101.1"
+  },
+  "runtimes": {
+    "go": "go version go1.27.4 linux/amd64",
+    "python": "3.12.12"
+  },
+  "schema_version": 2,
+  "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "source_modified": false,
+  "started_at": "2026-01-10T10:01:05Z",
+  "workflow_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "workflow_sha256": "da7f739f627198465eeab537a6f7a435dc4a0c332f9e4a8462293eb3f4ab7ee0"
+}

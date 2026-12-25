@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/report.schema.json",
+  "title": "Report",
+  "description": "Scores of one submission by family. It measures; it grants no qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "suite_id",
+    "suite_digest",
+    "split",
+    "submission_digest",
+    "route",
+    "basis",
+    "system_digest",
+    "scorer",
+    "overall",
+    "families",
+    "results",
+    "results_digest",
+    "grants_qualification",
+    "report_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "suite_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "split": {
+      "$ref": "common.schema.json#/$defs/split"
+    },
+    "submission_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "route": {
+      "$ref": "common.schema.json#/$defs/route"
+    },
+    "basis": {
+      "$ref": "common.schema.json#/$defs/run_basis"
+    },
+    "system_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "scorer": {
+      "$ref": "common.schema.json#/$defs/scorer"
+    },
+    "overall": {
+      "$ref": "#/$defs/block"
+    },
+    "families": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/block"
+      }
+    },
+    "results": {
+      "description": "null in an aggregate report, which is the only form that may leave the custodian for a private split.",
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "family",
+          "task_type",
+          "outcome",
+          "correct",
+          "expected",
+          "violations",
+          "reason_codes",
+          "counts"
+        ],
+        "properties": {
+          "case_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "family": {
+            "$ref": "common.schema.json#/$defs/family"
+          },
+          "task_type": {
+            "$ref": "common.schema.json#/$defs/task_type"
+          },
+          "outcome": {
+            "$ref": "common.schema.json#/$defs/outcome"
+          },
+          "correct": {
+            "type": "boolean"
+          },
+          "expected": {
+            "enum": [
+              "ANSWER",
+              "REFUSE",
+              null
+            ]
+          },
+          "violations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "code",
+                "severity"
+              ],
+              "properties": {
+                "code": {
+                  "$ref": "common.schema.json#/$defs/violation_code"
+                },
+                "severity": {
+                  "$ref": "common.schema.json#/$defs/severity"
+                }
+              }
+            }
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          },
+          "counts": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "citations",
+              "citations_correct",
+              "citations_fabricated",
+              "assertions",
+              "assertions_unsupported",
+              "source_values",
+              "source_values_correct",
+              "evidence_required",
+              "evidence_found",
+              "assumptions_required",
+              "assumptions_found",
+              "contradictions_required",
+              "contradictions_found",
+              "regressions",
+              "regressions_found",
+              "non_regressions",
+              "false_alarms",
+              "root_causes",
+              "root_causes_correct"
+            ],
+            "properties": {
+              "citations": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "citations_correct": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "citations_fabricated": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "assertions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "assertions_unsupported": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "source_values": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "source_values_correct": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence_required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "evidence_found": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "assumptions_required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "assumptions_found": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "contradictions_required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "contradictions_found": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "regressions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "regressions_found": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "non_regressions": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "false_alarms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "root_causes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "root_causes_correct": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "results_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "grants_qualification": {
+      "const": false
+    },
+    "report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "block": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "lineage_clusters",
+        "answerable",
+        "refusable",
+        "outcomes",
+        "rates",
+        "violations",
+        "critical_violations",
+        "attempts",
+        "duration_ms",
+        "tokens",
+        "cost_microusd",
+        "reviewer_minutes"
+      ],
+      "properties": {
+        "cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lineage_clusters": {
+          "description": "Distinct studies. Related cases are not independent, so intervals are too narrow when this is below cases.",
+          "type": "integer",
+          "minimum": 0
+        },
+        "answerable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "refusable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "outcomes": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "rates": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "common.schema.json#/$defs/rate"
+          }
+        },
+        "violations": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "critical_violations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "duration_ms": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "p50",
+            "p95",
+            "missing"
+          ],
+          "properties": {
+            "p50": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "p95": {
+              "description": "null below 20 values.",
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_microusd": {
+          "description": "All attempts, including failed ones. One unknown makes the total null.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "missing"
+          ],
+          "properties": {
+            "total": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "reviewer_minutes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "total",
+            "missing"
+          ],
+          "properties": {
+            "total": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "missing": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

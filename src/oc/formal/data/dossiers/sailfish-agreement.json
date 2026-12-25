@@ -1,0 +1,218 @@
+{
+ "domains": [
+  {
+   "description": "Node sets, Byzantine sets, quorums and rounds that meet the assumptions of the specification",
+   "domain_id": "systems",
+   "extent": "INFINITE",
+   "size": null,
+   "subset_of": null
+  },
+  {
+   "description": "Three nodes, one of them Byzantine, with chosen quorums, five rounds and synchrony from round 3",
+   "domain_id": "model-1",
+   "extent": "FINITE",
+   "size": 1,
+   "subset_of": "systems"
+  }
+ ],
+ "dossier_id": "sailfish-agreement",
+ "dossier_version": 1,
+ "evidence": [
+  {
+   "covers": [
+    "model-1"
+   ],
+   "evidence_id": "run-model-1",
+   "record": {
+    "bounds": [
+     {
+      "name": "nodes",
+      "value": "n1, n2, n3"
+     },
+     {
+      "name": "Byzantine nodes",
+      "value": "n1"
+     },
+     {
+      "name": "rounds",
+      "value": "1..5"
+     },
+     {
+      "name": "GST",
+      "value": "3"
+     }
+    ],
+    "cases": 109604,
+    "checker": "TLC, as listed in the manifest",
+    "checker_version": null,
+    "exhaustive": true,
+    "kind": "MODEL_CHECK",
+    "outcome": "PASSED",
+    "property": "TypeOK, Agreement, Liveness",
+    "reason_codes": [
+     "FORMAL_VERSION_UNKNOWN"
+    ],
+    "record_id": "tlcsailfish1",
+    "schema_version": "1.0",
+    "source": {
+     "digest": "sha256:bfd4cb38a916c9289ed43dd252687b4ca3ab8b72a5cfd5b2d949fa90d8a22077",
+     "path": "specifications/dag-consensus/manifest.json",
+     "source_id": "src.tla.sailfish-manifest"
+    },
+    "witness": null
+   }
+  }
+ ],
+ "obligations": [
+  {
+   "citations": [],
+   "evidence": [],
+   "obligation_id": "general-proof",
+   "state": "OPEN",
+   "statement_id": "agreement",
+   "text": "Cite or record a proof for all systems. The model does not have more than three times as many nodes as faults, so it is not an instance of the usual setting."
+  }
+ ],
+ "schema_version": "1.0",
+ "statements": [
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 8,
+      "span_digest": "sha256:e2980efeb118a245c3732f98f671eea3ee6b0e0d9d666592bae580a0f3a8bac9",
+      "start_line": 4
+     },
+     "source_id": "src.tla.sailfish-model"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "ASSUMPTION",
+   "standing": "STIPULATED",
+   "statement_id": "quorums",
+   "text": "Every two quorums have a correct node in common, and each blocking set intersects all quorums and contains a correct node."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 241,
+      "span_digest": "sha256:72b656fe4ca3706c9a3ec446998e9710a1a9f2ea2b65e976a3e0298a7458b4b1",
+      "start_line": 241
+     },
+     "source_id": "src.tla.sailfish"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "DEFINITION",
+   "standing": "STIPULATED",
+   "statement_id": "agreement-definition",
+   "text": "Agreement: the logs of any two correct nodes are compatible."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 25,
+      "span_digest": "sha256:8630006ee5abac25283ca619d0245bc42a9f4d7ea3feae3af80b8419d2aabbb8",
+      "start_line": 18
+     },
+     "source_id": "src.tla.sailfish-model"
+    },
+    {
+     "locator": {
+      "end_line": 13,
+      "span_digest": "sha256:ee06a6ebcdaa8828773ba05680ed4088e64f5096cf3f838f1ae0b41621a9fa11",
+      "start_line": 8
+     },
+     "source_id": "src.tla.sailfish-config"
+    },
+    {
+     "locator": {
+      "end_line": 51,
+      "span_digest": "sha256:3316707c22717380258c72e0e5a480016d7167765e81fa857ea0c1b2d21158e4",
+      "start_line": 43
+     },
+     "source_id": "src.tla.sailfish-manifest"
+    }
+   ],
+   "evidence": [
+    "run-model-1"
+   ],
+   "predicate": "agreement",
+   "premises": [
+    {
+     "pinned": "sha256:4297347324630e6b81a335ae0b6ea180084d81087b27fea286a200056d38e3f4",
+     "statement_id": "quorums"
+    },
+    {
+     "pinned": "sha256:ea52544e8b551c230fca6cbe31516198ce6d1f2dadcbbd3bfcad96c3246d890c",
+     "statement_id": "agreement-definition"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "model-1",
+     "kind": "FORALL",
+     "symbol_id": "s"
+    }
+   ],
+   "role": "INVARIANT",
+   "standing": "BOUNDED_OBSERVATION",
+   "statement_id": "agreement-model-1",
+   "text": "Agreement holds in the recorded model of three nodes."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 24,
+      "span_digest": "sha256:8ddd77c3b12a97fbd4b306541a2db4f328d9d6f673e75f9c114d3508344ff269",
+      "start_line": 21
+     },
+     "source_id": "src.tla.sailfish"
+    }
+   ],
+   "evidence": [],
+   "predicate": "agreement",
+   "premises": [
+    {
+     "pinned": "sha256:4297347324630e6b81a335ae0b6ea180084d81087b27fea286a200056d38e3f4",
+     "statement_id": "quorums"
+    },
+    {
+     "pinned": "sha256:ea52544e8b551c230fca6cbe31516198ce6d1f2dadcbbd3bfcad96c3246d890c",
+     "statement_id": "agreement-definition"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "systems",
+     "kind": "FORALL",
+     "symbol_id": "s"
+    }
+   ],
+   "role": "INVARIANT",
+   "standing": "UNKNOWN",
+   "statement_id": "agreement",
+   "text": "Agreement holds for every system that meets the assumptions. The files read here record no proof."
+  }
+ ],
+ "steps": [],
+ "symbols": [
+  {
+   "domain_id": "systems",
+   "meaning": "A system and its parameters",
+   "notation": "s",
+   "symbol_id": "s"
+  }
+ ],
+ "synthetic": false,
+ "title": "Agreement in the recorded Sailfish model"
+}

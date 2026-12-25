@@ -1,0 +1,131 @@
+{
+  "attempt_digest": "sha256:d279c87386ba9e422818506c8ef5249eb4c37d95ab7aa9d22e0aac2d556c2942",
+  "attempt_id": "replication-3",
+  "authorization_digest": "sha256:459b52bff9e82dc99c7d6845623a758d589c33ee20b711621d127f579278942a",
+  "cases": {
+    "completed": 40,
+    "excluded": 0,
+    "failed": 0,
+    "missing": [
+      "two-d07"
+    ],
+    "planned": 41
+  },
+  "ci_conclusion": null,
+  "conclusion": {
+    "attempt": "SUPPORTED",
+    "same": true,
+    "source": "SUPPORTED"
+  },
+  "deviations": [],
+  "evidence_locator": "synthetic/replication-3",
+  "findings": [
+    {
+      "check": "authorization",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "binding",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "cases",
+      "code": "REPLICATION_INCOMPLETE",
+      "outcome": "FAIL",
+      "required": true,
+      "subject": "attempt"
+    },
+    {
+      "check": "evidence",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "label",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "metrics",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "operator",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "plan",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    }
+  ],
+  "independence": {
+    "environment": true,
+    "implementation": true,
+    "inputs": false,
+    "operator": true,
+    "seeds": true
+  },
+  "label": "INDEPENDENT_REPLICATION",
+  "limitations": [
+    "shared inputs"
+  ],
+  "metrics": [
+    {
+      "attempt": "-1.4",
+      "delta": "0.10",
+      "metric": "mean-wait",
+      "source": "-1.50",
+      "tolerance": {
+        "kind": "absolute",
+        "limit": "0.25"
+      },
+      "unit": "minutes",
+      "within": true
+    },
+    {
+      "attempt": "4100",
+      "delta": "100",
+      "metric": "served",
+      "source": "4000",
+      "tolerance": {
+        "kind": "relative",
+        "limit": "0.05"
+      },
+      "unit": "customers",
+      "within": true
+    }
+  ],
+  "next_reviewer": {
+    "must_not_be": [],
+    "role": "operator",
+    "task": "record why cases are missing before any new attempt"
+  },
+  "outcome": "INCOMPLETE",
+  "planned_label": "INDEPENDENT_REPLICATION",
+  "report_digest": "sha256:7979b6544b59271b8c3caacf3af6880364bc56595497f35b22ee6105a693bc20",
+  "request_digest": "sha256:55bde30847be9c00481f49a9e23993a72f715904b6d6f5b3e310c94f2875bdd5",
+  "schema_version": "1.0",
+  "source_digest": "sha256:6ca2d753cc91a10392886a40608fc34d4a7ff0402d590f66ce69cd821f003cad",
+  "study": "synthetic-queue",
+  "unplanned_metrics": [],
+  "verdict": "FAIL"
+}

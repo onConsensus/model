@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/splits.schema.json",
+  "title": "Split membership",
+  "description": "Which cases, groups and content each split holds.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "grouped",
+    "records"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "grouped": {
+      "description": "Whether cases come in groups, such as people or sites, that must not span splits.",
+      "type": "boolean"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "split",
+          "group",
+          "content_digest"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "split": {
+            "enum": [
+              "development",
+              "evaluation",
+              "confirmation"
+            ]
+          },
+          "group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 2000
+          },
+          "content_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      },
+      "minItems": 1
+    }
+  }
+}

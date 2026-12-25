@@ -1,0 +1,83 @@
+{
+  "audiences": [
+    {
+      "audience": "operator",
+      "max_sensitivity": "public"
+    },
+    {
+      "audience": "editor",
+      "max_sensitivity": "restricted"
+    }
+  ],
+  "embargoes": [],
+  "grants": [],
+  "instruments": [
+    {
+      "clause": "synthetic clause, open",
+      "holder": "Synthetic holder",
+      "instrument_id": "open",
+      "obligations": [],
+      "permits": {
+        "acquire": "ALLOW",
+        "embed": "ALLOW",
+        "index": "ALLOW",
+        "retrieve_local": "ALLOW",
+        "store": "ALLOW"
+      },
+      "title": "Synthetic open terms"
+    },
+    {
+      "clause": "synthetic clause, closed",
+      "holder": "Synthetic holder",
+      "instrument_id": "closed",
+      "obligations": [],
+      "permits": {
+        "acquire": "DENY",
+        "embed": "DENY",
+        "index": "DENY",
+        "retrieve_local": "DENY",
+        "store": "DENY"
+      },
+      "title": "Synthetic closed terms"
+    }
+  ],
+  "issued_at": "2026-01-01T00:00:00Z",
+  "project": "onconsensus",
+  "schema_version": "1.0",
+  "scopes": [
+    {
+      "min_sensitivity": "public",
+      "repository": "onConsensus/synthetic",
+      "revisions": [
+        "fixture:claims-v1"
+      ],
+      "rules": [
+        {
+          "copy_depth": null,
+          "except": [],
+          "instruments": [
+            "open"
+          ],
+          "paths": [
+            "open/**"
+          ],
+          "rule_id": "open"
+        },
+        {
+          "copy_depth": null,
+          "except": [],
+          "instruments": [
+            "closed"
+          ],
+          "paths": [
+            "closed/**"
+          ],
+          "rule_id": "closed"
+        }
+      ],
+      "spans": []
+    }
+  ],
+  "valid_until": "2027-01-01T00:00:00Z",
+  "withdrawals": []
+}

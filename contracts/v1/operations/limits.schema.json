@@ -1,0 +1,55 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/limits.schema.json",
+  "title": "Limits",
+  "description": "Budgets, breaker thresholds and retention for one deployment.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "max_cost_microusd_per_day",
+    "max_cost_microusd_per_attempt",
+    "max_tokens_per_day",
+    "max_attempts_per_task",
+    "max_consecutive_failures",
+    "retention_days",
+    "retention_review_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "max_cost_microusd_per_day": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_cost_microusd_per_attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_tokens_per_day": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_attempts_per_task": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_consecutive_failures": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "retention_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 3650
+    },
+    "retention_review_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

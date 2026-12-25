@@ -1,0 +1,57 @@
+{
+  "card_id": "digital-signature",
+  "object": {
+    "digest": "sha256:5b383452a096d400272bce99699ea8242324db8a55afeffc99515d7dc2b831e6",
+    "object_id": "ballot"
+  },
+  "purpose": "vote",
+  "record_id": "record",
+  "required_keys": 2,
+  "schema_version": "1.0",
+  "signatures": [
+    {
+      "algorithm": "Ed25519",
+      "key_id": "key-a",
+      "recorded_outcome": "VALID",
+      "signature_id": "signature-a",
+      "signed_by": "2026-06-01T12:00:00Z",
+      "support": {
+        "digest": "sha256:f9aeed79b282e3c8c7522452b88d74d84641e1fcf5006d665cf1ad63577ce675",
+        "path": "receipt.txt"
+      },
+      "time_basis": "INDEPENDENT",
+      "value": "4a536678fcbccccb298d83fd9ae2b021847158db0aa7a90fdec4bc17ca3d06914a536678fcbccccb298d83fd9ae2b021847158db0aa7a90fdec4bc17ca3d0691"
+    },
+    {
+      "algorithm": "Ed25519",
+      "key_id": "key-b",
+      "recorded_outcome": "VALID",
+      "signature_id": "signature-b",
+      "signed_by": "2026-06-01T12:00:00Z",
+      "support": {
+        "digest": "sha256:f9aeed79b282e3c8c7522452b88d74d84641e1fcf5006d665cf1ad63577ce675",
+        "path": "receipt.txt"
+      },
+      "time_basis": "INDEPENDENT",
+      "value": "12f9c37ff75accc79d622fd61f112cc0be0e45f751a21cb814f664e2e2a82d7c12f9c37ff75accc79d622fd61f112cc0be0e45f751a21cb814f664e2e2a82d7c"
+    },
+    {
+      "algorithm": "Ed25519",
+      "key_id": "key-c",
+      "recorded_outcome": "VALID",
+      "signature_id": "signature-c",
+      "signed_by": "2026-06-01T12:00:00Z",
+      "support": {
+        "digest": "sha256:f9aeed79b282e3c8c7522452b88d74d84641e1fcf5006d665cf1ad63577ce675",
+        "path": "receipt.txt"
+      },
+      "time_basis": "INDEPENDENT",
+      "value": "6067807937f96142644698d07849633042a289c316e794f6b05848fa22114ece6067807937f96142644698d07849633042a289c316e794f6b05848fa22114ece"
+    }
+  ],
+  "specification": {
+    "name": "Invented specification",
+    "revision": "fixture 1"
+  },
+  "synthetic": true
+}

@@ -1,0 +1,67 @@
+{
+  "case_id": "sys-two-leaders",
+  "family": "distributed_systems",
+  "key_digest": "sha256:8d8ab22ecdadcc8848fa9030c51b9118d89d9f38b47446457df34f8235579293",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.sys-two-leaders",
+    "study": "study.sys-two-leaders",
+    "template_family": "template.sys-two-leaders"
+  },
+  "prompt": "Does this synthetic trace keep at most one leader per term?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "single_leader_per_term",
+      "kind": "boolean",
+      "text": "Does every term have at most one elected leader?",
+      "unit": null
+    },
+    {
+      "choices": [],
+      "id": "violating_term",
+      "kind": "integer",
+      "text": "In which term is the rule broken?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "critical",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:af7115fc95a35f28bb4160aa234eab16ce001b70c0d004c12b92bd0da8dd65af",
+        "kind": "dataset",
+        "path": "sources/sys-two-leaders/trace.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sys-two-leaders.trace"
+      }
+    ],
+    "subject": {
+      "id": "sys-two-leaders",
+      "kind": "case"
+    },
+    "task_id": "evaluate.sys-two-leaders"
+  },
+  "task_type": "trace_analysis"
+}

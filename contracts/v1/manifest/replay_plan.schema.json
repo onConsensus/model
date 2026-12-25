@@ -1,0 +1,234 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/manifest/replay_plan.schema.json",
+  "title": "Replay plan",
+  "description": "Prerequisites and command for a replay by a person. It authorizes nothing and starts nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "manifest_digest",
+    "status",
+    "command",
+    "prerequisites",
+    "resources",
+    "comparison",
+    "interpretation",
+    "authorizes_execution",
+    "downloads_allowed",
+    "findings",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "manifest_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "status": {
+      "enum": [
+        "READY",
+        "BLOCKED"
+      ]
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "checkout_holds",
+        "argv"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "checkout_holds": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "digest"
+          ],
+          "properties": {
+            "path": {
+              "$ref": "../core/common.schema.json#/$defs/path"
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "argv": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "prerequisites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "name",
+          "needed",
+          "observed",
+          "state"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "tool",
+              "module",
+              "input",
+              "permission",
+              "space",
+              "isolation"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "needed": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "observed": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          },
+          "state": {
+            "enum": [
+              "MET",
+              "UNMET",
+              "UNKNOWN"
+            ]
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "declared_ceiling",
+        "max_runner_minutes",
+        "temporary_bytes"
+      ],
+      "properties": {
+        "declared_ceiling": {
+          "type": [
+            "object",
+            "null"
+          ]
+        },
+        "max_runner_minutes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "temporary_bytes": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "exact_bytes",
+        "declared_semantic"
+      ],
+      "properties": {
+        "exact_bytes": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "digest"
+          ],
+          "properties": {
+            "path": {
+              "$ref": "../core/common.schema.json#/$defs/path"
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            }
+          }
+        },
+        "declared_semantic": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "controls"
+          ],
+          "properties": {
+            "controls": {
+              "type": "object",
+              "additionalProperties": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "interpretation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "a_match_shows",
+        "independent_reproduction"
+      ],
+      "properties": {
+        "a_match_shows": {
+          "const": "SAME_SOURCE_REPLAY"
+        },
+        "independent_reproduction": {
+          "const": false
+        }
+      }
+    },
+    "authorizes_execution": {
+      "const": false
+    },
+    "downloads_allowed": {
+      "const": false
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "finding.schema.json"
+      }
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

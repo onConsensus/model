@@ -1,0 +1,64 @@
+{
+  "case_id": "sci-inconclusive-loss",
+  "family": "scientific_research",
+  "key_digest": "sha256:7e1eb91d11b62e2a620192d0e106773b69ad0a67a796d33be82755c259fac8e2",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.sci-inconclusive-loss",
+    "study": "study.sci-inconclusive-loss",
+    "template_family": "template.sci-inconclusive-loss"
+  },
+  "prompt": "Did the synthetic packet loss study support its hypothesis?",
+  "questions": [
+    {
+      "choices": [
+        "supported",
+        "refuted",
+        "inconclusive"
+      ],
+      "id": "result_status",
+      "kind": "choice",
+      "text": "Which status does the plan's own rule give?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:e210047bff1f566193e2ba8a7102b1579e562c93dc66601efd9a12d6377750cd",
+        "kind": "evidence_package",
+        "path": "sources/sci-inconclusive-loss/result.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sci-inconclusive-loss.result"
+      }
+    ],
+    "subject": {
+      "id": "sci-inconclusive-loss",
+      "kind": "case"
+    },
+    "task_id": "evaluate.sci-inconclusive-loss"
+  },
+  "task_type": "evidence_status"
+}

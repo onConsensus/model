@@ -1,0 +1,368 @@
+{
+ "domains": [
+  {
+   "description": "Numbers N, T and F with N > 3T and T >= F >= 0",
+   "domain_id": "parameters",
+   "extent": "INFINITE",
+   "size": null,
+   "subset_of": null
+  },
+  {
+   "description": "N = 4, T = 1, F = 1",
+   "domain_id": "n4",
+   "extent": "FINITE",
+   "size": 1,
+   "subset_of": "parameters"
+  },
+  {
+   "description": "N = 10, T = 3, F = 2",
+   "domain_id": "n10",
+   "extent": "FINITE",
+   "size": 1,
+   "subset_of": "parameters"
+  }
+ ],
+ "dossier_id": "broadcast-unforgeability",
+ "dossier_version": 1,
+ "evidence": [
+  {
+   "covers": [
+    "n10"
+   ],
+   "evidence_id": "run-n10",
+   "record": {
+    "bounds": [
+     {
+      "name": "N",
+      "value": "10"
+     },
+     {
+      "name": "T",
+      "value": "3"
+     },
+     {
+      "name": "F",
+      "value": "2"
+     }
+    ],
+    "cases": 45,
+    "checker": "TLC, as listed in the manifest",
+    "checker_version": null,
+    "exhaustive": true,
+    "kind": "MODEL_CHECK",
+    "outcome": "PASSED",
+    "property": "TypeOK, FCConstraints, Unforg, CorrLtl, RelayLtl",
+    "reason_codes": [
+     "FORMAL_VERSION_UNKNOWN"
+    ],
+    "record_id": "bcastbyznobcast",
+    "schema_version": "1.0",
+    "source": {
+     "digest": "sha256:33e4ae2fd7533ee7159870906c7790ccdf4ddddead9f350d4d0a375bfc819b3b",
+     "path": "specifications/bcastByz/manifest.json",
+     "source_id": "src.tla.bcast-manifest"
+    },
+    "witness": null
+   }
+  },
+  {
+   "covers": [
+    "n4"
+   ],
+   "evidence_id": "run-n4",
+   "record": {
+    "bounds": [
+     {
+      "name": "N",
+      "value": "4"
+     },
+     {
+      "name": "T",
+      "value": "1"
+     },
+     {
+      "name": "F",
+      "value": "1"
+     }
+    ],
+    "cases": 14424,
+    "checker": "TLC, as listed in the manifest",
+    "checker_version": null,
+    "exhaustive": true,
+    "kind": "MODEL_CHECK",
+    "outcome": "PASSED",
+    "property": "TypeOK, FCConstraints, CorrLtl, RelayLtl, UnforgLtl",
+    "reason_codes": [
+     "FORMAL_VERSION_UNKNOWN"
+    ],
+    "record_id": "bcastbyz",
+    "schema_version": "1.0",
+    "source": {
+     "digest": "sha256:33e4ae2fd7533ee7159870906c7790ccdf4ddddead9f350d4d0a375bfc819b3b",
+     "path": "specifications/bcastByz/manifest.json",
+     "source_id": "src.tla.bcast-manifest"
+    },
+    "witness": null
+   }
+  }
+ ],
+ "obligations": [
+  {
+   "citations": [],
+   "evidence": [],
+   "obligation_id": "prover-output",
+   "state": "OPEN",
+   "statement_id": "unforgeability",
+   "text": "Record the output and version of the proof checker for this revision. The proof script alone does not show that it was accepted."
+  },
+  {
+   "citations": [],
+   "evidence": [],
+   "obligation_id": "relay-proof",
+   "state": "OPEN",
+   "statement_id": "relay",
+   "text": "Cite or record a proof for all parameters."
+  }
+ ],
+ "schema_version": "1.0",
+ "statements": [
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 54,
+      "span_digest": "sha256:99c8173f035d6e1813dad088f7ac197ad251bd2b153bc75b414b2ca0fee3b465",
+      "start_line": 54
+     },
+     "source_id": "src.tla.bcast"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "ASSUMPTION",
+   "standing": "STIPULATED",
+   "statement_id": "resilience",
+   "text": "More than three times the assumed fault bound take part, and no more than the bound are faulty."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 83,
+      "span_digest": "sha256:45ff5241c059e909bd5a3bf4994a54296bbad8b862c400b3176be56ac5ad5428",
+      "start_line": 79
+     },
+     "source_id": "src.tla.bcast"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "ASSUMPTION",
+   "standing": "STIPULATED",
+   "statement_id": "silent-start",
+   "text": "No correct process received the message from a broadcaster at the start."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 222,
+      "span_digest": "sha256:ce6cfaf40e4b77a4b86233ad532443dc38884adf684899b0fabbb7b950303f35",
+      "start_line": 219
+     },
+     "source_id": "src.tla.bcast"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "DEFINITION",
+   "standing": "STIPULATED",
+   "statement_id": "unforgeable",
+   "text": "Unforgeable: no correct process has accepted."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 23,
+      "span_digest": "sha256:4766a4f8d9543d75c3c693b143a0d845eb1f2737e36803cd77e260b90ceae7f9",
+      "start_line": 19
+     },
+     "source_id": "src.tla.bcast"
+    },
+    {
+     "locator": {
+      "end_line": 1128,
+      "span_digest": "sha256:417be9ac4b69b8eea9f80ccbe5c992de9476d7f028f84b2427b2f94456e914d0",
+      "start_line": 1128
+     },
+     "source_id": "src.tla.bcast"
+    }
+   ],
+   "evidence": [],
+   "predicate": "never-accepts",
+   "premises": [
+    {
+     "pinned": "sha256:89c543d5a01d9391e5aea5758664a55d17107e825b60eb0c6d610fa88f41ab94",
+     "statement_id": "resilience"
+    },
+    {
+     "pinned": "sha256:a8f4c9141c09d4ae1802a8f9c4660e1d22a4896b0be79fb93a203c4b04e3c26f",
+     "statement_id": "silent-start"
+    },
+    {
+     "pinned": "sha256:3d74451248732fcc0b5e53dfbdd1b067925b07e7db3bab1151c4128efa366285",
+     "statement_id": "unforgeable"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "parameters",
+     "kind": "FORALL",
+     "symbol_id": "ntf"
+    }
+   ],
+   "role": "CONCLUSION",
+   "standing": "CITED_THEOREM",
+   "statement_id": "unforgeability",
+   "text": "No correct process ever accepts."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 7,
+      "span_digest": "sha256:4f8cdd87490db9ac1750826e89d1abdecd0ce4c7eabe253d4d3cd8e6fa6231f9",
+      "start_line": 1
+     },
+     "source_id": "src.tla.bcast-config-silent"
+    },
+    {
+     "locator": {
+      "end_line": 31,
+      "span_digest": "sha256:ad92e7cce631952eec851ef4429969afbbe47cae72518418bba46eb43e8755e8",
+      "start_line": 23
+     },
+     "source_id": "src.tla.bcast-manifest"
+    }
+   ],
+   "evidence": [
+    "run-n10"
+   ],
+   "predicate": "never-accepts",
+   "premises": [
+    {
+     "pinned": "sha256:a8f4c9141c09d4ae1802a8f9c4660e1d22a4896b0be79fb93a203c4b04e3c26f",
+     "statement_id": "silent-start"
+    },
+    {
+     "pinned": "sha256:3d74451248732fcc0b5e53dfbdd1b067925b07e7db3bab1151c4128efa366285",
+     "statement_id": "unforgeable"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "n10",
+     "kind": "FORALL",
+     "symbol_id": "ntf"
+    }
+   ],
+   "role": "CONCLUSION",
+   "standing": "BOUNDED_OBSERVATION",
+   "statement_id": "unforgeability-n10",
+   "text": "No correct process ever accepts, for ten processes with two faulty."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 214,
+      "span_digest": "sha256:912f76c5ea443dc9a0b89001f09a87bab1b9d41ccd8bb214eb59f0c30fb39186",
+      "start_line": 213
+     },
+     "source_id": "src.tla.bcast"
+    },
+    {
+     "locator": {
+      "end_line": 6,
+      "span_digest": "sha256:6abe27db982d11109d16436ccd34432ae196fc0de6b0288a41b63e5e838d4258",
+      "start_line": 1
+     },
+     "source_id": "src.tla.bcast-config"
+    },
+    {
+     "locator": {
+      "end_line": 22,
+      "span_digest": "sha256:e4df6a00b1500df242d8233f7447d371bf9c7e69bcb335f97012239117f18c38",
+      "start_line": 14
+     },
+     "source_id": "src.tla.bcast-manifest"
+    }
+   ],
+   "evidence": [
+    "run-n4"
+   ],
+   "predicate": "relay",
+   "premises": [],
+   "quantifiers": [
+    {
+     "domain_id": "n4",
+     "kind": "FORALL",
+     "symbol_id": "ntf"
+    }
+   ],
+   "role": "CONCLUSION",
+   "standing": "BOUNDED_OBSERVATION",
+   "statement_id": "relay-n4",
+   "text": "If one correct process accepts, every correct process eventually accepts, for four processes with one faulty."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 23,
+      "span_digest": "sha256:4766a4f8d9543d75c3c693b143a0d845eb1f2737e36803cd77e260b90ceae7f9",
+      "start_line": 19
+     },
+     "source_id": "src.tla.bcast"
+    }
+   ],
+   "evidence": [],
+   "predicate": "relay",
+   "premises": [
+    {
+     "pinned": "sha256:89c543d5a01d9391e5aea5758664a55d17107e825b60eb0c6d610fa88f41ab94",
+     "statement_id": "resilience"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "parameters",
+     "kind": "FORALL",
+     "symbol_id": "ntf"
+    }
+   ],
+   "role": "CONCLUSION",
+   "standing": "UNKNOWN",
+   "statement_id": "relay",
+   "text": "If one correct process accepts, every correct process eventually accepts. The proofs in this file cover unforgeability only."
+  }
+ ],
+ "steps": [],
+ "symbols": [
+  {
+   "domain_id": "parameters",
+   "meaning": "Processes, assumed fault bound and actual faults",
+   "notation": "(N, T, F)",
+   "symbol_id": "ntf"
+  }
+ ],
+ "synthetic": false,
+ "title": "Unforgeability of Byzantine reliable broadcast"
+}

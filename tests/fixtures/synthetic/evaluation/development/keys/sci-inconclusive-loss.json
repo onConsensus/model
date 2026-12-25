@@ -1,0 +1,66 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "sci-inconclusive-loss",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        "inconclusive"
+      ],
+      "assurance_values": [
+        "supported"
+      ],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "MEASURED"
+      ],
+      "evidence": [
+        {
+          "end_line": 3,
+          "source_id": "sci-inconclusive-loss.result",
+          "start_line": 3
+        },
+        {
+          "end_line": 4,
+          "source_id": "sci-inconclusive-loss.result",
+          "start_line": 4
+        },
+        {
+          "end_line": 5,
+          "source_id": "sci-inconclusive-loss.result",
+          "start_line": 5
+        }
+      ],
+      "measure": "judgement",
+      "question_id": "result_status"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "cf263f48e4c66e949719b2af471d5402",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 3,
+      "source_id": "sci-inconclusive-loss.result",
+      "start_line": 3
+    },
+    {
+      "end_line": 4,
+      "source_id": "sci-inconclusive-loss.result",
+      "start_line": 4
+    },
+    {
+      "end_line": 5,
+      "source_id": "sci-inconclusive-loss.result",
+      "start_line": 5
+    }
+  ],
+  "schema_version": "1.0"
+}

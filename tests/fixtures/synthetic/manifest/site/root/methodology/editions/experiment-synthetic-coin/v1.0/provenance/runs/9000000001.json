@@ -1,0 +1,22 @@
+{
+  "approvals": [],
+  "artifacts": [],
+  "attempts": {
+    "1": {
+      "actor": {
+        "login": "synthetic-operator"
+      },
+      "conclusion": "success",
+      "event": "push",
+      "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "id": 9000000001,
+      "run_attempt": 1,
+      "run_started_at": "2026-01-10T10:01:00Z",
+      "updated_at": "2026-01-10T10:01:30Z"
+    }
+  },
+  "jobs": {},
+  "repository": "example/synthetic",
+  "run_id": "9000000001",
+  "schema_version": 1
+}

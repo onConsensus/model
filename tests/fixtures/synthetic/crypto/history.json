@@ -1,0 +1,98 @@
+{
+  "history_id": "history",
+  "keys": [
+    {
+      "algorithm": "Ed25519",
+      "events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "cause": null,
+          "kind": "ACTIVATED",
+          "support": {
+            "digest": "sha256:8107fe76c3b27639f6822f442878e931a9253f3186c6e18810d6ffcfacc00440",
+            "path": "keys.txt"
+          }
+        }
+      ],
+      "holder": {
+        "label": "Invented member a",
+        "support": {
+          "digest": "sha256:8b823269373bf4e8409fb8b53386dd04b11afc28b03629e9ad56a02af16ea713",
+          "path": "roster.txt"
+        }
+      },
+      "key_id": "key-a",
+      "public_key": "bee8a18a6145d9bb84c6f631be2efeafce1918359766d1d9b079bc9c221fece1",
+      "public_key_digest": "sha256:bd09b4c963309f3db59d370fc21dd9279d6fab8b828a95574d05c1f66ed5cfbd",
+      "purposes": [
+        "vote"
+      ]
+    },
+    {
+      "algorithm": "Ed25519",
+      "events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "cause": null,
+          "kind": "ACTIVATED",
+          "support": {
+            "digest": "sha256:8107fe76c3b27639f6822f442878e931a9253f3186c6e18810d6ffcfacc00440",
+            "path": "keys.txt"
+          }
+        },
+        {
+          "at": "2026-05-01T00:00:00Z",
+          "cause": "ROTATION",
+          "kind": "REVOKED",
+          "support": {
+            "digest": "sha256:8107fe76c3b27639f6822f442878e931a9253f3186c6e18810d6ffcfacc00440",
+            "path": "keys.txt"
+          }
+        }
+      ],
+      "holder": {
+        "label": "Invented member b",
+        "support": {
+          "digest": "sha256:8b823269373bf4e8409fb8b53386dd04b11afc28b03629e9ad56a02af16ea713",
+          "path": "roster.txt"
+        }
+      },
+      "key_id": "key-b",
+      "public_key": "0ebf4cc4bc510d7bdf61f80b03be243eeb31f3534877b5bd1c937811c4f474e5",
+      "public_key_digest": "sha256:76429020a1f8c1e8fe49c1601044cc7e4b8c0068293033def394526739d11cfe",
+      "purposes": [
+        "vote"
+      ]
+    },
+    {
+      "algorithm": "Ed25519",
+      "events": [
+        {
+          "at": "2026-01-01T00:00:00Z",
+          "cause": null,
+          "kind": "ACTIVATED",
+          "support": {
+            "digest": "sha256:8107fe76c3b27639f6822f442878e931a9253f3186c6e18810d6ffcfacc00440",
+            "path": "keys.txt"
+          }
+        }
+      ],
+      "holder": {
+        "label": "Invented member c",
+        "support": {
+          "digest": "sha256:8b823269373bf4e8409fb8b53386dd04b11afc28b03629e9ad56a02af16ea713",
+          "path": "roster.txt"
+        }
+      },
+      "key_id": "key-c",
+      "public_key": "05414322289bcbc76fed270aff03618e60bd16f9392a9bc6357034b2141bda84",
+      "public_key_digest": "sha256:4c2b3ff30f2c3184fc987aa8b2b505ea8268dc4324263a30b3cec0acce80eb0b",
+      "purposes": [
+        "vote"
+      ]
+    }
+  ],
+  "known_until": "2026-12-01T00:00:00Z",
+  "schema_version": "1.0",
+  "synthetic": true
+}

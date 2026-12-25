@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/signature_assessment.schema.json",
+  "title": "Signature assessment",
+  "description": "Object, authenticity, key, purpose and holder are reported separately. No state implies another.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "record_digest",
+    "history_digest",
+    "object_identity",
+    "signatures",
+    "requirement",
+    "checked_with",
+    "reason_codes",
+    "claim_truth",
+    "peer_review",
+    "authorization"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "record_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "record_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "history_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "object_identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "encoding"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "EXACT",
+            "SERIALIZATION_DIFFERS",
+            "DIFFERENT",
+            "NOT_CHECKED"
+          ],
+          "description": "SERIALIZATION_DIFFERS: the content agrees after re-encoding, and the bytes that were signed are others."
+        },
+        "encoding": {
+          "enum": [
+            "CANONICAL_JSON",
+            "LINE_ENDINGS",
+            "FINAL_NEWLINE",
+            null
+          ],
+          "description": "The change that restores the signed bytes."
+        }
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "signature_id",
+          "key_id",
+          "authenticity",
+          "key_state",
+          "purpose",
+          "holder",
+          "provenance",
+          "reason_codes"
+        ],
+        "properties": {
+          "signature_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "key_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "authenticity": {
+            "enum": [
+              "VERIFIED",
+              "FAILED",
+              "RECORDED_ONLY",
+              "UNKNOWN"
+            ],
+            "description": "VERIFIED: the library named in checked_with accepted it over the exact bytes."
+          },
+          "key_state": {
+            "enum": [
+              "VALID",
+              "NOT_YET_VALID",
+              "EXPIRED",
+              "REVOKED",
+              "COMPROMISED",
+              "UNKNOWN"
+            ]
+          },
+          "purpose": {
+            "enum": [
+              "PERMITTED",
+              "NOT_PERMITTED",
+              "UNKNOWN"
+            ]
+          },
+          "holder": {
+            "enum": [
+              "DOCUMENTED",
+              "UNKNOWN"
+            ]
+          },
+          "provenance": {
+            "enum": [
+              "MATCHES",
+              "INVALID",
+              "MISSING",
+              "NOT_CHECKED"
+            ],
+            "description": "Whether the supporting files are present with the recorded digests."
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    },
+    "requirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "accepted",
+        "state"
+      ],
+      "properties": {
+        "required": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "accepted": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Different keys whose signature was verified, valid and permitted."
+        },
+        "state": {
+          "enum": [
+            "MET",
+            "NOT_MET",
+            "UNKNOWN"
+          ]
+        }
+      }
+    },
+    "checked_with": {
+      "$ref": "common.schema.json#/$defs/library"
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "claim_truth": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "A valid signature says nothing about whether the object is right."
+    },
+    "peer_review": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "A signature is not a review."
+    },
+    "authorization": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "A roster or a policy decides who may act. This record does not."
+    }
+  }
+}

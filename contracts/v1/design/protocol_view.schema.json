@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/design/protocol_view.schema.json",
+  "title": "Registered protocol view",
+  "description": "A website protocol as the design rules see it. Members stated only in prose are listed, not guessed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "path",
+    "digest",
+    "study",
+    "version",
+    "class",
+    "data_exposure",
+    "supersedes",
+    "replicates",
+    "cases",
+    "uncertainty",
+    "controls",
+    "prose_only",
+    "findings",
+    "verdict"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "path": {
+      "$ref": "../core/common.schema.json#/$defs/path"
+    },
+    "digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "class": {
+      "enum": [
+        "exploratory",
+        "retrospective",
+        "confirmatory",
+        "replication"
+      ]
+    },
+    "data_exposure": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "supersedes": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "version",
+        "digest",
+        "changes"
+      ],
+      "properties": {
+        "version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "changes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 4000
+          }
+        }
+      }
+    },
+    "replicates": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "planned_cases",
+        "listed",
+        "grid_product"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "exhaustive",
+            "fixed",
+            "sample"
+          ]
+        },
+        "planned_cases": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "listed": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "grid_product": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "uncertainty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "confidence",
+        "target_half_width",
+        "smallest_effect"
+      ],
+      "properties": {
+        "source": {
+          "enum": [
+            "none",
+            "unstated"
+          ]
+        },
+        "confidence": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "target_half_width": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        },
+        "smallest_effect": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 4000
+        }
+      }
+    },
+    "controls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "positive",
+        "negative",
+        "oracle"
+      ],
+      "properties": {
+        "positive": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "negative": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "oracle": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "prose_only": {
+      "description": "Members a person has to read.",
+      "type": "array",
+      "items": {
+        "type": "string",
+        "maxLength": 4000
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      }
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    }
+  }
+}

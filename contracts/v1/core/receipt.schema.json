@@ -1,0 +1,235 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/core/receipt.schema.json",
+  "title": "Receipt",
+  "description": "The replayable result of a task. It records evidence and grants no approval.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "task_digest",
+    "project",
+    "as_of",
+    "policy_revision",
+    "status",
+    "assertions",
+    "evidence_refs",
+    "decisions",
+    "unknowns",
+    "artifacts",
+    "usage",
+    "producer",
+    "next_human_action",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "task_digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "project": {
+      "$ref": "common.schema.json#/$defs/project"
+    },
+    "as_of": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "policy_revision": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "status": {
+      "description": "ANSWERED requires every required decision to PASS.",
+      "enum": [
+        "ANSWERED",
+        "NO_DECISION",
+        "DENIED",
+        "FAILED",
+        "CANCELLED"
+      ]
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "basis",
+          "support"
+        ],
+        "properties": {
+          "text": {
+            "$ref": "common.schema.json#/$defs/text"
+          },
+          "basis": {
+            "$ref": "common.schema.json#/$defs/basis"
+          },
+          "support": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_id",
+                "locator"
+              ],
+              "properties": {
+                "source_id": {
+                  "$ref": "common.schema.json#/$defs/id"
+                },
+                "locator": {
+                  "$ref": "common.schema.json#/$defs/locator"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "evidence_refs": {
+      "description": "Sources whose bytes were read and matched their digest.",
+      "type": "array",
+      "items": {
+        "$ref": "source_ref.schema.json"
+      }
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "$ref": "decision.schema.json"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "subject"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "common.schema.json#/$defs/reason_code"
+          },
+          "subject": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "contract",
+          "digest"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "common.schema.json#/$defs/path"
+          },
+          "contract": {
+            "description": "Contract path of a structured artifact, or null for opaque bytes.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "digest": {
+            "$ref": "common.schema.json#/$defs/digest"
+          }
+        }
+      }
+    },
+    "usage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tokens",
+        "cost_microusd",
+        "tool_calls"
+      ],
+      "properties": {
+        "tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "cost_microusd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "producer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "version"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "common.schema.json#/$defs/id"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      }
+    },
+    "next_human_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "role",
+        "action",
+        "reason_codes"
+      ],
+      "properties": {
+        "role": {
+          "enum": [
+            "author",
+            "operator",
+            "verifier",
+            "scientific_reviewer",
+            "editor",
+            "release_owner"
+          ]
+        },
+        "action": {
+          "$ref": "common.schema.json#/$defs/reason_code"
+        },
+        "reason_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "common.schema.json#/$defs/reason_code"
+          }
+        }
+      }
+    },
+    "receipt_digest": {
+      "description": "Digest of the receipt without this member.",
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    }
+  }
+}

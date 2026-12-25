@@ -1,0 +1,53 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/core/source_ref.schema.json",
+  "title": "SourceRef",
+  "description": "An exact, content-addressed reference to one source. It grants no right to read the source.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "source_id",
+    "project",
+    "kind",
+    "repository",
+    "revision",
+    "path",
+    "digest",
+    "sensitivity"
+  ],
+  "properties": {
+    "source_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "project": {
+      "$ref": "common.schema.json#/$defs/project"
+    },
+    "kind": {
+      "enum": [
+        "repository_file",
+        "evidence_package",
+        "claim_record",
+        "review_record",
+        "publication",
+        "dataset"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$",
+      "maxLength": 200
+    },
+    "revision": {
+      "$ref": "common.schema.json#/$defs/revision"
+    },
+    "path": {
+      "$ref": "common.schema.json#/$defs/path"
+    },
+    "digest": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "sensitivity": {
+      "$ref": "common.schema.json#/$defs/sensitivity"
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "article_slug": "experiment-synthetic-coin",
+  "claims": {
+    "heads": {
+      "denominator": "tosses",
+      "field": "heads"
+    }
+  },
+  "primary": [
+    "heads"
+  ],
+  "status": "bound",
+  "study": "experiment-synthetic-coin"
+}

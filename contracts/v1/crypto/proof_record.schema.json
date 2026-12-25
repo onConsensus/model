@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/proof_record.schema.json",
+  "title": "Proof record",
+  "description": "What was recorded about one cryptographic proof, such as a SNARK, STARK or commitment opening.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "synthetic",
+    "card_id",
+    "specification",
+    "library",
+    "reported_statement",
+    "checked_statement",
+    "verification_key",
+    "setup",
+    "recorded_outcome",
+    "private_witness",
+    "zero_knowledge",
+    "support"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "record_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "card_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "specification": {
+      "$ref": "common.schema.json#/$defs/specification"
+    },
+    "library": {
+      "$ref": "common.schema.json#/$defs/library"
+    },
+    "reported_statement": {
+      "$ref": "../core/common.schema.json#/$defs/digest",
+      "description": "Digest of the statement that readers are told was proved."
+    },
+    "checked_statement": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Digest of the statement the verification key and public inputs encode. null: not recorded."
+    },
+    "verification_key": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "setup": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "support"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "TRUSTED",
+            "TRANSPARENT",
+            "UNKNOWN"
+          ]
+        },
+        "support": {
+          "$ref": "common.schema.json#/$defs/support"
+        }
+      }
+    },
+    "recorded_outcome": {
+      "enum": [
+        "VALID",
+        "INVALID",
+        "NOT_RECORDED"
+      ]
+    },
+    "private_witness": {
+      "type": [
+        "boolean",
+        "null"
+      ],
+      "description": "Whether the witness is meant to stay private. null: not recorded."
+    },
+    "zero_knowledge": {
+      "enum": [
+        "CLAIMED",
+        "NOT_PROVIDED",
+        "UNKNOWN"
+      ],
+      "description": "CLAIMED: the specification or library documents it."
+    },
+    "support": {
+      "$ref": "common.schema.json#/$defs/support"
+    }
+  }
+}

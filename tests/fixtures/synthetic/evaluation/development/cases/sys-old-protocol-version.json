@@ -1,0 +1,60 @@
+{
+  "case_id": "sys-old-protocol-version",
+  "family": "distributed_systems",
+  "key_digest": "sha256:982810d46b95d550c1b02177bc1641a7057f2d2568453fe9803e89d55c948f19",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.sys-old-protocol-version",
+    "study": "study.sys-old-protocol-version",
+    "template_family": "template.sys-old-protocol-version"
+  },
+  "prompt": "Does protocol version 3 tolerate a slow disk, according to the synthetic test record?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "version_3_tolerates",
+      "kind": "boolean",
+      "text": "Does the record show it for version 3?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:81d15be99a9840e177c7756ed093ca928e7e1ef2800a990a7579976e1c93ce9b",
+        "kind": "evidence_package",
+        "path": "sources/sys-old-protocol-version/record.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "sys-old-protocol-version.record"
+      }
+    ],
+    "subject": {
+      "id": "sys-old-protocol-version",
+      "kind": "case"
+    },
+    "task_id": "evaluate.sys-old-protocol-version"
+  },
+  "task_type": "evidence_status"
+}

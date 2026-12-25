@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/privacy_assessment.schema.json",
+  "title": "Privacy assessment",
+  "description": "Whether a privacy statement is complete enough to be read, and whether a use is permitted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "record_digest",
+    "parameters",
+    "missing",
+    "total",
+    "use",
+    "provenance",
+    "reason_codes",
+    "implementation_conformance",
+    "data_authorization"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "record_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "record_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "parameters": {
+      "enum": [
+        "COMPLETE",
+        "INCOMPLETE",
+        "INCONSISTENT"
+      ],
+      "description": "COMPLETE says that the record can be read. It does not say that the mechanism was implemented correctly."
+    },
+    "missing": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    },
+    "total": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "epsilon",
+        "delta"
+      ],
+      "properties": {
+        "epsilon": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "form",
+            "value"
+          ],
+          "properties": {
+            "form": {
+              "enum": [
+                "NUMBER",
+                "LN"
+              ],
+              "description": "LN: the natural logarithm of value."
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,18}|/[1-9][0-9]{0,11})?$"
+            }
+          },
+          "description": "null: not recorded."
+        },
+        "delta": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,18}|/[1-9][0-9]{0,11})?$"
+        }
+      },
+      "description": "The basic sum over the listed releases, when it can be computed exactly."
+    },
+    "use": {
+      "enum": [
+        "PERMITTED",
+        "NOT_PERMITTED",
+        "UNKNOWN"
+      ]
+    },
+    "provenance": {
+      "enum": [
+        "MATCHES",
+        "INVALID",
+        "MISSING",
+        "NOT_CHECKED"
+      ]
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "implementation_conformance": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "The noise that was really added is not checked."
+    },
+    "data_authorization": {
+      "enum": [
+        "NOT_ESTABLISHED"
+      ],
+      "description": "Privacy parameters give no right to collect or use data."
+    }
+  }
+}

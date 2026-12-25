@@ -1,0 +1,109 @@
+{
+  "entries": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "editor",
+          "release_owner"
+        ],
+        "controller": "owner",
+        "identity_ref": "owner",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": null
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "author"
+        ],
+        "controller": "author",
+        "identity_ref": "author",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": "sha256:c43e6d3270e7ae277a57ec0bc8201568616f13e6ed98ce8764fc17dadabd5099"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "scientific_reviewer"
+        ],
+        "controller": "scientist",
+        "identity_ref": "scientist",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": "sha256:0d4b2f1f7583f1933f2c24a1e4bef3c8498003c1f509f622ca7827dde40cb2d0"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "verifier"
+        ],
+        "controller": "verifier",
+        "identity_ref": "verifier",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": "sha256:8ad226ce6915cb1ce7ecaa3f507d8069060458514190b5a8dbac7853c1e58100"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-01T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "owner",
+        "outcome": "APPROVE",
+        "receipt_id": "terms-0",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:9fd1f819b316bd01ebee9c7b19e440cdc9f826a4c7d6505e951ff8e1366ce5d0"
+        },
+        "subject_digest": "sha256:9fd1f819b316bd01ebee9c7b19e440cdc9f826a4c7d6505e951ff8e1366ce5d0",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:7ff485c070f83606f6a5182349a54012c0792425296dfa360b202504f759a9b0"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-01T00:00:00Z",
+        "decision_type": "rights_interpretation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "owner",
+        "outcome": "APPROVE",
+        "receipt_id": "terms-1",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "owner",
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:10c0a6ac92e65298451b0c02d0b19f159d8b25d2562d157f098fd3b9cc3a21d0"
+        },
+        "subject_digest": "sha256:10c0a6ac92e65298451b0c02d0b19f159d8b25d2562d157f098fd3b9cc3a21d0",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:d0279978670398a2f450d7451f1c4812110f73fc8f177b168ee11d09719b183d"
+    }
+  ],
+  "project": "onconsensus",
+  "schema_version": "1.0"
+}

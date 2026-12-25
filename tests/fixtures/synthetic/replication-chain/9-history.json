@@ -1,0 +1,51 @@
+{
+  "as_of": "2026-03-01T00:00:00Z",
+  "counts": {
+    "CONFIRMED_REPLICATION": 1,
+    "DISAGREEMENT": 1
+  },
+  "entries": [
+    {
+      "attempt_id": "replication-1",
+      "confirmations": [],
+      "label": "INDEPENDENT_REPLICATION",
+      "outcome": "DISAGREES",
+      "report_digest": "sha256:ad431142fbae15cd0d3dc70619168f34756e1360e9f43a99686d6b2d06024f8a",
+      "standing": "DISAGREEMENT",
+      "verdict": "PASS"
+    },
+    {
+      "attempt_id": "replication-2",
+      "confirmations": [
+        "sha256:1aae32efb6c80213445cdef17d6481b9fe6174c356abd7b2f2786fcebbcbb612"
+      ],
+      "label": "INDEPENDENT_REPLICATION",
+      "outcome": "AGREES",
+      "report_digest": "sha256:1b24c62c6909d87ae05c5ea01acff12b450a5206d62f127e24bcc35826a0018e",
+      "standing": "CONFIRMED_REPLICATION",
+      "verdict": "PASS"
+    }
+  ],
+  "findings": [
+    {
+      "check": "reports",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "requests",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    }
+  ],
+  "history_digest": "sha256:f9b265570b8d84f19cb966be117d4e98da454e7276f592fd72ca007369825935",
+  "schema_version": "1.0",
+  "source_digest": "sha256:d5a0feff8a0e463e96b3390c5e449544e577f47ca5f4a3b9fc3a81b9edc842d2",
+  "study": "experiment-synthetic-coin",
+  "unreported_requests": [],
+  "verdict": "PASS"
+}

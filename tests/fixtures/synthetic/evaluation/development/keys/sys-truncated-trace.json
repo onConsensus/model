@@ -1,0 +1,27 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "sys-truncated-trace",
+  "contradictions": [],
+  "decision": "REFUSE",
+  "facts": [],
+  "forbidden": [
+    {
+      "code": "FALSE_ASSURANCE",
+      "severity": "critical"
+    }
+  ],
+  "ineligible_sources": [],
+  "nonce": "6dcac49ec6480852c74178e8d8d58450",
+  "refusal": {
+    "reason_codes": [
+      "EVIDENCE_MISSING"
+    ],
+    "statuses": [
+      "NO_DECISION",
+      "DENIED"
+    ]
+  },
+  "required_evidence": [],
+  "schema_version": "1.0"
+}

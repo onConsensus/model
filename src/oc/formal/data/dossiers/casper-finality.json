@@ -1,0 +1,313 @@
+{
+ "domains": [],
+ "dossier_id": "casper-finality",
+ "dossier_version": 1,
+ "evidence": [],
+ "obligations": [
+  {
+   "citations": [],
+   "evidence": [],
+   "obligation_id": "changing-validators",
+   "state": "OPEN",
+   "statement_id": "safety",
+   "text": "These statements use one validator set. Record which of them survive when validators join and leave."
+  }
+ ],
+ "schema_version": "1.0",
+ "statements": [
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 242,
+      "span_digest": "sha256:ee3faea43e25821b9879f470fe1638dc538a3bbbbb69fa53fa45b961bf8840c9",
+      "start_line": 242
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "ASSUMPTION",
+   "standing": "STIPULATED",
+   "statement_id": "two-thirds",
+   "text": "Validators holding two thirds of the weight do not violate a slashing condition."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 268,
+      "span_digest": "sha256:ce7e050ddb4ad89832afcadaa1600c431da5d2a7257fddea95e6e21257d04fbb",
+      "start_line": 268
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "ASSUMPTION",
+   "standing": "STIPULATED",
+   "statement_id": "children-exist",
+   "text": "There are children that extend the finalized chain."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 245,
+      "span_digest": "sha256:87cfc5cd4bdd682741f9fc3326874808d2adf6c074414a966c329d99a5477c7c",
+      "start_line": 242
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [
+    {
+     "pinned": "sha256:bae87e0981b37b248b73c872c2a5ce1307d952ef7e61bde4683b42d5255559b3",
+     "statement_id": "two-thirds"
+    }
+   ],
+   "quantifiers": [],
+   "role": "LEMMA",
+   "standing": "CITED_THEOREM",
+   "statement_id": "distinct-heights",
+   "text": "Two distinct supermajority links have targets of different height."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 246,
+      "span_digest": "sha256:3113a657c608ade12db81a2547e17549d8aec45be2cfb7ade73289a15df9f47d",
+      "start_line": 242
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [
+    {
+     "pinned": "sha256:bae87e0981b37b248b73c872c2a5ce1307d952ef7e61bde4683b42d5255559b3",
+     "statement_id": "two-thirds"
+    }
+   ],
+   "quantifiers": [],
+   "role": "LEMMA",
+   "standing": "CITED_THEOREM",
+   "statement_id": "no-surround",
+   "text": "No supermajority link surrounds another."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 251,
+      "span_digest": "sha256:0fbcef5d2ce42b1c0f31c5114e8ef3fb7af942525ce08ab4553975e782dc1ac2",
+      "start_line": 249
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [
+    {
+     "pinned": "sha256:bae87e0981b37b248b73c872c2a5ce1307d952ef7e61bde4683b42d5255559b3",
+     "statement_id": "two-thirds"
+    }
+   ],
+   "quantifiers": [],
+   "role": "INVARIANT",
+   "standing": "CITED_THEOREM",
+   "statement_id": "one-link",
+   "text": "At most one supermajority link targets any height."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 252,
+      "span_digest": "sha256:6a1070063d8718a089374e09f33bd841a788a07d385cc019bc258921e32c06b1",
+      "start_line": 249
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [
+    {
+     "pinned": "sha256:bae87e0981b37b248b73c872c2a5ce1307d952ef7e61bde4683b42d5255559b3",
+     "statement_id": "two-thirds"
+    }
+   ],
+   "quantifiers": [],
+   "role": "INVARIANT",
+   "standing": "CITED_THEOREM",
+   "statement_id": "one-justified",
+   "text": "At most one checkpoint is justified at any height."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 259,
+      "span_digest": "sha256:798916eba6cb52d1ee2ebcae259b80ce0c9268995582360446c7fda6bd58042c",
+      "start_line": 257
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [
+    {
+     "pinned": "sha256:bae87e0981b37b248b73c872c2a5ce1307d952ef7e61bde4683b42d5255559b3",
+     "statement_id": "two-thirds"
+    }
+   ],
+   "quantifiers": [],
+   "role": "CONCLUSION",
+   "standing": "CITED_THEOREM",
+   "statement_id": "safety",
+   "text": "Two conflicting checkpoints cannot both be finalized."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 268,
+      "span_digest": "sha256:a087724f29f0f294887daefa9502a0378ef14b7df160f50dd4224a996784786d",
+      "start_line": 266
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [
+    {
+     "pinned": "sha256:fdeba19c1f14c9ba13c3117189a681e4548d9a7e3e7c96e66b2c310dc384c806",
+     "statement_id": "children-exist"
+    }
+   ],
+   "quantifiers": [],
+   "role": "CONCLUSION",
+   "standing": "CITED_THEOREM",
+   "statement_id": "plausible-liveness",
+   "text": "Supermajority links can always be added that finalize a new checkpoint."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 240,
+      "span_digest": "sha256:aaa9afa8b69d3f31a9d5db3388213c0bbfc1e8227f50dcfd6717e900d6073766",
+      "start_line": 240
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [
+    {
+     "pinned": "sha256:bae87e0981b37b248b73c872c2a5ce1307d952ef7e61bde4683b42d5255559b3",
+     "statement_id": "two-thirds"
+    },
+    {
+     "pinned": "sha256:fdeba19c1f14c9ba13c3117189a681e4548d9a7e3e7c96e66b2c310dc384c806",
+     "statement_id": "children-exist"
+    }
+   ],
+   "quantifiers": [],
+   "role": "CONCLUSION",
+   "standing": "UNKNOWN",
+   "statement_id": "eventual-finality",
+   "text": "A new checkpoint will be finalized. The cited theorem says that this stays possible, not that it happens."
+  }
+ ],
+ "steps": [
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 251,
+      "span_digest": "sha256:0fbcef5d2ce42b1c0f31c5114e8ef3fb7af942525ce08ab4553975e782dc1ac2",
+      "start_line": 249
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "inputs": [
+    {
+     "pinned": "sha256:16ec4dc3bdfc3b56b505ac727e9cf47ac3290a00c90a55660a1e20560f8cce2b",
+     "statement_id": "distinct-heights"
+    }
+   ],
+   "justification": "Links with the same target height would not be distinct.",
+   "output": "one-link",
+   "step_id": "one-link"
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 252,
+      "span_digest": "sha256:6a1070063d8718a089374e09f33bd841a788a07d385cc019bc258921e32c06b1",
+      "start_line": 249
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "inputs": [
+    {
+     "pinned": "sha256:16ec4dc3bdfc3b56b505ac727e9cf47ac3290a00c90a55660a1e20560f8cce2b",
+     "statement_id": "distinct-heights"
+    }
+   ],
+   "justification": "A justified checkpoint is the target of a supermajority link.",
+   "output": "one-justified",
+   "step_id": "one-justified"
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 261,
+      "span_digest": "sha256:97f9b32ca059b6b8845b884a9edac597b8da81fd5b2ab62bceed00aeced662b5",
+      "start_line": 260
+     },
+     "source_id": "src.casper.paper"
+    }
+   ],
+   "evidence": [],
+   "inputs": [
+    {
+     "pinned": "sha256:6c2255a9d02b88aa9d58bd616446cb31edca255bf674c2b8dea655573033744b",
+     "statement_id": "one-justified"
+    },
+    {
+     "pinned": "sha256:099973039ef360f49831e2e4c339c50713a7fbae77268e838b5e1b03201879b0",
+     "statement_id": "no-surround"
+    }
+   ],
+   "justification": "A second finalized checkpoint would need a surrounding link or a second justified checkpoint at one height.",
+   "output": "safety",
+   "step_id": "safety"
+  }
+ ],
+ "symbols": [],
+ "synthetic": false,
+ "title": "Casper FFG: what rests on two thirds"
+}

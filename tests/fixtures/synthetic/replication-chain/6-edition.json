@@ -1,0 +1,208 @@
+{
+  "approvals": [
+    {
+      "accepts": true,
+      "applies": true,
+      "at": "2026-01-20T00:00:00Z",
+      "authorizes": "sha256:dd8e9857717dcae063aee89240bd9b7e2afc44812744de0076e2d6fb60e8bd73",
+      "independent": true,
+      "kind": "methods_review",
+      "receipt_digest": null,
+      "source": "release_section"
+    },
+    {
+      "accepts": true,
+      "applies": true,
+      "at": "2026-01-25T00:00:00Z",
+      "authorizes": "sha256:dd8e9857717dcae063aee89240bd9b7e2afc44812744de0076e2d6fb60e8bd73",
+      "independent": true,
+      "kind": "editorial_approval",
+      "receipt_digest": null,
+      "source": "release_section"
+    },
+    {
+      "accepts": true,
+      "applies": true,
+      "at": "2026-01-20T00:00:00Z",
+      "authorizes": "sha256:dd8e9857717dcae063aee89240bd9b7e2afc44812744de0076e2d6fb60e8bd73",
+      "independent": null,
+      "kind": "scientific_review",
+      "receipt_digest": "sha256:5555555555555555555555555555555555555555555555555555555555555555",
+      "source": "review_registry"
+    }
+  ],
+  "article": {
+    "current": true,
+    "current_digest": "sha256:2cfa1e143c46ecb95dc6d1afcbffd2a4257bcaf96cc9df776568a05f0aa28762",
+    "digest": "sha256:2cfa1e143c46ecb95dc6d1afcbffd2a4257bcaf96cc9df776568a05f0aa28762",
+    "path": "_drafts/experiment-synthetic-coin.md",
+    "slug": "experiment-synthetic-coin"
+  },
+  "as_of": "2026-03-01T00:00:00Z",
+  "class": "confirmatory",
+  "edition_digest": "sha256:dd8e9857717dcae063aee89240bd9b7e2afc44812744de0076e2d6fb60e8bd73",
+  "findings": [
+    {
+      "check": "approvals",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "article-current",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "as-of",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "edition-digest",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "index",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "label",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "package",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "protocol",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "receipts",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "release",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "release-tag",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    }
+  ],
+  "label": {
+    "claimed": "live",
+    "holds": true
+  },
+  "lineage": {
+    "edition": {
+      "completed_at": "2026-01-10T10:01:25Z",
+      "package": "methodology/evidence/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "result_digest": "sha256:e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209",
+      "run_id": "9000000001",
+      "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "newest": {
+      "completed_at": "2026-01-10T10:01:25Z",
+      "package": "methodology/evidence/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "result_digest": "sha256:e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209",
+      "run_id": "9000000001",
+      "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+    },
+    "packages_with_same_result": 1,
+    "same_package": true,
+    "same_result": true,
+    "undated_with_same_result": 0
+  },
+  "path": "methodology/editions/experiment-synthetic-coin/v1.0/edition.json",
+  "protocol": {
+    "digest": "sha256:1e76fa32d2726878ee747b736a578d6c2c7282c76014e288df7c698e364cf554",
+    "path": "methodology/experiment-synthetic-coin/protocol/v1.json",
+    "registered_at": "2026-01-05T00:00:00Z",
+    "registration_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "version": 1
+  },
+  "publication": {
+    "commit": "ffffffffffffffffffffffffffffffffffffffff",
+    "later_run_failed": false,
+    "run_id": "9000000020",
+    "served_matches": true,
+    "state": "verified"
+  },
+  "publication_issues": [
+    {
+      "commit": "9999999999999999999999999999999999999999",
+      "number": 3,
+      "tag": "edition-3"
+    }
+  ],
+  "receipts": [
+    {
+      "name": "run 9000000001",
+      "state": "PRESENT"
+    },
+    {
+      "name": "machine_replay",
+      "state": "PRESENT"
+    },
+    {
+      "name": "methods_review",
+      "state": "PRESENT"
+    },
+    {
+      "name": "editorial_approval",
+      "state": "PRESENT"
+    },
+    {
+      "name": "release_asset",
+      "state": "PRESENT"
+    }
+  ],
+  "recorded_status": "released",
+  "release": {
+    "expected_tag": "edition/experiment-synthetic-coin/v1.0",
+    "published_at": "2026-02-01T00:00:00Z",
+    "tag_commit": "eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee",
+    "unrelated_tags": 1
+  },
+  "result": {
+    "digest": "sha256:e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209",
+    "path": "results/experiment-synthetic-coin.json"
+  },
+  "schema_version": "1.0",
+  "state": "released",
+  "study": "experiment-synthetic-coin",
+  "trace_digest": "sha256:49a148927c927a2909087bec3fbe143ce55d2c9055fd9a3a3189dd5070bff37c",
+  "verdict": "PASS",
+  "version": "1.0"
+}

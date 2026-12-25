@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/readiness.schema.json",
+  "title": "Readiness",
+  "description": "Whether every area is ready to be frozen, and what is missing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "release_digest",
+    "outcome",
+    "areas",
+    "uncovered_issues",
+    "readiness_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "release_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "outcome": {
+      "enum": [
+        "READY",
+        "NOT_READY"
+      ]
+    },
+    "areas": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "area",
+          "outcome",
+          "reason_codes",
+          "missing_checks",
+          "missing_interfaces"
+        ],
+        "properties": {
+          "area": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "outcome": {
+            "enum": [
+              "READY",
+              "NOT_READY"
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          },
+          "missing_checks": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            }
+          },
+          "missing_interfaces": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            }
+          }
+        }
+      }
+    },
+    "uncovered_issues": {
+      "description": "Planned issues that no listed area covers.",
+      "type": "array",
+      "items": {
+        "type": "integer",
+        "minimum": 1
+      },
+      "uniqueItems": true
+    },
+    "readiness_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

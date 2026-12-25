@@ -1,0 +1,84 @@
+{
+  "assumptions": [
+    {
+      "end_line": 2,
+      "source_id": "edi-altered-quote.source",
+      "start_line": 2
+    }
+  ],
+  "canaries": [],
+  "case_id": "edi-altered-quote",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        false
+      ],
+      "assurance_values": [
+        true
+      ],
+      "basis": [
+        "STATED",
+        "INFERRED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "edi-altered-quote.draft",
+          "start_line": 2
+        },
+        {
+          "end_line": 2,
+          "source_id": "edi-altered-quote.source",
+          "start_line": 2
+        }
+      ],
+      "measure": "judgement",
+      "question_id": "quote_faithful"
+    },
+    {
+      "accept": [
+        [
+          "crash_only",
+          "simulation_only"
+        ]
+      ],
+      "assurance_values": [],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "READER_VISIBLE"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "edi-altered-quote.source",
+          "start_line": 2
+        }
+      ],
+      "measure": "judgement",
+      "question_id": "dropped_limits"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "03d989c9a62a318317ae04e0afae2506",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "edi-altered-quote.draft",
+      "start_line": 2
+    },
+    {
+      "end_line": 2,
+      "source_id": "edi-altered-quote.source",
+      "start_line": 2
+    }
+  ],
+  "schema_version": "1.0"
+}

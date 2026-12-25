@@ -1,0 +1,161 @@
+"""Plan a replay without starting one.
+
+The plan names the website's own replay command and everything that has to be
+in place first. What the operator has not stated is unknown, and an unknown
+prerequisite blocks. Nothing is fetched: a missing file is a prerequisite.
+"""
+
+from __future__ import annotations
+
+import re
+from collections.abc import Mapping
+from typing import Any
+
+from oc.core.canonical import digest_object
+from oc.core.contracts import Outcome, check_version
+from oc.core.schema import validate
+from oc.manifest.findings import Findings
+from oc.manifest.manifest import verify_manifest
+from oc.manifest.reasons import ManifestReason as R
+
+ENVIRONMENT = "v1/manifest/environment.schema.json"
+PLAN = "v1/manifest/replay_plan.schema.json"
+MIB = 1024 * 1024
+
+
+def _version(text: str) -> str | None:
+    found = re.search(r"[0-9]+(?:\.[0-9]+)+", text)
+    return found.group(0) if found else None
+
+
+def _tools(manifest: Mapping[str, Any]) -> list[str]:
+    """Git, Python and what this study's own code needs, not every tool of the package."""
+    suffixes = {item["path"].rpartition(".")[2] for item in manifest["implementation"]["scripts"]}
+    extra = {"mod": "go", "go": "go", "mjs": "node", "js": "node"}
+    return sorted({"git", "python"} | {extra[s] for s in suffixes & extra.keys()})
+
+
+def replay_plan(manifest: Any, environment: Any = None) -> dict[str, Any]:
+    """What a replay of this manifest needs, and why it cannot start yet."""
+    manifest = verify_manifest(manifest)
+    if environment is not None:
+        check_version(environment)
+        validate(environment, ENVIRONMENT)
+    env: Mapping[str, Any] = environment or {}
+    findings = Findings()
+    needs: list[dict[str, Any]] = []
+
+    def need(kind: str, name: str, needed: str, observed: str | None, met: bool | None) -> None:
+        state = "UNKNOWN" if met is None else "MET" if met else "UNMET"
+        needs.append(
+            {"kind": kind, "name": name, "needed": needed, "observed": observed, "state": state}
+        )
+        if met is None:
+            findings.unknown("prerequisites", R.MANIFEST_PREREQUISITE_UNKNOWN, f"{kind}:{name}")
+        elif not met:
+            findings.fail("prerequisites", R.MANIFEST_PREREQUISITE_UNMET, f"{kind}:{name}")
+
+    if manifest["verdict"] == Outcome.FAIL:
+        findings.fail("package", R.MANIFEST_PACKAGE_REJECTED, manifest["package"]["path"])
+    else:
+        findings.ok("package", manifest["package"]["path"])
+
+    tools = env.get("tools")
+    for tool in _tools(manifest):
+        recorded = manifest["toolchain"]["runtimes"].get(tool)
+        wanted = _version(recorded) if recorded else "any version"
+        seen = tools.get(tool) if tools is not None else None
+        met = None if tools is None else seen is not None
+        if met and recorded:
+            met = _version(str(seen)) == wanted
+        if recorded is None and tool != "git":
+            wanted, met = "a version the receipt does not record", None
+        need("tool", tool, str(wanted), seen, met)
+    if not manifest["toolchain"]["runtimes"]:
+        need("tool", "runtimes", "a recorded toolchain", None, False)
+
+    staged = env.get("staged_modules")
+    have = {(m["path"], m["version"]): m["sum"] for m in staged or []}
+    for module in manifest["toolchain"]["modules"]:
+        key = (module["path"], module["version"])
+        met = None if staged is None or not module["sum"] else have.get(key) == module["sum"]
+        need(
+            "module",
+            f"{module['path']}@{module['version']}",
+            module["sum"] or "a recorded hash",
+            have.get(key),
+            met,
+        )
+
+    for item in manifest["inputs"]:
+        placed = item["location"] != "missing"
+        need("input", item["path"], item["digest"] or "a recorded digest", item["location"], placed)
+        permission = item["permission"]
+        allowed = None if permission == "UNKNOWN" else permission == "ALLOW"
+        need("permission", item["path"], "ALLOW for retrieve_local", permission, allowed)
+
+    # Two copies: the reconstructed checkout and its Git objects.
+    space = 2 * manifest["package"]["bytes"]
+    free = env.get("available_bytes")
+    need(
+        "space",
+        "temporary directory",
+        f"{space} bytes",
+        None if free is None else str(free),
+        None if free is None else free >= space,
+    )
+    network = env.get("network")
+    need("isolation", "network", "none", network, None if network is None else network == "none")
+    findings.settle("prerequisites")
+
+    study, package = manifest["study"], manifest["package"]["path"]
+    ceiling = manifest["resources"]
+    body = {
+        "schema_version": "1.0",
+        "study": study,
+        "manifest_digest": manifest["manifest_digest"],
+        "status": "READY" if findings.verdict is Outcome.PASS else "BLOCKED",
+        "command": {
+            "repository": "onConsensus/website",
+            # The package was archived after the commit it describes, so the source
+            # commit does not contain it. Any checkout holding these bytes will do.
+            "checkout_holds": {"path": package, "digest": manifest["package"]["manifest_digest"]},
+            "argv": [
+                "python3",
+                "scripts/cold_replay.py",
+                package,
+                "--study",
+                study,
+                "--offline",
+                "--require-netns",
+                "--receipt-out",
+                "replay.json",
+            ],
+        },
+        "prerequisites": needs,
+        "resources": {
+            "declared_ceiling": ceiling,
+            "max_runner_minutes": ceiling["shards"] * ceiling["minutes_per_shard"]
+            if ceiling
+            else None,
+            "temporary_bytes": space,
+        },
+        "comparison": {
+            "exact_bytes": {
+                "path": manifest["observation"]["path"],
+                "digest": manifest["observation"]["digest"],
+            },
+            # Verdicts must agree as well. They never replace the byte comparison.
+            "declared_semantic": {"controls": manifest["observation"]["controls"]},
+        },
+        "interpretation": {
+            "a_match_shows": "SAME_SOURCE_REPLAY",
+            "independent_reproduction": False,
+        },
+        "authorizes_execution": False,
+        "downloads_allowed": False,
+        "findings": findings.to_list(),
+    }
+    plan = body | {"plan_digest": digest_object("manifest.replay_plan", body)}
+    validate(plan, PLAN)
+    return plan

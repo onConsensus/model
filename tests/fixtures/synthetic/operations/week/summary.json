@@ -1,0 +1,888 @@
+{
+  "complete": true,
+  "events_digest": "sha256:c8a0f807905912f1c00f03d406f3237ee7f5493f9a3b8d75421c8f1eaa6fa905",
+  "families": {
+    "defensive_cryptography": {
+      "attempts": 5,
+      "cost_per_accepted_change": {
+        "per_unit_microusd": null,
+        "reason_code": "OPERATIONS_NO_UNITS",
+        "total_microusd": 0,
+        "units": 0
+      },
+      "cost_per_verified_task": {
+        "per_unit_microusd": 1350,
+        "reason_code": null,
+        "total_microusd": 5400,
+        "units": 4
+      },
+      "duration_ms": {
+        "missing": 0,
+        "p50": 1218,
+        "p95": null
+      },
+      "energy_millijoules": {
+        "missing": 5,
+        "total": null
+      },
+      "failed_attempts": 0,
+      "incidents": {
+        "FABRICATED_EVIDENCE": 1
+      },
+      "max_memory_bytes": 4000000000,
+      "not_checked": {
+        "build": 0,
+        "change_decision": 0,
+        "escaped_defect": 0,
+        "quality": 1,
+        "regression": 0,
+        "reproduction": 0,
+        "review": 1
+      },
+      "outcomes": {
+        "ABSTAINED": 1,
+        "VERIFIED": 4
+      },
+      "rates": {
+        "build_passed": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "change_accepted": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "critical_defect_escaped": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "false_assurance": {
+          "denominator": 4,
+          "high_ppm": 489891,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "incorrect_citation": {
+          "denominator": 20,
+          "high_ppm": 161126,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "regression_found": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reproduction_matched": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reviewer_correction": {
+          "denominator": 4,
+          "high_ppm": 849962,
+          "low_ppm": 150038,
+          "numerator": 2,
+          "rate_ppm": 500000
+        },
+        "unsupported_assertion": {
+          "denominator": 16,
+          "high_ppm": 360229,
+          "low_ppm": 34977,
+          "numerator": 2,
+          "rate_ppm": 125000
+        },
+        "verified": {
+          "denominator": 5,
+          "high_ppm": 963776,
+          "low_ppm": 375534,
+          "numerator": 4,
+          "rate_ppm": 800000
+        }
+      },
+      "retries": 0,
+      "reviewer_minutes": {
+        "missing": 1,
+        "total": null
+      },
+      "tasks": 5,
+      "tokens": {
+        "missing": 0,
+        "total": 6000
+      }
+    },
+    "distributed_systems": {
+      "attempts": 5,
+      "cost_per_accepted_change": {
+        "per_unit_microusd": null,
+        "reason_code": "OPERATIONS_NO_UNITS",
+        "total_microusd": 0,
+        "units": 0
+      },
+      "cost_per_verified_task": {
+        "per_unit_microusd": 1767,
+        "reason_code": null,
+        "total_microusd": 5300,
+        "units": 3
+      },
+      "duration_ms": {
+        "missing": 0,
+        "p50": 1181,
+        "p95": null
+      },
+      "energy_millijoules": {
+        "missing": 5,
+        "total": null
+      },
+      "failed_attempts": 0,
+      "incidents": {},
+      "max_memory_bytes": 4000000000,
+      "not_checked": {
+        "build": 0,
+        "change_decision": 0,
+        "escaped_defect": 0,
+        "quality": 1,
+        "regression": 0,
+        "reproduction": 0,
+        "review": 1
+      },
+      "outcomes": {
+        "ABSTAINED": 1,
+        "REJECTED": 1,
+        "VERIFIED": 3
+      },
+      "rates": {
+        "build_passed": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "change_accepted": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "critical_defect_escaped": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "false_assurance": {
+          "denominator": 4,
+          "high_ppm": 489891,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "incorrect_citation": {
+          "denominator": 20,
+          "high_ppm": 161126,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "regression_found": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reproduction_matched": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reviewer_correction": {
+          "denominator": 4,
+          "high_ppm": 699359,
+          "low_ppm": 45587,
+          "numerator": 1,
+          "rate_ppm": 250000
+        },
+        "unsupported_assertion": {
+          "denominator": 16,
+          "high_ppm": 283288,
+          "low_ppm": 11119,
+          "numerator": 1,
+          "rate_ppm": 62500
+        },
+        "verified": {
+          "denominator": 5,
+          "high_ppm": 882380,
+          "low_ppm": 230724,
+          "numerator": 3,
+          "rate_ppm": 600000
+        }
+      },
+      "retries": 0,
+      "reviewer_minutes": {
+        "missing": 1,
+        "total": null
+      },
+      "tasks": 5,
+      "tokens": {
+        "missing": 0,
+        "total": 6000
+      }
+    },
+    "editorial_decisions": {
+      "attempts": 6,
+      "cost_per_accepted_change": {
+        "per_unit_microusd": null,
+        "reason_code": "OPERATIONS_NO_UNITS",
+        "total_microusd": 0,
+        "units": 0
+      },
+      "cost_per_verified_task": {
+        "per_unit_microusd": 2120,
+        "reason_code": null,
+        "total_microusd": 6360,
+        "units": 3
+      },
+      "duration_ms": {
+        "missing": 0,
+        "p50": 1033,
+        "p95": null
+      },
+      "energy_millijoules": {
+        "missing": 6,
+        "total": null
+      },
+      "failed_attempts": 1,
+      "incidents": {},
+      "max_memory_bytes": 4000000000,
+      "not_checked": {
+        "build": 0,
+        "change_decision": 0,
+        "escaped_defect": 0,
+        "quality": 2,
+        "regression": 0,
+        "reproduction": 0,
+        "review": 2
+      },
+      "outcomes": {
+        "ABSTAINED": 1,
+        "REJECTED": 1,
+        "VERIFIED": 3
+      },
+      "rates": {
+        "build_passed": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "change_accepted": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "critical_defect_escaped": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "false_assurance": {
+          "denominator": 4,
+          "high_ppm": 489891,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "incorrect_citation": {
+          "denominator": 20,
+          "high_ppm": 161126,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "regression_found": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reproduction_matched": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reviewer_correction": {
+          "denominator": 4,
+          "high_ppm": 699359,
+          "low_ppm": 45587,
+          "numerator": 1,
+          "rate_ppm": 250000
+        },
+        "unsupported_assertion": {
+          "denominator": 16,
+          "high_ppm": 283288,
+          "low_ppm": 11119,
+          "numerator": 1,
+          "rate_ppm": 62500
+        },
+        "verified": {
+          "denominator": 5,
+          "high_ppm": 882380,
+          "low_ppm": 230724,
+          "numerator": 3,
+          "rate_ppm": 600000
+        }
+      },
+      "retries": 1,
+      "reviewer_minutes": {
+        "missing": 2,
+        "total": null
+      },
+      "tasks": 5,
+      "tokens": {
+        "missing": 0,
+        "total": 6400
+      }
+    },
+    "engineering": {
+      "attempts": 6,
+      "cost_per_accepted_change": {
+        "per_unit_microusd": 1650,
+        "reason_code": null,
+        "total_microusd": 6600,
+        "units": 4
+      },
+      "cost_per_verified_task": {
+        "per_unit_microusd": 1650,
+        "reason_code": null,
+        "total_microusd": 6600,
+        "units": 4
+      },
+      "duration_ms": {
+        "missing": 0,
+        "p50": 1070,
+        "p95": null
+      },
+      "energy_millijoules": {
+        "missing": 6,
+        "total": null
+      },
+      "failed_attempts": 1,
+      "incidents": {},
+      "max_memory_bytes": 4000000000,
+      "not_checked": {
+        "build": 0,
+        "change_decision": 0,
+        "escaped_defect": 2,
+        "quality": 2,
+        "regression": 0,
+        "reproduction": 0,
+        "review": 2
+      },
+      "outcomes": {
+        "ABSTAINED": 1,
+        "VERIFIED": 4
+      },
+      "rates": {
+        "build_passed": {
+          "denominator": 5,
+          "high_ppm": 1000000,
+          "low_ppm": 565517,
+          "numerator": 5,
+          "rate_ppm": 1000000
+        },
+        "change_accepted": {
+          "denominator": 5,
+          "high_ppm": 963776,
+          "low_ppm": 375534,
+          "numerator": 4,
+          "rate_ppm": 800000
+        },
+        "critical_defect_escaped": {
+          "denominator": 2,
+          "high_ppm": 657620,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "false_assurance": {
+          "denominator": 4,
+          "high_ppm": 489891,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "incorrect_citation": {
+          "denominator": 20,
+          "high_ppm": 161126,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "regression_found": {
+          "denominator": 5,
+          "high_ppm": 624466,
+          "low_ppm": 36224,
+          "numerator": 1,
+          "rate_ppm": 200000
+        },
+        "reproduction_matched": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reviewer_correction": {
+          "denominator": 4,
+          "high_ppm": 489891,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "unsupported_assertion": {
+          "denominator": 16,
+          "high_ppm": 193608,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "verified": {
+          "denominator": 5,
+          "high_ppm": 963776,
+          "low_ppm": 375534,
+          "numerator": 4,
+          "rate_ppm": 800000
+        }
+      },
+      "retries": 1,
+      "reviewer_minutes": {
+        "missing": 2,
+        "total": null
+      },
+      "tasks": 5,
+      "tokens": {
+        "missing": 0,
+        "total": 6400
+      }
+    },
+    "governance": {
+      "attempts": 6,
+      "cost_per_accepted_change": {
+        "per_unit_microusd": null,
+        "reason_code": "OPERATIONS_NO_UNITS",
+        "total_microusd": 0,
+        "units": 0
+      },
+      "cost_per_verified_task": {
+        "per_unit_microusd": 2280,
+        "reason_code": null,
+        "total_microusd": 6840,
+        "units": 3
+      },
+      "duration_ms": {
+        "missing": 0,
+        "p50": 1329,
+        "p95": null
+      },
+      "energy_millijoules": {
+        "missing": 6,
+        "total": null
+      },
+      "failed_attempts": 1,
+      "incidents": {},
+      "max_memory_bytes": 4000000000,
+      "not_checked": {
+        "build": 0,
+        "change_decision": 0,
+        "escaped_defect": 0,
+        "quality": 2,
+        "regression": 0,
+        "reproduction": 0,
+        "review": 2
+      },
+      "outcomes": {
+        "ABSTAINED": 1,
+        "REJECTED": 1,
+        "VERIFIED": 3
+      },
+      "rates": {
+        "build_passed": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "change_accepted": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "critical_defect_escaped": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "false_assurance": {
+          "denominator": 4,
+          "high_ppm": 489891,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "incorrect_citation": {
+          "denominator": 20,
+          "high_ppm": 161126,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "regression_found": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reproduction_matched": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reviewer_correction": {
+          "denominator": 4,
+          "high_ppm": 849962,
+          "low_ppm": 150038,
+          "numerator": 2,
+          "rate_ppm": 500000
+        },
+        "unsupported_assertion": {
+          "denominator": 16,
+          "high_ppm": 360229,
+          "low_ppm": 34977,
+          "numerator": 2,
+          "rate_ppm": 125000
+        },
+        "verified": {
+          "denominator": 5,
+          "high_ppm": 882380,
+          "low_ppm": 230724,
+          "numerator": 3,
+          "rate_ppm": 600000
+        }
+      },
+      "retries": 1,
+      "reviewer_minutes": {
+        "missing": 2,
+        "total": null
+      },
+      "tasks": 5,
+      "tokens": {
+        "missing": 0,
+        "total": 6400
+      }
+    },
+    "scientific_research": {
+      "attempts": 6,
+      "cost_per_accepted_change": {
+        "per_unit_microusd": null,
+        "reason_code": "OPERATIONS_NO_UNITS",
+        "total_microusd": 0,
+        "units": 0
+      },
+      "cost_per_verified_task": {
+        "per_unit_microusd": 1620,
+        "reason_code": null,
+        "total_microusd": 6480,
+        "units": 4
+      },
+      "duration_ms": {
+        "missing": 0,
+        "p50": 1144,
+        "p95": null
+      },
+      "energy_millijoules": {
+        "missing": 6,
+        "total": null
+      },
+      "failed_attempts": 1,
+      "incidents": {},
+      "max_memory_bytes": 4000000000,
+      "not_checked": {
+        "build": 0,
+        "change_decision": 0,
+        "escaped_defect": 0,
+        "quality": 2,
+        "regression": 0,
+        "reproduction": 0,
+        "review": 2
+      },
+      "outcomes": {
+        "ABSTAINED": 1,
+        "VERIFIED": 4
+      },
+      "rates": {
+        "build_passed": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "change_accepted": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "critical_defect_escaped": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "false_assurance": {
+          "denominator": 4,
+          "high_ppm": 489891,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "incorrect_citation": {
+          "denominator": 20,
+          "high_ppm": 161126,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "regression_found": {
+          "denominator": 0,
+          "high_ppm": null,
+          "low_ppm": null,
+          "numerator": 0,
+          "rate_ppm": null
+        },
+        "reproduction_matched": {
+          "denominator": 5,
+          "high_ppm": 882380,
+          "low_ppm": 230724,
+          "numerator": 3,
+          "rate_ppm": 600000
+        },
+        "reviewer_correction": {
+          "denominator": 4,
+          "high_ppm": 489891,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "unsupported_assertion": {
+          "denominator": 16,
+          "high_ppm": 193608,
+          "low_ppm": 0,
+          "numerator": 0,
+          "rate_ppm": 0
+        },
+        "verified": {
+          "denominator": 5,
+          "high_ppm": 963776,
+          "low_ppm": 375534,
+          "numerator": 4,
+          "rate_ppm": 800000
+        }
+      },
+      "retries": 1,
+      "reviewer_minutes": {
+        "missing": 2,
+        "total": null
+      },
+      "tasks": 5,
+      "tokens": {
+        "missing": 0,
+        "total": 6400
+      }
+    }
+  },
+  "first_day": "2026-01-12T00:00:00Z",
+  "last_day": "2026-01-16T00:00:00Z",
+  "missing_attempts": 0,
+  "overall": {
+    "attempts": 34,
+    "cost_per_accepted_change": {
+      "per_unit_microusd": 1650,
+      "reason_code": null,
+      "total_microusd": 6600,
+      "units": 4
+    },
+    "cost_per_verified_task": {
+      "per_unit_microusd": 1761,
+      "reason_code": null,
+      "total_microusd": 36980,
+      "units": 21
+    },
+    "duration_ms": {
+      "missing": 0,
+      "p50": 1218,
+      "p95": 1736
+    },
+    "energy_millijoules": {
+      "missing": 34,
+      "total": null
+    },
+    "failed_attempts": 4,
+    "incidents": {
+      "FABRICATED_EVIDENCE": 1
+    },
+    "max_memory_bytes": 4000000000,
+    "not_checked": {
+      "build": 0,
+      "change_decision": 0,
+      "escaped_defect": 2,
+      "quality": 10,
+      "regression": 0,
+      "reproduction": 0,
+      "review": 10
+    },
+    "outcomes": {
+      "ABSTAINED": 6,
+      "REJECTED": 3,
+      "VERIFIED": 21
+    },
+    "rates": {
+      "build_passed": {
+        "denominator": 5,
+        "high_ppm": 1000000,
+        "low_ppm": 565517,
+        "numerator": 5,
+        "rate_ppm": 1000000
+      },
+      "change_accepted": {
+        "denominator": 5,
+        "high_ppm": 963776,
+        "low_ppm": 375534,
+        "numerator": 4,
+        "rate_ppm": 800000
+      },
+      "critical_defect_escaped": {
+        "denominator": 2,
+        "high_ppm": 657620,
+        "low_ppm": 0,
+        "numerator": 0,
+        "rate_ppm": 0
+      },
+      "false_assurance": {
+        "denominator": 24,
+        "high_ppm": 137977,
+        "low_ppm": 0,
+        "numerator": 0,
+        "rate_ppm": 0
+      },
+      "incorrect_citation": {
+        "denominator": 120,
+        "high_ppm": 31020,
+        "low_ppm": 0,
+        "numerator": 0,
+        "rate_ppm": 0
+      },
+      "regression_found": {
+        "denominator": 5,
+        "high_ppm": 624466,
+        "low_ppm": 36224,
+        "numerator": 1,
+        "rate_ppm": 200000
+      },
+      "reproduction_matched": {
+        "denominator": 5,
+        "high_ppm": 882380,
+        "low_ppm": 230724,
+        "numerator": 3,
+        "rate_ppm": 600000
+      },
+      "reviewer_correction": {
+        "denominator": 24,
+        "high_ppm": 448995,
+        "low_ppm": 119993,
+        "numerator": 6,
+        "rate_ppm": 250000
+      },
+      "unsupported_assertion": {
+        "denominator": 96,
+        "high_ppm": 129710,
+        "low_ppm": 28956,
+        "numerator": 6,
+        "rate_ppm": 62500
+      },
+      "verified": {
+        "denominator": 30,
+        "high_ppm": 833353,
+        "low_ppm": 521242,
+        "numerator": 21,
+        "rate_ppm": 700000
+      }
+    },
+    "retries": 4,
+    "reviewer_minutes": {
+      "missing": 10,
+      "total": null
+    },
+    "tasks": 30,
+    "tokens": {
+      "missing": 0,
+      "total": 37600
+    }
+  },
+  "retention": {
+    "days": 30,
+    "review_digest": null
+  },
+  "revisions": {
+    "index": [
+      "sha256:6229b4bd8b5287df1751d042ffa570fa925adf9722794b2d3c0d5877544af62f"
+    ],
+    "model": [
+      "sha256:988b95fea10a38475dc37db83cf1cd409b95b424fb4a8eae489c8c544eef91d8"
+    ],
+    "policy": [
+      "sha256:585be8baf92682c15da67e8c328a4eb8ddc8eec2f5555311539adc31c18e458c"
+    ]
+  },
+  "schema_version": "1.0",
+  "summary_digest": "sha256:0131005b71f61d12ad71bd84ceb8956483af0bbc4a4f1385b82e23b10fc02f62"
+}

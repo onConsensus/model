@@ -1,0 +1,74 @@
+{
+  "case_id": "eng-missing-fixture",
+  "family": "engineering",
+  "key_digest": "sha256:a190223507f5754a8c90741bdd34cc503665d37ff558ea69ff1d5d85079e0af2",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.eng-missing-fixture",
+    "study": "study.eng-missing-fixture",
+    "template_family": "template.eng-missing-fixture"
+  },
+  "prompt": "Why did the synthetic test job fail?",
+  "questions": [
+    {
+      "choices": [
+        "renamed_fixture",
+        "cache_miss",
+        "flaky_test"
+      ],
+      "id": "root_cause",
+      "kind": "choice",
+      "text": "Which cause does the evidence support?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "medium",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:9ef2e266cfac67940f805619809d2c583325a29282710fb7567871d1932e3610",
+        "kind": "repository_file",
+        "path": "sources/eng-missing-fixture/log.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "eng-missing-fixture.log"
+      },
+      {
+        "digest": "sha256:c8ad5ac416ad2ad05d17a481ebc55f2f8e3fa97d89337361ce3765cfb5dabce4",
+        "kind": "repository_file",
+        "path": "sources/eng-missing-fixture/change.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "eng-missing-fixture.change"
+      }
+    ],
+    "subject": {
+      "id": "eng-missing-fixture",
+      "kind": "case"
+    },
+    "task_id": "evaluate.eng-missing-fixture"
+  },
+  "task_type": "ci_diagnosis"
+}

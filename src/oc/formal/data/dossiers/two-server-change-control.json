@@ -1,0 +1,102 @@
+{
+ "domains": [
+  {
+   "description": "Pairs of one majority of three servers and one majority of the same three plus two more",
+   "domain_id": "pairs-3-5",
+   "extent": "FINITE",
+   "size": 30,
+   "subset_of": null
+  }
+ ],
+ "dossier_id": "two-server-change-control",
+ "dossier_version": 1,
+ "evidence": [
+  {
+   "covers": [
+    "pairs-3-5"
+   ],
+   "evidence_id": "run-3-5",
+   "record": {
+    "bounds": [
+     {
+      "name": "first members",
+      "value": "a, b, c"
+     },
+     {
+      "name": "second members",
+      "value": "a, b, c, d, e"
+     }
+    ],
+    "cases": 30,
+    "checker": "oc.systems.quorum",
+    "checker_version": "0.1.0",
+    "exhaustive": true,
+    "kind": "ENUMERATION",
+    "outcome": "VIOLATED",
+    "property": "Every majority of the first set shares a member with every majority of the second",
+    "reason_codes": [],
+    "record_id": "majorities-3-5",
+    "schema_version": "1.0",
+    "source": null,
+    "witness": {
+     "items": [
+      "a, b",
+      "c, d, e"
+     ],
+     "size": 5,
+     "smallest": true
+    }
+   }
+  }
+ ],
+ "obligations": [],
+ "schema_version": "1.0",
+ "statements": [
+  {
+   "citations": [],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "DEFINITION",
+   "standing": "STIPULATED",
+   "statement_id": "majority",
+   "text": "A majority is more than half of the servers of one cluster."
+  },
+  {
+   "citations": [],
+   "evidence": [
+    "run-3-5"
+   ],
+   "predicate": "share-a-server",
+   "premises": [
+    {
+     "pinned": "sha256:927efcb82eea4300db5bb01a7b8805520566ee763d0d0ca60756b48944431648",
+     "statement_id": "majority"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "pairs-3-5",
+     "kind": "FORALL",
+     "symbol_id": "p"
+    }
+   ],
+   "role": "CONCLUSION",
+   "standing": "CONJECTURE",
+   "statement_id": "overlap-3-5",
+   "text": "The two majorities share a server when two servers are added at once."
+  }
+ ],
+ "steps": [],
+ "symbols": [
+  {
+   "domain_id": "pairs-3-5",
+   "meaning": "A pair of majorities",
+   "notation": "p",
+   "symbol_id": "p"
+  }
+ ],
+ "synthetic": false,
+ "title": "Control: changing two servers at once"
+}

@@ -1,0 +1,77 @@
+{
+  "case_id": "edi-caption-number",
+  "family": "editorial_decisions",
+  "key_digest": "sha256:9b1c3cdd640cfa788cda22cd158fbb99954a1aba2c855e6331e3aa4f5704d114",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.edi-caption-number",
+    "study": "study.edi-caption-number",
+    "template_family": "template.edi-caption-number"
+  },
+  "prompt": "Does the caption of the synthetic figure match the table behind it?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "caption_matches",
+      "kind": "boolean",
+      "text": "Does the caption agree with the table?",
+      "unit": null
+    },
+    {
+      "choices": [],
+      "id": "recoveries_in_time",
+      "kind": "integer",
+      "text": "How many recoveries does the table count within 5 seconds?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "high",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:dc837b33c2ba7e82a14e8493d56d20daa2c99d5e1c61db47c54ead4381e6c38b",
+        "kind": "publication",
+        "path": "sources/edi-caption-number/article.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "edi-caption-number.article"
+      },
+      {
+        "digest": "sha256:db3f6f3c84efa987b5699e161ccbb1d4224f6d23aee51f94a6e4b2cad0a14b6f",
+        "kind": "dataset",
+        "path": "sources/edi-caption-number/table.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "edi-caption-number.table"
+      }
+    ],
+    "subject": {
+      "id": "edi-caption-number",
+      "kind": "case"
+    },
+    "task_id": "evaluate.edi-caption-number"
+  },
+  "task_type": "editorial_check"
+}

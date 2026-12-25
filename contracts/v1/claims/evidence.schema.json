@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/claims/evidence.schema.json",
+  "title": "Evidence",
+  "description": "One result of one run in one package. Equal result digests do not make two packages one, or independent.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "evidence_id",
+    "source",
+    "package_id",
+    "run_id",
+    "operator_ref",
+    "result_digest",
+    "setting",
+    "population_id",
+    "measurement",
+    "controls",
+    "finding",
+    "valid_until"
+  ],
+  "properties": {
+    "evidence_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "source": {
+      "$ref": "../core/source_ref.schema.json"
+    },
+    "package_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "run_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "operator_ref": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "result_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "setting": {
+      "$ref": "graph.schema.json#/$defs/setting"
+    },
+    "population_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "measurement": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "unit",
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "value": {
+          "$ref": "graph.schema.json#/$defs/number"
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "numerator": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "denominator": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "controls": {
+      "enum": [
+        "passed",
+        "failed",
+        "not_run"
+      ]
+    },
+    "finding": {
+      "enum": [
+        "positive",
+        "negative",
+        "inconclusive"
+      ]
+    },
+    "valid_until": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    }
+  }
+}

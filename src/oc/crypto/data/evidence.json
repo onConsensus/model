@@ -1,0 +1,468 @@
+{
+ "register_version": "crypto-2026-12-24.1",
+ "schema_version": "1.0",
+ "sources": [
+  {
+   "edition": "draft-irtf-cfrg-bls-signature-07, expires 7 January 2027",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:917572fe675c9f6789428bcb78f35e6f6463310e24801b8d6ab97bd674def35d",
+    "kind": "publication",
+    "path": "draft-irtf-cfrg-bls-signature-07.txt",
+    "project": "onconsensus",
+    "repository": "cfrg/draft-irtf-cfrg-bls-signature",
+    "revision": "git:e647d34fa2abbfcf75c04b9e00a918d700aaa776",
+    "sensitivity": "public",
+    "source_id": "src.bls.draft"
+   },
+   "title": "BLS Signatures (Internet-Draft)"
+  },
+  {
+   "edition": "README.md at a751e2d92abc",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:6da44f0d5002cff92c74fa1934f8c6c1e592975ce0b5dd02f18973cc02db4627",
+    "kind": "repository_file",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "ethereum/c-kzg-4844",
+    "revision": "git:a751e2d92abcd63b01d1400789789f5ea289a8b0",
+    "sensitivity": "public",
+    "source_id": "src.ckzg.readme"
+   },
+   "title": "C-KZG-4844 library"
+  },
+  {
+   "edition": "common_docs/attack_model.md at 4e26aa021b24",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:adfc20c7600572a48327827921d83f6ff4de7a0dd87fd3e25b6507e80ca3519a",
+    "kind": "repository_file",
+    "path": "common_docs/attack_model.md",
+    "project": "onconsensus",
+    "repository": "google/differential-privacy",
+    "revision": "git:4e26aa021b243916e0a38f3c407fcac6b7024672",
+    "sensitivity": "public",
+    "source_id": "src.dp.attack"
+   },
+   "title": "Google differential privacy libraries: attack model"
+  },
+  {
+   "edition": "differential_privacy.md at 4e26aa021b24",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:7c50a13744ffd195cc3e6d9c9110aa1b50b3eb9b5b67e42446664807f117919d",
+    "kind": "repository_file",
+    "path": "differential_privacy.md",
+    "project": "onconsensus",
+    "repository": "google/differential-privacy",
+    "revision": "git:4e26aa021b243916e0a38f3c407fcac6b7024672",
+    "sensitivity": "public",
+    "source_id": "src.dp.intro"
+   },
+   "title": "Google differential privacy libraries: definitions"
+  },
+  {
+   "edition": "fri/README.md at 2f78ee9bf667",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:8f5dce73f962a2cf76b62bb4b2701fca6e9cefab38b1bbf8527ce8e4533cb7b8",
+    "kind": "repository_file",
+    "path": "fri/README.md",
+    "project": "onconsensus",
+    "repository": "facebook/winterfell",
+    "revision": "git:2f78ee9bf667a561bdfcdfa68668d0f9b18b8315",
+    "sensitivity": "public",
+    "source_id": "src.fri.readme"
+   },
+   "title": "Winterfell FRI crate"
+  },
+  {
+   "edition": "draft-irtf-cfrg-frost.md at 127452b93acb",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:4c08d57819dab3b7763489b33f5dddd7547cd67333983b8eddcb6a0db62b2338",
+    "kind": "publication",
+    "path": "draft-irtf-cfrg-frost.md",
+    "project": "onconsensus",
+    "repository": "cfrg/draft-irtf-cfrg-frost",
+    "revision": "git:127452b93acb3094a6f659d059550df5618c2714",
+    "sensitivity": "public",
+    "source_id": "src.frost.draft"
+   },
+   "title": "FROST threshold signing (Internet-Draft source)"
+  },
+  {
+   "edition": "_data/glossary.yml at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:3e24e9677f0147e5e890dce6275a73b79375db600ce2937bc5b7de7e0282911c",
+    "kind": "repository_file",
+    "path": "_data/glossary.yml",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.glossary"
+   },
+   "title": "onConsensus glossary"
+  },
+  {
+   "edition": "_papers/calibrating-noise-to-sensitivity.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:19310b44f070047e65c990df18ffd65cae4790a26d61f1399bf46c7ca5385310",
+    "kind": "repository_file",
+    "path": "_papers/calibrating-noise-to-sensitivity.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.calibrating-noise-to-sensitivity"
+   },
+   "title": "onConsensus annotation: calibrating noise to sensitivity"
+  },
+  {
+   "edition": "_papers/efficient-multiparty-protocols-using-circuit-randomization.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:e3b263022e52b9db9f67c5ce398e11b2aac16192e9f4b4d7017756d32da28fc2",
+    "kind": "repository_file",
+    "path": "_papers/efficient-multiparty-protocols-using-circuit-randomization.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+   },
+   "title": "onConsensus annotation: efficient multiparty protocols using circuit randomization"
+  },
+  {
+   "edition": "_papers/groth16.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:0c1af6b97d3599a08dddedde68fecbcd55d55616430798affa0742edfaedda7b",
+    "kind": "repository_file",
+    "path": "_papers/groth16.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.groth16"
+   },
+   "title": "onConsensus annotation: groth16"
+  },
+  {
+   "edition": "_papers/how-to-share-a-secret.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:7a3875ecc8332e01bbc22fc1043258a651b75f4c69c146366a97f9d931065a21",
+    "kind": "repository_file",
+    "path": "_papers/how-to-share-a-secret.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.how-to-share-a-secret"
+   },
+   "title": "onConsensus annotation: how to share a secret"
+  },
+  {
+   "edition": "_papers/how-to-time-stamp-a-digital-document.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:5466698573b74c8d10749207c818939516bb45200693402e77a06b3c10d1cf53",
+    "kind": "repository_file",
+    "path": "_papers/how-to-time-stamp-a-digital-document.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.how-to-time-stamp-a-digital-document"
+   },
+   "title": "onConsensus annotation: how to time stamp a digital document"
+  },
+  {
+   "edition": "_papers/kzg-polynomial-commitments.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:5736c6c25c09c63277f3b99e119af46f643fd8b8b76f25273550c679b396e3ba",
+    "kind": "repository_file",
+    "path": "_papers/kzg-polynomial-commitments.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.kzg-polynomial-commitments"
+   },
+   "title": "onConsensus annotation: kzg polynomial commitments"
+  },
+  {
+   "edition": "_papers/pedersen-verifiable-secret-sharing.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:396242a3ae19f86c2a137d129dbd5995e527ca049c7a2068036837f525cadbae",
+    "kind": "repository_file",
+    "path": "_papers/pedersen-verifiable-secret-sharing.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.pedersen-verifiable-secret-sharing"
+   },
+   "title": "onConsensus annotation: pedersen verifiable secret sharing"
+  },
+  {
+   "edition": "_papers/protocols-for-public-key-cryptosystems.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:78ba6c1db1a10360069bdbd30f4c6af6b403f0f698426b47aff1a61170ff9ceb",
+    "kind": "repository_file",
+    "path": "_papers/protocols-for-public-key-cryptosystems.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.protocols-for-public-key-cryptosystems"
+   },
+   "title": "onConsensus annotation: protocols for public key cryptosystems"
+  },
+  {
+   "edition": "_papers/the-knowledge-complexity-of-interactive-proof-systems.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:fba931c34227b9f869c1e092118b2c4325ff65a7fea102b0d70e04e3c7e1b7d4",
+    "kind": "repository_file",
+    "path": "_papers/the-knowledge-complexity-of-interactive-proof-systems.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.the-knowledge-complexity-of-interactive-proof-systems"
+   },
+   "title": "onConsensus annotation: the knowledge complexity of interactive proof systems"
+  },
+  {
+   "edition": "Last updated v5.6.0",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:d468cad5a689358c20b23f32b8235b1a1aeada77365725293ca3a046e0128e14",
+    "kind": "repository_file",
+    "path": "contracts/utils/cryptography/MerkleProof.sol",
+    "project": "onconsensus",
+    "repository": "OpenZeppelin/openzeppelin-contracts",
+    "revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f",
+    "sensitivity": "public",
+    "source_id": "src.oz.merkle"
+   },
+   "title": "OpenZeppelin MerkleProof library"
+  },
+  {
+   "edition": "methodology/experiment-randomized-response/experiment.py at 407419843836",
+   "role": "EVIDENCE",
+   "source": {
+    "digest": "sha256:15b1d35892976be3216bfe1edf7aeb53a152f572547e7440ac790f7fc2094ac8",
+    "kind": "evidence_package",
+    "path": "methodology/experiment-randomized-response/experiment.py",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.rr.code"
+   },
+   "title": "Randomized response error, experiment code"
+  },
+  {
+   "edition": "methodology/experiment-randomized-response-participation/protocol/v1.json at 407419843836",
+   "role": "EVIDENCE",
+   "source": {
+    "digest": "sha256:f16a2ff0c81568ecfa006b04099833810d6551066b4e30e8bcf92d294c5a00c0",
+    "kind": "evidence_package",
+    "path": "methodology/experiment-randomized-response-participation/protocol/v1.json",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.rr.protocol"
+   },
+   "title": "Randomized response under uneven participation, registered protocol"
+  },
+  {
+   "edition": "README.md at 2f78ee9bf667",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:4f8b3731440cb8a2320be2cec458f1b44230a20fa9eaba106260be16a0f875e4",
+    "kind": "repository_file",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "facebook/winterfell",
+    "revision": "git:2f78ee9bf667a561bdfcdfa68668d0f9b18b8315",
+    "sensitivity": "public",
+    "source_id": "src.stark.readme"
+   },
+   "title": "Winterfell STARK library"
+  },
+  {
+   "edition": "RFC 9846, July 2026",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:84da8cf41f1a6e4d94717d766d3e0fb47590348273f0f7cc63a366c0639233f3",
+    "kind": "repository_file",
+    "path": "rfc9846.md",
+    "project": "onconsensus",
+    "repository": "tlswg/tls13-spec",
+    "revision": "git:c728b4efb4c12159371279227df6464541eafb58",
+    "sensitivity": "public",
+    "source_id": "src.tls13"
+   },
+   "title": "TLS Protocol Version 1.3 (RFC 9846 source)"
+  },
+  {
+   "edition": "Version 1.0.37, 8 October 2026",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:87c7136231b8cb3355736d8e7cfe88380d030cb2994ea283a19e78e03fb171ff",
+    "kind": "repository_file",
+    "path": "tuf-spec.md",
+    "project": "onconsensus",
+    "repository": "theupdateframework/specification",
+    "revision": "git:e2bc7d83d0740aaae8dd7133dd4f237ce3d86b16",
+    "sensitivity": "public",
+    "source_id": "src.tuf"
+   },
+   "title": "The Update Framework Specification"
+  },
+  {
+   "edition": "draft-irtf-cfrg-vdaf.md at e1d1e1c3854a",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:7576084747c1b7a0ea9250f929d1c8327d41c5cc1399098e4976bfbff8c03a2c",
+    "kind": "publication",
+    "path": "draft-irtf-cfrg-vdaf.md",
+    "project": "onconsensus",
+    "repository": "cfrg/draft-irtf-cfrg-vdaf",
+    "revision": "git:e1d1e1c3854a34589c0c2d9b899a48533cac9004",
+    "sensitivity": "public",
+    "source_id": "src.vdaf"
+   },
+   "title": "Verifiable Distributed Aggregation Functions (Internet-Draft source)"
+  },
+  {
+   "edition": "README.md at 053392a04beb",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:adc12c01339ea6d4fb5bdd48e7f9d786b9f51beae8c6e3706dbd2a323ad67ff5",
+    "kind": "repository_file",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "chia-network/chiavdf",
+    "revision": "git:053392a04beb2e4d30850a36fdf09b165dafe7ac",
+    "sensitivity": "public",
+    "source_id": "src.vdf.readme"
+   },
+   "title": "Chia VDF library"
+  },
+  {
+   "edition": "_pages/verify.md at 407419843836",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:f2f78d55d4ca9120c0a94dedafbc69cda5c1dcf38b1903ae689a213f2a7327b1",
+    "kind": "repository_file",
+    "path": "_pages/verify.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.verify.page"
+   },
+   "title": "onConsensus verification page"
+  },
+  {
+   "edition": "Internet-Draft of 9 August 2022, expired 10 February 2023",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:7304a676902f7e1e32335173b3f9bd9067e4eba21af7aa6a31cd3082c6a73dc4",
+    "kind": "publication",
+    "path": "draft-irtf-cfrg-vrf.txt",
+    "project": "onconsensus",
+    "repository": "cfrg/draft-irtf-cfrg-vrf",
+    "revision": "git:7c3bb27897f360d3165d5b33834aa90feb72afe4",
+    "sensitivity": "public",
+    "source_id": "src.vrf.draft"
+   },
+   "title": "Verifiable Random Functions (Internet-Draft)"
+  }
+ ],
+ "works": [
+  {
+   "edition": "2006",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Calibrating Noise to Sensitivity in Private Data Analysis",
+   "url": "https://www.microsoft.com/en-us/research/publication/calibrating-noise-to-sensitivity-in-private-data-analysis/",
+   "work_id": "work.calibrating-noise-to-sensitivity"
+  },
+  {
+   "edition": "1992",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Efficient Multiparty Protocols Using Circuit Randomization",
+   "url": "https://link.springer.com/chapter/10.1007/3-540-46766-1_34",
+   "work_id": "work.efficient-multiparty-protocols-using-circuit-randomization"
+  },
+  {
+   "edition": "2016",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "On the Size of Pairing-Based Non-interactive Arguments",
+   "url": "https://discovery.ucl.ac.uk/id/eprint/1501201/",
+   "work_id": "work.groth16"
+  },
+  {
+   "edition": "1979",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "How to Share a Secret",
+   "url": "https://courses.csail.mit.edu/6.857/2018/files/L09-shamir.pdf",
+   "work_id": "work.how-to-share-a-secret"
+  },
+  {
+   "edition": "1991",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "How to Time-Stamp a Digital Document",
+   "url": "https://doi.org/10.1007/BF00196791",
+   "work_id": "work.how-to-time-stamp-a-digital-document"
+  },
+  {
+   "edition": "2010",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Constant-Size Commitments to Polynomials and Their Applications",
+   "url": "https://cypherpunks.ca/~iang/pubs/PolyCommit-AsiaCrypt.pdf",
+   "work_id": "work.kzg-polynomial-commitments"
+  },
+  {
+   "edition": "1992",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Non-Interactive and Information-Theoretic Secure Verifiable Secret Sharing",
+   "url": "https://www.cs.cornell.edu/courses/cs754/2001fa/129.PDF",
+   "work_id": "work.pedersen-verifiable-secret-sharing"
+  },
+  {
+   "edition": "1980",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Protocols for Public Key Cryptosystems",
+   "url": "https://www.ralphmerkle.com/papers/Protocols.pdf",
+   "work_id": "work.protocols-for-public-key-cryptosystems"
+  },
+  {
+   "edition": "1978",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "A Method for Obtaining Digital Signatures and Public-Key Cryptosystems",
+   "url": "https://people.csail.mit.edu/rivest/pubs/RSA78.pdf",
+   "work_id": "work.rsa"
+  },
+  {
+   "edition": "1989",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "The Knowledge Complexity of Interactive Proof Systems",
+   "url": "https://doi.org/10.1137/0218012",
+   "work_id": "work.the-knowledge-complexity-of-interactive-proof-systems"
+  }
+ ]
+}

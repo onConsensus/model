@@ -1,0 +1,18 @@
+{
+  "project": "onconsensus",
+  "rules": [
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "methodology-experiment-synthetic-coin-tosses.csv-acdc08df"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "third_party-go-modules-example.invalid-dice-v-v1.0.0.zip-8e26fd8c"
+    }
+  ],
+  "schema_version": "1.0"
+}

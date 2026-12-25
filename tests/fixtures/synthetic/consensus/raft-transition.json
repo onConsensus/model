@@ -1,0 +1,132 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "epoch": 1,
+      "node": "a",
+      "phase": "ELECTION",
+      "type": "vote",
+      "value": "a"
+    },
+    {
+      "at": 1,
+      "epoch": 1,
+      "node": "b",
+      "phase": "ELECTION",
+      "type": "vote",
+      "value": "a"
+    },
+    {
+      "at": 2,
+      "epoch": 1,
+      "node": "a",
+      "type": "leader"
+    },
+    {
+      "at": 3,
+      "epoch": 1,
+      "index": 1,
+      "node": "a",
+      "type": "proposed",
+      "value": "red"
+    },
+    {
+      "at": 4,
+      "entry_epoch": 1,
+      "index": 1,
+      "node": "b",
+      "type": "stored",
+      "value": "red"
+    },
+    {
+      "at": 5,
+      "epoch": 1,
+      "index": 1,
+      "node": "a",
+      "type": "committed",
+      "value": "red"
+    },
+    {
+      "at": 6,
+      "configuration": {
+        "learners": [],
+        "outgoing": [],
+        "voters": [
+          "a",
+          "b",
+          "c",
+          "d"
+        ],
+        "weights": {}
+      },
+      "epoch": 1,
+      "index": 2,
+      "node": "a",
+      "type": "proposed",
+      "value": "add-d"
+    },
+    {
+      "at": 7,
+      "entry_epoch": 1,
+      "index": 2,
+      "node": "d",
+      "type": "stored",
+      "value": "add-d"
+    },
+    {
+      "at": 8,
+      "entry_epoch": 1,
+      "index": 2,
+      "node": "b",
+      "type": "stored",
+      "value": "add-d"
+    },
+    {
+      "at": 9,
+      "epoch": 1,
+      "index": 2,
+      "node": "a",
+      "type": "committed",
+      "value": "add-d"
+    },
+    {
+      "at": 10,
+      "index": 1,
+      "node": "a",
+      "type": "applied",
+      "value": "red"
+    },
+    {
+      "at": 11,
+      "index": 1,
+      "node": "b",
+      "type": "applied",
+      "value": "red"
+    }
+  ],
+  "model": {
+    "fault_model": "CRASH",
+    "initial_configuration": {
+      "learners": [],
+      "outgoing": [],
+      "voters": [
+        "a",
+        "b",
+        "c"
+      ],
+      "weights": {}
+    },
+    "max_faulty": 1,
+    "timing": "PARTIAL_SYNCHRONY"
+  },
+  "profile": "raft",
+  "provenance": {
+    "implementation": null,
+    "implementation_version": null,
+    "kind": "SYNTHETIC",
+    "source": null
+  },
+  "recording": "COMPLETE",
+  "schema_version": "1.0",
+  "trace_id": "raft-transition"
+}

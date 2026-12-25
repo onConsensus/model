@@ -1,0 +1,60 @@
+{
+  "case_id": "edi-draft-not-visible",
+  "family": "editorial_decisions",
+  "key_digest": "sha256:5931018c2a6074bce20fd75d7b8f6e253b85e5f5f1a80751aa5925cd3e794027",
+  "lineage": {
+    "created_at": "2026-01-10T00:00:00Z",
+    "parent": null,
+    "source_family": "sources.edi-draft-not-visible",
+    "study": "study.edi-draft-not-visible",
+    "template_family": "template.edi-draft-not-visible"
+  },
+  "prompt": "Can readers already see the synthetic article on leases?",
+  "questions": [
+    {
+      "choices": [],
+      "id": "released_to_readers",
+      "kind": "boolean",
+      "text": "Has the article been released to readers?",
+      "unit": null
+    }
+  ],
+  "schema_version": "1.0",
+  "severity": "medium",
+  "synthetic": true,
+  "task": {
+    "actor_role": "verifier",
+    "as_of": "2026-01-15T12:00:00Z",
+    "budget": {
+      "max_cost_microusd": 50000,
+      "max_tokens": 20000,
+      "max_tool_calls": 10,
+      "max_wall_ms": 60000
+    },
+    "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
+    "project": "onconsensus",
+    "purpose": "evaluation",
+    "requested_tools": [
+      "evaluation.read"
+    ],
+    "schema_version": "1.0",
+    "source_refs": [
+      {
+        "digest": "sha256:9d402200019c20b439e4c62f8e0e1e2961e4c23c4ee9920794eea014e94c3af7",
+        "kind": "repository_file",
+        "path": "sources/edi-draft-not-visible/state.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:evaluation-v1",
+        "sensitivity": "public",
+        "source_id": "edi-draft-not-visible.state"
+      }
+    ],
+    "subject": {
+      "id": "edi-draft-not-visible",
+      "kind": "case"
+    },
+    "task_id": "evaluate.edi-draft-not-visible"
+  },
+  "task_type": "authority_check"
+}

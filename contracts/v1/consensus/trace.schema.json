@@ -1,0 +1,302 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/consensus/trace.schema.json",
+  "title": "Consensus trace",
+  "description": "One run under stated conditions. A null condition is unknown, not absent.",
+  "$defs": {
+    "source": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "source_id",
+        "digest",
+        "path"
+      ],
+      "properties": {
+        "source_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        }
+      },
+      "description": "The exact recorded file. Required for RECORDED."
+    },
+    "configuration": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "voters",
+        "outgoing",
+        "learners",
+        "weights"
+      ],
+      "properties": {
+        "voters": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true,
+          "maxItems": 64,
+          "minItems": 1
+        },
+        "outgoing": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true,
+          "maxItems": 64,
+          "description": "The old voters while two sets must agree. Empty otherwise."
+        },
+        "learners": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true,
+          "maxItems": 64
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "at"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "proposed",
+            "stored",
+            "vote",
+            "leader",
+            "committed",
+            "applied",
+            "included",
+            "removed",
+            "justified",
+            "finalized",
+            "tally",
+            "observed",
+            "sent",
+            "received",
+            "down",
+            "recovered",
+            "snapshot",
+            "gap"
+          ]
+        },
+        "at": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "node": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "observer": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Term, ballot, view, round or epoch, as the profile names it."
+        },
+        "entry_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "value": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "configuration": {
+          "$ref": "trace.schema.json#/$defs/configuration"
+        },
+        "phase": {
+          "enum": [
+            "ELECTION",
+            "ACCEPT",
+            "PREPARE",
+            "COMMIT",
+            "LINK"
+          ]
+        },
+        "source_epoch": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_value": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "weight": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total_weight": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "message": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "to": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "online": {
+          "type": "boolean"
+        },
+        "stored_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "commit_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "applied_index": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "detail": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "trace_id",
+    "profile",
+    "provenance",
+    "model",
+    "recording",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "trace_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "profile": {
+      "$ref": "../core/common.schema.json#/$defs/id",
+      "description": "How to read the events. See oc consensus profiles."
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "implementation",
+        "implementation_version",
+        "source"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "SYNTHETIC",
+            "RECORDED"
+          ]
+        },
+        "implementation": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "implementation_version": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "source": {
+          "$ref": "trace.schema.json#/$defs/source"
+        }
+      }
+    },
+    "model": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fault_model",
+        "max_faulty",
+        "timing",
+        "initial_configuration"
+      ],
+      "properties": {
+        "fault_model": {
+          "enum": [
+            "CRASH",
+            "BYZANTINE",
+            null
+          ]
+        },
+        "max_faulty": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "description": "Members, or weight where members have weights."
+        },
+        "timing": {
+          "enum": [
+            "ASYNCHRONOUS",
+            "PARTIAL_SYNCHRONY",
+            "SYNCHRONOUS",
+            null
+          ]
+        },
+        "initial_configuration": {
+          "$ref": "trace.schema.json#/$defs/configuration"
+        }
+      }
+    },
+    "recording": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "UNKNOWN"
+      ],
+      "description": "COMPLETE: the recorder states that no vote, store or delivery is missing."
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "$ref": "trace.schema.json#/$defs/event"
+      },
+      "maxItems": 20000
+    }
+  }
+}

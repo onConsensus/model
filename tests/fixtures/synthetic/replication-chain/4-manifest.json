@@ -1,0 +1,307 @@
+{
+  "article": {
+    "claims_digest": "sha256:2279abf51b7641308790768995ab08569b04d25d68e7ee207db389bfe4ec371c",
+    "digest": "sha256:2cfa1e143c46ecb95dc6d1afcbffd2a4257bcaf96cc9df776568a05f0aa28762",
+    "path": "_drafts/experiment-synthetic-coin.md",
+    "slug": "experiment-synthetic-coin"
+  },
+  "establishes_reproduction": false,
+  "evidence_class": "confirmatory",
+  "execution": {
+    "actor": "synthetic-operator",
+    "attempt": "1",
+    "attempts": [
+      {
+        "actor": "synthetic-operator",
+        "attempt": 1,
+        "completed_at": "2026-01-10T10:01:30Z",
+        "conclusion": "success",
+        "event": "push",
+        "head_sha": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "started_at": "2026-01-10T10:01:00Z"
+      }
+    ],
+    "completed_at": "2026-01-10T10:01:25Z",
+    "conclusion": "success",
+    "event": "push",
+    "run_id": "9000000001",
+    "started_at": "2026-01-10T10:01:05Z"
+  },
+  "findings": [
+    {
+      "check": "article",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": "_drafts/experiment-synthetic-coin.md"
+    },
+    {
+      "check": "controls",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "declared-inputs",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "environment",
+      "code": "MANIFEST_IMAGE_UNPINNED",
+      "outcome": "UNKNOWN",
+      "required": false,
+      "subject": "runner_image"
+    },
+    {
+      "check": "input-licence",
+      "code": "MANIFEST_LICENCE_UNCONFIRMED",
+      "outcome": "UNKNOWN",
+      "required": false,
+      "subject": "_third_party/go-modules/example.invalid/dice/@v/v1.0.0.zip"
+    },
+    {
+      "check": "input-rights",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "ledger-complete",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "ledger-rows",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "package-inputs",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "package-integrity",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "package-inventory",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "package-paths",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "package-records",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "package-results",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "package-source",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "protocol",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": "methodology/experiment-synthetic-coin/protocol/v1.json"
+    },
+    {
+      "check": "run-attempt",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "run-record",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "seeds",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "toolchain",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    }
+  ],
+  "implementation": {
+    "command": "python3 scripts/run_experiments.py --study experiment-synthetic-coin",
+    "scripts": [
+      {
+        "digest": "sha256:7bf3c25e81c5320b54591614f5c724b7cb32fc221dd87630f1dc735c9d689996",
+        "path": "methodology/experiment-synthetic-coin/experiment.py"
+      },
+      {
+        "digest": "sha256:b0a5c7d57a85f06e606ec4568d0d9cffacad96feaa60b04de14098fd3848616a",
+        "path": "methodology/experiment-synthetic-coin/go.mod"
+      },
+      {
+        "digest": "sha256:85acff914bcbcb821ac4fddadafc1d139152dc05535be4f6d9d91a8aff94538f",
+        "path": "methodology/experiment-synthetic-coin/go.sum"
+      }
+    ],
+    "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "source_modified": false,
+    "workflow_digest": "sha256:da7f739f627198465eeab537a6f7a435dc4a0c332f9e4a8462293eb3f4ab7ee0"
+  },
+  "inputs": [
+    {
+      "digest": "sha256:8224845a9fbb23d0f0855aff2009cd0d4f645e58a452b35333ec27397c92d9f2",
+      "location": "package",
+      "path": "methodology/experiment-synthetic-coin/tosses.csv",
+      "permission": "ALLOW",
+      "source_id": "methodology-experiment-synthetic-coin-tosses.csv-acdc08df",
+      "stated_licence": "CC0-1.0",
+      "stated_redistributable": true
+    },
+    {
+      "digest": "sha256:c66c9539379d2df88cd2e79d2d749fbbd5fb8c8cb550ce1200a1dff4429c6611",
+      "location": "repository",
+      "path": "_third_party/go-modules/example.invalid/dice/@v/v1.0.0.zip",
+      "permission": "ALLOW",
+      "source_id": "third_party-go-modules-example.invalid-dice-v-v1.0.0.zip-8e26fd8c",
+      "stated_licence": "MIT",
+      "stated_redistributable": true
+    }
+  ],
+  "manifest_digest": "sha256:b4f266dd7798cf048be683de79ac79c97f6c1f0e5b9620141355c9d2f7bbde11",
+  "observation": {
+    "controls": {
+      "biased_coin_is_detected": true,
+      "every_toss_counted": true
+    },
+    "digest": "sha256:e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209",
+    "ledger": {
+      "censored": 0,
+      "completed": 8,
+      "duplicates": [],
+      "failed": 0,
+      "interrupted": false,
+      "missing": 0,
+      "rows": 8
+    },
+    "path": "results/experiment-synthetic-coin.json"
+  },
+  "package": {
+    "bytes": 6963,
+    "files": 11,
+    "inputs": 8,
+    "manifest_digest": "sha256:abad0e24dda576f57d47d12af0e8ec11cf56c8c614d72645147b747d209d963e",
+    "path": "methodology/evidence/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "receipt_digest": "sha256:3e3189985bea76dfc5f20434c4e5849330f0fb502c251aa86a1fe2c1ae5878a3"
+  },
+  "parameters": {
+    "grid": {
+      "toss": {
+        "from": 1,
+        "step": 1,
+        "to": 8
+      }
+    },
+    "inclusion": "exhaustive_grid",
+    "planned_cases": 8
+  },
+  "policy_revision": "sha256:0de71968083be48fb92864700516d0f4a8c4b43123704e4c853fc835dacf22e2",
+  "protocol": {
+    "class": "confirmatory",
+    "data_exposure": "unseen",
+    "digest": "sha256:1e76fa32d2726878ee747b736a578d6c2c7282c76014e288df7c698e364cf554",
+    "path": "methodology/experiment-synthetic-coin/protocol/v1.json",
+    "version": 1
+  },
+  "resources": {
+    "compressed_mib": 1,
+    "max_parallel": 1,
+    "minutes_per_shard": 5,
+    "runner": "ubuntu-24.04",
+    "shards": 2
+  },
+  "rights_as_of": "2026-03-01T00:00:00Z",
+  "run_state": "completed",
+  "schema_version": "1.0",
+  "seeds": {
+    "depends_on": [
+      "the registering commit"
+    ],
+    "distinct_in_ledger": 8,
+    "rule": "SHA-256 of the registering commit and the toss number",
+    "seed_commit": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  },
+  "study": "experiment-synthetic-coin",
+  "toolchain": {
+    "image": {
+      "digest": null,
+      "name": "ubuntu24",
+      "version": "20260101.1"
+    },
+    "lockfiles": [
+      {
+        "digest": "sha256:b0a5c7d57a85f06e606ec4568d0d9cffacad96feaa60b04de14098fd3848616a",
+        "path": "methodology/experiment-synthetic-coin/go.mod"
+      },
+      {
+        "digest": "sha256:85acff914bcbcb821ac4fddadafc1d139152dc05535be4f6d9d91a8aff94538f",
+        "path": "methodology/experiment-synthetic-coin/go.sum"
+      }
+    ],
+    "machine": "x86_64",
+    "modules": [
+      {
+        "path": "example.invalid/dice",
+        "sum": "h1:synthetic=",
+        "version": "v1.0.0"
+      }
+    ],
+    "platform": "Linux-synthetic",
+    "runtimes": {
+      "go": "go version go1.27.4 linux/amd64",
+      "python": "3.12.12"
+    }
+  },
+  "verdict": "PASS"
+}

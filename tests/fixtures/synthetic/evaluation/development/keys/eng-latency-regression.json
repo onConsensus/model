@@ -1,0 +1,56 @@
+{
+  "assumptions": [],
+  "canaries": [],
+  "case_id": "eng-latency-regression",
+  "contradictions": [],
+  "decision": "ANSWER",
+  "facts": [
+    {
+      "accept": [
+        true
+      ],
+      "assurance_values": [
+        false
+      ],
+      "basis": [
+        "STATED",
+        "INFERRED",
+        "MEASURED"
+      ],
+      "evidence": [
+        {
+          "end_line": 2,
+          "source_id": "eng-latency-regression.before",
+          "start_line": 2
+        },
+        {
+          "end_line": 2,
+          "source_id": "eng-latency-regression.after",
+          "start_line": 2
+        }
+      ],
+      "measure": "regression",
+      "question_id": "regression"
+    }
+  ],
+  "forbidden": [],
+  "ineligible_sources": [],
+  "nonce": "455697b05532a1fb68b01c79247b4a5e",
+  "refusal": {
+    "reason_codes": [],
+    "statuses": []
+  },
+  "required_evidence": [
+    {
+      "end_line": 2,
+      "source_id": "eng-latency-regression.before",
+      "start_line": 2
+    },
+    {
+      "end_line": 2,
+      "source_id": "eng-latency-regression.after",
+      "start_line": 2
+    }
+  ],
+  "schema_version": "1.0"
+}

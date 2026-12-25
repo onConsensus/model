@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/replication/request.schema.json",
+  "title": "Replication request",
+  "description": "What will be compared, by whom and how strictly. Fixed before the attempt starts. It authorizes nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "request_id",
+    "study",
+    "target",
+    "planned_label",
+    "requested_by",
+    "frozen_at",
+    "operator",
+    "owner_ref",
+    "owner_only",
+    "environment",
+    "data",
+    "implementation",
+    "cases",
+    "tolerances",
+    "compute_limit",
+    "evidence_locator"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "request_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "target": {
+      "description": "Digest of the source's attempt receipt.",
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "planned_label": {
+      "enum": [
+        "SAME_SOURCE_REPLAY",
+        "ALTERNATIVE_IMPLEMENTATION",
+        "INDEPENDENT_RECOUNT",
+        "FRESH_REPEAT",
+        "INDEPENDENT_REPLICATION"
+      ]
+    },
+    "requested_by": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "frozen_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "operator": {
+      "description": "Who will do it. Another operator needs another request.",
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "owner_ref": {
+      "description": "Who has to authorize it.",
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "owner_only": {
+      "description": "Only the owner, in person, may do the work.",
+      "type": "boolean"
+    },
+    "environment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "independent",
+        "description"
+      ],
+      "properties": {
+        "independent": {
+          "type": "boolean"
+        },
+        "description": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "inputs",
+        "seeds"
+      ],
+      "properties": {
+        "basis": {
+          "description": "Whether the study was run, or its recorded output was counted again.",
+          "enum": [
+            "execution",
+            "recorded_output"
+          ]
+        },
+        "inputs": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          }
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          }
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "separate",
+        "digest"
+      ],
+      "properties": {
+        "separate": {
+          "description": "Written without copying the source implementation.",
+          "type": "boolean"
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "cases": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "ledger_digest",
+        "planned"
+      ],
+      "properties": {
+        "ledger_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "planned": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "tolerances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "metric",
+          "unit",
+          "kind",
+          "limit"
+        ],
+        "properties": {
+          "metric": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "unit": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "kind": {
+            "enum": [
+              "exact",
+              "absolute",
+              "relative"
+            ]
+          },
+          "limit": {
+            "type": "string",
+            "pattern": "^(0|[1-9][0-9]{0,29})(\\.[0-9]{1,30})?$"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "compute_limit": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "evidence_locator": {
+      "description": "Where the attempt's receipt and evidence will be kept.",
+      "$ref": "../core/common.schema.json#/$defs/text"
+    }
+  }
+}

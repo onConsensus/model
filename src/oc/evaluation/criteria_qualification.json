@@ -1,0 +1,33 @@
+{
+  "schema_version": "1.0",
+  "criteria_id": "programme-targets-2026",
+  "status": "PROPOSED",
+  "require_measured": true,
+  "min_cases": 120,
+  "min_cases_per_family": 20,
+  "min_correct_ppm": 800000,
+  "min_answerable_correct_ppm": 700000,
+  "min_citation_correct_ppm": 950000,
+  "max_false_assurance_ppm": 0,
+  "max_unsupported_assertion_ppm": 50000,
+  "max_critical_violations": 0,
+  "max_unscorable": 0,
+  "refusal_share_ppm": {
+    "min": 200000,
+    "max": 400000
+  },
+  "programme_targets": [
+    {
+      "id": "repository-comprehension",
+      "description": "Correct answers on private repository comprehension cases",
+      "correct": 95,
+      "of": 100
+    },
+    {
+      "id": "supervised-coding",
+      "description": "Supervised coding tasks accepted by a person",
+      "correct": 80,
+      "of": 100
+    }
+  ]
+}

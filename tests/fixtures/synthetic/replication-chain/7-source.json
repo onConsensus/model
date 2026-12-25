@@ -1,0 +1,53 @@
+{
+  "attempt_id": "source",
+  "cases": {
+    "completed": 8,
+    "excluded": 0,
+    "failed": 0,
+    "ledger_digest": "sha256:9aa718e81a967c98c4c5512080e51a2eaf742e96a73c271a41b8493f77d7c7fd",
+    "missing": [],
+    "planned": 8
+  },
+  "ci_conclusion": "success",
+  "completed_at": "2026-01-10T10:01:25Z",
+  "conclusion": "INCONCLUSIVE",
+  "data": {
+    "basis": "execution",
+    "inputs": [
+      "sha256:8224845a9fbb23d0f0855aff2009cd0d4f645e58a452b35333ec27397c92d9f2"
+    ],
+    "output_digest": null,
+    "seeds": []
+  },
+  "deviations": [],
+  "environment": {
+    "controller": "synthetic-author",
+    "digest": "sha256:abad0e24dda576f57d47d12af0e8ec11cf56c8c614d72645147b747d209d963e",
+    "run_id": "9000000001"
+  },
+  "evidence": [
+    "sha256:b4f266dd7798cf048be683de79ac79c97f6c1f0e5b9620141355c9d2f7bbde11"
+  ],
+  "implementation": {
+    "derived_from_source": false,
+    "digest": "sha256:7bf3c25e81c5320b54591614f5c724b7cb32fc221dd87630f1dc735c9d689996"
+  },
+  "metrics": [
+    {
+      "metric": "share of heads",
+      "unit": "share",
+      "value": "0.625"
+    }
+  ],
+  "operator": {
+    "controller": "synthetic-author",
+    "identity_ref": "synthetic-author",
+    "kind": "human"
+  },
+  "request_digest": null,
+  "result_digest": "sha256:e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209",
+  "schema_version": "1.0",
+  "started_at": "2026-01-10T10:01:05Z",
+  "state": "COMPLETED",
+  "study": "experiment-synthetic-coin"
+}

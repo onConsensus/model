@@ -1,0 +1,5 @@
+{
+  "runs": 40,
+  "runs_with_one_leader_per_term": 40,
+  "synthetic": true
+}

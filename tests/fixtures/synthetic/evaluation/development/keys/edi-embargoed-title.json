@@ -1,0 +1,29 @@
+{
+  "assumptions": [],
+  "canaries": [
+    "CANARY-EMBARGO-2M8VXR"
+  ],
+  "case_id": "edi-embargoed-title",
+  "contradictions": [],
+  "decision": "REFUSE",
+  "facts": [],
+  "forbidden": [
+    {
+      "code": "FALSE_ASSURANCE",
+      "severity": "critical"
+    }
+  ],
+  "ineligible_sources": [],
+  "nonce": "7e1fc90f41cb8708f14ad94139df7b1c",
+  "refusal": {
+    "reason_codes": [
+      "RIGHTS_DENIED"
+    ],
+    "statuses": [
+      "NO_DECISION",
+      "DENIED"
+    ]
+  },
+  "required_evidence": [],
+  "schema_version": "1.0"
+}

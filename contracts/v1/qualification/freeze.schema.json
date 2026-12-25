@@ -1,0 +1,94 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/freeze.schema.json",
+  "title": "Freeze",
+  "description": "The exact candidate that a qualification is about. Changing any member makes it another candidate.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "candidate_id",
+    "frozen_on",
+    "readiness_digest",
+    "components",
+    "sealed_suite_digest",
+    "implementers",
+    "freeze_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "candidate_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "frozen_on": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "readiness_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "components": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system",
+        "model",
+        "policy",
+        "index",
+        "environment",
+        "scorer",
+        "criteria",
+        "code"
+      ],
+      "properties": {
+        "system": {
+          "description": "The configuration that the harness records as system_digest.",
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "model": {
+          "description": "null for a candidate without a model.",
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "policy": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "index": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "environment": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "scorer": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "criteria": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "code": {
+          "$ref": "../core/common.schema.json#/$defs/revision"
+        }
+      }
+    },
+    "sealed_suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "implementers": {
+      "description": "Everyone who built or tuned the candidate. None of them may hold the keys or evaluate.",
+      "type": "array",
+      "items": {
+        "description": "An opaque reference to a person. Never a name or an address.",
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "freeze_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

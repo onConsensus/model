@@ -1,0 +1,109 @@
+{
+  "cases": {
+    "grid_product": 8,
+    "kind": "exhaustive",
+    "listed": null,
+    "planned_cases": 8
+  },
+  "class": "confirmatory",
+  "controls": {
+    "negative": 0,
+    "oracle": 0,
+    "positive": 1
+  },
+  "data_exposure": "unseen",
+  "digest": "sha256:1e76fa32d2726878ee747b736a578d6c2c7282c76014e288df7c698e364cf554",
+  "findings": [
+    {
+      "check": "cases",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "prose",
+      "code": "DESIGN_PROSE_ONLY",
+      "outcome": "UNKNOWN",
+      "required": false,
+      "subject": "exclusions"
+    },
+    {
+      "check": "prose",
+      "code": "DESIGN_PROSE_ONLY",
+      "outcome": "UNKNOWN",
+      "required": false,
+      "subject": "missingness"
+    },
+    {
+      "check": "prose",
+      "code": "DESIGN_PROSE_ONLY",
+      "outcome": "UNKNOWN",
+      "required": false,
+      "subject": "multiplicity"
+    },
+    {
+      "check": "prose",
+      "code": "DESIGN_PROSE_ONLY",
+      "outcome": "UNKNOWN",
+      "required": false,
+      "subject": "seed_derivation"
+    },
+    {
+      "check": "prose",
+      "code": "DESIGN_PROSE_ONLY",
+      "outcome": "UNKNOWN",
+      "required": false,
+      "subject": "stopping_rule"
+    },
+    {
+      "check": "prose",
+      "code": "DESIGN_PROSE_ONLY",
+      "outcome": "UNKNOWN",
+      "required": false,
+      "subject": "unit"
+    },
+    {
+      "check": "registration",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "supersedes",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "uncertainty",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    }
+  ],
+  "path": "methodology/experiment-synthetic-coin/protocol/v1.json",
+  "prose_only": [
+    "stopping_rule",
+    "multiplicity",
+    "missingness",
+    "exclusions",
+    "unit",
+    "seed_derivation"
+  ],
+  "replicates": null,
+  "schema_version": "1.0",
+  "study": "experiment-synthetic-coin",
+  "supersedes": null,
+  "uncertainty": {
+    "confidence": null,
+    "smallest_effect": null,
+    "source": "none",
+    "target_half_width": null
+  },
+  "verdict": "PASS",
+  "version": 1
+}

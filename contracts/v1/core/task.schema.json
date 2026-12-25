@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/core/task.schema.json",
+  "title": "Task",
+  "description": "A bounded request. Everything that can change the answer is in the task, including the time.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_id",
+    "project",
+    "actor_role",
+    "purpose",
+    "subject",
+    "as_of",
+    "source_refs",
+    "policy_revision",
+    "budget",
+    "requested_tools"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "common.schema.json#/$defs/version"
+    },
+    "task_id": {
+      "$ref": "common.schema.json#/$defs/id"
+    },
+    "project": {
+      "$ref": "common.schema.json#/$defs/project"
+    },
+    "actor_role": {
+      "enum": [
+        "author",
+        "operator",
+        "verifier",
+        "scientific_reviewer",
+        "editor",
+        "release_owner"
+      ]
+    },
+    "purpose": {
+      "enum": [
+        "research_answer",
+        "engineering_diagnosis",
+        "reproducibility_check",
+        "editorial_check",
+        "evaluation"
+      ]
+    },
+    "subject": {
+      "description": "What the task asks about.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "claim",
+            "run",
+            "path",
+            "source",
+            "case"
+          ]
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        }
+      }
+    },
+    "as_of": {
+      "$ref": "common.schema.json#/$defs/timestamp"
+    },
+    "source_refs": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "source_ref.schema.json"
+      }
+    },
+    "policy_revision": {
+      "$ref": "common.schema.json#/$defs/digest"
+    },
+    "budget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_wall_ms",
+        "max_tokens",
+        "max_cost_microusd",
+        "max_tool_calls"
+      ],
+      "properties": {
+        "max_wall_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tokens": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_cost_microusd": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_tool_calls": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "requested_tools": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "common.schema.json#/$defs/id"
+      }
+    }
+  }
+}

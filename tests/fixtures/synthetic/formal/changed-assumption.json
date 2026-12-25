@@ -1,0 +1,174 @@
+{
+  "domains": [
+    {
+      "description": "Invented domain all",
+      "domain_id": "all",
+      "extent": "INFINITE",
+      "size": null,
+      "subset_of": null
+    },
+    {
+      "description": "Invented domain three",
+      "domain_id": "three",
+      "extent": "FINITE",
+      "size": 3,
+      "subset_of": "all"
+    },
+    {
+      "description": "Invented domain two",
+      "domain_id": "two",
+      "extent": "FINITE",
+      "size": 2,
+      "subset_of": "three"
+    },
+    {
+      "description": "Invented domain none",
+      "domain_id": "none",
+      "extent": "FINITE",
+      "size": 0,
+      "subset_of": "all"
+    },
+    {
+      "description": "Invented domain vague",
+      "domain_id": "vague",
+      "extent": "UNKNOWN",
+      "size": null,
+      "subset_of": "all"
+    }
+  ],
+  "dossier_id": "case",
+  "dossier_version": 1,
+  "evidence": [],
+  "obligations": [],
+  "schema_version": "1.0",
+  "statements": [
+    {
+      "citations": [],
+      "evidence": [],
+      "predicate": null,
+      "premises": [],
+      "quantifiers": [],
+      "role": "ASSUMPTION",
+      "standing": "STIPULATED",
+      "statement_id": "reliable",
+      "text": "Invented weaker assumption"
+    },
+    {
+      "citations": [],
+      "evidence": [],
+      "predicate": null,
+      "premises": [],
+      "quantifiers": [],
+      "role": "ASSUMPTION",
+      "standing": "STIPULATED",
+      "statement_id": "other",
+      "text": "Invented statement other"
+    },
+    {
+      "citations": [
+        {
+          "locator": {
+            "end_line": 1,
+            "span_digest": "sha256:a0e87d8edd21083cb758a297cb25145168d50a166c13cb82f73217fd18d2fe3e",
+            "start_line": 1
+          },
+          "source_id": "src.invented"
+        }
+      ],
+      "evidence": [],
+      "predicate": null,
+      "premises": [
+        {
+          "pinned": "sha256:7822a28ec33c480fd85d5671274837862c7f45ab668ada3bee2be89c2baba35b",
+          "statement_id": "reliable"
+        }
+      ],
+      "quantifiers": [],
+      "role": "CONCLUSION",
+      "standing": "CITED_THEOREM",
+      "statement_id": "lemma",
+      "text": "Invented statement lemma"
+    },
+    {
+      "citations": [],
+      "evidence": [],
+      "predicate": null,
+      "premises": [
+        {
+          "pinned": "sha256:7822a28ec33c480fd85d5671274837862c7f45ab668ada3bee2be89c2baba35b",
+          "statement_id": "reliable"
+        }
+      ],
+      "quantifiers": [],
+      "role": "CONCLUSION",
+      "standing": "CITED_THEOREM",
+      "statement_id": "result",
+      "text": "Invented statement result"
+    },
+    {
+      "citations": [
+        {
+          "locator": {
+            "end_line": 1,
+            "span_digest": "sha256:a0e87d8edd21083cb758a297cb25145168d50a166c13cb82f73217fd18d2fe3e",
+            "start_line": 1
+          },
+          "source_id": "src.invented"
+        }
+      ],
+      "evidence": [],
+      "predicate": null,
+      "premises": [
+        {
+          "pinned": "sha256:081dccc7d8d6f298213cb01196be8755d12cdf454617b29966a5b80cf4459b4c",
+          "statement_id": "other"
+        }
+      ],
+      "quantifiers": [],
+      "role": "CONCLUSION",
+      "standing": "CITED_THEOREM",
+      "statement_id": "unrelated",
+      "text": "Invented statement unrelated"
+    }
+  ],
+  "steps": [
+    {
+      "citations": [
+        {
+          "locator": {
+            "end_line": 1,
+            "span_digest": "sha256:a0e87d8edd21083cb758a297cb25145168d50a166c13cb82f73217fd18d2fe3e",
+            "start_line": 1
+          },
+          "source_id": "src.invented"
+        }
+      ],
+      "evidence": [],
+      "inputs": [
+        {
+          "pinned": "sha256:f5eeadcd554b13b1bcf552e81ad250577b31fcb12ac74dc95e50dd493462241c",
+          "statement_id": "lemma"
+        }
+      ],
+      "justification": "Invented reason",
+      "output": "result",
+      "step_id": "to-result"
+    }
+  ],
+  "symbols": [
+    {
+      "domain_id": "all",
+      "meaning": "An element",
+      "notation": "x",
+      "symbol_id": "x"
+    },
+    {
+      "domain_id": "all",
+      "meaning": "An element",
+      "notation": "y",
+      "symbol_id": "y"
+    }
+  ],
+  "synthetic": true,
+  "title": "Invented dossier"
+}

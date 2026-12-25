@@ -1,0 +1,37 @@
+{
+  "register_version": "synthetic-1",
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "edition": "Fixture 1",
+      "role": "PRIMARY",
+      "source": {
+        "digest": "sha256:c1f1862ad8b468c7e04d736590249d6e4d48951235a548722a14fe4f636ab95a",
+        "kind": "repository_file",
+        "path": "lemma.txt",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:formal-v1",
+        "sensitivity": "public",
+        "source_id": "src.invented"
+      },
+      "title": "Invented lemma"
+    },
+    {
+      "edition": "Fixture 1",
+      "role": "SECONDARY",
+      "source": {
+        "digest": "sha256:c1f1862ad8b468c7e04d736590249d6e4d48951235a548722a14fe4f636ab95a",
+        "kind": "repository_file",
+        "path": "lemma.txt",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:formal-v1",
+        "sensitivity": "public",
+        "source_id": "src.notes"
+      },
+      "title": "Invented lemma"
+    }
+  ],
+  "works": []
+}

@@ -1,0 +1,224 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/memo.schema.json",
+  "title": "Decision memo",
+  "description": "A comparison for the owner. It proposes at most one option and authorizes nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "analysis_digest",
+    "plan_digest",
+    "verdict_digest",
+    "as_of",
+    "expires",
+    "basis",
+    "recommendation",
+    "proposed_option_id",
+    "reason_codes",
+    "next_step",
+    "options",
+    "decision",
+    "approved_scope",
+    "memo_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "analysis_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "verdict_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "expires": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "basis": {
+      "enum": [
+        "MEASURED",
+        "SIMULATED"
+      ]
+    },
+    "recommendation": {
+      "enum": [
+        "KEEP_LOCAL",
+        "STOP",
+        "PROPOSE_OPTION"
+      ]
+    },
+    "proposed_option_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "next_step": {
+      "description": "The least expensive work that the largest group of failures calls for.",
+      "enum": [
+        "attribute_failures",
+        "collect_evidence",
+        "none",
+        "rights_review",
+        "review_repair",
+        "source_work",
+        "parser_repair",
+        "retrieval_improvement",
+        "workflow_change",
+        "runtime_upgrade",
+        "model_adaptation",
+        "private_storage"
+      ]
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "option_id",
+          "kind",
+          "outcome",
+          "checks",
+          "total_microusd",
+          "cash_microusd",
+          "cost_per_additional_task_microusd",
+          "cost_per_additional_task_high_microusd",
+          "counterevidence",
+          "rollback_owner_ref"
+        ],
+        "properties": {
+          "option_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "keep_local",
+              "stop",
+              "rights_review",
+              "review_repair",
+              "source_work",
+              "parser_repair",
+              "retrieval_improvement",
+              "workflow_change",
+              "runtime_upgrade",
+              "model_adaptation",
+              "private_storage"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "AVAILABLE",
+              "BLOCKED",
+              "PENDING"
+            ]
+          },
+          "checks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "check",
+                "outcome",
+                "reason_codes"
+              ],
+              "properties": {
+                "check": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "outcome": {
+                  "enum": [
+                    "PASS",
+                    "FAIL",
+                    "UNKNOWN"
+                  ]
+                },
+                "reason_codes": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "../core/common.schema.json#/$defs/reason_code"
+                  },
+                  "uniqueItems": true
+                }
+              }
+            }
+          },
+          "total_microusd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cash_microusd": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cost_per_additional_task_microusd": {
+            "description": "At the observed gain.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "cost_per_additional_task_high_microusd": {
+            "description": "At the low end of the gain. null if that is not above zero.",
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "counterevidence": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          },
+          "rollback_owner_ref": {
+            "description": "An opaque reference to a person. Never a name or an address.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+          }
+        }
+      }
+    },
+    "decision": {
+      "const": "PENDING_OWNER_DECISION"
+    },
+    "approved_scope": {
+      "type": "null"
+    },
+    "memo_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
