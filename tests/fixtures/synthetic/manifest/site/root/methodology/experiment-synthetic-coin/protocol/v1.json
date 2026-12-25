@@ -1,0 +1,61 @@
+{
+  "class": "confirmatory",
+  "compute_ceiling": {
+    "compressed_mib": 1,
+    "max_parallel": 1,
+    "minutes_per_shard": 5,
+    "runner": "ubuntu-24.04",
+    "shards": 2
+  },
+  "data_exposure": "unseen",
+  "inclusion": {
+    "case_id": "t{toss}",
+    "grid": {
+      "toss": {
+        "from": 1,
+        "step": 1,
+        "to": 8
+      }
+    },
+    "kind": "exhaustive_grid",
+    "planned_cases": 8
+  },
+  "inputs": [
+    {
+      "license": "CC0-1.0",
+      "path": "methodology/experiment-synthetic-coin/tosses.csv",
+      "redistributable": true,
+      "sha256": "8224845a9fbb23d0f0855aff2009cd0d4f645e58a452b35333ec27397c92d9f2"
+    },
+    {
+      "license": "MIT",
+      "path": "_third_party/go-modules/example.invalid/dice/@v/v1.0.0.zip",
+      "redistributable": true,
+      "sha256": "c66c9539379d2df88cd2e79d2d749fbbd5fb8c8cb550ce1200a1dff4429c6611"
+    }
+  ],
+  "precision": {
+    "kind": "exact"
+  },
+  "replicates": null,
+  "schema_version": 1,
+  "seed_derivation": {
+    "depends_on": [
+      "the registering commit"
+    ],
+    "rule": "SHA-256 of the registering commit and the toss number",
+    "shared_within_pair": false
+  },
+  "software": {
+    "command": "python3 scripts/run_experiments.py --study experiment-synthetic-coin",
+    "modules": [],
+    "runtimes": {
+      "go": "1.27.4",
+      "python": "3.12.12"
+    }
+  },
+  "status": "registered",
+  "study": "experiment-synthetic-coin",
+  "supersedes": null,
+  "version": 1
+}

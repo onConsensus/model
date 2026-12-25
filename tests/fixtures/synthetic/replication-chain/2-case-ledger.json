@@ -1,0 +1,86 @@
+{
+  "cases": [
+    {
+      "case_id": "t1",
+      "negative_control": false,
+      "pair_id": null,
+      "params": {
+        "toss": 1
+      },
+      "split": "evaluation"
+    },
+    {
+      "case_id": "t2",
+      "negative_control": false,
+      "pair_id": null,
+      "params": {
+        "toss": 2
+      },
+      "split": "evaluation"
+    },
+    {
+      "case_id": "t3",
+      "negative_control": false,
+      "pair_id": null,
+      "params": {
+        "toss": 3
+      },
+      "split": "evaluation"
+    },
+    {
+      "case_id": "t4",
+      "negative_control": false,
+      "pair_id": null,
+      "params": {
+        "toss": 4
+      },
+      "split": "evaluation"
+    },
+    {
+      "case_id": "t5",
+      "negative_control": false,
+      "pair_id": null,
+      "params": {
+        "toss": 5
+      },
+      "split": "evaluation"
+    },
+    {
+      "case_id": "t6",
+      "negative_control": false,
+      "pair_id": null,
+      "params": {
+        "toss": 6
+      },
+      "split": "evaluation"
+    },
+    {
+      "case_id": "t7",
+      "negative_control": false,
+      "pair_id": null,
+      "params": {
+        "toss": 7
+      },
+      "split": "evaluation"
+    },
+    {
+      "case_id": "t8",
+      "negative_control": false,
+      "pair_id": null,
+      "params": {
+        "toss": 8
+      },
+      "split": "evaluation"
+    }
+  ],
+  "count": 8,
+  "ledger_digest": "sha256:9aa718e81a967c98c4c5512080e51a2eaf742e96a73c271a41b8493f77d7c7fd",
+  "negative_controls": 0,
+  "plan_digest": "sha256:1e76fa32d2726878ee747b736a578d6c2c7282c76014e288df7c698e364cf554",
+  "plan_version": 1,
+  "schema_version": "1.0",
+  "splits": {
+    "evaluation": 8
+  },
+  "study": "experiment-synthetic-coin"
+}

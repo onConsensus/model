@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/editions/decisions.schema.json",
+  "title": "Recorded human decisions",
+  "description": "Pointers to decisions kept elsewhere, for use until a review registry (#6) is connected.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "decisions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "decisions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_digest",
+          "subject_digest",
+          "decision_type",
+          "role",
+          "identity_ref",
+          "decided_at",
+          "expires"
+        ],
+        "properties": {
+          "receipt_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "subject_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "decision_type": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "role": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "identity_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "decided_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "expires": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          }
+        }
+      }
+    }
+  }
+}

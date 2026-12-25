@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/replication/history.schema.json",
+  "title": "Replication history",
+  "description": "A source with every attempt to repeat it. Failed attempts are never left out.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "source_digest",
+    "as_of",
+    "entries",
+    "unreported_requests",
+    "counts",
+    "findings",
+    "verdict",
+    "history_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "source_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "entries": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "attempt_id",
+          "report_digest",
+          "label",
+          "outcome",
+          "verdict",
+          "standing",
+          "confirmations"
+        ],
+        "properties": {
+          "attempt_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "report_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "label": {
+            "enum": [
+              "SAME_SOURCE_REPLAY",
+              "ALTERNATIVE_IMPLEMENTATION",
+              "INDEPENDENT_RECOUNT",
+              "FRESH_REPEAT",
+              "INDEPENDENT_REPLICATION"
+            ]
+          },
+          "outcome": {
+            "enum": [
+              "AGREES",
+              "DISAGREES",
+              "INCOMPLETE",
+              "NOT_EVALUABLE"
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN"
+            ]
+          },
+          "standing": {
+            "enum": [
+              "CONFIRMED_REPLICATION",
+              "AWAITING_CONFIRMATION",
+              "NOT_A_REPLICATION",
+              "DISAGREEMENT",
+              "INCOMPLETE",
+              "INVALID"
+            ]
+          },
+          "confirmations": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            }
+          }
+        }
+      }
+    },
+    "unreported_requests": {
+      "description": "Requests without a report. Silence is not success.",
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      }
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "history_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

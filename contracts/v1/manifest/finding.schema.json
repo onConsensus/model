@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/manifest/finding.schema.json",
+  "title": "Finding",
+  "description": "One check. An unknown is never a pass.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "check",
+    "outcome",
+    "code",
+    "subject",
+    "required"
+  ],
+  "properties": {
+    "check": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "outcome": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "code": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4000
+    },
+    "subject": {
+      "type": "string",
+      "maxLength": 4000
+    },
+    "required": {
+      "type": "boolean"
+    }
+  }
+}

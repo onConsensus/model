@@ -1,0 +1,8 @@
+{
+  "experiment-synthetic-coin": {
+    "package": "/methodology/evidence/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "result_sha256": "e02fb64c53866777df3ed8a5f62d6a6ef87f037f6bad4a637a90ebc6cebc5209",
+    "run_id": "9000000001",
+    "source_commit": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "cases": {
+    "ledger_digest": "sha256:1bf6c32bbab94d7f34eae8a8617d4228497a315c268f25ca91d2a0a45cce6ad4",
+    "planned": 41
+  },
+  "compute_limit": "one hour on one machine",
+  "data": {
+    "basis": "execution",
+    "inputs": [
+      "sha256:79ea1acdec1df1d1d6037af9d275e88a7be3e0144350167bafbc05bab8da91e8"
+    ],
+    "seeds": [
+      "seed-2"
+    ]
+  },
+  "environment": {
+    "description": "a machine the author cannot use",
+    "independent": true
+  },
+  "evidence_locator": "synthetic/replication-2",
+  "frozen_at": "2026-02-01T00:00:00Z",
+  "implementation": {
+    "digest": null,
+    "separate": true
+  },
+  "operator": "synthetic-other",
+  "owner_only": false,
+  "owner_ref": "synthetic-owner",
+  "planned_label": "INDEPENDENT_REPLICATION",
+  "request_id": "request-replication-2",
+  "requested_by": "synthetic-author",
+  "schema_version": "1.0",
+  "study": "synthetic-queue",
+  "target": "sha256:6ca2d753cc91a10392886a40608fc34d4a7ff0402d590f66ce69cd821f003cad",
+  "tolerances": [
+    {
+      "kind": "absolute",
+      "limit": "0.25",
+      "metric": "mean-wait",
+      "unit": "minutes"
+    },
+    {
+      "kind": "relative",
+      "limit": "0.05",
+      "metric": "served",
+      "unit": "customers"
+    }
+  ]
+}

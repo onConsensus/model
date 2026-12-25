@@ -1,0 +1,111 @@
+{
+  "analysis_digest": "sha256:ade58910fbf50f9187010a6aebd9cdf772c874f02f26422fd48a2ac386907b39",
+  "assessment_digest": "sha256:f649ff7da94c6c86449961b38a722353481936f84c8e798906f51a608ef825fc",
+  "estimate": {
+    "analysed": 8,
+    "exact": "5/8",
+    "independent_units": 8,
+    "kind": "proportion",
+    "value": "0.625000"
+  },
+  "findings": [
+    {
+      "check": "causation",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "denominators",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "horizon",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "method",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "multiplicity",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "population",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "responses",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "rule",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    },
+    {
+      "check": "selection",
+      "code": null,
+      "outcome": "PASS",
+      "required": true,
+      "subject": ""
+    }
+  ],
+  "metric": "share of heads",
+  "missingness": {
+    "excluded": 0,
+    "missing": 0,
+    "no_response": 0,
+    "worst_case": {
+      "high": "0.625000",
+      "low": "0.625000"
+    }
+  },
+  "outcome": "INCONCLUSIVE",
+  "plan_digest": "sha256:1e76fa32d2726878ee747b736a578d6c2c7282c76014e288df7c698e364cf554",
+  "rule_id": "H1",
+  "schema_version": "1.0",
+  "scope": {
+    "claim": "descriptive",
+    "generalizes": false,
+    "population": "tosses of the invented coin"
+  },
+  "study": "experiment-synthetic-coin",
+  "uncertainty": {
+    "confidence": "0.95",
+    "design_effect": null,
+    "half_width": "0.278707",
+    "interval": {
+      "high": "0.863156",
+      "low": "0.305742"
+    },
+    "method": "Wilson score",
+    "p_value": null,
+    "per_comparison": "0.950000",
+    "source": "sampling"
+  },
+  "unit": "share",
+  "verdict": "PASS"
+}

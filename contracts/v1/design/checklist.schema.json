@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/design/checklist.schema.json",
+  "title": "Dry-run checklist",
+  "description": "Steps before a study may start. A person takes every step marked `person`; this record starts nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "plan_digest",
+    "ledger_digest",
+    "items",
+    "ready_for_owner",
+    "dispatches"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "ledger_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step",
+          "by",
+          "state",
+          "codes"
+        ],
+        "properties": {
+          "step": {
+            "type": "string",
+            "maxLength": 4000
+          },
+          "by": {
+            "enum": [
+              "check",
+              "person"
+            ]
+          },
+          "state": {
+            "enum": [
+              "DONE",
+              "OPEN",
+              "BLOCKED"
+            ]
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 4000
+            }
+          }
+        }
+      }
+    },
+    "ready_for_owner": {
+      "type": "boolean"
+    },
+    "dispatches": {
+      "const": false
+    }
+  }
+}

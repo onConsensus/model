@@ -1,0 +1,5 @@
+jobs:
+  validate:
+    runs-on: none
+  publish:
+    needs: validate

@@ -1,0 +1,24 @@
+{
+  "alpha": "0.05",
+  "correction": "holm",
+  "planned": 4,
+  "schema_version": "1.0",
+  "tests": [
+    {
+      "name": "a",
+      "p_value": "0.01"
+    },
+    {
+      "name": "b",
+      "p_value": "0.04"
+    },
+    {
+      "name": "c",
+      "p_value": "0.03"
+    },
+    {
+      "name": "d",
+      "p_value": "0.005"
+    }
+  ]
+}
