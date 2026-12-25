@@ -44,11 +44,14 @@ class Quote:
 
 @dataclass(frozen=True, slots=True)
 class Sentence:
+    """`source` is the text with its markup."""
+
     text: str
     start_line: int
     end_line: int
     notes: tuple[str, ...]
     quotes: tuple[Quote, ...]
+    source: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -146,7 +149,7 @@ def _sentences(first: int, block: list[str]) -> Iterator[Sentence]:
         notes = tuple(dict.fromkeys(_MARKER.findall(text)))
         words = plain(text).strip("“”\"' ")
         body = Quote(words, line_of(0), notes)
-        yield Sentence(words, line_of(0), line_of(len(text)), notes, (body,))
+        yield Sentence(words, line_of(0), line_of(len(text)), notes, (body,), text)
         return
     for start, end in split_sentences(text):
         part = text[start:end]
@@ -158,7 +161,7 @@ def _sentences(first: int, block: list[str]) -> Iterator[Sentence]:
         yield Sentence(
             plain(part), line_of(start + len(part) - len(part.lstrip())),
             line_of(start + len(part.rstrip())),
-            tuple(dict.fromkeys(_MARKER.findall(part))), tuple(quotes),
+            tuple(dict.fromkeys(_MARKER.findall(part))), tuple(quotes), part,
         )  # fmt: skip
 
 
