@@ -1,0 +1,161 @@
+{
+  "allocation": {
+    "method": "every_combination",
+    "rule": "every rule sees every block",
+    "seed_rule": null
+  },
+  "baseline": "one",
+  "cases": {
+    "grids": [
+      {
+        "case_id": "w{load}-n{lanes}-h{step}",
+        "constraints": [
+          {
+            "factor": "step",
+            "other": "load",
+            "relation": "lt"
+          }
+        ],
+        "factors": [
+          {
+            "digits": 0,
+            "levels": [
+              30,
+              31
+            ],
+            "name": "load",
+            "range": null
+          },
+          {
+            "digits": 0,
+            "levels": [
+              3,
+              4
+            ],
+            "name": "lanes",
+            "range": null
+          },
+          {
+            "digits": 2,
+            "levels": null,
+            "name": "step",
+            "range": {
+              "from": 0,
+              "step": 1,
+              "to": 30
+            }
+          }
+        ],
+        "negative_control": false,
+        "pair_id": null,
+        "split": "evaluation"
+      }
+    ],
+    "kind": "exhaustive",
+    "listed": [],
+    "planned_cases": 122
+  },
+  "class": "confirmatory",
+  "contrasts": 1,
+  "controls": [
+    {
+      "expected": "one against one differs by 0",
+      "kind": "negative",
+      "name": "same-arm"
+    },
+    {
+      "expected": "agrees with queueing theory",
+      "kind": "oracle",
+      "name": "closed-form"
+    }
+  ],
+  "endpoints": [
+    {
+      "denominator": "customers served",
+      "name": "mean-wait",
+      "role": "primary",
+      "rule": "supported if the whole interval is below 0"
+    }
+  ],
+  "estimand": {
+    "frame": "simulated days of the invented arrival model",
+    "population": "simulated days of the invented arrival model",
+    "quantity": "difference of mean waits, two counters minus one",
+    "unit": "minutes"
+  },
+  "exclusions": [],
+  "exposure": {
+    "data": "unseen",
+    "holdouts": []
+  },
+  "factors": [
+    {
+      "meaning": "open counters",
+      "name": "counters",
+      "role": "treatment"
+    },
+    {
+      "meaning": "simulated day",
+      "name": "day",
+      "role": "block"
+    }
+  ],
+  "hypothesis": {
+    "null": "The mean waits are equal.",
+    "refuted_by": "The interval for the difference contains 0 or lies above it.",
+    "statement": "Two counters give a shorter mean wait than one."
+  },
+  "missingness": {
+    "censored": "counts as waiting until closing time",
+    "failed": "stays in the plan and blocks the result",
+    "missing": "blocks the result",
+    "zero_response": "a day without customers has no mean and is reported"
+  },
+  "multiplicity": {
+    "correction": "none",
+    "family_size": 1,
+    "justification": "one primary endpoint and one contrast"
+  },
+  "question": "Does a second counter shorten the wait in an invented shop?",
+  "repeats": {
+    "independent": true,
+    "per_case": 1,
+    "seeds": "none"
+  },
+  "replicates": null,
+  "schema_version": "1.0",
+  "size": {
+    "alpha": null,
+    "basis": "enumeration",
+    "justification": "every block of the declared grid",
+    "power": null,
+    "power_not_applicable": "nothing is sampled, so there is no sampling error to size",
+    "smallest_effect": null,
+    "target_half_width": null
+  },
+  "stopping": {
+    "adjustment": null,
+    "interim_looks": 0,
+    "kind": "fixed",
+    "outcome_dependent": false,
+    "rule": "all planned days run once"
+  },
+  "study": "synthetic-sweep",
+  "supersedes": null,
+  "treatments": [
+    "one",
+    "two"
+  ],
+  "uncertainty": {
+    "clustered_by": null,
+    "confidence": null,
+    "method": null,
+    "source": "none"
+  },
+  "unit": {
+    "clustered_by": null,
+    "experimental": "block",
+    "observation": "block"
+  },
+  "version": 1
+}
