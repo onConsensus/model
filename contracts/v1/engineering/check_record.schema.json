@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/check_record.schema.json",
+  "title": "CI check record",
+  "description": "What one CI run reported, with a redacted log excerpt. Collected by a person or a read-only tool.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "run_id",
+    "attempt",
+    "latest_attempt",
+    "event",
+    "draft",
+    "on_default_branch",
+    "head",
+    "expected_head",
+    "workflow",
+    "jobs",
+    "required",
+    "changed",
+    "repeats",
+    "reviewer_minutes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "run_id": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "latest_attempt": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "event": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "draft": {
+      "type": "boolean"
+    },
+    "on_default_branch": {
+      "type": "boolean",
+      "description": "True only if the commit is already on the default branch."
+    },
+    "head": {
+      "$ref": "../core/common.schema.json#/$defs/revision",
+      "description": "The commit that ran."
+    },
+    "expected_head": {
+      "$ref": "../core/common.schema.json#/$defs/revision",
+      "description": "The commit the reader wants to know about."
+    },
+    "workflow": {
+      "$ref": "../core/common.schema.json#/$defs/path"
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "conclusion",
+          "steps",
+          "log"
+        ],
+        "properties": {
+          "job": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "conclusion": {
+            "enum": [
+              "success",
+              "failure",
+              "startup_failure",
+              "timed_out",
+              "cancelled",
+              "skipped",
+              "action_required",
+              "stale",
+              "neutral",
+              null
+            ],
+            "description": "null while the job has not finished."
+          },
+          "steps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "number",
+                "name",
+                "conclusion"
+              ],
+              "properties": {
+                "number": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "name": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1024
+                },
+                "conclusion": {
+                  "enum": [
+                    "success",
+                    "failure",
+                    "startup_failure",
+                    "timed_out",
+                    "cancelled",
+                    "skipped",
+                    "action_required",
+                    "stale",
+                    "neutral",
+                    null
+                  ]
+                }
+              }
+            }
+          },
+          "log": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1000
+            },
+            "maxItems": 200
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "required": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "uniqueItems": true
+    },
+    "changed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "lines"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "lines": {
+            "description": "First and last changed line, or null if unknown.",
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "minItems": 2,
+            "maxItems": 2
+          }
+        }
+      }
+    },
+    "repeats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "revision",
+          "outcome",
+          "signature"
+        ],
+        "properties": {
+          "job": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "revision": {
+            "$ref": "../core/common.schema.json#/$defs/revision"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed"
+            ]
+          },
+          "signature": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$",
+            "description": "Failure signature, or null if the run passed."
+          }
+        }
+      },
+      "description": "Other runs of the same jobs."
+    },
+    "reviewer_minutes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "description": "Measured time, or null. Never an estimate."
+    }
+  }
+}

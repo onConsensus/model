@@ -1,0 +1,61 @@
+{
+  "attempt": 1,
+  "changed": [
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "path": "_layouts/default.html"
+    },
+    {
+      "lines": [
+        5,
+        8
+      ],
+      "path": "_layouts/post.html"
+    }
+  ],
+  "draft": true,
+  "event": "pull_request",
+  "expected_head": "fixture:publication-gate",
+  "head": "fixture:publication-gate",
+  "jobs": [
+    {
+      "conclusion": "success",
+      "job": "prepare",
+      "log": [],
+      "steps": []
+    },
+    {
+      "conclusion": "failure",
+      "job": "verify",
+      "log": [
+        "LEAK: sealed body of 'sealed-demo' is in _site/feed/sealed-demo/index.html"
+      ],
+      "steps": [
+        {
+          "conclusion": "failure",
+          "name": "Step 1",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "conclusion": "skipped",
+      "job": "report",
+      "log": [],
+      "steps": []
+    }
+  ],
+  "latest_attempt": 1,
+  "on_default_branch": false,
+  "repeats": [],
+  "required": [
+    "verify"
+  ],
+  "reviewer_minutes": null,
+  "run_id": 1001,
+  "schema_version": "1.0",
+  "workflow": ".github/workflows/check.yml"
+}
