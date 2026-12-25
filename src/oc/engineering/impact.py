@@ -152,8 +152,7 @@ def analyze(
 
     workflows, unread = graph.workflows()
     unknowns |= {(code, path) for path, code in unread.items()}
-    shown = [r.certain for path, r in reached.items() if graph.kinds.get(path) in _BUILT]
-    build = "no" if not shown else "yes" if any(shown) else "possibly"
+    build = _build(graph, reached)
     runs = []
     for workflow in workflows:
         jobs = []
@@ -218,6 +217,18 @@ def _use(edge: Edge, reached: dict[str, Reached], build: str) -> str:
         return build
     found = [r.certain for path, r in reached.items() if reaches(edge, path)]
     return "no" if not found else "yes" if edge.resolved and any(found) else "possibly"
+
+
+def _build(graph: Graph, reached: dict[str, Reached]) -> str:
+    shown = [r.certain for path, r in reached.items() if graph.kinds.get(path) in _BUILT]
+    return "no" if not shown else "yes" if any(shown) else "possibly"
+
+
+def uses_affected(graph: Graph, workflow: Workflow, job: Job, changed: Sequence[str]) -> str:
+    """Whether this job runs or builds anything affected: yes, possibly or no."""
+    reached = graph.affected(changed)
+    uses = [_use(e, reached, _build(graph, reached)) for e in graph.job_uses(workflow, job)]
+    return max(uses, key=_USES.index, default="no")
 
 
 def evidence(*, build: bool, visual: bool, device: bool) -> dict[str, dict[str, Any]]:

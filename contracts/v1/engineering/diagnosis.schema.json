@@ -1,0 +1,306 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/diagnosis.schema.json",
+  "title": "CI diagnosis",
+  "description": "States of the checks and ranked possible causes. No cause here is confirmed.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "record_digest",
+    "run",
+    "unmerged",
+    "checks",
+    "required_satisfied",
+    "failures",
+    "reviewer_minutes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "record_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "run_id",
+        "attempt",
+        "event",
+        "workflow"
+      ],
+      "properties": {
+        "run_id": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "attempt": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "event": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "workflow": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        }
+      }
+    },
+    "unmerged": {
+      "type": "boolean",
+      "description": "True for a draft or a commit that is not on the default branch. The result then says nothing about it."
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "state",
+          "required",
+          "satisfied",
+          "reason",
+          "failing_step",
+          "reproducibility"
+        ],
+        "properties": {
+          "job": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "state": {
+            "enum": [
+              "PASSED",
+              "FAILED",
+              "TIMED_OUT",
+              "SKIPPED",
+              "BLOCKED",
+              "CANCELLED",
+              "STALE",
+              "PENDING",
+              "MISSING",
+              "UNKNOWN"
+            ]
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "satisfied": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 64
+          },
+          "failing_step": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "name"
+            ],
+            "properties": {
+              "number": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1024
+              }
+            }
+          },
+          "reproducibility": {
+            "enum": [
+              "REPRODUCED",
+              "FLAKY",
+              "UNKNOWN",
+              "NOT_APPLICABLE"
+            ]
+          }
+        }
+      }
+    },
+    "required_satisfied": {
+      "type": "boolean"
+    },
+    "failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job",
+          "family",
+          "verdict",
+          "hypotheses",
+          "evidence"
+        ],
+        "properties": {
+          "job": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "family": {
+            "enum": [
+              "LIQUID_INCLUDE",
+              "DATA_JOIN",
+              "STUDY_CHANGE",
+              "CI_LANE",
+              "PREVIEW_WIDTH",
+              "PUBLICATION_GATE",
+              "UNCLASSIFIED"
+            ]
+          },
+          "verdict": {
+            "enum": [
+              "SUPPORTED",
+              "TIED",
+              "UNSUPPORTED"
+            ]
+          },
+          "hypotheses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "locator",
+                "statement",
+                "status",
+                "signals",
+                "score",
+                "regression_test"
+              ],
+              "properties": {
+                "path": {
+                  "$ref": "../core/common.schema.json#/$defs/path"
+                },
+                "locator": {
+                  "$ref": "../core/common.schema.json#/$defs/locator"
+                },
+                "statement": {
+                  "$ref": "../core/common.schema.json#/$defs/text"
+                },
+                "status": {
+                  "enum": [
+                    "SUPPORTED",
+                    "UNSUPPORTED"
+                  ]
+                },
+                "signals": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "DEFECT",
+                      "CHANGED",
+                      "NAMED",
+                      "CONNECTED",
+                      "EXACT"
+                    ]
+                  },
+                  "uniqueItems": true
+                },
+                "score": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "regression_test": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 8000
+                }
+              }
+            }
+          },
+          "evidence": {
+            "description": "Three separate kinds. One never stands in for another.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "build",
+              "visual",
+              "device"
+            ],
+            "properties": {
+              "build": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "needed",
+                  "state"
+                ],
+                "properties": {
+                  "needed": {
+                    "type": "boolean"
+                  },
+                  "state": {
+                    "const": "NOT_RUN"
+                  }
+                }
+              },
+              "visual": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "needed",
+                  "state"
+                ],
+                "properties": {
+                  "needed": {
+                    "type": "boolean"
+                  },
+                  "state": {
+                    "const": "NOT_RUN"
+                  }
+                }
+              },
+              "device": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "needed",
+                  "state"
+                ],
+                "properties": {
+                  "needed": {
+                    "type": "boolean"
+                  },
+                  "state": {
+                    "const": "NOT_RUN"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "reviewer_minutes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    }
+  }
+}
