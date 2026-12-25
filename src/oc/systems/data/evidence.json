@@ -1,0 +1,1209 @@
+{
+ "register_version": "2026-12-24.1",
+ "schema_version": "1.0",
+ "sources": [
+  {
+   "edition": "papers/casper-basics/casper_basics.tex at c003fe1c1a78",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+    "kind": "publication",
+    "path": "papers/casper-basics/casper_basics.tex",
+    "project": "onconsensus",
+    "repository": "ethereum/research",
+    "revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93",
+    "sensitivity": "public",
+    "source_id": "src.casper.paper"
+   },
+   "title": "Casper the Friendly Finality Gadget (LaTeX source)"
+  },
+  {
+   "edition": "doc.go at 2acdff9d79e3",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:0662b37ea60c47bdb5623d5fa0d2823e52f5352090745ad47f488ea7810ec3fa",
+    "kind": "repository_file",
+    "path": "doc.go",
+    "project": "onconsensus",
+    "repository": "etcd-io/raft",
+    "revision": "git:2acdff9d79e3242acdf7ed1e9a556e1f7f5024e8",
+    "sensitivity": "public",
+    "source_id": "src.etcd.doc"
+   },
+   "title": "etcd raft package documentation"
+  },
+  {
+   "edition": "specs/phase0/beacon-chain.md at e9ff03ac36e5",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:abacdd96d4edc49705002ea3fcd4bf5f39ea6b7b6e06a77ab8cf89e138a7d3fb",
+    "kind": "repository_file",
+    "path": "specs/phase0/beacon-chain.md",
+    "project": "onconsensus",
+    "repository": "ethereum/consensus-specs",
+    "revision": "git:e9ff03ac36e5e4fe834503e790dad511368c69a6",
+    "sensitivity": "public",
+    "source_id": "src.eth.phase0"
+   },
+   "title": "Ethereum consensus specification, phase 0"
+  },
+  {
+   "edition": "specs/phase0/weak-subjectivity.md at e9ff03ac36e5",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:8f12fdd4b84c51dd715aef9f13b8eb32d94890e6f4cbf5038fc3441bed66aa04",
+    "kind": "repository_file",
+    "path": "specs/phase0/weak-subjectivity.md",
+    "project": "onconsensus",
+    "repository": "ethereum/consensus-specs",
+    "revision": "git:e9ff03ac36e5e4fe834503e790dad511368c69a6",
+    "sensitivity": "public",
+    "source_id": "src.eth.weak"
+   },
+   "title": "Weak subjectivity guide, phase 0"
+  },
+  {
+   "edition": "methodology/experiment-council-voting-power/result.json at 407419843836",
+   "role": "EVIDENCE",
+   "source": {
+    "digest": "sha256:5f77804c34632ef623955974992cb5d9045871f4aff5e428c245f49883303f6f",
+    "kind": "evidence_package",
+    "path": "methodology/experiment-council-voting-power/result.json",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.exp.council"
+   },
+   "title": "Council voting power enumeration, recorded result"
+  },
+  {
+   "edition": "methodology/experiment-council-voting-power/claims.json at 407419843836",
+   "role": "EVIDENCE",
+   "source": {
+    "digest": "sha256:4960e10be98e2e95a279a0a61e8dd8418fd0f8cb9947e1861b72682088d262ea",
+    "kind": "evidence_package",
+    "path": "methodology/experiment-council-voting-power/claims.json",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.exp.council-scope"
+   },
+   "title": "Council voting power, bound claims"
+  },
+  {
+   "edition": "methodology/experiment-maine-ranked-choice/result.json at 407419843836",
+   "role": "EVIDENCE",
+   "source": {
+    "digest": "sha256:8b07dcf9463a5ed2eab8a5d1f372639137a85c3dfe91f329e0b7c06570ef10e8",
+    "kind": "evidence_package",
+    "path": "methodology/experiment-maine-ranked-choice/result.json",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.exp.maine"
+   },
+   "title": "Maine ranked-choice tabulation, recorded result"
+  },
+  {
+   "edition": "methodology/experiment-maine-ranked-choice/claims.json at 407419843836",
+   "role": "EVIDENCE",
+   "source": {
+    "digest": "sha256:8442164d7aa2ba0a6d8fcd93fe7a77f310aaabfd671a5536ce614900b5695d8b",
+    "kind": "evidence_package",
+    "path": "methodology/experiment-maine-ranked-choice/claims.json",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.exp.maine-scope"
+   },
+   "title": "Maine ranked-choice tabulation, bound claims"
+  },
+  {
+   "edition": "methodology/experiment-quorum-availability/result.json at 407419843836",
+   "role": "EVIDENCE",
+   "source": {
+    "digest": "sha256:59a51ccc313296bb1396872f62d8f6f2928a54c48cd9ba737224d6f59195867f",
+    "kind": "evidence_package",
+    "path": "methodology/experiment-quorum-availability/result.json",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.exp.quorum"
+   },
+   "title": "Quorum availability enumeration, recorded result"
+  },
+  {
+   "edition": "_data/glossary.yml at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:3e24e9677f0147e5e890dce6275a73b79375db600ce2937bc5b7de7e0282911c",
+    "kind": "repository_file",
+    "path": "_data/glossary.yml",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.glossary"
+   },
+   "title": "onConsensus glossary"
+  },
+  {
+   "edition": "include/hotstuff/consensus.h at 34aa50796f20",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:634b0959677a25544beddf8bd0258c130a245cbd69c79ff4c982f5c102cdbfff",
+    "kind": "repository_file",
+    "path": "include/hotstuff/consensus.h",
+    "project": "onconsensus",
+    "repository": "hot-stuff/libhotstuff",
+    "revision": "git:34aa50796f201aaab91c4db5aae9d3b7aceddb5c",
+    "sensitivity": "public",
+    "source_id": "src.hotstuff.header"
+   },
+   "title": "libhotstuff consensus interface"
+  },
+  {
+   "edition": "README.rst at 34aa50796f20",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:bb99666bf0840b4c8707a687e46a99f94d60fbb8cc1acf715f79c52153ee5f69",
+    "kind": "repository_file",
+    "path": "README.rst",
+    "project": "onconsensus",
+    "repository": "hot-stuff/libhotstuff",
+    "revision": "git:34aa50796f201aaab91c4db5aae9d3b7aceddb5c",
+    "sensitivity": "public",
+    "source_id": "src.hotstuff.readme"
+   },
+   "title": "libhotstuff README"
+  },
+  {
+   "edition": "_posts/2026-12-04-changing-membership-without-losing-agreement.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:9d159bbcc4d078a8cfad728870356ad8f60e19cd0651afcfb795b1395343cd92",
+    "kind": "repository_file",
+    "path": "_posts/2026-12-04-changing-membership-without-losing-agreement.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.membership.article"
+   },
+   "title": "Changing membership without losing agreement"
+  },
+  {
+   "edition": "README.md at 727530cc4392",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:dc2c851ad11d67b1bf796c1318095773e871f77f81c146f1edde83319dd37cf1",
+    "kind": "repository_file",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "facebookresearch/narwhal",
+    "revision": "git:727530cc4392837cf085be552763ec886fef56e1",
+    "sensitivity": "public",
+    "source_id": "src.narwhal.readme"
+   },
+   "title": "Narwhal and Tusk README"
+  },
+  {
+   "edition": "_papers/a-difficulty-in-the-concept-of-social-welfare.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:0c143be3c0d01ce943e8214b5875edfcbd041fc96becc6121063534fde8c995b",
+    "kind": "repository_file",
+    "path": "_papers/a-difficulty-in-the-concept-of-social-welfare.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.a-difficulty-in-the-concept-of-social-welfare"
+   },
+   "title": "onConsensus annotation: a difficulty in the concept of social welfare"
+  },
+  {
+   "edition": "_papers/a-flexible-design-for-funding-public-goods.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:30e408641af639f637e9910f9099f892c3df129b7bd4b7f6c4bd341bc0aa93e1",
+    "kind": "repository_file",
+    "path": "_papers/a-flexible-design-for-funding-public-goods.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.a-flexible-design-for-funding-public-goods"
+   },
+   "title": "onConsensus annotation: a flexible design for funding public goods"
+  },
+  {
+   "edition": "_papers/another-advantage-of-free-choice.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:0e2e6bbcb6051e5bf082fba4775c784181597f688370e894c85c5c568e437a83",
+    "kind": "repository_file",
+    "path": "_papers/another-advantage-of-free-choice.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.another-advantage-of-free-choice"
+   },
+   "title": "onConsensus annotation: another advantage of free choice"
+  },
+  {
+   "edition": "_papers/authenticated-algorithms-for-byzantine-agreement.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:7b763dc022b6db2a47b4a4e1992b22ab6901143e92e346c032548a081cd3cddb",
+    "kind": "repository_file",
+    "path": "_papers/authenticated-algorithms-for-byzantine-agreement.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.authenticated-algorithms-for-byzantine-agreement"
+   },
+   "title": "onConsensus annotation: authenticated algorithms for byzantine agreement"
+  },
+  {
+   "edition": "_papers/beyond-markets-and-states.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:4e41428230ff456ecf67d6403b913e3134762482f2f3ea882303a36833351ed8",
+    "kind": "repository_file",
+    "path": "_papers/beyond-markets-and-states.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.beyond-markets-and-states"
+   },
+   "title": "onConsensus annotation: beyond markets and states"
+  },
+  {
+   "edition": "_papers/bitcoin-a-peer-to-peer-electronic-cash-system.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:21b02e3d6537c76ba224d0ce37ca5d3e6923acc9799a076e2a03900d71ea446d",
+    "kind": "repository_file",
+    "path": "_papers/bitcoin-a-peer-to-peer-electronic-cash-system.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.bitcoin-a-peer-to-peer-electronic-cash-system"
+   },
+   "title": "onConsensus annotation: bitcoin a peer to peer electronic cash system"
+  },
+  {
+   "edition": "_papers/brewers-conjecture.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:7b9524a70226dbdf72fc7cefa8e8b12011d92e69dbe72f27d8c8b4ba551391d0",
+    "kind": "repository_file",
+    "path": "_papers/brewers-conjecture.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.brewers-conjecture"
+   },
+   "title": "onConsensus annotation: brewers conjecture"
+  },
+  {
+   "edition": "_papers/consensus-in-the-presence-of-partial-synchrony.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:839d666feb21a1f535052c481919b36162c9fd10e294d6f5926eac968fc28213",
+    "kind": "repository_file",
+    "path": "_papers/consensus-in-the-presence-of-partial-synchrony.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.consensus-in-the-presence-of-partial-synchrony"
+   },
+   "title": "onConsensus annotation: consensus in the presence of partial synchrony"
+  },
+  {
+   "edition": "_papers/distributed-snapshots.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:f1c98b319095804bbdc948e83cb5fac7fb975c312ec50c2dcd5c114f33b48129",
+    "kind": "repository_file",
+    "path": "_papers/distributed-snapshots.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.distributed-snapshots"
+   },
+   "title": "onConsensus annotation: distributed snapshots"
+  },
+  {
+   "edition": "_papers/dynamo.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:e4f7b9ef5ec2c7b13aa37d7df2825e08c7943ce3b6053176e81a9398fff38b05",
+    "kind": "repository_file",
+    "path": "_papers/dynamo.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.dynamo"
+   },
+   "title": "onConsensus annotation: dynamo"
+  },
+  {
+   "edition": "_papers/hotstuff.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:465dedad03daf5c3b503efa7a9527e9da6d67aeb3eaae592cbdb9ad0c9c2a099",
+    "kind": "repository_file",
+    "path": "_papers/hotstuff.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.hotstuff"
+   },
+   "title": "onConsensus annotation: hotstuff"
+  },
+  {
+   "edition": "_papers/impossibility-of-distributed-consensus.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:954a9bf9fec9c7e91c852969e1d967647dc99f13640915c92dbf96747cf4b014",
+    "kind": "repository_file",
+    "path": "_papers/impossibility-of-distributed-consensus.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.impossibility-of-distributed-consensus"
+   },
+   "title": "onConsensus annotation: impossibility of distributed consensus"
+  },
+  {
+   "edition": "_papers/linearizability.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:e7be9b09bd7b7aaf0cb1644d6af88867a7e51fe827e14d5273f1c2dd3724ebd9",
+    "kind": "repository_file",
+    "path": "_papers/linearizability.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.linearizability"
+   },
+   "title": "onConsensus annotation: linearizability"
+  },
+  {
+   "edition": "_papers/manipulation-of-voting-schemes.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:cb6ce56f4773721dba7be13ab51b0fd1ee95c82ece2156a7668cbaf9805c5c96",
+    "kind": "repository_file",
+    "path": "_papers/manipulation-of-voting-schemes.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.manipulation-of-voting-schemes"
+   },
+   "title": "onConsensus annotation: manipulation of voting schemes"
+  },
+  {
+   "edition": "_papers/on-the-rationale-of-group-decision-making.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:922c6da5b3545beb4248dc2964a206945cf60613d6dcce0b732cf77fc2cbce35",
+    "kind": "repository_file",
+    "path": "_papers/on-the-rationale-of-group-decision-making.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.on-the-rationale-of-group-decision-making"
+   },
+   "title": "onConsensus annotation: on the rationale of group decision making"
+  },
+  {
+   "edition": "_papers/ouroboros.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:981db6e8c23cf64e0e67af5a4ede3bd0c8e991efd62a836b32b6deed9cfeb3bc",
+    "kind": "repository_file",
+    "path": "_papers/ouroboros.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.ouroboros"
+   },
+   "title": "onConsensus annotation: ouroboros"
+  },
+  {
+   "edition": "_papers/paxos-made-simple.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:561e396b0efc15799dc499c271ba9c3e86bc0863690bcb8b8f3b2e4e03fb4910",
+    "kind": "repository_file",
+    "path": "_papers/paxos-made-simple.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.paxos-made-simple"
+   },
+   "title": "onConsensus annotation: paxos made simple"
+  },
+  {
+   "edition": "_papers/practical-byzantine-fault-tolerance.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:147fda4fc7039d5bacc0216abef8fa2801ef75b7965e678d3a8dc2bfa7800103",
+    "kind": "repository_file",
+    "path": "_papers/practical-byzantine-fault-tolerance.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.practical-byzantine-fault-tolerance"
+   },
+   "title": "onConsensus annotation: practical byzantine fault tolerance"
+  },
+  {
+   "edition": "_papers/state-machine-approach.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:c6c678e4c630adb3331b39843f77e13a7ad67c886d5df2b74dd525bc71ee2ecf",
+    "kind": "repository_file",
+    "path": "_papers/state-machine-approach.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.state-machine-approach"
+   },
+   "title": "onConsensus annotation: state machine approach"
+  },
+  {
+   "edition": "_papers/the-bitcoin-backbone-protocol.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:03c05f259c01907b465ab3e7fb5002ea18a8e72644dca1dd4514f72f15692d1f",
+    "kind": "repository_file",
+    "path": "_papers/the-bitcoin-backbone-protocol.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.the-bitcoin-backbone-protocol"
+   },
+   "title": "onConsensus annotation: the bitcoin backbone protocol"
+  },
+  {
+   "edition": "_papers/the-sybil-attack.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:ccb0cb8fc4a7d70efa2dc3b283d5d1957dd4dcb3e5edec99b5782a1b081b788f",
+    "kind": "repository_file",
+    "path": "_papers/the-sybil-attack.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.the-sybil-attack"
+   },
+   "title": "onConsensus annotation: the sybil attack"
+  },
+  {
+   "edition": "_papers/unreliable-failure-detectors.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:bd9ada5b872a6f3c59e0ba9961f67fd8f376d4445b6d6bb00419ea3093d28bff",
+    "kind": "repository_file",
+    "path": "_papers/unreliable-failure-detectors.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.unreliable-failure-detectors"
+   },
+   "title": "onConsensus annotation: unreliable failure detectors"
+  },
+  {
+   "edition": "_papers/weighted-voting-for-replicated-data.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:5b356df0f2ce8938062dd734b526b3357ac1ebf39cd58aa5c792389cde3cd89e",
+    "kind": "repository_file",
+    "path": "_papers/weighted-voting-for-replicated-data.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.weighted-voting-for-replicated-data"
+   },
+   "title": "onConsensus annotation: weighted voting for replicated data"
+  },
+  {
+   "edition": "contracts/governance/extensions/GovernorCountingSimple.sol at 78cb316c04e6",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:a350ece1a07bb0aef5ac0bb481c10e2d90d6b52b43baf982bc93c5f7725a934f",
+    "kind": "repository_file",
+    "path": "contracts/governance/extensions/GovernorCountingSimple.sol",
+    "project": "onconsensus",
+    "repository": "OpenZeppelin/openzeppelin-contracts",
+    "revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f",
+    "sensitivity": "public",
+    "source_id": "src.oz.counting"
+   },
+   "title": "OpenZeppelin: Simple counting module"
+  },
+  {
+   "edition": "contracts/governance/Governor.sol at 78cb316c04e6",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:10d95aafce8fa172facbf9be04b7fdda17cd30b552dac9e216e6cb291e481246",
+    "kind": "repository_file",
+    "path": "contracts/governance/Governor.sol",
+    "project": "onconsensus",
+    "repository": "OpenZeppelin/openzeppelin-contracts",
+    "revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f",
+    "sensitivity": "public",
+    "source_id": "src.oz.governor"
+   },
+   "title": "OpenZeppelin: Governor contract"
+  },
+  {
+   "edition": "contracts/governance/README.adoc at 78cb316c04e6",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:bd1a8a18d6023b49a55f62ef3413b10ad6c4e3b80a8b227d864e0ea10d8fdd1d",
+    "kind": "repository_file",
+    "path": "contracts/governance/README.adoc",
+    "project": "onconsensus",
+    "repository": "OpenZeppelin/openzeppelin-contracts",
+    "revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f",
+    "sensitivity": "public",
+    "source_id": "src.oz.readme"
+   },
+   "title": "OpenZeppelin: Governance contracts guide"
+  },
+  {
+   "edition": "contracts/governance/utils/Votes.sol at 78cb316c04e6",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:2b5d97a4899422196d393a4a3c9f1cb8f179b68fe2d89dc16a9c67ad2c228264",
+    "kind": "repository_file",
+    "path": "contracts/governance/utils/Votes.sol",
+    "project": "onconsensus",
+    "repository": "OpenZeppelin/openzeppelin-contracts",
+    "revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f",
+    "sensitivity": "public",
+    "source_id": "src.oz.votes"
+   },
+   "title": "OpenZeppelin: Votes contract"
+  },
+  {
+   "edition": "clients/clients.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:770cb06802e61c84a08b0f12d4ac3580da727340f9e1cb1b31364cad97e88601",
+    "kind": "publication",
+    "path": "clients/clients.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.clients"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "compaction/intro.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:06575a198b91f664197293b97041db281771e2c7eab5e63134af3fe61d4af8b5",
+    "kind": "publication",
+    "path": "compaction/intro.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.compaction"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "basicraft/consensus.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:04cef0ace19a43790cc48bcf5bb32f15d75bd3db6c6b8b11de1ca46663a79904",
+    "kind": "publication",
+    "path": "basicraft/consensus.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.consensus"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "README.md at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:4c15ed7597d2251e1c4c36c7e7510764bfe73ba65a2b07e28168c086fa259488",
+    "kind": "publication",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.errata"
+   },
+   "title": "Consensus: Bridging Theory and Practice, updates and errata"
+  },
+  {
+   "edition": "membership/arbitrary.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:025017f474feb0bd115feefe682b167ff18ce6c1b7fd2447220eaecc0d874a00",
+    "kind": "publication",
+    "path": "membership/arbitrary.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.joint"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "membership/safety.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:6ab4b22da03e1cacb9d4179f08348c6971a2e888aa567cc98058a14a7b3046e4",
+    "kind": "publication",
+    "path": "membership/safety.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.membership"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "membership/availability.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:31ae084bfb75060345ea376e4caaa8cca1b2635f1a7f8d423a0f19dcf0436577",
+    "kind": "publication",
+    "path": "membership/availability.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.membership-availability"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "motivation/paxos.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:f019a4b86b86cce93152e7395253168a2d65a70151dab26aafd858d8147c9fe7",
+    "kind": "publication",
+    "path": "motivation/paxos.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.paxos"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "leaderelection/prevote.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:c0e4c6f1dd300251098ae468dbb681ad76cf00d8237d8e64f98ebd827f6aa9d1",
+    "kind": "publication",
+    "path": "leaderelection/prevote.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.prevote"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "motivation/problem.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:def94b7f8f3529224455d45a1631a9098b558f97fd9db95e6527e41ddbeefb7e",
+    "kind": "publication",
+    "path": "motivation/problem.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.problem"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "basicraft/figproperties.tex at 0c10ea1b53d7",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:c333c34c621956fc0965041a0183b3a701bcb9273268defac9af2045130cbda8",
+    "kind": "publication",
+    "path": "basicraft/figproperties.tex",
+    "project": "onconsensus",
+    "repository": "ongardie/dissertation",
+    "revision": "git:0c10ea1b53d73bf6d163bdde8e4141a1cbd8f36a",
+    "sensitivity": "public",
+    "source_id": "src.raft.properties"
+   },
+   "title": "Consensus: Bridging Theory and Practice (LaTeX source)"
+  },
+  {
+   "edition": "spec/consensus/consensus-paper/definitions.tex at 3cab722c416e",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:657fb974cc5131e163b6cf397127338e9de2399ff456a1e98fad1ced60260d95",
+    "kind": "repository_file",
+    "path": "spec/consensus/consensus-paper/definitions.tex",
+    "project": "onconsensus",
+    "repository": "cometbft/cometbft",
+    "revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344",
+    "sensitivity": "public",
+    "source_id": "src.tendermint.definitions"
+   },
+   "title": "Tendermint consensus paper: definitions"
+  },
+  {
+   "edition": "spec/consensus/consensus-paper/intro.tex at 3cab722c416e",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:dc9c15668fbae05e36fa91c2bda621a16d315be40dd7e679c3e6c5c4c4bda962",
+    "kind": "repository_file",
+    "path": "spec/consensus/consensus-paper/intro.tex",
+    "project": "onconsensus",
+    "repository": "cometbft/cometbft",
+    "revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344",
+    "sensitivity": "public",
+    "source_id": "src.tendermint.intro"
+   },
+   "title": "Tendermint consensus paper: introduction"
+  },
+  {
+   "edition": "spec/consensus/consensus.md at 3cab722c416e",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:d0c92013ec522c2cab1e6d874b65a394ab40f1b502bf38f714ebdaa1fb62bcad",
+    "kind": "repository_file",
+    "path": "spec/consensus/consensus.md",
+    "project": "onconsensus",
+    "repository": "cometbft/cometbft",
+    "revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344",
+    "sensitivity": "public",
+    "source_id": "src.tendermint.spec"
+   },
+   "title": "CometBFT consensus specification"
+  },
+  {
+   "edition": "specifications/bcastByz/bcastByz.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:c0238947351cce5debb0543f11cde2b0ed7e84fb7b3339651cd0750e639e6a7d",
+    "kind": "repository_file",
+    "path": "specifications/bcastByz/bcastByz.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.bcast"
+   },
+   "title": "Byzantine reliable broadcast specification"
+  },
+  {
+   "edition": "specifications/byzpaxos/BPConProof.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:daa731dcadf12a892415131881d82d5b23e56c53097e90b986a24b1408a2e3c6",
+    "kind": "repository_file",
+    "path": "specifications/byzpaxos/BPConProof.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.bpcon"
+   },
+   "title": "Byzantine Paxos specification and proof"
+  },
+  {
+   "edition": "specifications/Paxos/Consensus.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:c5c181338db9d7489da158daaead6e8ed47b91ca5802f64ecab02dfd379f8e21",
+    "kind": "repository_file",
+    "path": "specifications/Paxos/Consensus.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.consensus"
+   },
+   "title": "Consensus specification"
+  },
+  {
+   "edition": "specifications/detector_chan96/EPFailureDetector.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:34407972eef86a8353374086558ede7a1ae611794ff399ca528112b431414b25",
+    "kind": "repository_file",
+    "path": "specifications/detector_chan96/EPFailureDetector.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.detector"
+   },
+   "title": "Eventually perfect failure detector specification"
+  },
+  {
+   "edition": "specifications/egalitarian-paxos/README.md at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:e606a5688022ddd7d33017773fc20312420bfa56b2024c82f265e9f69e5d4ba3",
+    "kind": "repository_file",
+    "path": "specifications/egalitarian-paxos/README.md",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.epaxos"
+   },
+   "title": "Egalitarian Paxos specification entry"
+  },
+  {
+   "edition": "specifications/leaderless/README.md at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:8e43bdd067e732c5fff426d6372189c9dad20fc0d53b2763c3e232534dda1565",
+    "kind": "repository_file",
+    "path": "specifications/leaderless/README.md",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.leaderless"
+   },
+   "title": "Leaderless generalized consensus specification entry"
+  },
+  {
+   "edition": "specifications/MultiPaxos-SMR/MultiPaxos.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:80990b9d19381fd8d21290e5a5002727eff56f35f87d0b04eda3126c60dca9d6",
+    "kind": "repository_file",
+    "path": "specifications/MultiPaxos-SMR/MultiPaxos.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.multipaxos"
+   },
+   "title": "MultiPaxos state machine replication specification"
+  },
+  {
+   "edition": "specifications/Paxos/Paxos.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:cda7cef60840dd587f317de41ed25abaaa828f988a51a0b9c502ea6b4e4c0db0",
+    "kind": "repository_file",
+    "path": "specifications/Paxos/Paxos.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.paxos"
+   },
+   "title": "Paxos specification"
+  },
+  {
+   "edition": "specifications/dag-consensus/Sailfish.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+    "kind": "repository_file",
+    "path": "specifications/dag-consensus/Sailfish.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.sailfish"
+   },
+   "title": "Sailfish specification"
+  },
+  {
+   "edition": "specifications/Paxos/Voting.tla at 59fd4c8af32d",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:636453a0291c87ba29d5fa768aef77e6bb58fdab22a088250224a93cdf1138d9",
+    "kind": "repository_file",
+    "path": "specifications/Paxos/Voting.tla",
+    "project": "onconsensus",
+    "repository": "tlaplus/examples",
+    "revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e",
+    "sensitivity": "public",
+    "source_id": "src.tla.voting"
+   },
+   "title": "Voting specification"
+  },
+  {
+   "edition": "zookeeper-website/app/pages/_docs/docs/_mdx/miscellaneous/internals.mdx at 2af572864349",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:f5e03c399de8156482ac6b05ed06642c9d2419a4226fcd124558b4dc5ee14baa",
+    "kind": "repository_file",
+    "path": "zookeeper-website/app/pages/_docs/docs/_mdx/miscellaneous/internals.mdx",
+    "project": "onconsensus",
+    "repository": "apache/zookeeper",
+    "revision": "git:2af572864349715886bac92d494926ca53c71335",
+    "sensitivity": "public",
+    "source_id": "src.zab.internals"
+   },
+   "title": "ZooKeeper internals"
+  },
+  {
+   "edition": "zookeeper-specifications/protocol-spec/Zab.tla at 2af572864349",
+   "role": "PRIMARY",
+   "source": {
+    "digest": "sha256:3d4b39c99dc24fbc61bf397d3bac6ea5e035fb2ceb4dd9f98f79268453c48efe",
+    "kind": "repository_file",
+    "path": "zookeeper-specifications/protocol-spec/Zab.tla",
+    "project": "onconsensus",
+    "repository": "apache/zookeeper",
+    "revision": "git:2af572864349715886bac92d494926ca53c71335",
+    "sensitivity": "public",
+    "source_id": "src.zab.tla"
+   },
+   "title": "Zab protocol specification"
+  }
+ ],
+ "works": [
+  {
+   "edition": "1950",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "A Difficulty in the Concept of Social Welfare",
+   "url": "https://www.journals.uchicago.edu/doi/10.1086/256963",
+   "work_id": "work.a-difficulty-in-the-concept-of-social-welfare"
+  },
+  {
+   "edition": "2019",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "A Flexible Design for Funding Public Goods",
+   "url": "https://pubsonline.informs.org/doi/10.1287/mnsc.2019.3337",
+   "work_id": "work.a-flexible-design-for-funding-public-goods"
+  },
+  {
+   "edition": "1983",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Another Advantage of Free Choice: Completely Asynchronous Agreement Protocols (Extended Abstract)",
+   "url": "https://homepage.cs.uiowa.edu/~ghosh/BenOr.pdf",
+   "work_id": "work.another-advantage-of-free-choice"
+  },
+  {
+   "edition": "1983",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Authenticated Algorithms for Byzantine Agreement",
+   "url": "https://epubs.siam.org/doi/10.1137/0212045",
+   "work_id": "work.authenticated-algorithms-for-byzantine-agreement"
+  },
+  {
+   "edition": "2010",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Beyond Markets and States: Polycentric Governance of Complex Economic Systems",
+   "url": "https://www.aeaweb.org/articles?id=10.1257/aer.100.3.641",
+   "work_id": "work.beyond-markets-and-states"
+  },
+  {
+   "edition": "2008",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Bitcoin: A Peer-to-Peer Electronic Cash System",
+   "url": "https://bitcoin.org/bitcoin.pdf",
+   "work_id": "work.bitcoin-a-peer-to-peer-electronic-cash-system"
+  },
+  {
+   "edition": "2002",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Brewer’s Conjecture and the Feasibility of Consistent, Available, Partition-Tolerant Web Services",
+   "url": "https://www.comp.nus.edu.sg/~gilbert/pubs/BrewersConjecture-SigAct.pdf",
+   "work_id": "work.brewers-conjecture"
+  },
+  {
+   "edition": "1988",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Consensus in the Presence of Partial Synchrony",
+   "url": "https://groups.csail.mit.edu/tds/papers/Lynch/jacm88.pdf",
+   "work_id": "work.consensus-in-the-presence-of-partial-synchrony"
+  },
+  {
+   "edition": "1985",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Distributed Snapshots: Determining Global States of Distributed Systems",
+   "url": "https://www.microsoft.com/en-us/research/wp-content/uploads/2016/12/Determining-Global-States-of-a-Distributed-System.pdf",
+   "work_id": "work.distributed-snapshots"
+  },
+  {
+   "edition": "2007",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Dynamo: Amazon’s Highly Available Key-value Store",
+   "url": "https://www.amazon.science/publications/dynamo-amazons-highly-available-key-value-store",
+   "work_id": "work.dynamo"
+  },
+  {
+   "edition": "SOSP 2013",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "There is more consensus in Egalitarian parliaments",
+   "url": "https://dl.acm.org/citation.cfm?id=2517350",
+   "work_id": "work.epaxos"
+  },
+  {
+   "edition": "2019",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "HotStuff: BFT Consensus with Linearity and Responsiveness",
+   "url": "https://malkhi.com/files/HotStuff-PODC2019.pdf",
+   "work_id": "work.hotstuff"
+  },
+  {
+   "edition": "arXiv 1803.05069",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "HotStuff: BFT Consensus in the Lens of Blockchain",
+   "url": "https://arxiv.org/abs/1803.05069",
+   "work_id": "work.hotstuff-arxiv"
+  },
+  {
+   "edition": "1985",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Impossibility of Distributed Consensus with One Faulty Process",
+   "url": "https://groups.csail.mit.edu/tds/papers/Lynch/jacm85.pdf",
+   "work_id": "work.impossibility-of-distributed-consensus"
+  },
+  {
+   "edition": "2014",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "In Search of an Understandable Consensus Algorithm",
+   "url": "https://www.usenix.org/conference/atc14/technical-sessions/presentation/ongaro",
+   "work_id": "work.in-search-of-an-understandable-consensus-algorithm"
+  },
+  {
+   "edition": "PODC 2016",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "A family of leaderless generalized-consensus algorithms",
+   "url": "https://www.ssrg.ece.vt.edu/papers/2016_podc.pdf",
+   "work_id": "work.leaderless"
+  },
+  {
+   "edition": "1990",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Linearizability: A Correctness Condition for Concurrent Objects",
+   "url": "https://www.cs.cmu.edu/~wing/publications/HerlihyWing90.pdf",
+   "work_id": "work.linearizability"
+  },
+  {
+   "edition": "2014",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Multi-Paxos summary, appendix of the Raft dissertation",
+   "url": "https://github.com/ongardie/dissertation",
+   "work_id": "work.multi-paxos-user-study"
+  },
+  {
+   "edition": "arXiv 2105.11827",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Narwhal and Tusk",
+   "url": "https://arxiv.org/pdf/2105.11827.pdf",
+   "work_id": "work.narwhal-tusk"
+  },
+  {
+   "edition": "1948",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "On the Rationale of Group Decision-making",
+   "url": "https://www.journals.uchicago.edu/doi/10.1086/256633",
+   "work_id": "work.on-the-rationale-of-group-decision-making"
+  },
+  {
+   "edition": "2017",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Ouroboros: A Provably Secure Proof-of-Stake Blockchain Protocol",
+   "url": "https://www.iog.io/papers/ouroboros-a-provably-secure-proof-of-stake-blockchain-protocol",
+   "work_id": "work.ouroboros"
+  },
+  {
+   "edition": "2001",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Paxos Made Simple",
+   "url": "https://lamport.azurewebsites.net/pubs/paxos-simple.pdf",
+   "work_id": "work.paxos-made-simple"
+  },
+  {
+   "edition": "1999",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Practical Byzantine Fault Tolerance",
+   "url": "https://css.csail.mit.edu/6.824/2014/papers/castro-practicalbft.pdf",
+   "work_id": "work.practical-byzantine-fault-tolerance"
+  },
+  {
+   "edition": "1990",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Implementing Fault-Tolerant Services Using the State Machine Approach: A Tutorial",
+   "url": "https://www.cs.cornell.edu/courses/cs614/2003sp/papers/Sch90.pdf",
+   "work_id": "work.state-machine-approach"
+  },
+  {
+   "edition": "2015",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "The Bitcoin Backbone Protocol: Analysis and Applications",
+   "url": "https://www.research.ed.ac.uk/en/publications/the-bitcoin-backbone-protocol-analysis-and-applications/",
+   "work_id": "work.the-bitcoin-backbone-protocol"
+  },
+  {
+   "edition": "1996",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Unreliable Failure Detectors for Reliable Distributed Systems",
+   "url": "https://courses.csail.mit.edu/6.852/08/papers/CT96-JACM.pdf",
+   "work_id": "work.unreliable-failure-detectors"
+  },
+  {
+   "edition": "2012",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Viewstamped Replication Revisited",
+   "url": "https://pages.cs.wisc.edu/~remzi/Classes/739/Papers/vr-revisited.pdf",
+   "work_id": "work.vr-revisited"
+  },
+  {
+   "edition": "1979",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Weighted Voting for Replicated Data",
+   "url": "https://pages.cs.wisc.edu/~remzi/Classes/739/Papers/gifford79.pdf",
+   "work_id": "work.weighted-voting-for-replicated-data"
+  }
+ ]
+}

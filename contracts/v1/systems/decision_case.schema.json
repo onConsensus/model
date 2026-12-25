@@ -1,0 +1,196 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/decision_case.schema.json",
+  "title": "Synthetic decision case",
+  "description": "A small invented vote used to expose what a counting rule leaves open.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "scope",
+    "rule",
+    "options",
+    "eligible",
+    "ballots",
+    "members"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "population",
+        "period"
+      ],
+      "properties": {
+        "question": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "population": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "period": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      },
+      "description": "What the case is about. An answer never extends past it."
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rule_id",
+        "rule_version",
+        "method",
+        "tie_rule",
+        "tie_order",
+        "quota",
+        "minimum_affirmative",
+        "seats",
+        "participation_quorum"
+      ],
+      "properties": {
+        "rule_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "rule_version": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "method": {
+          "enum": [
+            "PLURALITY",
+            "INSTANT_RUNOFF",
+            "WEIGHTED_THRESHOLD",
+            "LARGEST_REMAINDER"
+          ]
+        },
+        "tie_rule": {
+          "enum": [
+            "DECLARED_ORDER",
+            "STATUS_QUO",
+            null
+          ],
+          "description": "null: the rule text does not say. Never filled in by default."
+        },
+        "tie_order": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "quota": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "minimum_affirmative": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "seats": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        },
+        "participation_quorum": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1
+        }
+      }
+    },
+    "options": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true,
+      "minItems": 1,
+      "maxItems": 8
+    },
+    "eligible": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "ballots": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "count",
+          "ranking"
+        ],
+        "properties": {
+          "count": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ranking": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true
+          }
+        }
+      },
+      "maxItems": 200
+    },
+    "members": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "member_id",
+          "weight",
+          "position"
+        ],
+        "properties": {
+          "member_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "position": {
+            "enum": [
+              "AFFIRMATIVE",
+              "NEGATIVE",
+              "ABSTAIN",
+              "ABSENT"
+            ]
+          }
+        }
+      },
+      "maxItems": 64
+    }
+  }
+}

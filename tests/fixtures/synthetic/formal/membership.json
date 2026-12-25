@@ -1,0 +1,155 @@
+{
+  "domains": [
+    {
+      "description": "Invented domain all",
+      "domain_id": "all",
+      "extent": "INFINITE",
+      "size": null,
+      "subset_of": null
+    },
+    {
+      "description": "Invented domain p12",
+      "domain_id": "p12",
+      "extent": "FINITE",
+      "size": 12,
+      "subset_of": "all"
+    },
+    {
+      "description": "Invented domain p30",
+      "domain_id": "p30",
+      "extent": "FINITE",
+      "size": 30,
+      "subset_of": "all"
+    }
+  ],
+  "dossier_id": "case",
+  "dossier_version": 1,
+  "evidence": [
+    {
+      "covers": [
+        "p12"
+      ],
+      "evidence_id": "a",
+      "record": {
+        "bounds": [
+          {
+            "name": "first members",
+            "value": "a, b, c"
+          },
+          {
+            "name": "second members",
+            "value": "a, b, c, d"
+          }
+        ],
+        "cases": 12,
+        "checker": "oc.systems.quorum",
+        "checker_version": "0.1.0",
+        "exhaustive": true,
+        "kind": "ENUMERATION",
+        "outcome": "PASSED",
+        "property": "Every majority of the first set shares a member with every majority of the second",
+        "reason_codes": [],
+        "record_id": "majorities-3-4",
+        "schema_version": "1.0",
+        "source": null,
+        "witness": null
+      }
+    },
+    {
+      "covers": [
+        "p30"
+      ],
+      "evidence_id": "b",
+      "record": {
+        "bounds": [
+          {
+            "name": "first members",
+            "value": "a, b, c"
+          },
+          {
+            "name": "second members",
+            "value": "a, b, c, d, e"
+          }
+        ],
+        "cases": 30,
+        "checker": "oc.systems.quorum",
+        "checker_version": "0.1.0",
+        "exhaustive": true,
+        "kind": "ENUMERATION",
+        "outcome": "VIOLATED",
+        "property": "Every majority of the first set shares a member with every majority of the second",
+        "reason_codes": [],
+        "record_id": "majorities-3-5",
+        "schema_version": "1.0",
+        "source": null,
+        "witness": {
+          "items": [
+            "a, b",
+            "c, d, e"
+          ],
+          "size": 5,
+          "smallest": true
+        }
+      }
+    }
+  ],
+  "obligations": [],
+  "schema_version": "1.0",
+  "statements": [
+    {
+      "citations": [],
+      "evidence": [
+        "a"
+      ],
+      "predicate": null,
+      "premises": [],
+      "quantifiers": [
+        {
+          "domain_id": "p12",
+          "kind": "FORALL",
+          "symbol_id": "x"
+        }
+      ],
+      "role": "CONCLUSION",
+      "standing": "CHECKED_INSTANCE",
+      "statement_id": "one-more",
+      "text": "Invented statement one-more"
+    },
+    {
+      "citations": [],
+      "evidence": [
+        "b"
+      ],
+      "predicate": null,
+      "premises": [],
+      "quantifiers": [
+        {
+          "domain_id": "p30",
+          "kind": "FORALL",
+          "symbol_id": "x"
+        }
+      ],
+      "role": "CONCLUSION",
+      "standing": "CONJECTURE",
+      "statement_id": "two-more",
+      "text": "Invented statement two-more"
+    }
+  ],
+  "steps": [],
+  "symbols": [
+    {
+      "domain_id": "all",
+      "meaning": "An element",
+      "notation": "x",
+      "symbol_id": "x"
+    },
+    {
+      "domain_id": "all",
+      "meaning": "An element",
+      "notation": "y",
+      "symbol_id": "y"
+    }
+  ],
+  "synthetic": true,
+  "title": "Invented dossier"
+}

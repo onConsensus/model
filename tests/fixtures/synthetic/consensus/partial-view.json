@@ -1,0 +1,70 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "epoch": 1,
+      "index": 1,
+      "node": "a",
+      "type": "proposed",
+      "value": "red"
+    },
+    {
+      "at": 1,
+      "message": "m-1",
+      "node": "a",
+      "to": "b",
+      "type": "sent"
+    },
+    {
+      "at": 2,
+      "message": "m-2",
+      "node": "a",
+      "to": "c",
+      "type": "sent"
+    },
+    {
+      "at": 3,
+      "message": "m-1",
+      "node": "b",
+      "type": "received"
+    },
+    {
+      "at": 4,
+      "detail": "The recorder restarted.",
+      "type": "gap"
+    },
+    {
+      "at": 5,
+      "epoch": 1,
+      "index": 1,
+      "node": "a",
+      "type": "committed",
+      "value": "red"
+    }
+  ],
+  "model": {
+    "fault_model": "CRASH",
+    "initial_configuration": {
+      "learners": [],
+      "outgoing": [],
+      "voters": [
+        "a",
+        "b",
+        "c"
+      ],
+      "weights": {}
+    },
+    "max_faulty": 1,
+    "timing": "PARTIAL_SYNCHRONY"
+  },
+  "profile": "raft",
+  "provenance": {
+    "implementation": null,
+    "implementation_version": null,
+    "kind": "SYNTHETIC",
+    "source": null
+  },
+  "recording": "PARTIAL",
+  "schema_version": "1.0",
+  "trace_id": "partial-view"
+}

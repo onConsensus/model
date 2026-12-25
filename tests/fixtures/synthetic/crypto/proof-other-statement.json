@@ -1,0 +1,31 @@
+{
+  "card_id": "snark",
+  "checked_statement": "sha256:0df6eb7b013eee200534c72e23353549ebd007d66c853591b953b8a4e6376383",
+  "library": {
+    "name": "invented-library",
+    "version": "1.0"
+  },
+  "private_witness": true,
+  "record_id": "proof",
+  "recorded_outcome": "VALID",
+  "reported_statement": "sha256:4db9ec6744aa18c5a24a395403a77740d6e72f2a837092d0b2aa45805b72cea8",
+  "schema_version": "1.0",
+  "setup": {
+    "kind": "TRUSTED",
+    "support": {
+      "digest": "sha256:e1e3295640ca45029d647ac38d6844b37841a6fdb585e2c15b298fbdcc307d62",
+      "path": "setup.txt"
+    }
+  },
+  "specification": {
+    "name": "Invented specification",
+    "revision": "fixture 1"
+  },
+  "support": {
+    "digest": "sha256:bf9da3f7c996d7b31e73d2587c27c5a4e7041310f8da38e2fc38a5d6e5f66285",
+    "path": "run.txt"
+  },
+  "synthetic": true,
+  "verification_key": "sha256:a0a3c805915513cb4db23b953a76d3ad3939b82b6d3da2540b0b36d175604203",
+  "zero_knowledge": "CLAIMED"
+}

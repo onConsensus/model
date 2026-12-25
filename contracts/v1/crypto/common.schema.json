@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/common.schema.json",
+  "title": "Shared crypto types",
+  "description": "Records about cryptographic evidence. No type here can hold a private key.",
+  "$defs": {
+    "support": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      },
+      "description": "The file that documents an entry. null: none is recorded, so the entry cannot be relied on."
+    },
+    "specification": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "revision"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "revision": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      },
+      "description": "The exact specification revision. null: not recorded."
+    },
+    "library": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "version"
+      ],
+      "properties": {
+        "name": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "version": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        }
+      },
+      "description": "null: not recorded."
+    }
+  }
+}

@@ -1,0 +1,214 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/privacy_record.schema.json",
+  "title": "Privacy record",
+  "description": "The parameters behind a statistical privacy statement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "synthetic",
+    "card_id",
+    "model",
+    "unit",
+    "neighbours",
+    "contribution_bound",
+    "flip_probability",
+    "releases",
+    "other_releases",
+    "accounting",
+    "total",
+    "permitted_uses",
+    "support"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "record_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "card_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "model": {
+      "enum": [
+        "LOCAL",
+        "CENTRAL",
+        "UNKNOWN"
+      ],
+      "description": "LOCAL: noise is added before collection. CENTRAL: a trusted holder of the raw data adds it."
+    },
+    "unit": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000,
+      "description": "What one protected contribution is, such as one person or one visit."
+    },
+    "neighbours": {
+      "enum": [
+        "REPLACE_ONE",
+        "ADD_OR_REMOVE_ONE",
+        null
+      ]
+    },
+    "contribution_bound": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "description": "Largest number of contributions per unit in one release."
+    },
+    "flip_probability": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[0-9]{1,12}(\\.[0-9]{1,18}|/[1-9][0-9]{0,11})?$",
+      "description": "Randomized response only."
+    },
+    "releases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "release_id",
+          "epsilon",
+          "delta"
+        ],
+        "properties": {
+          "release_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "epsilon": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "form",
+              "value"
+            ],
+            "properties": {
+              "form": {
+                "enum": [
+                  "NUMBER",
+                  "LN"
+                ],
+                "description": "LN: the natural logarithm of value."
+              },
+              "value": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9]{1,12}(\\.[0-9]{1,18}|/[1-9][0-9]{0,11})?$"
+              }
+            },
+            "description": "null: not recorded."
+          },
+          "delta": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{1,12}(\\.[0-9]{1,18}|/[1-9][0-9]{0,11})?$",
+            "description": "null: not recorded. Write 0 for a pure guarantee."
+          }
+        }
+      }
+    },
+    "other_releases": {
+      "enum": [
+        "NONE",
+        "EXIST",
+        "UNKNOWN"
+      ],
+      "description": "Whether the same data was also used for releases that are not listed."
+    },
+    "accounting": {
+      "enum": [
+        "BASIC",
+        null
+      ],
+      "description": "BASIC: epsilons and deltas add up."
+    },
+    "total": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "epsilon",
+        "delta"
+      ],
+      "properties": {
+        "epsilon": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "form",
+            "value"
+          ],
+          "properties": {
+            "form": {
+              "enum": [
+                "NUMBER",
+                "LN"
+              ],
+              "description": "LN: the natural logarithm of value."
+            },
+            "value": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^[0-9]{1,12}(\\.[0-9]{1,18}|/[1-9][0-9]{0,11})?$"
+            }
+          },
+          "description": "null: not recorded."
+        },
+        "delta": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9]{1,12}(\\.[0-9]{1,18}|/[1-9][0-9]{0,11})?$"
+        }
+      },
+      "description": "The total that was published. null: none."
+    },
+    "permitted_uses": {
+      "type": [
+        "array",
+        "null"
+      ],
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true,
+      "description": "null: not recorded."
+    },
+    "support": {
+      "$ref": "common.schema.json#/$defs/support"
+    }
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "accounting": "BASIC",
+  "card_id": "differential-privacy",
+  "contribution_bound": 1,
+  "flip_probability": null,
+  "model": "CENTRAL",
+  "neighbours": "REPLACE_ONE",
+  "other_releases": "NONE",
+  "permitted_uses": [
+    "publication"
+  ],
+  "record_id": "privacy",
+  "releases": [
+    {
+      "delta": "0",
+      "epsilon": {
+        "form": "NUMBER",
+        "value": "0.5"
+      },
+      "release_id": "only"
+    }
+  ],
+  "schema_version": "1.0",
+  "support": {
+    "digest": "sha256:19e0583576b14b861dfa27265c57fee97fe0402debb782de99775e092d64f76b",
+    "path": "privacy.txt"
+  },
+  "synthetic": true,
+  "total": null,
+  "unit": null
+}

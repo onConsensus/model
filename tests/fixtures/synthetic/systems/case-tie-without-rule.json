@@ -1,0 +1,48 @@
+{
+  "ballots": [
+    {
+      "count": 4,
+      "ranking": [
+        "apple"
+      ]
+    },
+    {
+      "count": 4,
+      "ranking": [
+        "birch"
+      ]
+    },
+    {
+      "count": 2,
+      "ranking": [
+        "cedar"
+      ]
+    }
+  ],
+  "case_id": "tie-without-rule",
+  "eligible": 12,
+  "members": [],
+  "options": [
+    "apple",
+    "birch",
+    "cedar"
+  ],
+  "rule": {
+    "method": "PLURALITY",
+    "minimum_affirmative": null,
+    "participation_quorum": null,
+    "quota": null,
+    "rule_id": "garden-rule",
+    "rule_version": "1",
+    "seats": null,
+    "tie_order": [],
+    "tie_rule": null
+  },
+  "schema_version": "1.0",
+  "scope": {
+    "period": "One invented meeting",
+    "population": "Twelve invented gardeners",
+    "question": "Which plant goes in the invented garden?"
+  },
+  "synthetic": true
+}

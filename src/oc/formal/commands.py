@@ -1,0 +1,127 @@
+"""`oc formal ...`"""
+
+from __future__ import annotations
+
+import argparse
+from functools import cache
+from pathlib import Path
+
+from oc.core.canonical import load_file
+from oc.core.cli import NO_DECISION, OK, REFUSED, emit
+from oc.core.contracts import SourceRef
+from oc.core.errors import OcError
+from oc.core.extensions import Command
+from oc.core.paths import read_below
+from oc.core.schema import validate
+from oc.formal.dossier import Dossier
+from oc.formal.reasons import FormalReason
+from oc.formal.records import ADAPTERS, enumerate_majorities, read
+from oc.formal.review import review
+from oc.systems.evidence import Citation, Register, verify
+
+DATA = Path(__file__).resolve().parent / "data"
+
+
+@cache
+def sources() -> Register:
+    return Register(load_file(DATA / "evidence.json"))
+
+
+def library() -> dict[str, Dossier]:
+    """The dossiers that ship with this package."""
+    found = [Dossier(load_file(p), sources()) for p in sorted((DATA / "dossiers").glob("*.json"))]
+    return {item.document["dossier_id"]: item for item in found}
+
+
+def _list(_: argparse.Namespace) -> int:
+    emit(
+        {
+            "dossiers": [
+                {
+                    "dossier_id": name,
+                    "dossier_version": item.document["dossier_version"],
+                    "title": item.document["title"],
+                }
+                for name, item in library().items()
+            ]
+        }
+    )
+    return OK
+
+
+def _review(args: argparse.Namespace) -> int:
+    if args.name is not None:
+        found = library().get(args.name)
+        if found is None:
+            raise OcError(FormalReason.FORMAL_REFERENCE_UNKNOWN, "no dossier has this name")
+    else:
+        known = sources() if args.evidence is None else Register(load_file(args.evidence))
+        found = Dossier(load_file(args.file), known)
+    sheet = review(found, args.without)
+    emit(sheet)
+    states = {row["state"] for rows in sheet["sheet"].values() for row in rows}
+    if states & {"REJECTED", "INVALIDATED"}:
+        return REFUSED
+    return NO_DECISION if "OPEN" in states or sheet["open_obligations"] else OK
+
+
+def _record(args: argparse.Namespace) -> int:
+    source = SourceRef.from_dict(load_file(args.source))
+    record = read(args.adapter, read_below(args.checkout, source.path), source, args.case)
+    validate(record, "v1/formal/record.schema.json")
+    emit(record)
+    return OK
+
+
+def _overlap(args: argparse.Namespace) -> int:
+    emit(enumerate_majorities(args.first.split(","), args.second.split(",")))
+    return OK
+
+
+def _verify(args: argparse.Namespace) -> int:
+    rows = [
+        row
+        for item in library().values()
+        for key in ("statements", "steps", "obligations")
+        for row in item.document[key]
+    ]
+    citations = [Citation.from_dict(c) for row in rows for c in row["citations"]]
+    report = verify(sources(), citations, args.checkouts)
+    emit({"sources": report})
+    return OK if all(row["state"] == "VERIFIED" for row in report) else NO_DECISION
+
+
+def configure(parser: argparse.ArgumentParser) -> None:
+    actions = parser.add_subparsers(dest="action", required=True, metavar="ACTION")
+    sub = actions.add_parser("list", help="list the dossiers")
+    sub.set_defaults(_formal=_list)
+    sub = actions.add_parser("review", help="work out what the evidence supports")
+    which = sub.add_mutually_exclusive_group(required=True)
+    which.add_argument("name", nargs="?", help="a dossier of this package")
+    which.add_argument("--file", type=Path, help="a dossier file")
+    sub.add_argument("--evidence", type=Path, help="evidence register that --file cites")
+    sub.add_argument(
+        "--without", action="append", default=[], metavar="STATEMENT", help="suppose it fails"
+    )
+    sub.set_defaults(_formal=_review)
+    sub = actions.add_parser("record", help="read recorded checker output")
+    sub.add_argument("adapter", choices=sorted(ADAPTERS))
+    sub.add_argument("checkout", type=Path, help="local checkout that holds the record")
+    sub.add_argument("--source", type=Path, required=True, help="SourceRef of the record")
+    sub.add_argument("--case", required=True)
+    sub.set_defaults(_formal=_record)
+    sub = actions.add_parser("overlap", help="compare the majorities of two small member sets")
+    sub.add_argument("first", help="comma-separated members")
+    sub.add_argument("second", help="comma-separated members")
+    sub.set_defaults(_formal=_overlap)
+    sub = actions.add_parser("verify", help="check the cited lines against local checkouts")
+    sub.add_argument("checkouts", type=Path, help="folder with <owner>/<repository> checkouts")
+    sub.set_defaults(_formal=_verify)
+
+
+def run(args: argparse.Namespace) -> int:
+    code: int = args._formal(args)
+    return code
+
+
+COMMANDS = (Command("formal", "review mathematical claims", configure, run),)

@@ -1,0 +1,22 @@
+{
+  "register_version": "synthetic.1",
+  "schema_version": "1.0",
+  "sources": [
+    {
+      "edition": "synthetic",
+      "role": "PRIMARY",
+      "source": {
+        "digest": "sha256:dce8bafcac9d4cf87c652c688bda9e74ebc70890bf793b71eb38b34fedd1fa83",
+        "kind": "repository_file",
+        "path": "handbook.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:systems-v1",
+        "sensitivity": "public",
+        "source_id": "src.handbook"
+      },
+      "title": "Invented protocol handbook"
+    }
+  ],
+  "works": []
+}

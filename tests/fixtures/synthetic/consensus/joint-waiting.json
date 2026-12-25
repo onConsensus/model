@@ -1,0 +1,92 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "node": "a",
+      "type": "down"
+    },
+    {
+      "at": 1,
+      "node": "d",
+      "type": "down"
+    },
+    {
+      "at": 2,
+      "node": "e",
+      "type": "down"
+    },
+    {
+      "at": 3,
+      "epoch": 1,
+      "index": 1,
+      "node": "b",
+      "type": "proposed",
+      "value": "leave"
+    },
+    {
+      "at": 4,
+      "entry_epoch": 1,
+      "index": 1,
+      "node": "c",
+      "type": "stored",
+      "value": "leave"
+    },
+    {
+      "at": 5,
+      "entry_epoch": 1,
+      "index": 1,
+      "node": "f",
+      "type": "stored",
+      "value": "leave"
+    },
+    {
+      "at": 6,
+      "entry_epoch": 1,
+      "index": 1,
+      "node": "g",
+      "type": "stored",
+      "value": "leave"
+    },
+    {
+      "at": 7,
+      "epoch": 1,
+      "index": 1,
+      "node": "b",
+      "type": "committed",
+      "value": "leave"
+    }
+  ],
+  "model": {
+    "fault_model": "CRASH",
+    "initial_configuration": {
+      "learners": [],
+      "outgoing": [
+        "a",
+        "b",
+        "c",
+        "d",
+        "e"
+      ],
+      "voters": [
+        "a",
+        "b",
+        "c",
+        "f",
+        "g"
+      ],
+      "weights": {}
+    },
+    "max_faulty": 1,
+    "timing": "PARTIAL_SYNCHRONY"
+  },
+  "profile": "raft-joint",
+  "provenance": {
+    "implementation": null,
+    "implementation_version": null,
+    "kind": "SYNTHETIC",
+    "source": null
+  },
+  "recording": "PARTIAL",
+  "schema_version": "1.0",
+  "trace_id": "joint-waiting"
+}

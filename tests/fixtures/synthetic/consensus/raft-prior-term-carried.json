@@ -1,0 +1,143 @@
+{
+  "events": [
+    {
+      "at": 0,
+      "epoch": 1,
+      "node": "a",
+      "phase": "ELECTION",
+      "type": "vote",
+      "value": "a"
+    },
+    {
+      "at": 1,
+      "epoch": 1,
+      "node": "b",
+      "phase": "ELECTION",
+      "type": "vote",
+      "value": "a"
+    },
+    {
+      "at": 2,
+      "epoch": 1,
+      "node": "a",
+      "type": "leader"
+    },
+    {
+      "at": 3,
+      "epoch": 1,
+      "index": 1,
+      "node": "a",
+      "type": "proposed",
+      "value": "red"
+    },
+    {
+      "at": 4,
+      "epoch": 2,
+      "node": "b",
+      "phase": "ELECTION",
+      "type": "vote",
+      "value": "c"
+    },
+    {
+      "at": 5,
+      "epoch": 2,
+      "node": "c",
+      "phase": "ELECTION",
+      "type": "vote",
+      "value": "c"
+    },
+    {
+      "at": 6,
+      "epoch": 2,
+      "node": "c",
+      "type": "leader"
+    },
+    {
+      "at": 7,
+      "epoch": 2,
+      "index": 1,
+      "node": "c",
+      "type": "proposed",
+      "value": "blue"
+    },
+    {
+      "at": 8,
+      "epoch": 3,
+      "node": "a",
+      "phase": "ELECTION",
+      "type": "vote",
+      "value": "a"
+    },
+    {
+      "at": 9,
+      "epoch": 3,
+      "node": "b",
+      "phase": "ELECTION",
+      "type": "vote",
+      "value": "a"
+    },
+    {
+      "at": 10,
+      "epoch": 3,
+      "node": "a",
+      "type": "leader"
+    },
+    {
+      "at": 11,
+      "entry_epoch": 1,
+      "index": 1,
+      "node": "b",
+      "type": "stored",
+      "value": "red"
+    },
+    {
+      "at": 12,
+      "epoch": 3,
+      "index": 2,
+      "node": "a",
+      "type": "proposed",
+      "value": "green"
+    },
+    {
+      "at": 13,
+      "entry_epoch": 3,
+      "index": 2,
+      "node": "b",
+      "type": "stored",
+      "value": "green"
+    },
+    {
+      "at": 14,
+      "epoch": 3,
+      "index": 1,
+      "node": "a",
+      "type": "committed",
+      "value": "red"
+    }
+  ],
+  "model": {
+    "fault_model": "CRASH",
+    "initial_configuration": {
+      "learners": [],
+      "outgoing": [],
+      "voters": [
+        "a",
+        "b",
+        "c"
+      ],
+      "weights": {}
+    },
+    "max_faulty": 1,
+    "timing": "PARTIAL_SYNCHRONY"
+  },
+  "profile": "raft",
+  "provenance": {
+    "implementation": null,
+    "implementation_version": null,
+    "kind": "SYNTHETIC",
+    "source": null
+  },
+  "recording": "COMPLETE",
+  "schema_version": "1.0",
+  "trace_id": "raft-prior-term-carried"
+}

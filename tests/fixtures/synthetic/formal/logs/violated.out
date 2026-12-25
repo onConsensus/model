@@ -1,0 +1,11 @@
+TLC2 Version 9.99 of 1 January 2000
+This log is invented.
+Running breadth-first search Model-Checking
+Error: Invariant Agreement is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ x = 0
+
+State 2: <Vote line 1 of module M>
+/\ x = 1
+9 states generated, 4 distinct states found, 2 states left on queue.

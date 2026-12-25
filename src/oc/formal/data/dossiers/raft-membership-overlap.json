@@ -1,0 +1,278 @@
+{
+ "domains": [
+  {
+   "description": "Pairs of one majority of the old and one majority of the new cluster, over every change of one server",
+   "domain_id": "pairs",
+   "extent": "INFINITE",
+   "size": null,
+   "subset_of": null
+  },
+  {
+   "description": "Those pairs for a change from three to four servers",
+   "domain_id": "pairs-3-4",
+   "extent": "FINITE",
+   "size": 12,
+   "subset_of": "pairs"
+  },
+  {
+   "description": "Those pairs for a change from four to five servers",
+   "domain_id": "pairs-4-5",
+   "extent": "FINITE",
+   "size": 40,
+   "subset_of": "pairs"
+  }
+ ],
+ "dossier_id": "raft-membership-overlap",
+ "dossier_version": 1,
+ "evidence": [
+  {
+   "covers": [
+    "pairs-3-4"
+   ],
+   "evidence_id": "run-3-4",
+   "record": {
+    "bounds": [
+     {
+      "name": "first members",
+      "value": "a, b, c"
+     },
+     {
+      "name": "second members",
+      "value": "a, b, c, d"
+     }
+    ],
+    "cases": 12,
+    "checker": "oc.systems.quorum",
+    "checker_version": "0.1.0",
+    "exhaustive": true,
+    "kind": "ENUMERATION",
+    "outcome": "PASSED",
+    "property": "Every majority of the first set shares a member with every majority of the second",
+    "reason_codes": [],
+    "record_id": "majorities-3-4",
+    "schema_version": "1.0",
+    "source": null,
+    "witness": null
+   }
+  },
+  {
+   "covers": [
+    "pairs-4-5"
+   ],
+   "evidence_id": "run-4-5",
+   "record": {
+    "bounds": [
+     {
+      "name": "first members",
+      "value": "a, b, c, d"
+     },
+     {
+      "name": "second members",
+      "value": "a, b, c, d, e"
+     }
+    ],
+    "cases": 40,
+    "checker": "oc.systems.quorum",
+    "checker_version": "0.1.0",
+    "exhaustive": true,
+    "kind": "ENUMERATION",
+    "outcome": "PASSED",
+    "property": "Every majority of the first set shares a member with every majority of the second",
+    "reason_codes": [],
+    "record_id": "majorities-4-5",
+    "schema_version": "1.0",
+    "source": null,
+    "witness": null
+   }
+  }
+ ],
+ "obligations": [
+  {
+   "citations": [],
+   "evidence": [],
+   "obligation_id": "consecutive-changes",
+   "state": "OPEN",
+   "statement_id": "direct-switch",
+   "text": "Retrieve the correction that the errata point to, and record a proof or a check of the corrected method."
+  }
+ ],
+ "schema_version": "1.0",
+ "statements": [
+  {
+   "citations": [],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "DEFINITION",
+   "standing": "STIPULATED",
+   "statement_id": "majority",
+   "text": "A majority is more than half of the servers of one cluster."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 89,
+      "span_digest": "sha256:04c3538473b41a8d6197faa4b0dc919de7ba880b1b4a2959c1f598f6234a4842",
+      "start_line": 87
+     },
+     "source_id": "src.raft.membership"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [],
+   "quantifiers": [],
+   "role": "ASSUMPTION",
+   "standing": "STIPULATED",
+   "statement_id": "one-at-a-time",
+   "text": "Only one server is added to or removed from the cluster at a time."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 101,
+      "span_digest": "sha256:0405b6d476895628bb1e997c253921a005e4663722e1db5c04dc4db42f63ce92",
+      "start_line": 99
+     },
+     "source_id": "src.raft.membership"
+    }
+   ],
+   "evidence": [],
+   "predicate": "share-a-server",
+   "premises": [
+    {
+     "pinned": "sha256:927efcb82eea4300db5bb01a7b8805520566ee763d0d0ca60756b48944431648",
+     "statement_id": "majority"
+    },
+    {
+     "pinned": "sha256:8c3ca20a001aac5a485d6abfb683b8edc7703d3fd6d486cc790a4222e5f5b587",
+     "statement_id": "one-at-a-time"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "pairs",
+     "kind": "FORALL",
+     "symbol_id": "p"
+    }
+   ],
+   "role": "LEMMA",
+   "standing": "CITED_THEOREM",
+   "statement_id": "overlap",
+   "text": "The two majorities share a server."
+  },
+  {
+   "citations": [],
+   "evidence": [
+    "run-3-4"
+   ],
+   "predicate": "share-a-server",
+   "premises": [
+    {
+     "pinned": "sha256:927efcb82eea4300db5bb01a7b8805520566ee763d0d0ca60756b48944431648",
+     "statement_id": "majority"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "pairs-3-4",
+     "kind": "FORALL",
+     "symbol_id": "p"
+    }
+   ],
+   "role": "INVARIANT",
+   "standing": "CHECKED_INSTANCE",
+   "statement_id": "overlap-3-4",
+   "text": "The two majorities share a server, for three and four servers."
+  },
+  {
+   "citations": [],
+   "evidence": [
+    "run-4-5"
+   ],
+   "predicate": "share-a-server",
+   "premises": [
+    {
+     "pinned": "sha256:927efcb82eea4300db5bb01a7b8805520566ee763d0d0ca60756b48944431648",
+     "statement_id": "majority"
+    }
+   ],
+   "quantifiers": [
+    {
+     "domain_id": "pairs-4-5",
+     "kind": "FORALL",
+     "symbol_id": "p"
+    }
+   ],
+   "role": "INVARIANT",
+   "standing": "CHECKED_INSTANCE",
+   "statement_id": "overlap-4-5",
+   "text": "The two majorities share a server, for four and five servers."
+  },
+  {
+   "citations": [
+    {
+     "locator": {
+      "end_line": 106,
+      "span_digest": "sha256:92cff8eefd113439d8375c3fa4257fe3ab31f172af46608dac954452bae541f5",
+      "start_line": 102
+     },
+     "source_id": "src.raft.membership"
+    },
+    {
+     "locator": {
+      "end_line": 41,
+      "span_digest": "sha256:454abcd02945ac8ef6956768786320d127033d8d4767f1d5613e719684b9184a",
+      "start_line": 39
+     },
+     "source_id": "src.raft.errata"
+    }
+   ],
+   "evidence": [],
+   "predicate": null,
+   "premises": [
+    {
+     "pinned": "sha256:927efcb82eea4300db5bb01a7b8805520566ee763d0d0ca60756b48944431648",
+     "statement_id": "majority"
+    },
+    {
+     "pinned": "sha256:8c3ca20a001aac5a485d6abfb683b8edc7703d3fd6d486cc790a4222e5f5b587",
+     "statement_id": "one-at-a-time"
+    }
+   ],
+   "quantifiers": [],
+   "role": "CONCLUSION",
+   "standing": "UNKNOWN",
+   "statement_id": "direct-switch",
+   "text": "The cluster can switch directly to the new configuration. The text argues this from the overlap; its errata report an important bug in single-server changes."
+  }
+ ],
+ "steps": [
+  {
+   "citations": [],
+   "evidence": [],
+   "inputs": [
+    {
+     "pinned": "sha256:e84b57b1950e3e995febdc1fb178e2eee65ef3e3e78bafd16d31d11af84c144d",
+     "statement_id": "overlap"
+    }
+   ],
+   "justification": "Overlapping majorities cannot decide independently. The errata show that this step needs more than the overlap.",
+   "output": "direct-switch",
+   "step_id": "switch"
+  }
+ ],
+ "symbols": [
+  {
+   "domain_id": "pairs",
+   "meaning": "A pair of majorities",
+   "notation": "p",
+   "symbol_id": "p"
+  }
+ ],
+ "synthetic": false,
+ "title": "Changing one Raft server at a time keeps majorities overlapping"
+}
