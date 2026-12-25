@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/literature/measurement.schema.json",
+  "title": "Comparison of search modes",
+  "description": "Each share has its denominator. `permille` is null when nothing was measured.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "questions",
+    "corpus_digest",
+    "modes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "questions": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "corpus_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "modes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "mode",
+          "recall_at_5",
+          "citation_precision",
+          "opposing_recall",
+          "correctly_empty",
+          "misses"
+        ],
+        "properties": {
+          "mode": {
+            "enum": [
+              "exact",
+              "hybrid",
+              "reranked"
+            ]
+          },
+          "recall_at_5": {
+            "$ref": "measurement.schema.json#/$defs/share"
+          },
+          "citation_precision": {
+            "$ref": "measurement.schema.json#/$defs/share"
+          },
+          "opposing_recall": {
+            "$ref": "measurement.schema.json#/$defs/share"
+          },
+          "correctly_empty": {
+            "$ref": "measurement.schema.json#/$defs/share"
+          },
+          "misses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "question_id",
+                "missing"
+              ],
+              "properties": {
+                "question_id": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "missing": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "share": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count",
+        "total",
+        "permille"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "permille": {
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      }
+    }
+  }
+}

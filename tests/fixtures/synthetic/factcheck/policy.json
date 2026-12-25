@@ -1,0 +1,18 @@
+{
+  "project": "onconsensus",
+  "rules": [
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "result"
+    },
+    {
+      "action": "retrieve_local",
+      "expires": "2027-01-01T00:00:00Z",
+      "result": "ALLOW",
+      "source_id": "latency"
+    }
+  ],
+  "schema_version": "1.0"
+}

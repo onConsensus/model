@@ -1,0 +1,73 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5555/Tide.2025.7",
+  "type": "proceedings-article",
+  "title": [
+   "Tidewheel: View Changes Without Locks"
+  ],
+  "author": [
+   {
+    "given": "Ada",
+    "family": "Quill"
+   },
+   {
+    "given": "Bo",
+    "family": "Rånd"
+   }
+  ],
+  "container-title": [
+   "Proceedings of the Invented Symposium on Quorums"
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2025,
+     6,
+     2
+    ]
+   ]
+  },
+  "abstract": "<jats:p>SECRET ABSTRACT</jats:p>",
+  "score": 1.5,
+  "link": [
+   {
+    "URL": "https://library.example/tide/7",
+    "content-type": "text/html",
+    "content-version": "tdm"
+   },
+   {
+    "URL": "https://library.example/tide/7.pdf",
+    "content-type": "application/pdf",
+    "content-version": "vor"
+   }
+  ],
+  "license": [
+   {
+    "URL": "https://licence.example/closed",
+    "content-version": "tdm"
+   },
+   {
+    "URL": "https://licence.example/open",
+    "content-version": "vor"
+   }
+  ],
+  "reference": [
+   {
+    "key": "1",
+    "DOI": "10.5555/FAST.2025.3"
+   },
+   {
+    "key": "2",
+    "unstructured": "Lost note"
+   }
+  ],
+  "assertion": [
+   {
+    "group_name": "ConfEventPeerReviewInformation",
+    "name": "type",
+    "value": "Double-blind"
+   }
+  ]
+ }
+}

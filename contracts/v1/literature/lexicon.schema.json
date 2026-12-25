@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/literature/lexicon.schema.json",
+  "title": "Search terms",
+  "description": "Names a person confirmed for each term. A name belongs to one term. `excludes` lists terms that cannot hold together with it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "terms"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "terms": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "facet",
+          "term",
+          "names",
+          "excludes"
+        ],
+        "properties": {
+          "facet": {
+            "enum": [
+              "mechanism",
+              "population",
+              "assumption",
+              "outcome",
+              "concept"
+            ]
+          },
+          "term": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "minItems": 1
+          },
+          "excludes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,32 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5555/lit.cross",
+  "type": "proceedings-article",
+  "title": [
+   "Quorum Intersection, Machine Checked"
+  ],
+  "author": [
+   {
+    "given": "Ada",
+    "family": "Quill"
+   },
+   {
+    "given": "Bo",
+    "family": "Rånd"
+   }
+  ],
+  "container-title": [
+   "Proceedings of the Invented Symposium on Quorums"
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2023
+    ]
+   ]
+  },
+  "abstract": "<jats:p>SECRET ABSTRACT</jats:p>",
+  "score": 1.5
+ }
+}

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/citations/source_text.schema.json",
+  "title": "Text of a held copy",
+  "description": "Extracted from exactly one held copy. Only words from the copy belong here: a summary or a model's reading is a note, see the bibliography contracts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "digest",
+    "method",
+    "complete",
+    "parts"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "version": {
+      "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+    },
+    "digest": {
+      "description": "Digest of the held copy the text was taken from.",
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "method": {
+      "description": "A scan can misread letters, so a missing quotation stays undecided.",
+      "enum": [
+        "text_layer",
+        "typed",
+        "scan"
+      ]
+    },
+    "complete": {
+      "description": "Kinds of place that were indexed without gaps.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "uniqueItems": true
+    },
+    "parts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "place",
+          "heading",
+          "text"
+        ],
+        "properties": {
+          "place": {
+            "$ref": "../bibliography/shared.schema.json#/$defs/place"
+          },
+          "heading": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": "string",
+            "maxLength": 200000
+          }
+        }
+      }
+    }
+  }
+}

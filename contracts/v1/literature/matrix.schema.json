@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/literature/matrix.schema.json",
+  "title": "Literature comparison",
+  "description": "Works for one question. `against` holds everything that speaks against them, whatever its rank. `not_shown` counts works below the limit.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "mode",
+    "reranker",
+    "corpus_digest",
+    "policy_revision",
+    "question",
+    "rows",
+    "not_shown",
+    "against",
+    "uncovered",
+    "codes"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "mode": {
+      "enum": [
+        "exact",
+        "hybrid",
+        "reranked"
+      ]
+    },
+    "reranker": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "corpus_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text",
+        "identifiers",
+        "facets",
+        "published_by",
+        "unread"
+      ],
+      "properties": {
+        "text": {
+          "type": "string"
+        },
+        "identifiers": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "facets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "mechanism",
+            "population",
+            "assumption",
+            "outcome",
+            "concept"
+          ],
+          "properties": {
+            "mechanism": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "population": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "assumption": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "outcome": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "concept": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "published_by": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unread": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "rows": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "rank",
+          "work",
+          "relevance",
+          "assumptions_that_differ",
+          "versions",
+          "method",
+          "assumption",
+          "scope",
+          "result",
+          "limitation",
+          "artifact",
+          "interpretation",
+          "replication",
+          "supporting",
+          "opposing",
+          "notices",
+          "gaps"
+        ],
+        "properties": {
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "work": {
+            "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+          },
+          "relevance": {
+            "description": "Each reason for this rank and its weight.",
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer"
+            }
+          },
+          "assumptions_that_differ": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "versions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "kind",
+                "title",
+                "held",
+                "read",
+                "questions"
+              ],
+              "properties": {
+                "version": {
+                  "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+                },
+                "kind": {
+                  "$ref": "../bibliography/shared.schema.json#/$defs/kind"
+                },
+                "title": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "held": {
+                  "type": "boolean"
+                },
+                "read": {
+                  "type": "boolean"
+                },
+                "questions": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "../core/common.schema.json#/$defs/reason_code"
+                  }
+                }
+              }
+            }
+          },
+          "method": {
+            "type": "array",
+            "items": {
+              "$ref": "matrix.schema.json#/$defs/note"
+            }
+          },
+          "assumption": {
+            "type": "array",
+            "items": {
+              "$ref": "matrix.schema.json#/$defs/note"
+            }
+          },
+          "scope": {
+            "type": "array",
+            "items": {
+              "$ref": "matrix.schema.json#/$defs/note"
+            }
+          },
+          "result": {
+            "type": "array",
+            "items": {
+              "$ref": "matrix.schema.json#/$defs/note"
+            }
+          },
+          "limitation": {
+            "type": "array",
+            "items": {
+              "$ref": "matrix.schema.json#/$defs/note"
+            }
+          },
+          "artifact": {
+            "type": "array",
+            "items": {
+              "$ref": "matrix.schema.json#/$defs/note"
+            }
+          },
+          "interpretation": {
+            "type": "array",
+            "items": {
+              "$ref": "matrix.schema.json#/$defs/note"
+            }
+          },
+          "replication": {
+            "enum": [
+              "replicated",
+              "not_replicated",
+              "mixed",
+              "proposed",
+              "not_recorded"
+            ]
+          },
+          "supporting": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "stance",
+                "proposed",
+                "note"
+              ],
+              "properties": {
+                "stance": {
+                  "enum": [
+                    "supports",
+                    "opposes",
+                    "limits",
+                    "replicates",
+                    "does_not_replicate"
+                  ]
+                },
+                "proposed": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "$ref": "matrix.schema.json#/$defs/note"
+                }
+              }
+            }
+          },
+          "opposing": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "stance",
+                "proposed",
+                "note"
+              ],
+              "properties": {
+                "stance": {
+                  "enum": [
+                    "supports",
+                    "opposes",
+                    "limits",
+                    "replicates",
+                    "does_not_replicate"
+                  ]
+                },
+                "proposed": {
+                  "type": "boolean"
+                },
+                "note": {
+                  "$ref": "matrix.schema.json#/$defs/note"
+                }
+              }
+            }
+          },
+          "notices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "version",
+                "relation",
+                "by"
+              ],
+              "properties": {
+                "version": {
+                  "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+                },
+                "relation": {
+                  "type": "string"
+                },
+                "by": {
+                  "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+                }
+              }
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            }
+          }
+        }
+      }
+    },
+    "not_shown": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "against": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stance",
+          "proposed",
+          "note",
+          "target",
+          "ranked"
+        ],
+        "properties": {
+          "stance": {
+            "enum": [
+              "supports",
+              "opposes",
+              "limits",
+              "replicates",
+              "does_not_replicate"
+            ]
+          },
+          "proposed": {
+            "type": "boolean"
+          },
+          "note": {
+            "$ref": "matrix.schema.json#/$defs/note"
+          },
+          "target": {
+            "$ref": "matrix.schema.json#/$defs/note"
+          },
+          "ranked": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "uncovered": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      }
+    }
+  },
+  "$defs": {
+    "note": {
+      "description": "Someone's summary. `interpretation` marks a conclusion or anything a machine wrote.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "note_id",
+        "version",
+        "kind",
+        "text",
+        "interpretation",
+        "origin",
+        "places",
+        "digest"
+      ],
+      "properties": {
+        "note_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "version": {
+          "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+        },
+        "kind": {
+          "type": "string"
+        },
+        "text": {
+          "type": "string"
+        },
+        "interpretation": {
+          "type": "boolean"
+        },
+        "origin": {
+          "enum": [
+            "human",
+            "machine"
+          ]
+        },
+        "places": {
+          "type": "array",
+          "items": {
+            "$ref": "../bibliography/shared.schema.json#/$defs/place"
+          }
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    }
+  }
+}
