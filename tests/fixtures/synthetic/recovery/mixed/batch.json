@@ -1,0 +1,23 @@
+{
+  "custodian_ref": "fixture-custodian",
+  "evidence": {
+    "digest": "sha256:dc2060ef8e2076b15b9af5b8cff916ae6e25a5333dd4d780bcdabcbb8d6c08a8",
+    "path": "evidence.csv",
+    "title": "Evidence"
+  },
+  "exported_at": "2026-01-10T08:00:00Z",
+  "file": {
+    "digest": "sha256:35ede89e7bca9298c62bca2774227863f34ac1b661166da42c827a335e32d845",
+    "name": "synthetic-register",
+    "revision": "fixture-revision-1"
+  },
+  "project": "onconsensus",
+  "register_id": "fixture-register",
+  "register_version": "fixture-7",
+  "resources": {
+    "digest": "sha256:802c3743f7a9a180c2a8f7dbf86b718e87c09328ae287f0afbcb28566ef92095",
+    "path": "resources.csv",
+    "title": "Resources"
+  },
+  "schema_version": "1.0"
+}

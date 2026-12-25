@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/contribution.schema.json",
+  "title": "Contribution",
+  "description": "Who wrote or ran the exact subject, and the digests of the execution evidence they produced.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "subject_digest",
+    "identity_ref",
+    "part",
+    "evidence"
+  ],
+  "properties": {
+    "subject_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "identity_ref": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "part": {
+      "enum": [
+        "author",
+        "operator"
+      ]
+    },
+    "evidence": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 1000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    }
+  }
+}

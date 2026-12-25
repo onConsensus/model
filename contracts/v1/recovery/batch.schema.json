@@ -1,0 +1,117 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/recovery/batch.schema.json",
+  "title": "Export batch",
+  "description": "One read-only export. A null tab means the sheet was not in the export.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "project",
+    "custodian_ref",
+    "register_id",
+    "register_version",
+    "file",
+    "exported_at",
+    "resources",
+    "evidence"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "project": {
+      "$ref": "../core/common.schema.json#/$defs/project"
+    },
+    "custodian_ref": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "register_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "register_version": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "exported_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "resources": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "evidence": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "path",
+        "digest"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "path": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    }
+  }
+}

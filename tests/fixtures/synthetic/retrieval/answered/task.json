@@ -1,0 +1,44 @@
+{
+  "actor_role": "operator",
+  "as_of": "2026-01-15T12:00:00Z",
+  "budget": {
+    "max_cost_microusd": 0,
+    "max_tokens": 0,
+    "max_tool_calls": 1,
+    "max_wall_ms": 1000
+  },
+  "policy_revision": "sha256:ce84892725cfa8ad94b32c27b41a04e70f43e1932298f618780758986f19df49",
+  "project": "onconsensus",
+  "purpose": "research_answer",
+  "requested_tools": [
+    "retrieve"
+  ],
+  "schema_version": "1.0",
+  "source_refs": [
+    {
+      "digest": "sha256:9177d7ea90abdf76570eea016339e478b9b81631019829b86b736778d14ae4b2",
+      "kind": "repository_file",
+      "path": "open/lease.md",
+      "project": "onconsensus",
+      "repository": "onConsensus/synthetic",
+      "revision": "fixture:claims-v1",
+      "sensitivity": "public",
+      "source_id": "lease"
+    },
+    {
+      "digest": "sha256:065d64ba3d1eeac26fc13955699a3fe821fb8df9f366363db18cf0670cfd6cd9",
+      "kind": "repository_file",
+      "path": "open/clock.md",
+      "project": "onconsensus",
+      "repository": "onConsensus/synthetic",
+      "revision": "fixture:claims-v1",
+      "sensitivity": "public",
+      "source_id": "clock"
+    }
+  ],
+  "subject": {
+    "id": "one-leader-rate",
+    "kind": "claim"
+  },
+  "task_id": "synthetic-search"
+}

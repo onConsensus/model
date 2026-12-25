@@ -1,0 +1,210 @@
+{
+  "entries": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "editor",
+          "release_owner"
+        ],
+        "controller": "fixture-owner",
+        "identity_ref": "fixture-owner",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": null
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "operator",
+          "verifier"
+        ],
+        "controller": "fixture-operator",
+        "identity_ref": "fixture-operator",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": "sha256:c23988e63958ea5d0809e2f84f6332d621bc0d3971861ae6bdaf6f78f8c63ddb"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "verifier"
+        ],
+        "controller": "fixture-verifier",
+        "identity_ref": "fixture-verifier",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": "sha256:ae7c20ec98c016187070f41466d504a07058b5ae439cb9cbc9b33d45da37e01f"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "scientific_reviewer"
+        ],
+        "controller": "fixture-scientist",
+        "identity_ref": "fixture-scientist",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": "sha256:7d9744719b7c594c0738df80d4d53cfbedce27a66c0d1c4e15c541faf2c62aae"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "author"
+        ],
+        "controller": "fixture-author",
+        "identity_ref": "fixture-author",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": "sha256:d6a5a9acd2bba35e1229bb5bbf0f2483587a3565eba90cb8c549ba2390402a35"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "digest": "sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f",
+        "required": [
+          "editorial_acceptance",
+          "replication_confirmation",
+          "scientific_review"
+        ],
+        "subject_id": "synthetic-study"
+      },
+      "kind": "subject",
+      "previous": "sha256:83d5b364af282afd746ac9a910a111e226b6654dbd073d92ae816ab13420da72"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "evidence": [],
+        "identity_ref": "fixture-author",
+        "part": "author",
+        "subject_digest": "sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f"
+      },
+      "kind": "contribution",
+      "previous": "sha256:972e4c5d920e6392c8f95eaceac79da1c16d639941c125c06000f912e4be2184"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "evidence": [
+          "sha256:74e2fccfdddbe193c1401f9616eafcc2c1d84df1d39ed3261c8889489dc78510"
+        ],
+        "identity_ref": "fixture-operator",
+        "part": "operator",
+        "subject_digest": "sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f"
+      },
+      "kind": "contribution",
+      "previous": "sha256:1b365f8ca83159aad0d0e1a5b9ccf787ae9e3d306a740e78fab06a2972c311a7"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assignment_id": "fixture-scientist-scientific-review",
+        "decision_type": "scientific_review",
+        "identity_ref": "fixture-scientist",
+        "subject_digest": "sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f"
+      },
+      "kind": "assignment",
+      "previous": "sha256:6e98de52a6c0750ffea61946ccb72e1654768b56ff5b933b609a776734609fbc"
+    },
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "assignment_id": "fixture-verifier-replication-confirmation",
+        "decision_type": "replication_confirmation",
+        "identity_ref": "fixture-verifier",
+        "subject_digest": "sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f"
+      },
+      "kind": "assignment",
+      "previous": "sha256:729b9e17449d35ff4bd363c9362f4a1ba40a2b4a292eaeb6e6548b4f67885f79"
+    },
+    {
+      "at": "2026-01-02T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-02T00:00:00Z",
+        "decision_type": "editorial_acceptance",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-owner",
+        "outcome": "APPROVE",
+        "receipt_id": "fixture-owner-editorial-acceptance-02",
+        "role": "editor",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-owner",
+          "statement": "oc-decision: APPROVE editorial_acceptance sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f"
+        },
+        "subject_digest": "sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:dae912dc0921c32e4451df3fb3a40cc4206c4055264d6bfd408b75871b413d45"
+    },
+    {
+      "at": "2026-01-02T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-02T00:00:00Z",
+        "decision_type": "scientific_review",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-scientist",
+        "outcome": "APPROVE",
+        "receipt_id": "fixture-scientist-scientific-review-02",
+        "role": "scientific_reviewer",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-scientist",
+          "statement": "oc-decision: APPROVE scientific_review sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f"
+        },
+        "subject_digest": "sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:3f4fb965575968a273b7b3322225691532f02b5fb545a8d32eba3f1a9e0b7b0e"
+    },
+    {
+      "at": "2026-01-02T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-02T00:00:00Z",
+        "decision_type": "replication_confirmation",
+        "evidence": [
+          "sha256:eee567395da5b50f330e183967eb40d2e6539a00ead1783a5af1802784a28476"
+        ],
+        "expires": null,
+        "identity_ref": "fixture-verifier",
+        "outcome": "APPROVE",
+        "receipt_id": "fixture-verifier-replication-confirmation-02",
+        "role": "verifier",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-verifier",
+          "statement": "oc-decision: APPROVE replication_confirmation sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f"
+        },
+        "subject_digest": "sha256:b902af1051d1e285b45a160b4c1d6a62406fa074441dbbcbbb3df086dcc4788f",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:5232b2db64783af25b0fa56c8c4dfbe6b9ea13ca1532ccfe6acc7d2abd40e471"
+    }
+  ],
+  "project": "onconsensus",
+  "schema_version": "1.0"
+}

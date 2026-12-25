@@ -1,0 +1,20 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/recusal.schema.json",
+  "title": "Recusal",
+  "description": "Ends an assignment. The same person cannot be assigned to that subject again.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "assignment_id",
+    "reason_code"
+  ],
+  "properties": {
+    "assignment_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "reason_code": {
+      "$ref": "../core/common.schema.json#/$defs/reason_code"
+    }
+  }
+}

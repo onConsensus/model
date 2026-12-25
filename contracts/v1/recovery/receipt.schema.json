@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/recovery/receipt.schema.json",
+  "title": "Dry-run receipt",
+  "description": "The part of a reconciliation report that names no record. Counts can still be sensitive: the owner decides whether to share it.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "batch_key",
+    "profile_digest",
+    "as_of",
+    "status",
+    "register_codes",
+    "resources",
+    "evidence",
+    "accepted",
+    "last_readback",
+    "report_digest",
+    "reason_counts",
+    "written"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "batch_key": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "profile_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "status": {
+      "$ref": "report.schema.json#/$defs/status"
+    },
+    "register_codes": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "resources": {
+      "$ref": "report.schema.json#/$defs/counts"
+    },
+    "evidence": {
+      "$ref": "report.schema.json#/$defs/counts"
+    },
+    "accepted": {
+      "type": "null",
+      "description": "Unknown. Only the custodian can accept records, elsewhere."
+    },
+    "last_readback": {
+      "type": "null",
+      "description": "Unknown. Nothing was written, so nothing was read back."
+    },
+    "report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "reason_counts": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reason_code",
+          "rows"
+        ],
+        "properties": {
+          "reason_code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "rows": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "written": {
+      "const": false
+    }
+  }
+}

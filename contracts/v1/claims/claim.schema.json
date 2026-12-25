@@ -1,0 +1,233 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/claims/claim.schema.json",
+  "title": "Claim revision",
+  "description": "One atomic statement. A revision never changes: a correction is a new revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "claim_id",
+    "revision",
+    "previous_revision",
+    "nature",
+    "statement",
+    "subject",
+    "predicate",
+    "object",
+    "qualifier",
+    "population_id",
+    "setting",
+    "denominator",
+    "assumptions",
+    "uncertainty",
+    "sources",
+    "valid_from",
+    "valid_until"
+  ],
+  "properties": {
+    "claim_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "previous_revision": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Digest of the revision this one replaces. null only for revision 1."
+    },
+    "nature": {
+      "enum": [
+        "hypothesis",
+        "observation",
+        "estimate",
+        "theorem"
+      ]
+    },
+    "statement": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "subject": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "id"
+      ],
+      "properties": {
+        "type": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "predicate": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "object": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "type",
+        "value",
+        "unit"
+      ],
+      "properties": {
+        "type": {
+          "enum": [
+            "quantity",
+            "proportion",
+            "rate",
+            "count",
+            "category",
+            "boolean"
+          ]
+        },
+        "value": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "unit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "qualifier": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "minLength": 1,
+      "maxLength": 2000
+    },
+    "population_id": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "setting": {
+      "$ref": "graph.schema.json#/$defs/setting"
+    },
+    "denominator": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "of"
+      ],
+      "properties": {
+        "value": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "of": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assumption_id",
+          "statement",
+          "state"
+        ],
+        "properties": {
+          "assumption_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "statement": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "state": {
+            "enum": [
+              "stated",
+              "tested",
+              "violated"
+            ]
+          }
+        }
+      }
+    },
+    "uncertainty": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "lower",
+        "upper",
+        "method"
+      ],
+      "properties": {
+        "lower": {
+          "$ref": "graph.schema.json#/$defs/number"
+        },
+        "upper": {
+          "$ref": "graph.schema.json#/$defs/number"
+        },
+        "method": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "basis",
+          "locator"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "basis": {
+            "$ref": "../core/common.schema.json#/$defs/basis"
+          },
+          "locator": {
+            "$ref": "../core/common.schema.json#/$defs/locator"
+          }
+        }
+      }
+    },
+    "valid_from": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "valid_until": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    }
+  }
+}

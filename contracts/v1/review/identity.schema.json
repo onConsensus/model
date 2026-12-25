@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/identity.schema.json",
+  "title": "Identity",
+  "description": "A pseudonymous participant. `controller` is the person answerable for it; a person controls themself.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "identity_ref",
+    "kind",
+    "controller",
+    "capabilities"
+  ],
+  "properties": {
+    "identity_ref": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "kind": {
+      "enum": [
+        "human",
+        "ai",
+        "bot"
+      ]
+    },
+    "controller": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "capabilities": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "ledger.schema.json#/$defs/role"
+      }
+    }
+  }
+}

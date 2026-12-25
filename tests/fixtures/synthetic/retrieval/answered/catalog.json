@@ -1,0 +1,19 @@
+{
+  "documents": [
+    {
+      "purposes": [
+        "research_answer"
+      ],
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "source_id": "lease"
+    },
+    {
+      "purposes": [
+        "research_answer"
+      ],
+      "recorded_at": "2026-01-01T00:00:00Z",
+      "source_id": "clock"
+    }
+  ],
+  "schema_version": "1.0"
+}
