@@ -1,0 +1,344 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/editorial/piece.schema.json",
+  "title": "Recorded history of one piece",
+  "description": "Written by people from what they saw. It holds references and digests, no private text. A machine contribution is always recorded as such.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "slug",
+    "brief",
+    "people",
+    "contributions",
+    "records",
+    "observations",
+    "decisions",
+    "illustrations",
+    "disclosures"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "slug": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$"
+    },
+    "brief": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "question",
+        "scope",
+        "written_by"
+      ],
+      "properties": {
+        "question": {
+          "type": "string"
+        },
+        "scope": {
+          "type": "string"
+        },
+        "written_by": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        }
+      }
+    },
+    "people": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "identity_ref",
+          "kind",
+          "controller",
+          "role",
+          "author_slug"
+        ],
+        "properties": {
+          "identity_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "human",
+              "machine"
+            ]
+          },
+          "controller": {
+            "description": "The person answerable for a machine or a second account.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200
+          },
+          "role": {
+            "enum": [
+              "author",
+              "editor",
+              "scientific_reviewer",
+              "fact_checker",
+              "release_owner",
+              "assistant"
+            ]
+          },
+          "author_slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "contributions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "identity_ref",
+          "kind",
+          "origin",
+          "evidence_digest"
+        ],
+        "properties": {
+          "identity_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "kind": {
+            "enum": [
+              "outline",
+              "text",
+              "analysis",
+              "quotation",
+              "transcription",
+              "translation",
+              "search",
+              "copy_edit"
+            ]
+          },
+          "origin": {
+            "enum": [
+              "human",
+              "machine"
+            ]
+          },
+          "evidence_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "identity_ref",
+          "subject_digest",
+          "evidence_digest",
+          "outcome",
+          "at",
+          "expires"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "dossier",
+              "outline",
+              "draft",
+              "fact_check",
+              "author_decision",
+              "monitoring"
+            ]
+          },
+          "identity_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "subject_digest": {
+            "description": "Digest of the brief for a dossier or outline, otherwise of the exact draft.",
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "evidence_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "outcome": {
+            "enum": [
+              "accepted",
+              "declined"
+            ]
+          },
+          "at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "expires": {
+            "description": "Null means it does not expire.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "state",
+          "public",
+          "subject_digest",
+          "evidence_digest",
+          "at",
+          "expires"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "pull_request",
+              "checks",
+              "preview",
+              "publication"
+            ]
+          },
+          "state": {
+            "enum": [
+              "open",
+              "merged",
+              "closed",
+              "success",
+              "failure",
+              "pending",
+              "published",
+              "withdrawn"
+            ]
+          },
+          "public": {
+            "type": "boolean"
+          },
+          "subject_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "evidence_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "expires": {
+            "description": "Null means it does not expire.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "decisions": {
+      "description": "Imported review receipts, until the review registry is connected.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_digest",
+          "subject_digest",
+          "decision_type",
+          "role",
+          "identity_ref",
+          "decided_at",
+          "expires"
+        ],
+        "properties": {
+          "receipt_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "subject_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "decision_type": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "identity_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "decided_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "expires": {
+            "description": "Null means it does not expire.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 40
+          }
+        }
+      }
+    },
+    "illustrations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "origin"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "origin": {
+            "enum": [
+              "human",
+              "machine"
+            ]
+          }
+        }
+      }
+    },
+    "disclosures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "author_slug",
+          "reviewed_at"
+        ],
+        "properties": {
+          "author_slug": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "reviewed_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          }
+        }
+      }
+    }
+  }
+}

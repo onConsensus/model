@@ -1,0 +1,263 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/factcheck/evidence.schema.json",
+  "title": "Evidence of one article",
+  "description": "Recorded by a person. `bindings` joins a place in the article to facts. `figures` says what a figure's labels must be.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "facts",
+    "bindings",
+    "figures"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "facts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact_id",
+          "source",
+          "pointer",
+          "denominator_pointer",
+          "place",
+          "value",
+          "unit",
+          "denominator",
+          "statistic",
+          "quantifier",
+          "effect",
+          "missing_cases",
+          "population",
+          "assumptions",
+          "contradicts",
+          "assessment"
+        ],
+        "properties": {
+          "fact_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "pointer": {
+            "description": "JSON pointer to the value. It is read again on every run.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "denominator_pointer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "place": {
+            "description": "Where a person read the value, when the source is not JSON.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "value": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          },
+          "unit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "denominator": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          },
+          "statistic": {
+            "enum": [
+              "median",
+              "mean",
+              "average",
+              "maximum",
+              "minimum",
+              "total",
+              "worst",
+              "best",
+              null
+            ]
+          },
+          "quantifier": {
+            "description": "The widest scope the evidence supports.",
+            "enum": [
+              "all",
+              "most",
+              "some",
+              "none",
+              null
+            ]
+          },
+          "effect": {
+            "description": "The strongest relation the evidence supports.",
+            "enum": [
+              "association",
+              "comparison",
+              "causal",
+              null
+            ]
+          },
+          "missing_cases": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "population": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contradicts": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            }
+          },
+          "assessment": {
+            "description": "Digest of the statistics area's assessment of this result.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          }
+        }
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "anchor",
+          "reviewed_digest",
+          "facts"
+        ],
+        "properties": {
+          "anchor": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "name"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "sentence",
+                  "table_cell",
+                  "figure",
+                  "caption",
+                  "equation"
+                ]
+              },
+              "name": {
+                "description": "Words only this sentence has, <table>/<row>/<column>, or a figure's path.",
+                "type": "string"
+              }
+            }
+          },
+          "reviewed_digest": {
+            "description": "Digest of the text a person last checked. Any change reopens it.",
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "facts": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            }
+          }
+        }
+      }
+    },
+    "figures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "source",
+          "data_table",
+          "axes",
+          "legend"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "data_table": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "axes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "label",
+                "unit"
+              ],
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "unit": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                }
+              }
+            }
+          },
+          "legend": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

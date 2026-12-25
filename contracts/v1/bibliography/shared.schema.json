@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/bibliography/shared.schema.json",
+  "title": "Shared bibliography types",
+  "description": "Used by the other bibliography contracts and by areas that cite works.",
+  "$defs": {
+    "provider": {
+      "enum": [
+        "crossref",
+        "openalex",
+        "dblp",
+        "arxiv",
+        "rfc_editor",
+        "eips",
+        "publisher"
+      ]
+    },
+    "identifier": {
+      "description": "<scheme>:<value>, for example doi:10.5555/x or arxiv:2101.00001v2. A part after # names a copy with other text than the record.",
+      "type": "string",
+      "pattern": "^[a-z0-9-]+:\\S+$",
+      "maxLength": 2100
+    },
+    "kind": {
+      "description": "What sort of version it is. It says nothing about peer review.",
+      "enum": [
+        "preprint",
+        "revised_preprint",
+        "accepted_manuscript",
+        "published",
+        "later_edition",
+        "standard",
+        "technical_report",
+        "unknown",
+        "conflict"
+      ]
+    },
+    "source": {
+      "description": "The stored response behind a value and the place in it.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "provider",
+        "digest",
+        "retrieved_at",
+        "pointer"
+      ],
+      "properties": {
+        "provider": {
+          "enum": [
+            "crossref",
+            "openalex",
+            "dblp",
+            "arxiv",
+            "rfc_editor",
+            "eips",
+            "publisher",
+            "site"
+          ]
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "retrieved_at": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        },
+        "pointer": {
+          "type": "string"
+        }
+      }
+    },
+    "place": {
+      "description": "An exact place in a work. `first` equals `last` for a single place.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "first",
+        "last"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "page",
+            "chapter",
+            "section",
+            "appendix",
+            "theorem",
+            "lemma",
+            "definition",
+            "algorithm",
+            "figure",
+            "table",
+            "equation",
+            "line",
+            "field"
+          ]
+        },
+        "first": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "last": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      }
+    },
+    "review": {
+      "description": "One question for a person. Nothing was filled in.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "subject",
+        "detail"
+      ],
+      "properties": {
+        "code": {
+          "$ref": "../core/common.schema.json#/$defs/reason_code"
+        },
+        "subject": {
+          "type": "string"
+        },
+        "detail": {
+          "type": "string"
+        }
+      }
+    }
+  }
+}

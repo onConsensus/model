@@ -1,0 +1,29 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5555/fast.2025.3",
+  "type": "proceedings-article",
+  "title": [
+   "Tidewheel-F: Fast View Changes"
+  ],
+  "author": [
+   {
+    "given": "Cy",
+    "family": "Moss"
+   }
+  ],
+  "container-title": [
+   "Proceedings of the Invented Symposium on Quorums"
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2025,
+     6,
+     2
+    ]
+   ]
+  },
+  "score": 1.5
+ }
+}

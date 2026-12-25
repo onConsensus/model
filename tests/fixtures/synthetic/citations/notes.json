@@ -1,0 +1,23 @@
+{
+  "notes": [
+    {
+      "author": "fixture-model",
+      "basis": "INFERRED",
+      "digest": "sha256:c7a66b8a25552ec54fb57df1e1ae00175c89b17e0c76139e7506b4388af122c4",
+      "kind": "result",
+      "note_id": "reading",
+      "origin": "machine",
+      "places": [
+        {
+          "first": "3.1",
+          "kind": "section",
+          "last": "3.1"
+        }
+      ],
+      "targets": [],
+      "text": "The common case avoids blocking.",
+      "version": "doi:10.5555/tide.2025.7"
+    }
+  ],
+  "schema_version": "1.0"
+}

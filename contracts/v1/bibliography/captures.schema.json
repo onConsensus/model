@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/bibliography/captures.schema.json",
+  "title": "Stored provider responses",
+  "description": "Responses a person saved, with their digests. `holdings` lists copies someone was allowed to keep. `venue_aliases` holds names a person confirmed as one venue.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "captures",
+    "venue_aliases",
+    "holdings"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "captures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "provider",
+          "path",
+          "digest",
+          "retrieved_at"
+        ],
+        "properties": {
+          "provider": {
+            "$ref": "shared.schema.json#/$defs/provider"
+          },
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "retrieved_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          }
+        }
+      }
+    },
+    "venue_aliases": {
+      "type": "array",
+      "items": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        },
+        "minItems": 2
+      }
+    },
+    "holdings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "version",
+          "url",
+          "retrieved_at",
+          "source"
+        ],
+        "properties": {
+          "version": {
+            "$ref": "shared.schema.json#/$defs/identifier"
+          },
+          "url": {
+            "type": "string"
+          },
+          "retrieved_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          }
+        }
+      }
+    }
+  }
+}

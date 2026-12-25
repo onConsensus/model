@@ -1,0 +1,47 @@
+{
+  "schema_version": "1.0",
+  "stances": [
+    {
+      "author": "fixture-editor",
+      "note_id": "harbour-result",
+      "origin": "human",
+      "stance": "does_not_replicate",
+      "target": "tide-result"
+    },
+    {
+      "author": "fixture-editor",
+      "note_id": "err-result",
+      "origin": "human",
+      "stance": "opposes",
+      "target": "fast-result"
+    },
+    {
+      "author": "fixture-editor",
+      "note_id": "drift-result",
+      "origin": "human",
+      "stance": "opposes",
+      "target": "lease-result"
+    },
+    {
+      "author": "fixture-editor",
+      "note_id": "wait-result",
+      "origin": "human",
+      "stance": "limits",
+      "target": "batch-result"
+    },
+    {
+      "author": "fixture-editor",
+      "note_id": "sealed-result",
+      "origin": "human",
+      "stance": "opposes",
+      "target": "tide-result"
+    },
+    {
+      "author": "fixture-editor",
+      "note_id": "sign-result",
+      "origin": "machine",
+      "stance": "supports",
+      "target": "cross-result"
+    }
+  ]
+}

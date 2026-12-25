@@ -1,0 +1,38 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5555/lit.fast.err",
+  "type": "proceedings-article",
+  "title": [
+   "Erratum: Fast View Changes"
+  ],
+  "author": [
+   {
+    "given": "Ada",
+    "family": "Quill"
+   },
+   {
+    "given": "Bo",
+    "family": "Rånd"
+   }
+  ],
+  "container-title": [
+   "Proceedings of the Invented Symposium on Quorums"
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2024
+    ]
+   ]
+  },
+  "abstract": "<jats:p>SECRET ABSTRACT</jats:p>",
+  "score": 1.5,
+  "update-to": [
+   {
+    "DOI": "10.5555/lit.fast",
+    "type": "erratum"
+   }
+  ]
+ }
+}
