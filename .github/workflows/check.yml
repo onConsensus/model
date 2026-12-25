@@ -25,7 +25,13 @@ jobs:
       - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
         with:
           python-version-file: .python-version
+      - name: Allow unprivileged user namespaces on this disposable runner
+        # Ubuntu's AppArmor default forbids them, and without them workers
+        # refuse to start. The containment tests must run here, not be skipped.
+        run: sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
       - run: python -m unittest discover -s tests
+        env:
+          OC_REQUIRE_ISOLATION: "1"
       - name: The synthetic claim explains identically twice
         env:
           PYTHONPATH: src

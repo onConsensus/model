@@ -1,0 +1,163 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/sandbox/job.schema.json",
+  "title": "Job",
+  "description": "One allowlisted command against one exact source tree.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "job_id",
+    "task_digest",
+    "as_of",
+    "actor_role",
+    "repository",
+    "base_revision",
+    "source_digest",
+    "command",
+    "expected_outputs",
+    "protected",
+    "lease",
+    "limits"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "job_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "task_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "actor_role": {
+      "enum": [
+        "author",
+        "operator",
+        "verifier",
+        "scientific_reviewer",
+        "editor",
+        "release_owner"
+      ]
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$",
+      "maxLength": 200
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "source_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "command": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "parameters"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "parameters": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string",
+            "maxLength": 1024
+          }
+        }
+      }
+    },
+    "expected_outputs": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/path"
+      },
+      "maxItems": 1000,
+      "uniqueItems": true,
+      "description": "Exact paths below /out. For a proposal, proposed files are listed by the worker instead, below /out/proposed."
+    },
+    "protected": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 1024
+      },
+      "maxItems": 100,
+      "uniqueItems": true,
+      "description": "Path patterns to protect in addition to the built-in list."
+    },
+    "lease": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "token",
+        "writer"
+      ],
+      "properties": {
+        "token": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "writer": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        }
+      },
+      "description": "Required for a command that proposes a change."
+    },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "wall_ms",
+        "cpu_seconds",
+        "memory_bytes",
+        "processes",
+        "scratch_bytes",
+        "output_bytes"
+      ],
+      "properties": {
+        "wall_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600000
+        },
+        "cpu_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 68719476736
+        },
+        "processes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1024
+        },
+        "scratch_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 17179869184
+        },
+        "output_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1073741824
+        }
+      }
+    }
+  }
+}
