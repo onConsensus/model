@@ -22,6 +22,7 @@ cd tests/fixtures/synthetic/crypto && PYTHONPATH=../../../../src python -m oc cr
 | `privacy` | Whether a privacy statement is complete, and whether a use is permitted |
 | `proof` | Whether a recorded proof covers the statement that is reported |
 | `vectors` | Whether test vectors may be used, and what a recorded run shows |
+| `graph` | Primitives as typed [claims](systems.md#cards-in-the-claim-graph) for the claim graph |
 | `verify` | Whether the cited lines still match local checkouts |
 
 Exit codes: `0` everything needed was shown, `3` something speaks against it,

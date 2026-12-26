@@ -11,8 +11,9 @@ from oc.core.canonical import load_file
 from oc.core.cli import NO_DECISION, OK, REFUSED, USAGE, emit
 from oc.core.extensions import Command
 from oc.systems.catalog import catalog, compare, implementation_view, progress_conclusion
-from oc.systems.claims import claim_record, source_refs
+from oc.systems.claims import card_export, claim_record, source_refs
 from oc.systems.evidence import Register, verify
+from oc.systems.graph import configure_graph, run_graph
 from oc.systems.process import assess, prompts
 from oc.systems.tally import count
 
@@ -103,6 +104,10 @@ def _claims(args: argparse.Namespace) -> int:
     return OK
 
 
+def _graph(args: argparse.Namespace) -> int:
+    return run_graph(args, card_export(catalog(), "systems", args.items))
+
+
 def _verify(args: argparse.Namespace) -> int:
     found = catalog()
     report = verify(found.sources, found.citations(), args.checkouts)
@@ -142,6 +147,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
     add("claims", "export a card as a core claim record", _claims, "card").add_argument(
         "--valid-until", required=True, metavar="UTC"
     )
+    sub = add("graph", "write cards as typed claims for the claim graph", _graph)
+    sub.add_argument("items", nargs="*", help="cards or implementations; all if none is named")
+    configure_graph(sub)
     add("verify", "check every citation against local checkouts", _verify, "checkouts")
 
 

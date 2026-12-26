@@ -1,0 +1,83 @@
+{
+  "added": [],
+  "at": "2026-02-01T00:00:00Z",
+  "disputed": [
+    "systems.lantern.progress"
+  ],
+  "omitted": [
+    {
+      "item": "systems.lantern.problem",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.lantern.adversary",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.lantern.progress",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.lantern.finality",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.lantern.cost",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.lantern.failure_boundary",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.lantern.recovery",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.beacon.problem",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.beacon.progress_timing",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.beacon.adversary",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.beacon.finality",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.beacon.cost",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.beacon.failure_boundary",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    },
+    {
+      "item": "systems.beacon.recovery",
+      "reason_code": "SYSTEMS_NOT_RECORDED"
+    }
+  ],
+  "revised": [
+    "systems.lantern.quorum",
+    "systems.lantern.safety"
+  ],
+  "schema_version": "1.0",
+  "unchanged": [
+    "systems.beacon.fault_model",
+    "systems.beacon.membership",
+    "systems.beacon.progress",
+    "systems.beacon.quorum",
+    "systems.beacon.safety",
+    "systems.beacon.safety_timing",
+    "systems.impl.lantern.quorum",
+    "systems.lantern.fault_model",
+    "systems.lantern.membership",
+    "systems.lantern.progress_timing",
+    "systems.lantern.safety_timing"
+  ]
+}
