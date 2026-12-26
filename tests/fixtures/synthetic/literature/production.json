@@ -1,0 +1,31 @@
+{
+ "status": "ok",
+ "message": {
+  "DOI": "10.5555/lit.production",
+  "type": "proceedings-article",
+  "title": [
+   "Tidewheel in Production"
+  ],
+  "author": [
+   {
+    "given": "Ada",
+    "family": "Quill"
+   },
+   {
+    "given": "Bo",
+    "family": "Rånd"
+   }
+  ],
+  "container-title": [
+   "Proceedings of the Invented Symposium on Quorums"
+  ],
+  "issued": {
+   "date-parts": [
+    [
+     2024
+    ]
+   ]
+  },
+  "score": 1.5
+ }
+}

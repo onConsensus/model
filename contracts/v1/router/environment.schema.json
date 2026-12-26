@@ -1,0 +1,50 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/router/environment.schema.json",
+  "title": "Environment",
+  "description": "What this machine can do now.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "offline",
+    "runtimes",
+    "available_memory_bytes",
+    "installed_cards"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "offline": {
+      "type": "boolean"
+    },
+    "runtimes": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "fake",
+          "mlx-lm",
+          "llama.cpp",
+          "vllm",
+          "hosted-api"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "available_memory_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "installed_cards": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    }
+  }
+}

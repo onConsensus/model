@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/index/source_trace.schema.json",
+  "title": "Pages one source can reach",
+  "description": "`match` is entry when the page selects the data entry that holds the line, and file otherwise.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "path",
+    "kind",
+    "blob",
+    "origin",
+    "line",
+    "entry",
+    "pages",
+    "other_users"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "path": {
+      "type": "string"
+    },
+    "kind": {
+      "type": "string"
+    },
+    "blob": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^git:[0-9a-f]{40,64}$"
+    },
+    "origin": {
+      "enum": [
+        "source",
+        "generated",
+        "possibly_generated"
+      ]
+    },
+    "line": {
+      "type": [
+        "integer",
+        "null"
+      ]
+    },
+    "entry": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "url",
+          "held",
+          "certainty",
+          "match",
+          "via"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "held": {
+            "$ref": "shared.schema.json#/$defs/held"
+          },
+          "certainty": {
+            "enum": [
+              "certain",
+              "possible"
+            ]
+          },
+          "match": {
+            "enum": [
+              "entry",
+              "file"
+            ]
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "$ref": "shared.schema.json#/$defs/reference"
+            }
+          }
+        }
+      }
+    },
+    "other_users": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/reference"
+      }
+    }
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/index/changes.schema.json",
+  "title": "Changes between two revisions",
+  "description": "Exact differences. A rename is an unchanged blob at a new path.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "from_revision",
+    "to_revision",
+    "added",
+    "deleted",
+    "modified",
+    "renamed",
+    "addresses_added",
+    "addresses_lost"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "from_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "to_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "added": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "deleted": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "modified": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "renamed": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "addresses_added": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "addresses_lost": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "path",
+          "source_kept"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "source_kept": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}

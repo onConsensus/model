@@ -1,0 +1,58 @@
+{
+  "attempt": 1,
+  "changed": [
+    {
+      "lines": [
+        1,
+        1
+      ],
+      "path": "_includes/head.html"
+    },
+    {
+      "lines": null,
+      "path": "_includes/site-foot.html"
+    }
+  ],
+  "draft": false,
+  "event": "pull_request",
+  "expected_head": "fixture:include",
+  "head": "fixture:include",
+  "jobs": [
+    {
+      "conclusion": "success",
+      "job": "prepare",
+      "log": [],
+      "steps": []
+    },
+    {
+      "conclusion": "failure",
+      "job": "verify",
+      "log": [
+        "Liquid Exception: Could not locate the included file 'foot.html' in any of [\"_includes\"]. Ensure it exists in one of those directories."
+      ],
+      "steps": [
+        {
+          "conclusion": "failure",
+          "name": "Step 1",
+          "number": 1
+        }
+      ]
+    },
+    {
+      "conclusion": "skipped",
+      "job": "report",
+      "log": [],
+      "steps": []
+    }
+  ],
+  "latest_attempt": 1,
+  "on_default_branch": false,
+  "repeats": [],
+  "required": [
+    "verify"
+  ],
+  "reviewer_minutes": null,
+  "run_id": 1001,
+  "schema_version": "1.0",
+  "workflow": ".github/workflows/check.yml"
+}

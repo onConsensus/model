@@ -1,0 +1,322 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/router/model_card.schema.json",
+  "title": "Model card",
+  "description": "Facts about one exact model artifact. A fact nobody has established is null, and null never satisfies a requirement.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "card_id",
+    "kind",
+    "hosting",
+    "runtime",
+    "family",
+    "artifact",
+    "license",
+    "quantization",
+    "context_tokens",
+    "max_output_tokens",
+    "input_modalities",
+    "capabilities",
+    "memory_bytes",
+    "p95_latency_ms",
+    "cost",
+    "allowed_sensitivity",
+    "qualifications",
+    "state",
+    "valid_until"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "card_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "kind": {
+      "enum": [
+        "generate",
+        "embed",
+        "rerank"
+      ]
+    },
+    "hosting": {
+      "enum": [
+        "local",
+        "hosted"
+      ]
+    },
+    "runtime": {
+      "enum": [
+        "fake",
+        "mlx-lm",
+        "llama.cpp",
+        "vllm",
+        "hosted-api"
+      ]
+    },
+    "family": {
+      "$ref": "../core/common.schema.json#/$defs/id",
+      "description": "Models that share training lineage share a family. Agreement within a family is not independent."
+    },
+    "artifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "revision",
+        "digest"
+      ],
+      "properties": {
+        "repository": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "license": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "text_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+      }
+    },
+    "quantization": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method",
+        "bits"
+      ],
+      "properties": {
+        "method": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 50
+        },
+        "bits": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 64
+        }
+      }
+    },
+    "context_tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1
+    },
+    "max_output_tokens": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "input_modalities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "text",
+          "image",
+          "audio"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "citations",
+          "code",
+          "embeddings",
+          "json_output",
+          "reranking",
+          "tool_use"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "memory_bytes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "basis"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "basis": {
+          "enum": [
+            "MEASURED",
+            "ESTIMATED",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "description": "Peak memory at the full context."
+    },
+    "p95_latency_ms": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "basis"
+      ],
+      "properties": {
+        "value": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "basis": {
+          "enum": [
+            "MEASURED",
+            "ESTIMATED",
+            "UNKNOWN"
+          ]
+        }
+      },
+      "description": "95th percentile for one request at the qualified size."
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "input_microusd_per_million_tokens",
+        "output_microusd_per_million_tokens"
+      ],
+      "properties": {
+        "input_microusd_per_million_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "output_microusd_per_million_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    },
+    "allowed_sensitivity": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/sensitivity"
+      },
+      "uniqueItems": true,
+      "description": "Most sensitive input this deployment may see. Rights are checked separately."
+    },
+    "qualifications": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role",
+          "operations",
+          "max_complexity",
+          "evaluation_digest",
+          "decision_digest",
+          "expires"
+        ],
+        "properties": {
+          "role": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "operations": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "max_complexity": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ]
+          },
+          "evaluation_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "decision_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "expires": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          }
+        }
+      },
+      "description": "Claims of qualification. Each one counts only if the review registry holds the named human decision."
+    },
+    "state": {
+      "enum": [
+        "candidate",
+        "active",
+        "withdrawn"
+      ]
+    },
+    "valid_until": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    }
+  }
+}

@@ -1,0 +1,365 @@
+{
+  "notes": [
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:0576b9531457ec446d3b8a6500b51f28c312e6158020a2653340ddbcb2b80350",
+      "kind": "method",
+      "note_id": "tide-method",
+      "origin": "human",
+      "places": [
+        {
+          "first": "5",
+          "kind": "section",
+          "last": "5"
+        }
+      ],
+      "targets": [],
+      "text": "Measured on four servers in one data centre.",
+      "version": "doi:10.5555/lit.tide"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:0576b9531457ec446d3b8a6500b51f28c312e6158020a2653340ddbcb2b80350",
+      "kind": "assumption",
+      "note_id": "tide-assume",
+      "origin": "human",
+      "places": [
+        {
+          "first": "2",
+          "kind": "section",
+          "last": "2"
+        }
+      ],
+      "targets": [],
+      "text": "Byzantine faults and partial synchrony.",
+      "version": "doi:10.5555/lit.tide"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:0576b9531457ec446d3b8a6500b51f28c312e6158020a2653340ddbcb2b80350",
+      "kind": "result",
+      "note_id": "tide-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "6.1",
+          "kind": "section",
+          "last": "6.1"
+        }
+      ],
+      "targets": [],
+      "text": "Tidewheel lowers view change latency.",
+      "version": "doi:10.5555/lit.tide"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:0576b9531457ec446d3b8a6500b51f28c312e6158020a2653340ddbcb2b80350",
+      "kind": "limitation",
+      "note_id": "tide-limit",
+      "origin": "human",
+      "places": [
+        {
+          "first": "7",
+          "kind": "section",
+          "last": "7"
+        }
+      ],
+      "targets": [],
+      "text": "Recovery after a restart was not measured.",
+      "version": "doi:10.5555/lit.tide"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:1d762473a7e1b047aba27ce8a9501b27535d55093848787a1972905da14deec1",
+      "kind": "result",
+      "note_id": "early-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "4",
+          "kind": "section",
+          "last": "4"
+        }
+      ],
+      "targets": [],
+      "text": "Tidewheel keeps view change latency unchanged.",
+      "version": "arxiv:9912.00010v1"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:d1b3cc8c774a462cc6a1e0f6a9b9d8d66214682dada7f4cbe4f9d5dd4a9ae4f2",
+      "kind": "assumption",
+      "note_id": "fast-assume",
+      "origin": "human",
+      "places": [
+        {
+          "first": "2",
+          "kind": "section",
+          "last": "2"
+        }
+      ],
+      "targets": [],
+      "text": "Crash faults and partial synchrony.",
+      "version": "doi:10.5555/lit.fast"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:d1b3cc8c774a462cc6a1e0f6a9b9d8d66214682dada7f4cbe4f9d5dd4a9ae4f2",
+      "kind": "result",
+      "note_id": "fast-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "5",
+          "kind": "section",
+          "last": "5"
+        }
+      ],
+      "targets": [],
+      "text": "Tidewheel-F halves view change latency.",
+      "version": "doi:10.5555/lit.fast"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:2d2951ca6a038d41c8f577a83517684609b3304a741252731562fc274c7729cb",
+      "kind": "result",
+      "note_id": "err-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "1",
+          "kind": "section",
+          "last": "1"
+        }
+      ],
+      "targets": [],
+      "text": "The corrected table shows no latency gain for Tidewheel-F.",
+      "version": "doi:10.5555/lit.fast.err"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:852bc95e09cecc258226b2f28b651886661711d255c3d23937925081c7fbf14f",
+      "kind": "method",
+      "note_id": "harbour-method",
+      "origin": "human",
+      "places": [
+        {
+          "first": "2",
+          "kind": "section",
+          "last": "2"
+        }
+      ],
+      "targets": [],
+      "text": "Repeated the published setup on 100 servers.",
+      "version": "doi:10.5555/lit.harbour"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:852bc95e09cecc258226b2f28b651886661711d255c3d23937925081c7fbf14f",
+      "kind": "result",
+      "note_id": "harbour-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "3",
+          "kind": "section",
+          "last": "3"
+        }
+      ],
+      "targets": [],
+      "text": "The latency gain of Tidewheel disappears in large groups.",
+      "version": "doi:10.5555/lit.harbour"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:d89c42c3a69ef41d122c08697921c7af2dc4e341d435c861349d473d3893b9dc",
+      "kind": "assumption",
+      "note_id": "lease-assume",
+      "origin": "human",
+      "places": [
+        {
+          "first": "2",
+          "kind": "section",
+          "last": "2"
+        }
+      ],
+      "targets": [],
+      "text": "Synchrony: clock error stays below a bound.",
+      "version": "doi:10.5555/lit.lease"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:d89c42c3a69ef41d122c08697921c7af2dc4e341d435c861349d473d3893b9dc",
+      "kind": "result",
+      "note_id": "lease-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "4",
+          "kind": "section",
+          "last": "4"
+        }
+      ],
+      "targets": [],
+      "text": "Read leases keep linearizability without a round trip.",
+      "version": "doi:10.5555/lit.lease"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:b6d795eff3010f71fee820f55295a6409b1dae0a2e1f5d0f3fcdac2c1851fe35",
+      "kind": "assumption",
+      "note_id": "drift-assume",
+      "origin": "human",
+      "places": [
+        {
+          "first": "1",
+          "kind": "section",
+          "last": "1"
+        }
+      ],
+      "targets": [],
+      "text": "Asynchrony: clocks may drift without a bound.",
+      "version": "doi:10.5555/lit.drift"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:b6d795eff3010f71fee820f55295a6409b1dae0a2e1f5d0f3fcdac2c1851fe35",
+      "kind": "result",
+      "note_id": "drift-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "3",
+          "kind": "section",
+          "last": "3"
+        }
+      ],
+      "targets": [],
+      "text": "Read leases lose linearizability when clocks drift.",
+      "version": "doi:10.5555/lit.drift"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:e5091e3e0bdd92b1b9a0df79ccc80aecbc71a37249a4df214af7a5c95b6ee84a",
+      "kind": "result",
+      "note_id": "sign-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "5",
+          "kind": "section",
+          "last": "5"
+        }
+      ],
+      "targets": [],
+      "text": "Threshold signatures keep throughput stable in large groups.",
+      "version": "doi:10.5555/lit.sign"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:e5091e3e0bdd92b1b9a0df79ccc80aecbc71a37249a4df214af7a5c95b6ee84a",
+      "kind": "limitation",
+      "note_id": "sign-limit",
+      "origin": "human",
+      "places": [
+        {
+          "first": "8",
+          "kind": "section",
+          "last": "8"
+        }
+      ],
+      "targets": [],
+      "text": "Key generation is assumed and not measured.",
+      "version": "doi:10.5555/lit.sign"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:1578c3d46ce9b7e38c1c0eb9a4ad702b6ce3a6675f15ea04c544f3e2a0ffe0c6",
+      "kind": "result",
+      "note_id": "batch-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "4",
+          "kind": "section",
+          "last": "4"
+        }
+      ],
+      "targets": [],
+      "text": "Batching raises throughput.",
+      "version": "doi:10.5555/lit.batch"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:5671227dc8be93d231ab7342d4989673ae4a2d486ff74d541d6ed7f0e771655d",
+      "kind": "result",
+      "note_id": "wait-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "3",
+          "kind": "section",
+          "last": "3"
+        }
+      ],
+      "targets": [],
+      "text": "Batching raises latency when load is low.",
+      "version": "doi:10.5555/lit.wait"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:ab8e0cfdab755c86c7465ddb34eaa241e9c674c2e77d0a1c65e6dd242b1c3568",
+      "kind": "result",
+      "note_id": "cross-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "2",
+          "kind": "section",
+          "last": "2"
+        }
+      ],
+      "targets": [],
+      "text": "Quorum intersection implies agreement under crash faults.",
+      "version": "doi:10.5555/lit.cross"
+    },
+    {
+      "author": "fixture-editor",
+      "basis": "STATED",
+      "digest": "sha256:c2426a54841baa093da3f476c63e732700af6fe7eb53a91f75abae8c3cd4f034",
+      "kind": "result",
+      "note_id": "sealed-result",
+      "origin": "human",
+      "places": [
+        {
+          "first": "9",
+          "kind": "section",
+          "last": "9"
+        }
+      ],
+      "targets": [],
+      "text": "SECRET: Tidewheel loses liveness.",
+      "version": "doi:10.5555/lit.sealed"
+    }
+  ],
+  "schema_version": "1.0"
+}

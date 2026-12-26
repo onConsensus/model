@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/router/request.schema.json",
+  "title": "Route request",
+  "description": "What one step of a task needs. It has no prompt and no source text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "operation",
+    "complexity",
+    "input_tokens",
+    "output_tokens",
+    "modalities",
+    "required_capabilities",
+    "exclude_families",
+    "hosted_permission"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "operation": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "complexity": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "input_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "output_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "modalities": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "text",
+          "image",
+          "audio"
+        ]
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "required_capabilities": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "exclude_families": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true,
+      "description": "Families that produced the work under review."
+    },
+    "hosted_permission": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "task_digest",
+        "card_id",
+        "decision_digest"
+      ],
+      "properties": {
+        "task_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "card_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "decision_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    }
+  }
+}

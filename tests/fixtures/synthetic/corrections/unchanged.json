@@ -1,0 +1,194 @@
+{
+  "completions": [],
+  "decisions": [],
+  "events": [],
+  "nodes": [
+    {
+      "archived": false,
+      "depends_on": [],
+      "digest": "sha256:41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d",
+      "embargo_until": null,
+      "kind": "source",
+      "name": "source",
+      "owner": "library",
+      "public": true
+    },
+    {
+      "archived": false,
+      "depends_on": [],
+      "digest": "sha256:ada987408d4654e36fc691a5d4383af83cdaf396c088eb6370a5a18235786882",
+      "embargo_until": null,
+      "kind": "source",
+      "name": "source-2",
+      "owner": "library",
+      "public": true
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d",
+          "relation": "relies_on",
+          "span": {
+            "end_line": 12,
+            "start_line": 10
+          }
+        }
+      ],
+      "digest": "sha256:dd1b3c312cf7d816130354452e9629ce39355b0c534129dd26a08cd9a4502ede",
+      "embargo_until": null,
+      "kind": "claim",
+      "name": "claim",
+      "owner": "science",
+      "public": false
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:41cf6794ba4200b839c53531555f0f3998df4cbb01a4d5cb0b94e3ca5e23947d",
+          "relation": "relies_on",
+          "span": {
+            "end_line": 41,
+            "start_line": 40
+          }
+        }
+      ],
+      "digest": "sha256:a7cd62b5948d9355c4d2c792a8b5dfbc1b2e3baff78d7624d027a647cd84ab62",
+      "embargo_until": null,
+      "kind": "citation",
+      "name": "citation",
+      "owner": "desk",
+      "public": false
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:dd1b3c312cf7d816130354452e9629ce39355b0c534129dd26a08cd9a4502ede",
+          "relation": "relies_on",
+          "span": null
+        }
+      ],
+      "digest": "sha256:84393add8c489d33569360efd1bcb5f70ed5a22408127d241c751e5ea345eb7c",
+      "embargo_until": null,
+      "kind": "article",
+      "name": "article",
+      "owner": "desk",
+      "public": true
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:84393add8c489d33569360efd1bcb5f70ed5a22408127d241c751e5ea345eb7c",
+          "relation": "mentions",
+          "span": null
+        }
+      ],
+      "digest": "sha256:a330395cc0a53ad1207736546afff4735940937564bbf75ce1edad40780d9139",
+      "embargo_until": null,
+      "kind": "reading_list",
+      "name": "list",
+      "owner": "desk",
+      "public": true
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:dd1b3c312cf7d816130354452e9629ce39355b0c534129dd26a08cd9a4502ede",
+          "relation": "relies_on",
+          "span": null
+        }
+      ],
+      "digest": "sha256:0db52f4076c082518412afd3dd3576e2cb0c63703fd7fed5e23ade60efef31d9",
+      "embargo_until": null,
+      "kind": "cached_answer",
+      "name": "answer",
+      "owner": "operator",
+      "public": false
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:0db52f4076c082518412afd3dd3576e2cb0c63703fd7fed5e23ade60efef31d9",
+          "relation": "relies_on",
+          "span": null
+        }
+      ],
+      "digest": "sha256:1bc04b5291c26a46d918139138b992d2de976d6851d0893b0476b85bfbdfc6e6",
+      "embargo_until": null,
+      "kind": "index_entry",
+      "name": "index",
+      "owner": "operator",
+      "public": false
+    },
+    {
+      "archived": true,
+      "depends_on": [
+        {
+          "digest": "sha256:dd1b3c312cf7d816130354452e9629ce39355b0c534129dd26a08cd9a4502ede",
+          "relation": "relies_on",
+          "span": null
+        }
+      ],
+      "digest": "sha256:dd9e881230ebf6e02363abdbb3566ee5aa13d0bae08caaf4334015d16a5a920d",
+      "embargo_until": null,
+      "kind": "cached_answer",
+      "name": "archived",
+      "owner": "desk",
+      "public": false
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:dd1b3c312cf7d816130354452e9629ce39355b0c534129dd26a08cd9a4502ede",
+          "relation": "relies_on",
+          "span": null
+        }
+      ],
+      "digest": "sha256:bbfcd4160a1e8674dac62292ae48be4785262ad7078f9ec11b74a254ce70fa06",
+      "embargo_until": null,
+      "kind": "benchmark",
+      "name": "case",
+      "owner": "evaluation",
+      "public": false
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:ada987408d4654e36fc691a5d4383af83cdaf396c088eb6370a5a18235786882",
+          "relation": "relies_on",
+          "span": null
+        }
+      ],
+      "digest": "sha256:cde1052b94339187485185d6e505d0e1ce49f7f7192805495b99d54a62f0e9fa",
+      "embargo_until": null,
+      "kind": "claim",
+      "name": "claim-2",
+      "owner": "science",
+      "public": false
+    },
+    {
+      "archived": false,
+      "depends_on": [
+        {
+          "digest": "sha256:cde1052b94339187485185d6e505d0e1ce49f7f7192805495b99d54a62f0e9fa",
+          "relation": "relies_on",
+          "span": null
+        }
+      ],
+      "digest": "sha256:4a964bc48cc11e6ae584dabbb5b903cc5db6bb8455b4ce4002a64ac1ec7fc945",
+      "embargo_until": null,
+      "kind": "cached_answer",
+      "name": "answer-2",
+      "owner": "operator",
+      "public": false
+    }
+  ],
+  "schema_version": "1.0"
+}

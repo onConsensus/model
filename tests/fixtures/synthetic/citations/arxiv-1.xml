@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:arxiv="http://arxiv.org/schemas/atom">
+  <entry>
+    <id>http://arxiv.org/abs/9912.00001v1</id>
+    <updated>2025-01-01T00:00:00Z</updated>
+    <title>Tidewheel: Lock-Free View Changes</title>
+    <summary>SECRET ABSTRACT</summary>
+    <author><name>Ada Quill</name></author>
+    <author><name>Bo Rand</name></author>
+    
+    <link href="http://arxiv.org/abs/9912.00001v1" rel="alternate" type="text/html"/>
+    <link href="http://arxiv.org/pdf/9912.00001v1" rel="related" type="application/pdf"/>
+  </entry>
+</feed>

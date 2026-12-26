@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/router/registry.schema.json",
+  "title": "Model registry",
+  "description": "A versioned set of model cards. Its digest is the registry revision.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cards"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "cards": {
+      "type": "array",
+      "items": {
+        "$ref": "model_card.schema.json"
+      },
+      "maxItems": 1000
+    }
+  }
+}

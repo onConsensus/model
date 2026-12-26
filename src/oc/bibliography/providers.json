@@ -1,0 +1,12 @@
+{
+  "schema_version": "1.0",
+  "providers": [
+    {"provider": "crossref", "host": "api.crossref.org", "terms_url": "https://www.crossref.org/documentation/retrieve-metadata/rest-api/", "terms_reviewed": null, "max_requests_per_run": 50, "min_interval_ms": 1000, "retry_ms": [2000, 8000, 30000], "max_age_days": 180},
+    {"provider": "openalex", "host": "api.openalex.org", "terms_url": "https://docs.openalex.org/", "terms_reviewed": null, "max_requests_per_run": 50, "min_interval_ms": 1000, "retry_ms": [2000, 8000, 30000], "max_age_days": 180},
+    {"provider": "dblp", "host": "dblp.org", "terms_url": "https://dblp.org/faq/", "terms_reviewed": null, "max_requests_per_run": 20, "min_interval_ms": 3000, "retry_ms": [10000, 60000], "max_age_days": 180},
+    {"provider": "arxiv", "host": "export.arxiv.org", "terms_url": "https://info.arxiv.org/help/api/tou.html", "terms_reviewed": null, "max_requests_per_run": 20, "min_interval_ms": 3000, "retry_ms": [10000, 60000], "max_age_days": 90},
+    {"provider": "rfc_editor", "host": "www.rfc-editor.org", "terms_url": "https://www.rfc-editor.org/", "terms_reviewed": null, "max_requests_per_run": 20, "min_interval_ms": 2000, "retry_ms": [5000, 30000], "max_age_days": 180},
+    {"provider": "eips", "host": "eips.ethereum.org", "terms_url": "https://eips.ethereum.org/EIPS/eip-1", "terms_reviewed": null, "max_requests_per_run": 20, "min_interval_ms": 2000, "retry_ms": [5000, 30000], "max_age_days": 90},
+    {"provider": "publisher", "host": null, "terms_url": null, "terms_reviewed": null, "max_requests_per_run": 10, "min_interval_ms": 5000, "retry_ms": [30000], "max_age_days": 365}
+  ]
+}

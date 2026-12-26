@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/literature/stances.schema.json",
+  "title": "How notes bear on each other",
+  "description": "A stance written by a machine is shown as a proposal and settles nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "stances"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "stances": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "note_id",
+          "stance",
+          "target",
+          "origin",
+          "author"
+        ],
+        "properties": {
+          "note_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "stance": {
+            "enum": [
+              "supports",
+              "opposes",
+              "limits",
+              "replicates",
+              "does_not_replicate"
+            ]
+          },
+          "target": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "origin": {
+            "enum": [
+              "human",
+              "machine"
+            ]
+          },
+          "author": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          }
+        }
+      }
+    }
+  }
+}

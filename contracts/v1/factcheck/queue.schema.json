@@ -1,0 +1,199 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/factcheck/queue.schema.json",
+  "title": "Fact-check queue",
+  "description": "Ordered by severity. `passed` lists comparisons that agreed. That is not an approval: only a person closes a review.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "article",
+    "counts",
+    "queue",
+    "passed"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "article": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "items",
+        "bound",
+        "passed",
+        "severity"
+      ],
+      "properties": {
+        "items": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "bound": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "severity": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "queue": {
+      "type": "array",
+      "items": {
+        "$ref": "queue.schema.json#/$defs/entry"
+      }
+    },
+    "passed": {
+      "type": "array",
+      "items": {
+        "$ref": "queue.schema.json#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "severity",
+        "code",
+        "question",
+        "outcome",
+        "owner",
+        "observed",
+        "expected"
+      ],
+      "properties": {
+        "severity": {
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "code": {
+          "type": "string"
+        },
+        "question": {
+          "type": "string"
+        },
+        "outcome": {
+          "enum": [
+            "PASS",
+            "FAIL",
+            "UNKNOWN"
+          ]
+        },
+        "owner": {
+          "enum": [
+            "technical_reviewer",
+            "fact_checker"
+          ]
+        },
+        "observed": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "item_id",
+            "kind",
+            "name",
+            "start_line",
+            "end_line",
+            "digest",
+            "value"
+          ],
+          "properties": {
+            "item_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "kind": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "name": {
+              "type": "string"
+            },
+            "start_line": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "end_line": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        },
+        "expected": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "fact_id",
+            "where",
+            "source_digest",
+            "value"
+          ],
+          "properties": {
+            "fact_id": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "where": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_digest": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "value": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    }
+  }
+}

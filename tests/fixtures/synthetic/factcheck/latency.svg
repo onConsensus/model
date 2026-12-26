@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 60">
+  <text x="1" y="1">Latency (ms)</text>
+  <text x="50" y="59">Servers</text>
+  <text x="80" y="9">Tidewheel</text>
+  <text x="80" y="19"><tspan>Locking</tspan></text>
+</svg>

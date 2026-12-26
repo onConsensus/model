@@ -1,0 +1,246 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/explanation.schema.json",
+  "title": "Source explanation",
+  "description": "What exact lines of one file are connected to at one revision.",
+  "$defs": {
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "line",
+        "target",
+        "relation",
+        "resolved"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "target": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "description": "A path, or a directory ending in / for any file below it."
+        },
+        "relation": {
+          "enum": [
+            "includes",
+            "layout",
+            "config",
+            "member",
+            "lists",
+            "data",
+            "asset",
+            "imports",
+            "mentions",
+            "tests",
+            "documents",
+            "runs",
+            "written_by"
+          ]
+        },
+        "resolved": {
+          "type": "boolean",
+          "description": "False when the text does not settle the target."
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "path",
+    "kind",
+    "digest",
+    "locator",
+    "symbols",
+    "depends_on",
+    "used_by",
+    "tests",
+    "jobs",
+    "receipts",
+    "unknowns"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "path": {
+      "$ref": "../core/common.schema.json#/$defs/path"
+    },
+    "kind": {
+      "enum": [
+        "page",
+        "template",
+        "data",
+        "style",
+        "script",
+        "test",
+        "workflow",
+        "config",
+        "experiment",
+        "evidence",
+        "vendored",
+        "draft",
+        "document",
+        "other"
+      ]
+    },
+    "digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "locator": {
+      "$ref": "../core/common.schema.json#/$defs/locator"
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "kind",
+          "line"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "kind": {
+            "enum": [
+              "function",
+              "class",
+              "def",
+              "module",
+              "const",
+              "func",
+              "type"
+            ]
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "depends_on": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "used_by": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/edge"
+      }
+    },
+    "tests": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/path"
+      }
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workflow",
+          "job",
+          "line",
+          "runs"
+        ],
+        "properties": {
+          "workflow": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "job": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "runs": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        }
+      }
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_digest",
+          "task_id",
+          "status",
+          "current"
+        ],
+        "properties": {
+          "receipt_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "task_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "status": {
+            "enum": [
+              "ANSWERED",
+              "NO_DECISION",
+              "DENIED",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "current": {
+            "type": "boolean",
+            "description": "False when the receipt read other bytes of this file."
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "path"
+        ],
+        "properties": {
+          "code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "path": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024
+          }
+        }
+      }
+    }
+  }
+}

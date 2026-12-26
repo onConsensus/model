@@ -1,0 +1,210 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/index/page_trace.schema.json",
+  "title": "Sources of one page",
+  "description": "Every file a page is made from, with the chain of references that leads there. Nothing is rendered.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "page",
+    "sources",
+    "lists",
+    "related",
+    "proofs",
+    "unknowns"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "url",
+        "url_basis",
+        "url_line",
+        "collection",
+        "slug",
+        "aliases",
+        "held",
+        "annotates"
+      ],
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "url_basis": {
+          "enum": [
+            "front_matter",
+            "collection",
+            "default",
+            "plugin"
+          ]
+        },
+        "url_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "collection": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "aliases": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "held": {
+          "$ref": "shared.schema.json#/$defs/held"
+        },
+        "annotates": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "paper_url",
+            "pdf_url",
+            "doi",
+            "arxiv"
+          ],
+          "properties": {
+            "paper_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "pdf_url": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "doi": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "arxiv": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "kind",
+          "blob",
+          "origin",
+          "entry",
+          "via"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "blob": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^git:[0-9a-f]{40,64}$"
+          },
+          "origin": {
+            "enum": [
+              "source",
+              "generated",
+              "possibly_generated"
+            ]
+          },
+          "entry": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "key",
+              "start_line",
+              "end_line"
+            ],
+            "properties": {
+              "key": {
+                "type": "string"
+              },
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "via": {
+            "type": "array",
+            "items": {
+              "$ref": "shared.schema.json#/$defs/reference"
+            }
+          }
+        }
+      }
+    },
+    "lists": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/reference"
+      }
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/reference"
+      }
+    },
+    "proofs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/unknown"
+      }
+    }
+  }
+}
