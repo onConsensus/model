@@ -43,14 +43,14 @@ def _role(name: str, *tools: str) -> tuple[str, Role]:
 
 ROLES: dict[str, Role] = dict(
     (
-        _role("distributed_systems", "system.assumptions", "claim.explain", "retrieve"),
-        _role("consensus", "trace.explain", "claim.explain", "retrieve"),
-        _role("defensive_cryptography", "crypto.conformance", "claim.explain", "retrieve"),
-        _role("formal_reasoning", "proof.check", "claim.explain", "retrieve"),
+        _role("distributed_systems", "systems.compare", "claim.explain", "retrieve"),
+        _role("consensus", "consensus.analyze", "claim.explain", "retrieve"),
+        _role("defensive_cryptography", "crypto.vectors", "claim.explain", "retrieve"),
+        _role("formal_reasoning", "formal.review", "claim.explain", "retrieve"),
         _role("statistics", "statistics.check", "claim.explain", "retrieve"),
-        _role("literature", "retrieve", "citation.check"),
-        _role("fact_checking", "claim.explain", "citation.check", "retrieve"),
-        _role("technical_editing", "citation.check", "retrieve"),
+        _role("literature", "retrieve", "citations.check"),
+        _role("fact_checking", "claim.explain", "citations.check", "retrieve"),
+        _role("technical_editing", "citations.check", "retrieve"),
         _role("reproducibility", "package.verify", "claim.explain", "retrieve"),
         _role("software", "engineering.diagnose", "engineering.impact", "sandbox.test", "retrieve"),
         _role("security", "sandbox.test", "engineering.impact", "retrieve"),
@@ -66,12 +66,13 @@ OPERATIONS: dict[str, Operation] = {
     for operation in (
         # Exact answers. These work with no model on the machine.
         Operation("claim.explain", "fact_checking", _E, "claim.explain"),
-        Operation("citation.check", "literature", _E, "citation.check"),
+        Operation("citation.check", "literature", _E, "citations.check"),
         Operation("package.verify", "reproducibility", _E, "package.verify"),
         Operation("statistics.check", "statistics", _E, "statistics.check"),
-        Operation("proof.check", "formal_reasoning", _E, "proof.check"),
-        Operation("trace.explain", "consensus", _E, "trace.explain"),
-        Operation("crypto.conformance", "defensive_cryptography", _E, "crypto.conformance"),
+        # Reads the recorded evidence. Nothing here runs a proof checker.
+        Operation("proof.review", "formal_reasoning", _E, "formal.review"),
+        Operation("trace.explain", "consensus", _E, "consensus.analyze"),
+        Operation("crypto.conformance", "defensive_cryptography", _E, "crypto.vectors"),
         Operation("change.impact", "software", _E, "engineering.impact"),
         Operation("ci.diagnose", "software", _E, "engineering.diagnose"),
         # Drafts for a person to review.

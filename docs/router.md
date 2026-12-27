@@ -38,10 +38,20 @@ qualify a model.
 operations they own. The task names the operation. The router does not classify
 free text, because a misread question could then select a weaker path.
 
-The tool names for other areas (`citation.check`, `package.verify`,
-`statistics.check`, `proof.check`, `trace.explain`, `crypto.conformance`,
-`system.assumptions`, `retrieve`) are proposals. Until their owners register
-them, those operations abstain with `ROUTER_TOOL_UNAVAILABLE`.
+Every tool named there is registered by the area that owns it, and a test keeps
+it that way. An operation keeps its own name where the tool is called something
+else:
+
+| Operation | Tool | What it answers |
+|---|---|---|
+| `citation.check` | `citations.check` | Whether an article's citations match held sources |
+| `trace.explain` | `consensus.analyze` | What one recorded trace shows |
+| `crypto.conformance` | `crypto.vectors` | Whether test vectors may be used, and what a recorded run shows |
+| `proof.review` | `formal.review` | What the recorded evidence of a claim supports |
+
+None of these runs a protocol, a proof checker or a cryptographic library.
+If a tool is not installed, its operation abstains with
+`ROUTER_TOOL_UNAVAILABLE`.
 
 ## Independent review
 
