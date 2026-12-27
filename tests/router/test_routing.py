@@ -27,7 +27,7 @@ from router.bundles import (
     request,
 )
 
-TOOLS = {*known_tools(), "retrieve"}
+TOOLS = known_tools()
 
 
 class Rights:
@@ -44,9 +44,13 @@ class Rights:
         return RightsDecision(result, self.revision or policy, "sha256:" + "0" * 64)
 
 
-def make_task(sensitivity: str = "public", **budget: int) -> Task:
+def make_task(
+    sensitivity: str = "public",
+    requested: tuple[str, ...] = ("claim.explain", "retrieve"),
+    **budget: int,
+) -> Task:
     data = valid_task()
-    data["requested_tools"] = ["claim.explain", "retrieve"]
+    data["requested_tools"] = list(requested)
     data["budget"] = {
         "max_wall_ms": 1000, "max_tokens": 10_000, "max_cost_microusd": 10_000, "max_tool_calls": 1,
     } | budget  # fmt: skip
@@ -288,6 +292,24 @@ class Properties(RouteCase):
             self.assertEqual(operation.tool is None, operation.mode is Mode.HUMAN)
             if operation.tool:
                 self.assertIn(operation.tool, ROLES[operation.role].tools)
+
+    def test_every_tool_is_registered_by_its_area(self) -> None:
+        for role in ROLES.values():
+            with self.subTest(role.id):
+                self.assertEqual(role.tools - set(known_tools()), set())
+
+    def test_every_exact_operation_reaches_its_tool(self) -> None:
+        exact = [item for item in OPERATIONS.values() if item.mode is Mode.EXACT]
+        self.assertEqual(len(exact), 9)
+        for operation in exact:
+            with self.subTest(operation.id):
+                assert operation.tool is not None
+                task = make_task(requested=(operation.tool,))
+                document = self.route(task=task, request=request(operation=operation.id))
+                self.assertEqual(
+                    (document["kind"], document["tool"]), ("DETERMINISTIC", operation.tool)
+                )
+                self.assertEqual(known_tools()[operation.tool].effect, "read")
 
     def test_no_route_grants_approval(self) -> None:
         for name in (*OPERATIONS, "unknown"):
