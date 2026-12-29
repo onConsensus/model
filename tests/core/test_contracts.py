@@ -132,6 +132,19 @@ class Receipts(Case):
                     Reason.AUTHORITY_UNPROVEN, self.receipt, assertions=(self.assertion(basis),)
                 )
 
+    def test_duplicate_evidence_id_cannot_change_source_authority(self) -> None:
+        for references in (
+            (self.notes, self.notes),
+            (self.notes, replace(self.notes, kind="review_record")),
+        ):
+            with self.subTest(references=references):
+                self.assertReason(
+                    Reason.DUPLICATE_ID,
+                    self.receipt,
+                    assertions=(self.assertion(Basis.HUMAN_APPROVED),),
+                    evidence_refs=references,
+                )
+
     def test_decision_made_under_another_policy_or_time(self) -> None:
         for bad in (
             replace(self.passed, policy_revision=self.task.digest),
