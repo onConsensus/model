@@ -367,6 +367,8 @@ class Receipt:
                     Reason.POLICY_REVISION_MISMATCH, "a decision was made under other terms"
                 )
         kinds = {source.source_id: source.kind for source in self.evidence_refs}
+        if len(kinds) != len(self.evidence_refs):
+            raise OcError(Reason.DUPLICATE_ID, "source_id is repeated", where="/evidence_refs")
         for assertion in self.assertions:
             if not assertion.support:
                 raise OcError(Reason.EVIDENCE_MISSING, "an assertion has no support")
