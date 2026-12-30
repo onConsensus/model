@@ -16,8 +16,8 @@ import re
 from collections.abc import Iterator
 from dataclasses import dataclass
 
-from oc.core.errors import OcError
-from oc.engineering.scan import front_matter, line_at, suffix
+from oc.core.errors import OcError, Reason
+from oc.engineering.scan import line_at, suffix
 from oc.engineering.workflows import parse_workflow
 from oc.engineering.yamlish import Node, parse
 from oc.index.reasons import IndexReason as R
@@ -35,6 +35,9 @@ FIELDS = frozenset(
 )
 _LITERAL_FIELDS = {"entries": "slug", "bundle": "", "corrections": "date"}
 
+_FRONT_OPEN = re.compile(r"\A---[ \t]*\n")
+_FRONT_CLOSE = re.compile(r"^---[ \t]*(?:\n|$)", re.M)
+_LINK_TAG = re.compile(r"\{%-?\s*(link|post_url)\s+(.+?)\s*-?%\}")
 _OFF = re.compile(r"\{%-?\s*(comment|raw)\s*-?%\}.*?\{%-?\s*end\1\s*-?%\}|<!--.*?-->", re.S)
 _CODE = re.compile(r"^(```|~~~).*?^\1[^\n]*$|(?<!`)`[^`\n]+`(?!`)", re.S | re.M)
 _INCLUDE = re.compile(r"\{%-?\s*(include|include_relative|include_cached)\s+(\{\{.*?\}\}|[^\s%]+)")
@@ -90,7 +93,8 @@ class Facts:
 
 _TEXT = {
     ".md": "markdown", ".markdown": "markdown", ".html": "liquid", ".xml": "liquid",
-    ".atom": "liquid", ".json": "liquid", ".txt": "liquid", ".css": "style", ".scss": "style",
+    ".atom": "liquid", ".json": "json_document", ".txt": "liquid", ".css": "style",
+    ".scss": "style",
     ".yml": "yaml", ".yaml": "yaml", ".py": "python", ".rb": "code", ".js": "code",
     ".mjs": "code", ".sh": "shell", ".go": "code",
 }  # fmt: skip
@@ -118,7 +122,7 @@ def read_facts(reader: str, data: bytes) -> Facts:
     if len(data) > MAX_TEXT:
         return Facts(problem=R.INDEX_SKIPPED_SIZE)
     try:
-        text = data.decode("utf-8").replace("\r\n", "\n")
+        text = data.decode("utf-8-sig").replace("\r\n", "\n")
     except UnicodeDecodeError:
         return Facts(problem=R.INDEX_SKIPPED_BINARY)
     try:
@@ -157,14 +161,22 @@ def _key_lines(text: str, node: Node, first: int) -> Node:
 
 
 def _front(text: str) -> tuple[Node | None, list[tuple[str, int, int]], list[Fact], int]:
-    raw = front_matter(text)
-    if raw is None:
+    opening = _FRONT_OPEN.match(text)
+    if opening is None:
         return None, [], [], 0
-    end = text.index("\n---", 3)
-    front = _key_lines(text[4 : end + 1], raw, 2)
+    closing = _FRONT_CLOSE.search(text, opening.end())
+    if closing is None:
+        raise OcError(Reason.SCHEMA_INVALID, "front matter has no closing delimiter")
+    body = text[opening.end() : closing.start()]
+    raw = parse(body, first_line=2)
+    if raw.value is not None and not isinstance(raw.value, dict):
+        raise OcError(Reason.SCHEMA_INVALID, "front matter is not a mapping")
+    front = _key_lines(body, raw, 2)
     found = []
     for key, node in front.mapping().items():
-        if key in FIELDS:
+        if key in ("published", "permalink"):
+            found.append(Fact("field", node.text() or "", node.line, key))
+        elif key in FIELDS:
             found += [Fact("field", v.text() or "", v.line if v is not node else node.line, key)
                       for v in node.nodes() if v.text() is not None]  # fmt: skip
         elif key in _LITERAL_FIELDS:
@@ -172,13 +184,13 @@ def _front(text: str) -> tuple[Node | None, list[tuple[str, int, int]], list[Fac
                 value = item.get(_LITERAL_FIELDS[key]) if _LITERAL_FIELDS[key] else None
                 if value and value.text():
                     found.append(Fact("field", value.text() or "", value.line, key))
-    last = text.count("\n", 0, end)
-    return front, list(_spans(front, last + 1)), found, end
+    return front, list(_spans(front, line_at(text, closing.start()) - 1)), found, closing.end()
 
 
 def _liquid(text: str, markdown: bool = False) -> Facts:
     front, keys, found, end = _front(text)
-    live = _blank(_OFF, text)
+    body = re.sub(r"[^\n]", " ", text[:end]) + text[end:]
+    live = _blank(_OFF, body)
     if markdown:
         live = _blank(_CODE, live)
     for match in _INCLUDE.finditer(live):
@@ -188,13 +200,20 @@ def _liquid(text: str, markdown: bool = False) -> Facts:
         for match in _SITE.finditer(tag[0]):
             line = line_at(live, tag.start() + match.start())
             found.append(Fact("site", match[1] + match[2], line, match[3] or ""))
-    body = re.sub(r"[^\n]", " ", live[:end]) + live[end:] if front is not None else live
+    for match in _LINK_TAG.finditer(live):
+        found.append(Fact(match[1], match[2].strip("'\""), line_at(live, match.start())))
+    body = live
     addresses = [(m[1], m.start()) for m in _MARKDOWN_LINK.finditer(body)] if markdown else []
     addresses += [(m[2], m.start()) for m in _ATTRIBUTE.finditer(body)]
-    addresses += [(m[2], m.start()) for m in _FILTERED.finditer(body)]
     for value, at in addresses:
-        if "{{" not in value and "{%" not in value:
+        filtered = _FILTERED.fullmatch(value)
+        if filtered:
+            value = filtered[2]
+        if "{{" in value or "{%" in value:
+            found.append(Fact("address_dynamic", "", line_at(body, at)))
+        else:
             found.append(Fact("address", value, line_at(body, at)))
+    found.extend(Fact("address", m[2], line_at(body, m.start())) for m in _FILTERED.finditer(body))
     found += [Fact("term", m[2], line_at(body, m.start())) for m in _TERM.finditer(body)]
     found += _markers(text)
     return Facts(front is not None, tuple(keys), _unique(found))
@@ -229,16 +248,47 @@ def _nested(root: Node) -> Iterator[Fact]:
                 yield Fact("next", paper.text() or "", paper.line, key)
 
 
+def _json_pairs(pairs: list[tuple[str, object]]) -> dict[str, object]:
+    result: dict[str, object] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate JSON key")
+        result[key] = value
+    return result
+
+
+def _json_constant(_: str) -> object:
+    raise ValueError("invalid JSON value")
+
+
 def _json(text: str) -> Facts:
-    value = json.loads(text)
-    keys = []
-    if isinstance(value, dict):
-        at = {m[1]: line_at(text, m.start(1)) for m in
-              re.finditer(r'^(?:  |\t)"([^"\n]+)":', text, re.M)}  # fmt: skip
-        lines = sorted((line, key) for key, line in at.items() if key in value)
-        ends = [line - 1 for line, _ in lines[1:]] + [len(text.splitlines())]
-        keys = [(key, line, end) for (line, key), end in zip(lines, ends, strict=False)]
+    decoder = json.JSONDecoder(object_pairs_hook=_json_pairs, parse_constant=_json_constant)
+    value = decoder.decode(text)
+    if not isinstance(value, dict) or not value:
+        return Facts()
+
+    whitespace = re.compile(r"[ \t\n\r]*")
+
+    def next_token(at: int) -> int:
+        match = whitespace.match(text, at)
+        return match.end() if match else at
+
+    keys: list[tuple[str, int, int]] = []
+    at = next_token(0) + 1
+    line, last = 1, 0
+    for _ in value:
+        start = next_token(at)
+        key, key_end = decoder.raw_decode(text, start)
+        _, end = decoder.raw_decode(text, next_token(next_token(key_end) + 1))
+        start_line = line + text.count("\n", last, start)
+        line = start_line + text.count("\n", start, end)
+        keys.append((key, start_line, line))
+        at, last = next_token(end) + 1, end
     return Facts(keys=tuple(keys))
+
+
+def _json_document(text: str) -> Facts:
+    return _liquid(text) if _FRONT_OPEN.match(text) else _json(text)
 
 
 def _style(text: str) -> Facts:
@@ -347,6 +397,7 @@ _READERS = {
     "style": _style,
     "yaml": _yaml,
     "json": _json,
+    "json_document": _json_document,
     "python": _python,
     "code": _code,
     "shell": _shell,

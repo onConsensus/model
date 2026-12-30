@@ -12,7 +12,9 @@ from oc.index.reasons import IndexReason as R
 from oc.index.site import Page, Reference, SiteIndex
 
 # What a page is built from. Links and reading lists point elsewhere; they are not ingredients.
-_MADE_FROM = frozenset({"layout", "includes", "data", "config", "member", "asset", "imports"})
+_MADE_FROM = frozenset(
+    {"layout", "includes", "data", "config", "member", "asset", "imports", "symlink"}
+)
 # What passes a change on. `written_by` is included because a script can rewrite its output.
 _PASSES_ON = _MADE_FROM | {"lists", "entry", "term", "next", "written_by"}
 
@@ -54,12 +56,13 @@ def trace_page(index: SiteIndex, address: str) -> dict[str, Any]:
                 continue
             if not reference.resolved:
                 unknowns.add((R.INDEX_REFERENCE_DYNAMIC.value, f"{here}:{reference.line}"))
-            elif reference.target not in index.kinds and not reference.target.endswith("/"):
+            elif not index.has_file(reference.target) and not reference.target.endswith("/"):
                 unknowns.add((R.INDEX_REFERENCE_MISSING.value, f"{here}:{reference.line}"))
             elif reference.target not in reached:
                 reached[reference.target] = (*reached[here], reference)
                 if reference.relation != "member":
                     queue.append(reference.target)
+    unknowns.update((code, path) for code, path in index.unknowns if path in reached)
     facts = index.facts[page.path]
     own = {name: facts.field(name) for name in ("paper_url", "pdf_url", "doi", "arxiv")}
     result = {
@@ -69,15 +72,15 @@ def trace_page(index: SiteIndex, address: str) -> dict[str, Any]:
         "sources": [
             {
                 "path": path,
-                "kind": index.kinds.get(path, "folder"),
-                "blob": index.tree.files.get(path),
+                "kind": index.inventory_kind(path) if path in index.tree.entries else "folder",
+                "blob": entry.blob if (entry := index.tree.entries.get(path)) else None,
                 "origin": index.origin(path),
                 "entry": _entry(index, page, via[-1]) if via else None,
                 "via": [reference.to_dict() for reference in via],
             }
             for path, via in sorted(reached.items())
         ],
-        "lists": [r.to_dict() for r in sorted(set(listed), key=lambda r: (r.source, r.line))],
+        "lists": [r.to_dict() for r in dict.fromkeys(listed)],
         "related": [
             r.to_dict() for r in index.uses(page.path)
             if r.relation in ("links", "entry", "term", "next")
@@ -95,12 +98,11 @@ def trace_source(index: SiteIndex, path: str, line: int | None = None) -> dict[s
     `match` is `entry` when the page selects the very data entry that holds `line`, and
     `file` when the page uses the file but this line may not concern it.
     """
-    if path not in index.kinds:
+    if not index.has_file(path):
         raise OcError(R.INDEX_PATH_UNKNOWN, "no such file at this revision")
     facts = index.facts.get(path)
-    key = next((k for k, a, b in facts.keys if line and a <= line <= b), None) if facts else None
-    if index.kinds[path] != "data":
-        key = None
+    keys = [k for k, a, b in facts.keys if a <= line <= b] if facts and line is not None else []
+    key = keys[0] if index.inventory_kind(path) == "data" and len(keys) == 1 else None
     reached: dict[str, tuple[bool, tuple[Reference, ...]]] = {path: (True, ())}
     for settled in (True, False):  # certain chains first, then those with one open reference
         queue = deque(reached.items())
@@ -121,8 +123,8 @@ def trace_source(index: SiteIndex, path: str, line: int | None = None) -> dict[s
         "schema_version": "1.0",
         "revision": index.revision,
         "path": path,
-        "kind": index.kinds[path],
-        "blob": index.tree.files[path],
+        "kind": index.inventory_kind(path),
+        "blob": index.tree.entries[path].blob,
         "origin": index.origin(path),
         "line": line,
         "entry": key,

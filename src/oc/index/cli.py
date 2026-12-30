@@ -38,8 +38,8 @@ def summary(index: SiteIndex, base: SiteIndex | None = None) -> dict[str, Any]:
         "schema_version": "1.0",
         "revision": index.revision,
         "graph_digest": index.digest,
-        "files": len(index.kinds),
-        "kinds": dict(Counter(index.kinds.values())),
+        "files": len(index.tree.entries),
+        "kinds": dict(Counter(index.inventory_kind(path) for path in index.tree.entries)),
         "collections": dict(Counter(p.collection or "(none)" for p in index.pages.values())),
         "relations": dict(Counter(r.relation for r in index.references)),
         "blobs_read": index.read_count,
@@ -57,19 +57,25 @@ def _configure_index(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--from", dest="base", help="index this commit first, then update from it and verify"
     )
+    parser.add_argument("--graph", action="store_true", help="emit the full inventory and graph")
 
 
 def _run_index(args: argparse.Namespace) -> int:
     if args.base is None:
-        emit(summary(open_site(args)))
-        return OK
-    base = SiteIndex.at(args.repository, args.base)
-    index = base.updated(args.repository, args.revision)
-    if args.current:
-        index.tree.require_current(args.current)
-    if index.digest != SiteIndex.at(args.repository, args.revision).digest:
-        raise OcError(R.INDEX_REVISION_STALE, "the updated index differs from a clean one")
-    emit(summary(index, base))
+        base, index = None, open_site(args)
+    else:
+        base = SiteIndex.at(args.repository, args.base)
+        index = base.updated(args.repository, args.revision)
+        if args.current:
+            index.tree.require_current(args.current)
+        if index.digest != SiteIndex.at(args.repository, args.revision).digest:
+            raise OcError(R.INDEX_REVISION_STALE, "the updated index differs from a clean one")
+    if args.graph:
+        document = index.to_dict()
+        validate(document, "v1/index/graph.schema.json")
+        emit(document)
+    else:
+        emit(summary(index, base))
     return OK
 
 

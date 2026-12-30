@@ -15,22 +15,27 @@ import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from fnmatch import fnmatchcase
+from graphlib import CycleError, TopologicalSorter
 from pathlib import Path
 from posixpath import dirname, join, normpath, splitext
 from typing import Any
 
 from oc.core.canonical import digest_object
-from oc.core.errors import OcError
+from oc.core.errors import OcError, Reason
 from oc.core.interfaces import Edge, IndexedFile
+from oc.core.paths import MAX_SOURCE_BYTES, safe_relpath
 from oc.engineering.scan import suffix
 from oc.engineering.yamlish import Node, parse, strings
-from oc.index.facts import ARCHIVES, Fact, Facts, read_facts, reader_for
+from oc.index.facts import ARCHIVES, MAX_TEXT, Fact, Facts, read_facts, reader_for
 from oc.index.reasons import IndexReason as R
-from oc.index.tree import Tree
+from oc.index.tree import SUBMODULE, Tree
 
 _EMPTY = Facts()
 _HTML = (".html", ".md", ".markdown")
 _NO_LAYOUT = ("null", "none", "nil", "false", "~", "")
+_TRUE = frozenset({"true", "yes", "on"})
+_FALSE = frozenset({"false", "no", "off"})
+_NOT_PUBLIC = frozenset({"draft", "collection", "unpublished", "publication_unknown"})
 # Front matter that names a record in a collection.
 _MEMBERS = {"author": "authors", "annotator": "authors", "curator": "authors",
             "editor": "authors", "series": "series"}  # fmt: skip
@@ -74,7 +79,12 @@ class Page:
 
     def visible(self, as_of: str) -> bool:
         """Whether nothing in the tree holds the page back at that time."""
-        now = dt.datetime.fromisoformat(as_of)
+        try:
+            now = dt.datetime.fromisoformat(as_of)
+        except ValueError:
+            return False
+        if now.tzinfo is None:
+            return False
         for reason, value in self.held:
             if reason not in ("date", "embargo"):
                 return False
@@ -117,10 +127,20 @@ class Config:
 
 def read_config(text: str) -> Config:
     root = parse(text)
+    if root.value is not None and not isinstance(root.value, dict):
+        raise OcError(Reason.SCHEMA_INVALID, "the site configuration is not a mapping")
     collections: dict[str, tuple[str | None, bool, int]] = {"posts": (None, True, 1)}
-    for name, node in (root.get("collections") or Node(None, 1)).mapping().items():
+    declared = root.get("collections") or Node(None, 1)
+    if isinstance(declared.value, list):
+        for item in declared.nodes():
+            if not (name := item.text()):
+                raise OcError(Reason.SCHEMA_INVALID, "a collection name is not a scalar")
+            collections.setdefault(name, (None, False, item.line))
+    elif declared.value is not None and not isinstance(declared.value, dict):
+        raise OcError(Reason.SCHEMA_INVALID, "collections are neither a mapping nor a list")
+    for name, node in declared.mapping().items():
         link, output = node.get("permalink"), node.get("output")
-        shown = name == "posts" or bool(output and output.text() == "true")
+        shown = name == "posts" or bool(output and (output.text() or "").casefold() in _TRUE)
         at = link.line if link else node.line
         collections[name] = (link.text() if link else None, shown, at)
     defaults = []
@@ -163,7 +183,7 @@ class SiteIndex:
         for path in sorted(tree.files):
             self._below.setdefault(dirname(path), []).append(path)
         self.config = self._read_config()
-        lock = tree.read("Gemfile.lock") if "Gemfile.lock" in tree.files else b""
+        lock = self._metadata("Gemfile.lock")
         self._bare = b" jekyll-optional-front-matter (" in lock
         self._readmes = b" jekyll-readme-index (" in lock
         self.kinds = {path: self._kind(path) for path in tree.files}
@@ -171,10 +191,15 @@ class SiteIndex:
             path: page for path in sorted(tree.files) if (page := self._page(path))
         }
         self.unknowns: set[tuple[str, str]] = {(c.value, p) for p, c in tree.problems.items()}
-        self.unknowns |= {(c.value, p) for p, c in self.skipped.items()
-                          if c in (R.INDEX_NOT_PARSED, R.INDEX_SKIPPED_SIZE)}  # fmt: skip
+        unread = {R.INDEX_NOT_PARSED, R.INDEX_SKIPPED_SIZE, R.INDEX_BLOB_UNAVAILABLE}
+        self.unknowns.update(
+            (code.value, path) for path, code in self.skipped.items() if code in unread
+        )
         self.urls = self._addresses()
         self._found: set[Reference] = set()
+        for entry in self.tree.entries.values():
+            if entry.target is not None and not entry.target.endswith("/"):
+                self._add(entry.path, entry.target, "symlink", 1)
         self._link_marked()
         for path, facts in self.facts.items():
             self._link(path, facts)
@@ -221,7 +246,8 @@ class SiteIndex:
             named = {
                 paper.path
                 for paper in self.collection("papers")
-                if url in (self.facts[paper.path].field(key) for key in ("paper_url", "pdf_url"))
+                if not any(reason in _NOT_PUBLIC for reason, _ in paper.held)
+                and url in (self.facts[paper.path].field(key) for key in ("paper_url", "pdf_url"))
             }
             path = named.pop() if len(named) == 1 else None
         if path is None:
@@ -242,7 +268,11 @@ class SiteIndex:
             "revision": self.revision,
             "files": [
                 {"path": e.path, "mode": e.mode, "blob": e.blob, "link": e.target,
-                 "kind": self.kinds.get(e.path, "link")}
+                 "kind": self.inventory_kind(e.path),
+                 "front_matter": [
+                     {"key": key, "start_line": start, "end_line": end}
+                     for key, start, end in facts.keys
+                 ] if (facts := self.facts.get(e.path, _EMPTY)).front else []}
                 for _, e in sorted(self.tree.entries.items())
             ],
             "pages": [page.to_dict() for page in self.pages.values()],
@@ -251,16 +281,29 @@ class SiteIndex:
             "unknowns": self.unknown_list(),
         }  # fmt: skip
 
+    def inventory_kind(self, path: str) -> str:
+        entry = self.tree.entries[path]
+        return self.kinds.get(path, "submodule" if entry.mode == SUBMODULE else "link")
+
+    def has_file(self, path: str) -> bool:
+        entry = self.tree.entries.get(path)
+        return path in self._names or bool(entry and entry.target in self._names)
+
     def unknown_list(self) -> list[dict[str, str]]:
         return [{"code": code, "path": path} for code, path in sorted(self.unknowns)]
 
     def coverage(self) -> list[dict[str, Any]]:
         """Files read and skipped, by file type. Skipped files stay visible."""
         rows: dict[str, dict[str, Any]] = {}
-        for path in self._names:
+        for path, entry in self.tree.entries.items():
             row = rows.setdefault(suffix(path) or "(none)", {"files": 0, "read": 0, "skipped": {}})
             row["files"] += 1
-            if code := self.skipped.get(path):
+            code = self.skipped.get(path)
+            if path not in self._names:
+                code = (
+                    R.INDEX_SKIPPED_SUBMODULE if entry.mode == SUBMODULE else R.INDEX_SKIPPED_LINK
+                )
+            if code:
                 row["skipped"][code.value] = row["skipped"].get(code.value, 0) + 1
             else:
                 row["read"] += 1
@@ -276,21 +319,57 @@ class SiteIndex:
                 self.skipped[path] = reader
             else:
                 wanted[path] = (reader, blob)
-        fresh = {key: path for path, key in wanted.items() if key not in known}
-        self.tree.load(sorted(fresh.values()))
-        self.read_count, self.reused = len(fresh), len(set(wanted.values())) - len(fresh)
-        for key in set(wanted.values()):
-            self._cache[key] = (
-                known[key] if key in known else read_facts(key[0], self.tree.read(fresh[key]))
-            )
+        distinct = {key: path for path, key in wanted.items()}
+        sizes = self.tree.blob_sizes(distinct.values())
+        fresh: list[tuple[tuple[str, str], str, int]] = []
+        for key, path in distinct.items():
+            size = sizes[key[1]]
+            if size is None:
+                self._cache[key] = Facts(problem=R.INDEX_BLOB_UNAVAILABLE)
+            elif size > MAX_TEXT:
+                self._cache[key] = Facts(problem=R.INDEX_SKIPPED_SIZE)
+            elif key in known and known[key].problem != R.INDEX_BLOB_UNAVAILABLE:
+                self._cache[key] = known[key]
+                self.reused += 1
+            else:
+                fresh.append((key, path, size))
+
+        batch: list[tuple[tuple[str, str], str]] = []
+        total = 0
+        for key, path, size in sorted(fresh):
+            if total + size > MAX_SOURCE_BYTES:
+                self._read_batch(batch)
+                batch.clear()
+                total = 0
+            batch.append((key, path))
+            total += size
+        self._read_batch(batch)
+        self.read_count = len(fresh)
         facts = {path: self._cache[key] for path, key in sorted(wanted.items())}
         self.skipped |= {path: f.problem for path, f in facts.items() if f.problem}
         return facts
 
+    def _read_batch(self, batch: Sequence[tuple[tuple[str, str], str]]) -> None:
+        if batch:
+            self.tree.load([path for _, path in batch])
+        for key, path in batch:
+            self._cache[key] = read_facts(key[0], self.tree.read(path))
+
+    def _metadata(self, path: str) -> bytes:
+        if path not in self.tree.files:
+            return b""
+        size = self.tree.blob_sizes((path,))[self.tree.files[path]]
+        if size is None:
+            raise OcError(R.INDEX_BLOB_UNAVAILABLE, "site configuration is unavailable", where=path)
+        if size > MAX_TEXT:
+            raise OcError(R.INDEX_SKIPPED_SIZE, "site configuration is too large", where=path)
+        return self.tree.read(path)
+
     def _read_config(self) -> Config:
-        if "_config.yml" not in self._names:
-            return Config({"posts": (None, True, 1)}, ("date", 1), (), (), ())
-        return read_config(self.tree.read("_config.yml").decode("utf-8"))
+        try:
+            return read_config(self._metadata("_config.yml").decode("utf-8-sig"))
+        except UnicodeDecodeError:
+            raise OcError(R.INDEX_NOT_PARSED, "site configuration is not UTF-8") from None
 
     # Classification.
 
@@ -333,7 +412,7 @@ class SiteIndex:
         folder, name = dirname(path), splitext(path.rsplit("/", 1)[-1])[0].upper()
         if suffix(path) not in (".md", ".markdown") or path not in self.facts:
             return False
-        if path.startswith("_") or self.facts[path].front:
+        if path.startswith("_") or self.facts[path].front or self.facts[path].problem:
             return False
         if name == "README":
             beside = {p.rsplit("/", 1)[-1].lower() for p in self._below.get(folder, [])}
@@ -387,9 +466,10 @@ class SiteIndex:
         name = splitext(path.rsplit("/", 1)[-1])[0]
         dated = re.match(r"(\d+-\d+-\d+)-(.+)", name) if collection == "posts" else None
         slug = facts.field("slug") or (dated[2] if dated else name)
-        own = facts.fields("permalink")
-        if own:
-            template, basis, line = own[0].value, "front_matter", own[0].line
+        override, declared_in, line = self.value(path, "permalink")
+        if override is not None:
+            template = override
+            basis = "front_matter" if declared_in == path else "config_default"
         elif collection:
             link, _, line = self.config.collections[collection]
             template, basis = link or "/:collection/:path", "collection"
@@ -406,7 +486,7 @@ class SiteIndex:
                     "/" if style == "pretty" or style.endswith("/")
                     else ":output_ext" if pretty or style.endswith(":output_ext") else ""
                 )  # fmt: skip
-        if not facts.front:
+        if not facts.front and override is None:
             basis, line = "plugin", 1
             template = "/:path/" if name.upper() == "README" else template
         url = self._expand(template, path, name, slug, collection, dated[1] if dated else "")
@@ -415,19 +495,25 @@ class SiteIndex:
             held.append(("draft", "_drafts"))
         elif collection and not self.config.collections[collection][1]:
             held.append(("collection", collection))
-        for key, reason in (("published", "unpublished"), ("embargo_until", "embargo"),
-                            ("embargo_block", "embargo")):  # fmt: skip
-            value = facts.field(key)
-            if value and (key != "published" or value == "false"):
-                held.append((reason, value))
+        published, _, _ = self.value(path, "published")
+        if published is not None:
+            if published.casefold() in _FALSE:
+                held.append(("unpublished", "false"))
+            elif published.casefold() not in _TRUE:
+                held.append(("publication_unknown", "published"))
+        for key in ("embargo_until", "embargo_block"):
+            if value := facts.field(key):
+                held.append(("embargo", value))
         if collection == "posts" and not draft:
             held.append(("date", facts.field("date") or (dated[1] if dated else "")))
-        aliases = tuple(f.value for f in facts.fields("redirect_from"))
+        aliases = tuple(f.value for f in facts.fields("redirect_from") if _local_url(f.value))
         return Page(path, url, basis, line, collection, slug, aliases, tuple(held))
 
     def _expand(
         self, template: str, path: str, name: str, slug: str, collection: str, date: str
     ) -> str | None:
+        if not _local_url(template, placeholders=True):
+            return None
         end = suffix(path)
         output = {".md": ".html", ".markdown": ".html", ".scss": ".css"}.get(end, end)
         folder = dirname(path)
@@ -447,20 +533,31 @@ class SiteIndex:
             return values.get(match[1], "")
 
         url = re.sub(r":([a-z_]+)", fill, template)
-        return None if missing else re.sub(r"/{2,}", "/", "/" + url)
+        if missing:
+            return None
+        address = re.sub(r"/{2,}", "/", "/" + url)
+        return address if _local_url(address) else None
 
     def _addresses(self) -> dict[str, str]:
         """Address to source. Two sources for one address is a conflict, not a choice."""
-        found: dict[str, str] = {}
+        claims: dict[str, set[str]] = {}
         for path, page in self.pages.items():
-            if page.url is None:
+            if page.url is None or any(
+                not _local_url(f.value) for f in self.facts[path].fields("redirect_from")
+            ):
                 self.unknowns.add((R.INDEX_URL_UNRESOLVED.value, path))
-                continue
-            if page.held and page.held[0][0] in ("draft", "collection", "unpublished"):
+            if any(reason == "publication_unknown" for reason, _ in page.held):
+                self.unknowns.add((R.INDEX_PUBLICATION_UNRESOLVED.value, path))
+            if page.url is None or any(reason in _NOT_PUBLIC for reason, _ in page.held):
                 continue
             for url in (page.url, *page.aliases):
-                if found.setdefault(_address(url), path) != path:
-                    self.unknowns.add((R.INDEX_URL_CONFLICT.value, path))
+                claims.setdefault(_address(url), set()).add(path)
+        found = {}
+        for url, paths in claims.items():
+            if len(paths) == 1:
+                found[url] = next(iter(paths))
+            else:
+                self.unknowns.update((R.INDEX_URL_CONFLICT.value, path) for path in paths)
         return found
 
     # References.
@@ -468,12 +565,12 @@ class SiteIndex:
     def _add(
         self, source: str, target: str, relation: str, line: int, sure: bool = True, key: str = ""
     ) -> None:
-        if source == target:
+        if source == target and relation not in ("includes", "layout"):
             return
         self._found.add(Reference(source, target, relation, line, sure, key))
         if not sure:
             self.unknowns.add((R.INDEX_REFERENCE_DYNAMIC.value, source))
-        elif not target.endswith("/") and target not in self._names:
+        elif not target.endswith("/") and not self.has_file(target):
             self.unknowns.add((R.INDEX_REFERENCE_MISSING.value, source))
 
     def _link(self, path: str, facts: Facts) -> None:
@@ -481,13 +578,22 @@ class SiteIndex:
             match fact.relation:
                 case "include" | "include_cached" | "include_relative":
                     base = dirname(path) if fact.relation == "include_relative" else "_includes"
-                    dynamic = "{{" in fact.value
-                    target = (base or ".") + "/" if dynamic else normpath(join(base, fact.value))
-                    self._add(path, target, "includes", fact.line, not dynamic)
+                    try:
+                        name = safe_relpath(fact.value).as_posix()
+                    except OcError:
+                        name = ""
+                    if not name or "{{" in name:
+                        self._add(path, (base or ".") + "/", "includes", fact.line, False)
+                    else:
+                        self._add(path, join(base, name), "includes", fact.line)
                 case "site":
                     self._site(path, fact)
                 case "address":
                     self._address_link(path, fact)
+                case "address_dynamic":
+                    self._add(path, "./", "links", fact.line, False)
+                case "link" | "post_url":
+                    self._liquid_link(path, fact)
                 case "term":
                     self._add(path, "_data/glossary.yml", "term", fact.line, key=fact.value)
                 case "sass":
@@ -516,6 +622,24 @@ class SiteIndex:
                 return
             base = f"{base}/{part}"
         self._add(path, base + "/", "data", fact.line, not fact.detail)
+
+    def _liquid_link(self, path: str, fact: Fact) -> None:
+        if not fact.value or re.search(r"\s|[{}%]", fact.value):
+            self._add(path, "./", "links", fact.line, False)
+            return
+        try:
+            name = safe_relpath(fact.value).as_posix()
+        except OcError:
+            self._add(path, "./", "links", fact.line, False)
+            return
+        if fact.relation == "link":
+            self._add(path, name, "links", fact.line)
+            return
+        posts = [p for p in self.pages if p.startswith("_posts/") and splitext(p[7:])[0] == name]
+        if len(posts) == 1:
+            self._add(path, posts[0], "links", fact.line)
+        else:
+            self._add(path, "_posts/", "links", fact.line, False)
 
     def _address_link(self, path: str, fact: Fact) -> None:
         """A link to one of our own pages or files. Other sites are not files here."""
@@ -618,16 +742,25 @@ class SiteIndex:
             for p in self.pages.values()
             if p.collection == "posts" and p.slug == fact.value and p.path[:7] == "_posts/"
         ]
-        self._add(path, (found or [f"_posts/{fact.value}.md"])[0], "entry", fact.line)  # fmt: skip
+        if len(found) > 1:
+            self._add(path, "_posts/", "entry", fact.line, False)
+        else:
+            self._add(path, (found or [f"_posts/{fact.value}.md"])[0], "entry", fact.line)
 
     def _member(self, path: str, collection: str, slug: str, line: int) -> None:
         if f"_{collection}" not in self._folders or not re.fullmatch(r"[\w.-]+", slug):
             return
         named = [p for p in self._below.get(f"_{collection}", [])
                  if self.facts.get(p, _EMPTY).field("slug") == slug]  # fmt: skip
-        self._add(path, (named or [f"_{collection}/{slug}.md"])[0], "member", line)
+        if len(named) > 1:
+            self._add(path, f"_{collection}/", "member", line, False)
+        else:
+            self._add(path, (named or [f"_{collection}/{slug}.md"])[0], "member", line)
 
     def _layout(self, path: str, name: str, line: int) -> None:
+        if not re.fullmatch(r"[\w.-]+", name) or name in (".", ".."):
+            self._add(path, "_layouts/", "layout", line, False)
+            return
         found = [f for f in self._below.get("_layouts", []) if f.startswith(f"_layouts/{name}.")]
         for target in found or [f"_layouts/{name}.html"]:
             self._add(path, target, "layout", line)
@@ -721,27 +854,26 @@ class SiteIndex:
 
     def _refuse_cycles(self) -> None:
         """Layouts and includes that reach themselves have no page to explain."""
-        state: dict[str, int] = {}
-
-        def visit(path: str) -> None:
-            state[path] = 1
-            for reference in self.uses(path):
-                if reference.relation in ("includes", "layout") and reference.resolved:
-                    seen = state.get(reference.target, 0)
-                    if seen == 1:
-                        raise OcError(
-                            R.INDEX_CYCLE, "a template reaches itself", where=reference.source
-                        )
-                    if seen == 0:
-                        visit(reference.target)
-            state[path] = 2
-
+        graph: TopologicalSorter[str] = TopologicalSorter()
+        for edge in self.references:
+            if edge.relation in ("includes", "layout", "symlink") and edge.resolved:
+                graph.add(edge.source, edge.target)
         try:
-            for path in sorted(p for p, kind in self.kinds.items() if kind == "template"):
-                if path not in state:
-                    visit(path)
-        except RecursionError:
-            raise OcError(R.INDEX_CYCLE, "templates are nested too deeply") from None
+            graph.prepare()
+        except CycleError as error:
+            raise OcError(
+                R.INDEX_CYCLE, "a template reaches itself", where=error.args[1][0]
+            ) from None
+
+
+def _local_url(text: str, *, placeholders: bool = False) -> bool:
+    if not text or text.startswith("//") or re.search(r"[\s\\?#{}]", text):
+        return False
+    if not placeholders and ":" in text:
+        return False
+    if placeholders and ("://" in text or re.match(r"[A-Za-z][A-Za-z0-9+.-]*:", text)):
+        return False
+    return not any(part in (".", "..") for part in text.split("/"))
 
 
 def _output_pattern(text: str) -> re.Pattern[str]:
