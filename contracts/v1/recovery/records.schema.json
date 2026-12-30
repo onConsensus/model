@@ -1,0 +1,225 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/recovery/records.schema.json",
+  "title": "Private recovered research metadata",
+  "description": "Reported source values and local readiness, with no authority, rights, or independent verification implied.",
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "url",
+        "revision",
+        "declared_digest"
+      ],
+      "properties": {
+        "url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "declared_digest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "resource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "domains",
+        "result",
+        "title",
+        "statement"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "records.schema.json#/$defs/source"
+        },
+        "domains": {
+          "$ref": "records.schema.json#/$defs/domains"
+        },
+        "result": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        }
+      }
+    },
+    "study": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "domains",
+        "result",
+        "title",
+        "statement",
+        "evidence_ids"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "records.schema.json#/$defs/source"
+        },
+        "domains": {
+          "$ref": "records.schema.json#/$defs/domains"
+        },
+        "result": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "statement": {
+          "type": "string"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "maxItems": 100000,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "domains",
+        "result",
+        "resource_id"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "records.schema.json#/$defs/source"
+        },
+        "domains": {
+          "$ref": "records.schema.json#/$defs/domains"
+        },
+        "result": {
+          "type": "string"
+        },
+        "resource_id": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "readiness": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "retrieval",
+        "training"
+      ],
+      "properties": {
+        "retrieval": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason_codes"
+          ],
+          "properties": {
+            "status": {
+              "const": "BLOCKED"
+            },
+            "reason_codes": {
+              "type": "array",
+              "maxItems": 100000,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "../core/common.schema.json#/$defs/reason_code"
+              },
+              "minItems": 1
+            }
+          }
+        },
+        "training": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status",
+            "reason_codes"
+          ],
+          "properties": {
+            "status": {
+              "const": "BLOCKED"
+            },
+            "reason_codes": {
+              "type": "array",
+              "maxItems": 100000,
+              "uniqueItems": true,
+              "items": {
+                "$ref": "../core/common.schema.json#/$defs/reason_code"
+              },
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "sheet": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "digest",
+        "header_digest"
+      ],
+      "properties": {
+        "id": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "header_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "domains": {
+      "type": "array",
+      "maxItems": 5,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "cryptography",
+          "governance",
+          "mathematics",
+          "consensus",
+          "distributed_systems"
+        ]
+      }
+    }
+  }
+}

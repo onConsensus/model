@@ -1,76 +1,115 @@
 # Recovery
 
-`oc.recovery` compares an export of the historical register with what is already
-known and reports what could be imported. It reads files on this machine. It
-creates no register, allocates no identifier and writes nothing back.
+`oc.recovery` reconciles local historical-register exports. Candidates are
+proposals for the custodian. The CLI writes private reports locally when
+requested.
 
 ```bash
-PYTHONPATH=src python -m oc recover tests/fixtures/synthetic/recovery/mixed --profile tests/fixtures/synthetic/recovery/mixed/profile.json --reviews tests/fixtures/synthetic/recovery/mixed/reviews.json --as-of 2026-01-15T12:00:00Z
+export PYTHONPATH=src
+fixture=tests/fixtures/synthetic/recovery/mixed
+python -m oc recover "$fixture" --profile "$fixture/profile.json" \
+  --reviews "$fixture/reviews.json" --as-of 2026-01-15T12:00:00Z
 ```
 
-Exit codes: `0` dry run of the confirmed register, `4` `PENDING_REGISTER_LOOKUP`,
-`3` refused.
+Exit 0 means the CLI completed a dry run against the confirmed profile. Exit 4
+means `PENDING_REGISTER_LOOKUP` and exit 3 means the input was refused.
 
-> **Status: `PENDING_REGISTER_LOOKUP`.** No authoritative register has been
-> verified. Everything in this repository is synthetic, including the 19 and 10
-> column headers in the fixtures. The real headers have to come from the
-> custodian.
+**Real register status remains `PENDING_REGISTER_LOOKUP`.** The headers, IDs,
+custodian and review ledger in these fixtures are invented. The fixtures
+exercise the register-confirmation rules locally.
 
-## Finding the canonical register
+## Identify the authoritative register
 
-1. The custodian names the register and exports it, or gives read-only access.
-   A similar title, a recent date or a link in another document proves nothing.
-2. Someone writes a private **profile**: project, custodian, register ID and
-   version, both sheet titles, the 19 resource and 10 evidence headers in exact
-   order, which header carries which meaning, and the registers of other
-   projects to exclude.
-3. The custodian checks the profile and records a `register_confirmation` for its
-   digest (see [review.md](review.md)). Any later edit makes that stale.
-4. Write one `batch.json` for each export found, then run `oc register`. It succeeds
-   only if exactly one export matches the confirmed profile. Two different
-   matches are as unresolved as none.
+1. Ask the custodian to identify the register and provide a pinned export or
+   authorized read-only access.
+2. Prepare a private profile containing the project, custodian, register ID and
+   version, both stable tab IDs and titles, and the exact headers (19 resource
+   and 10 evidence columns in order). The role map records which column carries
+   each meaning. The optional `topics` role identifies an existing topic
+   column. The profile also lists known registers of other projects to exclude.
+3. The named custodian records a `register_confirmation` in the review ledger
+   for the exact profile digest (see [review.md](review.md)). Changing the
+   profile requires fresh confirmation.
+4. Describe each pinned export in `batch.json` with its file revision, export
+   time and both tab IDs and payload digests. Run `oc register` on those
+   manifests with the same profile, review and time flags. It checks matching
+   exports against their actual CSV digests and header order. Two distinct
+   matching exports leave the choice unresolved.
 
-Until then every report says `PENDING_REGISTER_LOOKUP`. `accepted` and
-`last_readback` are always `null`: this tool cannot accept a record or write one.
+The importer checks identity and both headers before joining records. Exports
+with old manifests or profiles lacking stable tab IDs remain pending until the
+custodian supplies and confirms them. A manifest is a declaration of origin.
+The importer verifies the available sheet bytes and records the declared file
+digest. Verifying the original workbook requires the original bytes.
 
-## What a dry run decides
+## Reconciliation
 
 Every row gets one outcome, so
 `received = candidate + duplicate + pending + rejected`. A missing sheet has
-`null` counts, not zero.
+`null` counts.
 
-| Outcome | When |
-|---|---|
-| `candidate` | Complete, and nothing contradicts it |
-| `duplicate` | The same ID with the same bytes, or a listed alias with the same source and claim |
-| `pending` | A person has to look: missing or colliding ID, dispute, broken or circular correction, unknown revision, orphaned evidence |
-| `rejected` | Another project's row or register, or the wrong number of cells |
+| Outcome | Meaning |
+| --- | --- |
+| `candidate` | Ready for custodian review |
+| `duplicate` | Identical ID and row, or a listed alias with matching source and claim |
+| `pending` | Needs a decision or missing evidence |
+| `rejected` | Cross-project or malformed input |
 
-- **Identifiers** are kept exactly as written, with the row number, author, time
-  and a digest of the raw row. IDs that differ only in case, spaces, `_` or `-` wait.
-- **Colliding IDs:** every version waits. Choosing the first or last would be a guess.
-- **URLs:** a URL says where something was found. Two rows with one URL are the same
-  source only if revision and digest also agree, and the same record only if the
-  claim agrees too. Without a revision or digest the later row waits.
-- **Corrections** wait while their target waits.
-- **Changed headers or another version** hold every row. No column is guessed.
+The private report preserves row numbers, original IDs, aliases, author, UTC
+timestamp, raw row digests and correction links. It records file and tab
+provenance and preserves declared revision, URL and digest for each described
+source. Resources, historical studies and scientific evidence have typed
+metadata. Destinations keep studies, research leads, release receipts and
+sources distinct. The five domain labels come from a fixed vocabulary applied
+to existing topics, titles, statements and results. An empty list means no
+label was found.
 
-A batch key covers the project, register, file revision and sheet contents. With
-`--state`, a second import of the same batch proposes no candidate.
+Rows with conflicting IDs or aliases, disputes, unresolved revisions, broken
+corrections or orphan evidence are quarantined. Evidence named in a Result
+cell must resolve to the same resource or a known alias. Pending evidence and
+correction targets propagate to dependent rows. Rejected cross-project contents
+are excluded from joins and the report retains their row locations and digests.
 
-## Privacy
+Batch keys bind project, register, file revision and the tab payload digests.
+Repeating a confirmed import with the same private state proposes no new
+candidate for its previously recorded candidates. Earlier dry runs provide
+history only within the confirmed profile and as-of boundary. Counts of
+accepted records and the last verified readback are both `null` while the
+custodian's acceptance and readback receipts are unavailable.
 
-The full report holds original identifiers. It is written only with `--state`, to
-a directory outside any Git checkout or under the ignored `.oc/` or `var/`. The
-terminal shows a receipt with counts, reason codes and digests. Counts may still
-be sensitive, so the owner decides whether to share one. Never commit a real
-export, profile or receipt here.
+## Readiness and privacy
 
-## Limits
+With `--state`, the full report includes per-record retrieval and training
+readiness. Both are blocked until the relevant rights, source verification
+and authoritative readback exist. A dry-run candidate grants no downstream
+permission. A row can be useful for locating missing material while still
+being blocked for either use.
 
-- Reads CSV exports. There is no Drive adapter, because the register's identity
-  and access are not settled.
-- `oc` compares what the manifest declares. It cannot tell whether the person who
-  made the export told the truth about its origin.
-- If the real register does not have 19 and 10 columns, that is a contract change
-  to discuss, not a setting.
+Store full reports in a private directory outside a Git checkout or under
+the repository's ignored `.oc/` or `var/` directories. The terminal receipt
+contains counts, digests and reason codes. Even counts can be sensitive.
+Keep real exports, profiles and reports out of Git.
+
+## Read-only Drive staging
+
+`oc.recovery.drive.stage_drive` takes a caller-supplied `DriveReader`. After
+verifying the named custodian and tab IDs from the confirmed profile, it asks
+for one exact spreadsheet revision, verifies its identity and tab headers, and
+returns an in-memory batch and CSV bytes for `dry_run`. The Drive digest binds
+the captured tab payloads and metadata. No credentials, Google client, live
+connector or Drive mutations are needed for the mocked tests. A real connector
+requires custodian authorization and evidence that it can export the requested
+revision. It must report an unavailable revision instead of falling back to
+the current workbook.
+
+## Offline checks
+
+```bash
+python -m unittest discover -s tests/recovery -t tests
+python -m unittest discover -s tests
+```
+
+The tests cover repeat imports, source and sheet mismatches, wrong owners,
+two aliases, contradictory identifiers, wrong-resource and orphan evidence,
+broken corrections, and redaction. Source claims and domain labels remain
+unreviewed. These checks do not qualify the research or authorize an import.

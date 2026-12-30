@@ -150,6 +150,30 @@
         },
         "exported_at": {
           "$ref": "../core/common.schema.json#/$defs/timestamp"
+        },
+        "file_name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "custodian_ref": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "sheets": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resources",
+            "evidence"
+          ],
+          "properties": {
+            "resources": {
+              "$ref": "records.schema.json#/$defs/sheet"
+            },
+            "evidence": {
+              "$ref": "records.schema.json#/$defs/sheet"
+            }
+          }
         }
       }
     },
@@ -301,6 +325,18 @@
                 }
               }
             }
+          },
+          "research_resource": {
+            "$ref": "records.schema.json#/$defs/resource"
+          },
+          "historical_study": {
+            "$ref": "records.schema.json#/$defs/study"
+          },
+          "scientific_evidence": {
+            "$ref": "records.schema.json#/$defs/evidence"
+          },
+          "readiness": {
+            "$ref": "records.schema.json#/$defs/readiness"
           }
         }
       }

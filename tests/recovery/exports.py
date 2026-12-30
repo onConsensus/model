@@ -46,6 +46,7 @@ def profile() -> dict[str, Any]:
         "excluded_registers": ["fixture-other-register"],
         "resources": {
             "title": "Resources",
+            "sheet_id": "fixture-tab-resources",
             "columns": RESOURCE_COLUMNS,
             "roles": {
                 "resource_id": "Fixture ID",
@@ -63,10 +64,12 @@ def profile() -> dict[str, Any]:
                 "corrects": "Corrects",
                 "supersedes": "Supersedes",
                 "result": "Result",
+                "topics": "Topic",
             },
         },
         "evidence": {
             "title": "Evidence",
+            "sheet_id": "fixture-tab-evidence",
             "columns": EVIDENCE_COLUMNS,
             "roles": {
                 "evidence_id": "Evidence ID",
@@ -148,11 +151,13 @@ def export(
         "exported_at": "2026-01-10T08:00:00Z",
         "resources": {
             "title": "Resources",
+            "sheet_id": "fixture-tab-resources",
             "path": "resources.csv",
             "digest": digest_bytes(tables["resources"]),
         },
         "evidence": {
             "title": "Evidence",
+            "sheet_id": "fixture-tab-evidence",
             "path": "evidence.csv",
             "digest": digest_bytes(tables["evidence"]),
         },
@@ -170,8 +175,17 @@ def confirmation(document: dict[str, Any]) -> Ledger:
 
 CLEAN = (
     [
-        resource("FIX-1", Result="Holds in simulation, see FIX-EV-1 and FIX-EV-2."),
-        resource("FIX-2", Type="lead", Other_names="FIX-OLD-2"),
+        resource(
+            "FIX-1",
+            Topic="consensus, distributed systems",
+            Result="Holds in simulation, see FIX-EV-1 and FIX-EV-2.",
+        ),
+        resource(
+            "FIX-2",
+            Type="lead",
+            Other_names="FIX-OLD-2;FIX-LEGACY-2",
+            Topic="cryptography, governance, mathematics",
+        ),
         resource("FIX-3", Type="release receipt", Corrects="FIX-2"),
     ],
     [evidence("FIX-EV-1", "FIX-1"), evidence("FIX-EV-2", "FIX-1")],

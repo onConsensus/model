@@ -6,13 +6,21 @@ import argparse
 from pathlib import Path
 from typing import Any
 
-from oc.core.canonical import load_file
+from oc.core.canonical import load_file, loads
 from oc.core.cli import NO_DECISION, OK, REFUSED, emit
+from oc.core.errors import OcError
 from oc.core.extensions import Command, Extension, Tool
 from oc.core.paths import read_below
 from oc.recovery.reasons import RecoveryReason
-from oc.recovery.reconcile import dry_run, receipt
-from oc.recovery.register import TABS, check_batch, discover
+from oc.recovery.reconcile import dry_run, receipt, verify_sheets
+from oc.recovery.register import (
+    TABS,
+    check_batch,
+    check_profile,
+    discover,
+    identity_faults,
+    is_confirmed,
+)
 from oc.recovery.state import PrivateState
 from oc.review.ledger import ReviewLedger
 
@@ -26,7 +34,7 @@ def _shared(parser: argparse.ArgumentParser) -> None:
 
 
 def _context(args: argparse.Namespace) -> tuple[Any, ReviewLedger | None]:
-    profile = load_file(args.profile) if args.profile else None
+    profile = check_profile(load_file(args.profile)) if args.profile else None
     return profile, ReviewLedger(load_file(args.reviews)) if args.reviews else None
 
 
@@ -38,12 +46,25 @@ def _configure_recover(parser: argparse.ArgumentParser) -> None:
     _shared(parser)
 
 
+def _load_batch(path: Path) -> dict[str, Any]:
+    return check_batch(loads(read_below(path.parent, path.name)))
+
+
+def _load_tables(root: Path, batch: dict[str, Any]) -> dict[str, bytes]:
+    tables = {}
+    for tab in TABS:
+        if batch[tab] is not None:
+            try:
+                tables[tab] = read_below(root, batch[tab]["path"])
+            except OcError as error:
+                raise OcError(error.code, "could not read declared sheet", where=tab) from None
+    return tables
+
+
 def _run_recover(args: argparse.Namespace) -> int:
     profile, reviews = _context(args)
-    batch = check_batch(load_file(args.export / "batch.json"))
-    tables = {
-        tab: read_below(args.export, batch[tab]["path"]) for tab in TABS if batch[tab] is not None
-    }
+    batch = _load_batch(args.export / "batch.json")
+    tables = _load_tables(args.export, batch)
     if args.state is None:
         report = dry_run(batch, tables, profile, reviews, args.as_of)
     else:
@@ -62,7 +83,14 @@ def _configure_register(parser: argparse.ArgumentParser) -> None:
 
 def _run_register(args: argparse.Namespace) -> int:
     profile, reviews = _context(args)
-    result = discover(profile, [load_file(path) for path in args.batches], reviews, args.as_of)
+    paths = args.batches
+    batches = [_load_batch(path) for path in paths]
+    faults: list[tuple[RecoveryReason, ...]] = [()] * len(batches)
+    if profile is not None and is_confirmed(profile, reviews, args.as_of):
+        for i, (path, batch) in enumerate(zip(paths, batches, strict=True)):
+            if not identity_faults(profile, batch, args.as_of):
+                faults[i] = verify_sheets(batch, _load_tables(path.parent, batch), profile)
+    result = discover(profile, batches, reviews, args.as_of, sheet_faults=faults)
     emit(result.to_dict())
     return NO_DECISION if result.found is None else OK
 

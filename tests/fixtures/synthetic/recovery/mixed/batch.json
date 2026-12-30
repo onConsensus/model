@@ -3,6 +3,7 @@
   "evidence": {
     "digest": "sha256:dc2060ef8e2076b15b9af5b8cff916ae6e25a5333dd4d780bcdabcbb8d6c08a8",
     "path": "evidence.csv",
+    "sheet_id": "fixture-tab-evidence",
     "title": "Evidence"
   },
   "exported_at": "2026-01-10T08:00:00Z",
@@ -15,8 +16,9 @@
   "register_id": "fixture-register",
   "register_version": "fixture-7",
   "resources": {
-    "digest": "sha256:802c3743f7a9a180c2a8f7dbf86b718e87c09328ae287f0afbcb28566ef92095",
+    "digest": "sha256:3e97aeb74cea5c139b19c9e9b91b89bc728e8c2951870197cccfbf9d5712c7ed",
     "path": "resources.csv",
+    "sheet_id": "fixture-tab-resources",
     "title": "Resources"
   },
   "schema_version": "1.0"

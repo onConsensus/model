@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import csv
+import datetime as dt
 import io
 import re
 import unicodedata
@@ -15,6 +16,13 @@ from oc.core.canonical import digest_object
 from oc.core.contracts import parse_time
 from oc.core.errors import OcError, Reason
 from oc.recovery.reasons import RecoveryReason as R
+from oc.recovery.records import (
+    HistoricalStudy,
+    ResearchResource,
+    ScientificEvidence,
+    SourceProvenance,
+    classify,
+)
 
 
 @dataclass(slots=True)
@@ -26,7 +34,6 @@ class Row:
     raw_digest: str
     record_id: str = ""
     aliases: tuple[str, ...] = ()
-    kind: str = ""
     author: str = ""
     recorded_at: str = ""
     resource_id: str | None = None
@@ -40,6 +47,9 @@ class Row:
     disposition: str = "candidate"
     codes: set[R] = field(default_factory=set)
     related: set[tuple[str, str]] = field(default_factory=set)
+    resource: ResearchResource | None = None
+    study: HistoricalStudy | None = None
+    evidence: ScientificEvidence | None = None
 
     def hold(self, code: R) -> None:
         """Set aside for a person. A rejected row stays rejected."""
@@ -52,7 +62,7 @@ class Row:
         self.disposition = "rejected"
 
     def to_dict(self) -> dict[str, Any]:
-        return {
+        row: dict[str, Any] = {
             "tab": self.tab,
             "row": self.number,
             "record_id": self.record_id,
@@ -74,6 +84,13 @@ class Row:
                 {"relation": relation, "record_id": name} for relation, name in sorted(self.related)
             ],
         }
+        if self.resource is not None:
+            row["research_resource"] = self.resource
+        if self.study is not None:
+            row["historical_study"] = self.study
+        if self.evidence is not None:
+            row["scientific_evidence"] = self.evidence
+        return row
 
 
 def read_table(data: bytes) -> tuple[list[str], list[tuple[int, list[str]]]]:
@@ -97,10 +114,14 @@ def _url(text: str) -> str:
     try:
         parts = urlsplit(text.strip())
         host, port = (parts.hostname or "").lower(), parts.port
+        if parts.username is not None or parts.password is not None:
+            return text.strip()
     except ValueError:
         return text.strip()
     if not parts.scheme or not host:
         return text.strip()
+    if ":" in host:
+        host = f"[{host}]"
     if port in (None, {"http": 80, "https": 443}.get(parts.scheme.lower())):
         authority = host
     else:
@@ -113,7 +134,13 @@ def _names(text: str) -> tuple[str, ...]:
     return tuple(dict.fromkeys(n.strip() for n in re.split(r"[;,\n]", text) if n.strip()))
 
 
-def read_row(tab: str, number: int, cells: list[str], profile: Mapping[str, Any]) -> Row:
+def read_row(
+    tab: str,
+    number: int,
+    cells: list[str],
+    profile: Mapping[str, Any],
+    exported_at: dt.datetime,
+) -> Row:
     """Interpret one row and apply every check that needs no other row."""
     row = Row(tab, number, digest_object("recovery.row", {"tab": tab, "cells": cells}))
     columns = profile[tab]["columns"]
@@ -129,56 +156,105 @@ def read_row(tab: str, number: int, cells: list[str], profile: Mapping[str, Any]
     def cell(role: str) -> str:
         return by_column[roles[role]] if has(role) else ""
 
+    names = {name.strip().casefold() for name in profile["project_names"]}
+    project = cell("project").strip().casefold()
+    if not project:
+        row.hold(R.RECOVERY_PROJECT_UNSTATED)
+    elif project not in names:
+        row.reject(R.RECOVERY_CROSS_PROJECT)
+        return row
+
     row.record_id = cell("evidence_id" if tab == "evidence" else "resource_id")
     row.author, row.recorded_at = cell("author"), cell("recorded_at")
     row.aliases = _names(cell("aliases"))
-    row.corrects = cell("corrects").strip() or None
-    row.supersedes = cell("supersedes").strip() or None
-    pattern = re.escape(profile["evidence_id_prefix"]) + r"[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*"
-    row.evidence_ids = tuple(dict.fromkeys(re.findall(pattern, cell("result"))))
+    row.corrects = cell("corrects") if cell("corrects").strip() else None
+    row.supersedes = cell("supersedes") if cell("supersedes").strip() else None
+    result = cell("result")
+    pattern = (
+        r"(?<![\w.-])"
+        + re.escape(profile["evidence_id_prefix"])
+        + r"[A-Za-z0-9]+(?:[._-][A-Za-z0-9]+)*(?![\w-])"
+    )
+    row.evidence_ids = tuple(dict.fromkeys(re.findall(pattern, result)))
     if tab == "evidence":
-        row.resource_id = cell("resource_id").strip() or None
+        row.resource_id = cell("resource_id") if cell("resource_id").strip() else None
 
-    if has("project"):
-        names = {name.casefold() for name in profile["project_names"]}
-        if not cell("project").strip():
-            row.hold(R.RECOVERY_PROJECT_UNSTATED)
-        elif cell("project").strip().casefold() not in names:
-            row.reject(R.RECOVERY_CROSS_PROJECT)
-            return row
     if not row.record_id.strip():
         row.hold(R.RECOVERY_ID_MISSING)
-    if (has("author") and not row.author.strip()) or (
-        has("recorded_at") and not row.recorded_at.strip()
-    ):
+    if not row.author.strip() or not row.recorded_at.strip():
         row.hold(R.RECOVERY_PROVENANCE_MISSING)
     if row.recorded_at.strip():
         try:
-            parse_time(row.recorded_at.strip())
+            if parse_time(row.recorded_at.strip()) > exported_at:
+                row.hold(R.RECOVERY_TIME_INVALID)
         except OcError:
             row.hold(R.RECOVERY_TIME_INVALID)
     if cell("status").strip().casefold() in {s.casefold() for s in profile["disputed_statuses"]}:
         row.hold(R.RECOVERY_DISPUTED)
+    source = SourceProvenance(
+        url=cell("url") or None,
+        revision=cell("source_revision") or None,
+        declared_digest=cell("source_digest") or None,
+    )
+    _identify_source(row, source)
+    title, statement = cell("title"), cell("claim")
+    domains = classify(cell("topics"), title, statement, result)
     if tab == "resources":
         kinds = {item["value"].casefold(): item["destination"] for item in profile["kinds"]}
         row.destination = kinds.get(cell("kind").strip().casefold())
         if row.destination is None:
             row.hold(R.RECOVERY_KIND_UNKNOWN)
-        _identify_source(row, cell("url"), cell("source_revision"), cell("source_digest"))
-        if row.source_key is not None:
+        if row.source_key is not None and statement.strip():
             row.claim_key = digest_object(
-                "recovery.claim", {"source": row.source_key, "claim": near_key(cell("claim"))}
+                "recovery.claim", {"source": row.source_key, "claim": statement}
             )
+        if row.destination == "studies":
+            row.study = HistoricalStudy(
+                source=source,
+                domains=domains,
+                title=title,
+                statement=statement,
+                result=result,
+                evidence_ids=list(row.evidence_ids),
+            )
+        else:
+            row.resource = ResearchResource(
+                source=source,
+                domains=domains,
+                title=title,
+                statement=statement,
+                result=result,
+            )
+    else:
+        if row.source_key is not None and row.resource_id and result.strip():
+            row.claim_key = digest_object(
+                "recovery.evidence_claim",
+                {"source": row.source_key, "owner": row.resource_id, "result": result},
+            )
+        row.evidence = ScientificEvidence(
+            source=source,
+            domains=domains,
+            result=result,
+            resource_id=row.resource_id,
+        )
     return row
 
 
-def _identify_source(row: Row, url: str, revision: str, digest: str) -> None:
-    """A URL is where something was found. Only a revision or digest says what."""
-    if not url.strip():
+def _identify_source(row: Row, source: SourceProvenance) -> None:
+    """Use a declared revision or a well-formed digest to identify a source."""
+    url = (source["url"] or "").strip()
+    revision = (source["revision"] or "").strip()
+    digest = (source["declared_digest"] or "").strip().lower().removeprefix("sha256:")
+    if source["declared_digest"] and not re.fullmatch(r"[0-9a-f]{64}", digest):
+        row.hold(R.RECOVERY_SOURCE_DIGEST_INVALID)
+        digest = ""
+    if not url:
         return
-    row.url_key = digest_object("recovery.url", _url(url))
-    if revision.strip() or digest.strip():
+    normal_url = _url(url)
+    row.url_key = digest_object("recovery.url", normal_url)
+    if revision or digest:
         row.source_key = digest_object(
-            "recovery.source",
-            {"url": _url(url), "revision": revision.strip(), "digest": digest.strip().lower()},
+            "recovery.source", {"url": normal_url, "revision": revision, "digest": digest}
         )
+    elif R.RECOVERY_SOURCE_DIGEST_INVALID not in row.codes:
+        row.hold(R.RECOVERY_REVISION_UNKNOWN)

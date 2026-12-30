@@ -30,9 +30,9 @@
           "edited": false,
           "permalink": "https://example.invalid/comment/1",
           "posted_by": "fixture-custodian",
-          "statement": "oc-decision: APPROVE register_confirmation sha256:9a4b66c0c9b2cd720b4c4aecd6ba891c36246a7e32865065d45300d9dc164e53"
+          "statement": "oc-decision: APPROVE register_confirmation sha256:03a19694b6d291a7334701f9c5efd3b5937964dae132343f4040552fe281ab79"
         },
-        "subject_digest": "sha256:9a4b66c0c9b2cd720b4c4aecd6ba891c36246a7e32865065d45300d9dc164e53",
+        "subject_digest": "sha256:03a19694b6d291a7334701f9c5efd3b5937964dae132343f4040552fe281ab79",
         "supersedes": null
       },
       "kind": "receipt",
