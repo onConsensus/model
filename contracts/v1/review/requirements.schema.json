@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/requirements.schema.json",
+  "title": "Pending and recorded review requirements",
+  "description": "Review state by exact digest. No private identity, source URL or receipt text.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "ledger_head",
+    "requirements"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "ledger_head": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "requirements": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "subject_id",
+          "subject_digest",
+          "decision_type",
+          "roles",
+          "state",
+          "reason_codes"
+        ],
+        "properties": {
+          "subject_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "subject_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "decision_type": {
+            "$ref": "ledger.schema.json#/$defs/decision_type"
+          },
+          "roles": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "ledger.schema.json#/$defs/role"
+            }
+          },
+          "state": {
+            "enum": [
+              "APPROVED",
+              "REJECTED",
+              "PENDING"
+            ]
+          },
+          "reason_codes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            }
+          }
+        }
+      }
+    }
+  }
+}

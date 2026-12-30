@@ -16,6 +16,28 @@
         "train",
         "redistribute"
       ]
+    },
+    "excluded_span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_digest",
+        "start_line",
+        "end_line"
+      ],
+      "properties": {
+        "source_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "type": "object",
@@ -169,6 +191,10 @@
               "$ref": "../core/common.schema.json#/$defs/reason_code"
             },
             "uniqueItems": true
+          },
+          "authority_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id",
+            "description": "Ledger identity designated by the rights holder for this exact record."
           }
         }
       }
@@ -365,6 +391,10 @@
           },
           "expires": {
             "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "authority_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id",
+            "description": "Ledger identity designated by the rights holder for this exact record."
           }
         }
       }
@@ -407,7 +437,8 @@
             "items": {
               "$ref": "../core/common.schema.json#/$defs/digest"
             },
-            "uniqueItems": true
+            "uniqueItems": true,
+            "description": "Exact whole-source digests. Nonempty lists require digest_scope."
           },
           "until": {
             "type": [
@@ -416,6 +447,21 @@
             ],
             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$",
             "description": "null: no end is agreed."
+          },
+          "authority_ref": {
+            "$ref": "../core/common.schema.json#/$defs/id",
+            "description": "Ledger identity designated by the rights holder for this exact record."
+          },
+          "digest_scope": {
+            "const": "whole_source"
+          },
+          "spans": {
+            "type": "array",
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "policy.schema.json#/$defs/excluded_span"
+            }
           }
         }
       }
@@ -459,7 +505,8 @@
             "items": {
               "$ref": "../core/common.schema.json#/$defs/digest"
             },
-            "uniqueItems": true
+            "uniqueItems": true,
+            "description": "Exact whole-source digests. Nonempty lists require digest_scope."
           },
           "grants": {
             "type": "array",
@@ -471,6 +518,17 @@
           },
           "reason_code": {
             "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "digest_scope": {
+            "const": "whole_source"
+          },
+          "spans": {
+            "type": "array",
+            "maxItems": 100000,
+            "uniqueItems": true,
+            "items": {
+              "$ref": "policy.schema.json#/$defs/excluded_span"
+            }
           }
         }
       }

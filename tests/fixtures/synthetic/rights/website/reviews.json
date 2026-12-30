@@ -30,9 +30,9 @@
           "edited": false,
           "permalink": "https://example.invalid/comment/1",
           "posted_by": "fixture-owner",
-          "statement": "oc-decision: APPROVE rights_interpretation sha256:24bac730b4be73daa24dbacd0c470f605aec690608a5ed3e9d09fe51a6a94d0e"
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:79b516838a708483ed3a838ae24470e8de796fb57550d131938b2c071bcd405e"
         },
-        "subject_digest": "sha256:24bac730b4be73daa24dbacd0c470f605aec690608a5ed3e9d09fe51a6a94d0e",
+        "subject_digest": "sha256:79b516838a708483ed3a838ae24470e8de796fb57550d131938b2c071bcd405e",
         "supersedes": null
       },
       "kind": "receipt",
@@ -55,13 +55,13 @@
           "edited": false,
           "permalink": "https://example.invalid/comment/1",
           "posted_by": "fixture-owner",
-          "statement": "oc-decision: APPROVE rights_interpretation sha256:7b8337c780697f8068e29141ef7e4405655d80cdbee8e57a96fe214e2df5fd55"
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:fb9f53c9be02e4a2ff30db76ff1ef3a75c65fcdb867974c1f0ab8846d8ffcd86"
         },
-        "subject_digest": "sha256:7b8337c780697f8068e29141ef7e4405655d80cdbee8e57a96fe214e2df5fd55",
+        "subject_digest": "sha256:fb9f53c9be02e4a2ff30db76ff1ef3a75c65fcdb867974c1f0ab8846d8ffcd86",
         "supersedes": null
       },
       "kind": "receipt",
-      "previous": "sha256:8982f3ebc6c058babe0525ed8a508da7e7e9f16023e42531cb364ba3fcfc0f9e"
+      "previous": "sha256:0b9aef0a3ddb4f436f213c26e187b6ca2d2d71115660f7b58495e07845b0028e"
     },
     {
       "at": "2026-01-05T00:00:00Z",
@@ -80,13 +80,13 @@
           "edited": false,
           "permalink": "https://example.invalid/comment/1",
           "posted_by": "fixture-owner",
-          "statement": "oc-decision: APPROVE rights_interpretation sha256:155e5f8690f74b31877d7e31ea3e3a471e3028357f228f6edb03896fcfffb515"
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:0512789e5212d1a4efa02fd4c58c940fc2b01750515a33d45c377831b7a35e68"
         },
-        "subject_digest": "sha256:155e5f8690f74b31877d7e31ea3e3a471e3028357f228f6edb03896fcfffb515",
+        "subject_digest": "sha256:0512789e5212d1a4efa02fd4c58c940fc2b01750515a33d45c377831b7a35e68",
         "supersedes": null
       },
       "kind": "receipt",
-      "previous": "sha256:d92eccc171e11e4525b65c9dbc3dd289985b3cb74f6b87dad85d802f1564681f"
+      "previous": "sha256:77cc76ea2e9acd739c8d2a7a57b2e6a918fcf88e4f3f30287739a49c157e655e"
     },
     {
       "at": "2026-01-05T00:00:00Z",
@@ -105,13 +105,13 @@
           "edited": false,
           "permalink": "https://example.invalid/comment/1",
           "posted_by": "fixture-owner",
-          "statement": "oc-decision: APPROVE rights_interpretation sha256:23834fef24a63d859925cf255445398b15507bf06d3577cc7b132e8078701edb"
+          "statement": "oc-decision: APPROVE rights_interpretation sha256:3d1cfc79083170e7466a67145e9215cf01695e82e3ea9680ea8a893ee98b1c71"
         },
-        "subject_digest": "sha256:23834fef24a63d859925cf255445398b15507bf06d3577cc7b132e8078701edb",
+        "subject_digest": "sha256:3d1cfc79083170e7466a67145e9215cf01695e82e3ea9680ea8a893ee98b1c71",
         "supersedes": null
       },
       "kind": "receipt",
-      "previous": "sha256:dc3aaceead5a32fa2e4398a6534b9c6ec148111ba232ef260fb544778d4a82ec"
+      "previous": "sha256:8ba47a7663a670fa7ccca48c282266a049d27e4894cc19bfe9ed316411de5df8"
     },
     {
       "at": "2026-01-05T00:00:00Z",
@@ -136,7 +136,7 @@
         "supersedes": null
       },
       "kind": "receipt",
-      "previous": "sha256:15cf87fafc335c87c4b16b8b7abcaa74edf676c7463b8c8673bff1b6acf10145"
+      "previous": "sha256:f7cbb225b3b47028a41074fece6e5e1fd3f85d8ec60bc59d390ef9e01a8e7af4"
     },
     {
       "at": "2026-01-05T00:00:00Z",
@@ -161,7 +161,7 @@
         "supersedes": null
       },
       "kind": "receipt",
-      "previous": "sha256:8252c69c7bc2a85de6fe1d0a29e3c01cffd02c182ca8195e4b191709b7156d2a"
+      "previous": "sha256:56450b9fc24aafb18babcf2c047fac780ae3c34c3827685852807da56e5215a6"
     },
     {
       "at": "2026-01-05T00:00:00Z",
@@ -186,7 +186,7 @@
         "supersedes": null
       },
       "kind": "receipt",
-      "previous": "sha256:b4e97c7f2a1a9614b6009e2faafe83dcd64726fb780ce2db0bfb9de54d1b155e"
+      "previous": "sha256:6998935c4618709abcf9e73fe0ca1715f2de5b54fa6cd6d8dd23b103a2a5c766"
     }
   ],
   "project": "onconsensus",

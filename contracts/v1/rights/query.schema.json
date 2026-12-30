@@ -35,6 +35,10 @@
     },
     "as_of": {
       "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest",
+      "description": "Expected policy digest. If absent, the explicitly selected policy file is used."
     }
   }
 }
