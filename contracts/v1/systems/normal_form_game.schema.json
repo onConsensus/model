@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/normal_form_game.schema.json",
+  "title": "Synthetic finite normal-form game",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "scope",
+    "players",
+    "payoffs"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "scope": {
+      "$ref": "decision_case.schema.json#/properties/scope"
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "player",
+          "actions"
+        ],
+        "properties": {
+          "player": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 2,
+      "maxItems": 5,
+      "uniqueItems": true
+    },
+    "payoffs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "actions",
+          "utilities"
+        ],
+        "properties": {
+          "actions": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 2,
+            "maxItems": 5,
+            "uniqueItems": false
+          },
+          "utilities": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "minimum": -1000000000,
+              "maximum": 1000000000
+            },
+            "minItems": 2,
+            "maxItems": 5,
+            "uniqueItems": false
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 4096,
+      "uniqueItems": true
+    }
+  }
+}

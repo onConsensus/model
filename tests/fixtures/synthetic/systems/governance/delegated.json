@@ -1,0 +1,47 @@
+{
+  "case_id": "delegation-cycle",
+  "electors": [
+    {
+      "choice": null,
+      "delegate": "b",
+      "elector": "a",
+      "weight": 2
+    },
+    {
+      "choice": null,
+      "delegate": "a",
+      "elector": "b",
+      "weight": 3
+    },
+    {
+      "choice": null,
+      "delegate": "d",
+      "elector": "c",
+      "weight": 4
+    },
+    {
+      "choice": null,
+      "delegate": "e",
+      "elector": "d",
+      "weight": 5
+    },
+    {
+      "choice": "apple",
+      "delegate": null,
+      "elector": "e",
+      "weight": 1
+    }
+  ],
+  "mode": "TRANSITIVE",
+  "options": [
+    "apple",
+    "birch"
+  ],
+  "schema_version": "1.0",
+  "scope": {
+    "period": "One invented decision cycle",
+    "population": "Invented members and groups",
+    "question": "Compare rules in an invented council."
+  },
+  "synthetic": true
+}

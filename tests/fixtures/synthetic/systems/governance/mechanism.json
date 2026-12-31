@@ -1,0 +1,53 @@
+{
+  "case_id": "type-reporting",
+  "outcomes": [
+    "hold",
+    "permit"
+  ],
+  "players": [
+    {
+      "player": "ivy",
+      "types": [
+        "low",
+        "high"
+      ],
+      "utilities": [
+        {
+          "outcomes": {
+            "hold": 0,
+            "permit": 1
+          },
+          "type": "low"
+        },
+        {
+          "outcomes": {
+            "hold": 0,
+            "permit": 2
+          },
+          "type": "high"
+        }
+      ]
+    }
+  ],
+  "rule": [
+    {
+      "outcome": "hold",
+      "reports": [
+        "low"
+      ]
+    },
+    {
+      "outcome": "permit",
+      "reports": [
+        "high"
+      ]
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": {
+    "period": "One invented decision cycle",
+    "population": "Invented members and groups",
+    "question": "Compare rules in an invented council."
+  },
+  "synthetic": true
+}

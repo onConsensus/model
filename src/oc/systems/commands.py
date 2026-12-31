@@ -10,6 +10,9 @@ from typing import Any
 from oc.core.canonical import load_file
 from oc.core.cli import NO_DECISION, OK, REFUSED, USAGE, emit
 from oc.core.extensions import Command
+from oc.review.ledger import ReviewLedger
+from oc.rights.policy import RightsPolicy
+from oc.systems.apportionment import allocate, compare_houses
 from oc.systems.catalog import (
     catalog,
     compare,
@@ -19,9 +22,14 @@ from oc.systems.catalog import (
 )
 from oc.systems.claims import card_export, claim_record, source_refs
 from oc.systems.comparison import assess_comparison
+from oc.systems.delegation import resolve
 from oc.systems.evidence import Citation, Register, verify
+from oc.systems.games import equilibrium, incentive_check
+from oc.systems.governance import governance
 from oc.systems.graph import configure_graph, run_graph
 from oc.systems.process import assess, prompts
+from oc.systems.process_evidence import LocalSnapshots, ProcessAccess, verify_rule
+from oc.systems.social_choice import pairwise, sortition
 from oc.systems.tally import count
 
 
@@ -122,6 +130,49 @@ def _process(args: argparse.Namespace) -> int:
     return OK
 
 
+def _governance(args: argparse.Namespace) -> int:
+    found = governance()
+    if args.right is not None:
+        report = found.compare(args.left, args.right)
+    else:
+        views = (
+            [found.describe(row) for row in found.profiles.values()]
+            if args.left is None
+            else [found.view(args.left)]
+        )
+        report = {"schema_version": "1.0", "governance_digest": found.digest, "profiles": views}
+    emit(report)
+    return OK
+
+
+def _apportion(args: argparse.Namespace) -> int:
+    case = load_file(args.file)
+    result = (
+        allocate(case) if args.compare is None else compare_houses(case, load_file(args.compare))
+    )
+    emit(result)
+    return NO_DECISION if result["status"] == "NO_DECISION" else OK
+
+
+def _verify_process(args: argparse.Namespace) -> int:
+    reviews = None if args.reviews is None else ReviewLedger(load_file(args.reviews))
+    access = ProcessAccess(
+        RightsPolicy.load(args.policy, reviews),
+        LocalSnapshots(args.sources),
+        args.audience,
+        args.as_of,
+        args.policy_revision,
+    )
+    receipt = verify_rule(
+        load_file(args.file),
+        Register(load_file(args.evidence)),
+        args.evidence_digest,
+        access,
+    )
+    emit(receipt)
+    return OK if receipt["status"] == "VERIFIED_RECORD_BINDING" else NO_DECISION
+
+
 def _claims(args: argparse.Namespace) -> int:
     found = catalog()
     card = found.card(args.card)
@@ -177,6 +228,40 @@ def configure(parser: argparse.ArgumentParser) -> None:
     add("process", "read a decision process record", _process, "file").add_argument(
         "--evidence", type=Path, required=True, help="evidence register the record cites"
     )
+    sub = add("governance", "describe or compare pinned governance concepts", _governance)
+    sub.add_argument("left", nargs="?")
+    sub.add_argument("right", nargs="?")
+    add("apportion", "allocate synthetic seats", _apportion, "file").add_argument(
+        "--compare", type=Path
+    )
+    readers = (
+        ("pairwise", "calculate a synthetic pairwise majority relation", pairwise),
+        ("game", "check pure Nash equilibria in a finite payoff table", equilibrium),
+        ("incentives", "check truthful reporting in a finite mechanism", incentive_check),
+        ("delegation", "resolve a synthetic delegation snapshot", resolve),
+        ("sortition", "calculate probabilities for a synthetic committee", sortition),
+    )
+
+    def run_case(reader: Callable[[Any], dict[str, Any]]) -> Callable[[argparse.Namespace], int]:
+        def run_case_file(args: argparse.Namespace) -> int:
+            emit(reader(load_file(args.file)))
+            return OK
+
+        return run_case_file
+
+    for name, description, reader in readers:
+        add(name, description, run_case(reader), "file")
+    sub = add(
+        "verify-process",
+        "verify a recorded adoption date and rule edition",
+        _verify_process,
+        "file",
+    )
+    for option in ("evidence", "sources", "policy"):
+        sub.add_argument(f"--{option}", type=Path, required=True)
+    for option in ("evidence-digest", "policy-revision", "audience", "as-of"):
+        sub.add_argument(f"--{option}", required=True)
+    sub.add_argument("--reviews", type=Path, help="human review ledger for the rights policy")
     add("claims", "export a card as a core claim record", _claims, "card").add_argument(
         "--valid-until", required=True, metavar="UTC"
     )

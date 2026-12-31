@@ -344,9 +344,13 @@ def committed() -> dict[str, bytes]:
         "compare-stale.json": matching | {"catalog_digest": "sha256:" + "0" * 64},
     } | {f"case-{name}.json": document for name, document in cases().items()}
     documents |= {f"{name}.json": document for name, document in graphs().items()}
-    return {"handbook.md": SOURCE, "minutes.md": MINUTES} | {
-        n: pretty(d).encode() for n, d in documents.items()
-    }
+    from systems.governance_cases import committed as governance_fixtures
+
+    return (
+        governance_fixtures()
+        | {"handbook.md": SOURCE, "minutes.md": MINUTES}
+        | {n: pretty(d).encode() for n, d in documents.items()}
+    )
 
 
 if __name__ == "__main__":

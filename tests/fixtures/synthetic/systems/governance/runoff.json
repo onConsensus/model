@@ -1,0 +1,92 @@
+{
+  "ballots": [
+    {
+      "count": 1,
+      "ranking": [
+        "a"
+      ]
+    },
+    {
+      "count": 1,
+      "ranking": [
+        "b"
+      ]
+    },
+    {
+      "count": 1,
+      "ranking": [
+        "c"
+      ]
+    },
+    {
+      "count": 1,
+      "ranking": [
+        "d"
+      ]
+    },
+    {
+      "count": 1,
+      "ranking": [
+        "e"
+      ]
+    },
+    {
+      "count": 1,
+      "ranking": [
+        "f"
+      ]
+    },
+    {
+      "count": 1,
+      "ranking": [
+        "g"
+      ]
+    },
+    {
+      "count": 1,
+      "ranking": [
+        "h"
+      ]
+    }
+  ],
+  "case_id": "full-round-ties",
+  "eligible": 8,
+  "members": [],
+  "options": [
+    "a",
+    "b",
+    "c",
+    "d",
+    "e",
+    "f",
+    "g",
+    "h"
+  ],
+  "rule": {
+    "method": "INSTANT_RUNOFF",
+    "minimum_affirmative": null,
+    "participation_quorum": null,
+    "quota": null,
+    "rule_id": "garden-rule",
+    "rule_version": "1",
+    "seats": null,
+    "tie_order": [
+      "a",
+      "b",
+      "c",
+      "d",
+      "e",
+      "f",
+      "g",
+      "h"
+    ],
+    "tie_rule": "DECLARED_ORDER"
+  },
+  "schema_version": "1.0",
+  "scope": {
+    "period": "One invented meeting",
+    "population": "Twelve invented gardeners",
+    "question": "Which plant goes in the invented garden?"
+  },
+  "synthetic": true
+}

@@ -1,0 +1,127 @@
+{
+  "cases": [
+    {
+      "case_id": "approval-turnout-denominator",
+      "command": [
+        "count",
+        "approval.json"
+      ],
+      "expected": "70.00",
+      "path": [
+        "shares",
+        "winner_percent_of_all_ballots"
+      ]
+    },
+    {
+      "case_id": "eligible-supermajority",
+      "command": [
+        "count",
+        "threshold.json"
+      ],
+      "expected": [
+        "not-adopted"
+      ],
+      "path": [
+        "result"
+      ]
+    },
+    {
+      "case_id": "continuing-supermajority",
+      "command": [
+        "count",
+        "threshold-valid.json"
+      ],
+      "expected": [
+        "adopted"
+      ],
+      "path": [
+        "result"
+      ]
+    },
+    {
+      "case_id": "house-expansion",
+      "command": [
+        "apportion",
+        "seats-4.json",
+        "--compare",
+        "seats-5.json"
+      ],
+      "expected": [
+        "cedar"
+      ],
+      "path": [
+        "groups_losing_seats"
+      ]
+    },
+    {
+      "case_id": "majority-cycles",
+      "command": [
+        "pairwise",
+        "cycle.json"
+      ],
+      "expected": [
+        "apple",
+        "birch",
+        "cedar",
+        "apple"
+      ],
+      "path": [
+        "strict_majority_cycle"
+      ]
+    },
+    {
+      "case_id": "individually-stable-collectively-worse",
+      "command": [
+        "game",
+        "game.json"
+      ],
+      "expected": [
+        "withhold",
+        "withhold"
+      ],
+      "path": [
+        "pure_equilibria",
+        0,
+        "actions"
+      ]
+    },
+    {
+      "case_id": "profitable-type-report",
+      "command": [
+        "incentives",
+        "mechanism.json"
+      ],
+      "expected": 1,
+      "path": [
+        "first_witness",
+        "gain"
+      ]
+    },
+    {
+      "case_id": "cyclic-delegation",
+      "command": [
+        "delegation",
+        "delegated.json"
+      ],
+      "expected": 5,
+      "path": [
+        "unresolved_or_abstained_weight"
+      ]
+    },
+    {
+      "case_id": "uniform-draw-group-risk",
+      "command": [
+        "sortition",
+        "draw.json"
+      ],
+      "expected": "3/10",
+      "path": [
+        "representation",
+        1,
+        "no_seat_probability"
+      ]
+    }
+  ],
+  "schema_version": "1.0",
+  "synthetic": true
+}

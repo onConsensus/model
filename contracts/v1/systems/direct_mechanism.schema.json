@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/direct_mechanism.schema.json",
+  "title": "Synthetic finite direct-revelation mechanism",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "scope",
+    "players",
+    "outcomes",
+    "rule"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "scope": {
+      "$ref": "decision_case.schema.json#/properties/scope"
+    },
+    "players": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "player",
+          "types",
+          "utilities"
+        ],
+        "properties": {
+          "player": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "types": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 2,
+            "maxItems": 8,
+            "uniqueItems": true
+          },
+          "utilities": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "type",
+                "outcomes"
+              ],
+              "properties": {
+                "type": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "outcomes": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "integer",
+                    "minimum": -1000000000,
+                    "maximum": 1000000000
+                  }
+                }
+              }
+            },
+            "minItems": 2,
+            "maxItems": 8,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 5,
+      "uniqueItems": true
+    },
+    "outcomes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "minItems": 1,
+      "maxItems": 16,
+      "uniqueItems": true
+    },
+    "rule": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reports",
+          "outcome"
+        ],
+        "properties": {
+          "reports": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "uniqueItems": false
+          },
+          "outcome": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 4096,
+      "uniqueItems": true
+    }
+  }
+}

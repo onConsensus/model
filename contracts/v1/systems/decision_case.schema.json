@@ -73,7 +73,9 @@
             "PLURALITY",
             "INSTANT_RUNOFF",
             "WEIGHTED_THRESHOLD",
-            "LARGEST_REMAINDER"
+            "LARGEST_REMAINDER",
+            "APPROVAL",
+            "BALLOT_THRESHOLD"
           ]
         },
         "tie_rule": {
@@ -118,6 +120,45 @@
             "null"
           ],
           "minimum": 1
+        },
+        "threshold": {
+          "type": "object",
+          "required": [
+            "affirmative",
+            "base",
+            "operator",
+            "numerator",
+            "denominator"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "affirmative": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "base": {
+              "enum": [
+                "VALID_BALLOTS",
+                "PARTICIPANTS",
+                "ELIGIBLE"
+              ]
+            },
+            "operator": {
+              "enum": [
+                "AT_LEAST",
+                "STRICTLY_MORE"
+              ]
+            },
+            "numerator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            },
+            "denominator": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000000
+            }
+          }
         }
       }
     },
@@ -143,8 +184,7 @@
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "count",
-          "ranking"
+          "count"
         ],
         "properties": {
           "count": {
@@ -152,6 +192,13 @@
             "minimum": 1
           },
           "ranking": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "approvals": {
             "type": "array",
             "items": {
               "$ref": "../core/common.schema.json#/$defs/id"

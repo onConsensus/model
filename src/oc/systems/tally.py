@@ -16,11 +16,13 @@ from oc.core.canonical import digest_object
 from oc.core.contracts import check_version
 from oc.core.errors import OcError
 from oc.core.schema import validate
+from oc.systems.apportionment import quota_parts
 from oc.systems.reasons import SystemsReason
+
+R = SystemsReason
 
 CASE = "v1/systems/decision_case.schema.json"
 NO_CHANGE = "no-change"
-MAX_BRANCHES = 5000
 
 type Result = tuple[str, ...]
 
@@ -47,7 +49,7 @@ class _Count:
         )
         self.rounds: list[dict[str, int]] = []
         self.ties: list[dict[str, Any]] = []
-        self.branches = 0
+        self._runoff_results: dict[tuple[str, ...], tuple[str, ...]] = {}
 
     def choices(self, tied: Sequence[str], pick: int) -> Iterator[tuple[str, ...]]:
         """Every way to pick `pick` of the tied options, the declared one first."""
@@ -59,11 +61,6 @@ class _Count:
         for option in combinations(tied, pick):
             if option != first:
                 yield option
-
-    def step(self) -> None:
-        self.branches += 1
-        if self.branches > MAX_BRANCHES:
-            raise OcError(SystemsReason.SYSTEMS_TOO_LARGE, "too many ways to break the ties")
 
     def first_choices(self, remaining: Sequence[str]) -> dict[str, int]:
         counts = dict.fromkeys(remaining, 0)
@@ -79,8 +76,14 @@ class _Count:
                 self.ties.append({"round": len(self.rounds) + 1, "tied": sorted(tied)})
             self.rounds.append(counts)
 
-    def plurality(self) -> Iterator[Result]:
-        counts = self.first_choices(self.options)
+    def plurality(self, *, approval: bool = False) -> Iterator[Result]:
+        if approval:
+            counts = dict.fromkeys(self.options, 0)
+            for ballot in self.case["ballots"]:
+                for option in ballot["approvals"]:
+                    counts[option] += ballot["count"]
+        else:
+            counts = self.first_choices(self.options)
         best = max(counts.values())
         tied = [name for name, count in counts.items() if count == best]
         self.note(True, counts, tied)
@@ -88,33 +91,36 @@ class _Count:
             yield (NO_CHANGE,)
         yield from self.choices(tied, 1)
 
-    def runoff(self, remaining: Sequence[str], record: bool) -> Iterator[Result]:
-        """Eliminate one option at a time until one has most continuing ballots."""
-        self.step()
+    def runoff(self, remaining: tuple[str, ...], record: bool) -> tuple[str, ...]:
+        """Memoize possible winners by the surviving set, retaining one observed path."""
+        if not record and remaining in self._runoff_results:
+            return self._runoff_results[remaining]
         counts = self.first_choices(remaining)
         total, best = sum(counts.values()), max(counts.values())
         if 2 * best > total or len(remaining) == 1:
             self.note(record, counts, ())
-            yield (max(counts, key=lambda name: counts[name]),)
-            return
-        low = min(counts.values())
-        tied = [name for name in remaining if counts[name] == low]
-        self.note(record, counts, tied)
-        # `choices` lists the declared favourite first; the option that goes is
-        # the one the declared order ranks last.
-        for index, kept in enumerate(self.choices(tied, len(tied) - 1)):
-            gone = next(name for name in tied if name not in kept)
-            yield from self.runoff(
-                [name for name in remaining if name != gone], record and index == 0
-            )
+            winners: tuple[str, ...] = (max(counts, key=lambda name: counts[name]),)
+        else:
+            low = min(counts.values())
+            tied = [name for name in remaining if counts[name] == low]
+            self.note(record, counts, tied)
+            # Retain the declared tie order, or one diagnostic path if none is given.
+            possible: list[str] = []
+            for index, kept in enumerate(self.choices(tied, len(tied) - 1)):
+                gone = next(name for name in tied if name not in kept)
+                following = tuple(name for name in remaining if name != gone)
+                possible.extend(self.runoff(following, record=record and index == 0))
+            winners = tuple(dict.fromkeys(possible))
+        self._runoff_results[remaining] = winners
+        return winners
 
     def remainder(self) -> Iterator[Result]:
         """Largest remainder: whole quotas first, then the largest fractions."""
         seats = self.rule["seats"]
         counts = self.first_choices(self.options)
-        total = sum(counts.values())
-        whole = {name: seats * count // total for name, count in counts.items()}
-        rest = {name: seats * count % total for name, count in counts.items()}
+        parts = quota_parts(counts, seats)
+        whole = {name: part[0] for name, part in parts.items()}
+        rest = {name: part[1] for name, part in parts.items()}
         left = seats - sum(whole.values())
         ranked = sorted(rest, key=lambda name: -rest[name])
         edge = rest[ranked[left - 1]] if left else None
@@ -143,8 +149,23 @@ def _check(case: Mapping[str, Any]) -> None:
         raise _invalid("a declared tie order must list every option, and only then")
     if rule["tie_rule"] == "STATUS_QUO" and rule["method"] != "PLURALITY":
         raise _invalid("a status quo tie rule applies only to a tie for first place")
-    if any(not set(ballot["ranking"]) <= set(options) for ballot in case["ballots"]):
-        raise _invalid("a ballot ranks an option that is not in the case")
+    approval = rule["method"] == "APPROVAL"
+    field = "approvals" if approval else "ranking"
+    for ballot in case["ballots"]:
+        if set(ballot) != {"count", field} or not set(ballot[field]) <= set(options):
+            raise _invalid("ballot type or option does not match the rule")
+        if rule["method"] == "BALLOT_THRESHOLD" and len(ballot[field]) > 1:
+            raise _invalid("a threshold ballot names at most one position")
+    threshold = rule.get("threshold")
+    if (threshold is not None) != (rule["method"] == "BALLOT_THRESHOLD"):
+        raise _invalid("only a ballot threshold uses a fractional threshold")
+    if threshold is not None and (
+        len(options) != 2
+        or threshold["affirmative"] not in options
+        or threshold["numerator"] > threshold["denominator"]
+        or rule["tie_rule"] is not None
+    ):
+        raise _invalid("a ballot threshold needs two options, a valid share and no tie override")
     names = [member["member_id"] for member in case["members"]]
     if len(set(names)) != len(names):
         raise _invalid("a member appears twice")
@@ -166,6 +187,36 @@ def _weighted(case: Mapping[str, Any]) -> Result:
     return ("adopted",) if passed else ("not-adopted",)
 
 
+def _ballot_threshold(
+    counted: _Count,
+    valid: int,
+    participated: int,
+) -> tuple[list[Result], str | None, dict[str, Any]]:
+    rule = counted.rule["threshold"]
+    base = {
+        "VALID_BALLOTS": valid,
+        "PARTICIPANTS": participated,
+        "ELIGIBLE": counted.case["eligible"],
+    }[rule["base"]]
+    counts = counted.first_choices(counted.options)
+    counted.note(True, counts, ())
+    yes = counts[rule["affirmative"]]
+    detail = {
+        "affirmative": yes,
+        "denominator": base,
+        "base": rule["base"],
+        "threshold": str(Fraction(rule["numerator"], rule["denominator"])),
+        "operator": rule["operator"],
+    }
+    if base is None:
+        return [], R.SYSTEMS_ELECTORATE_UNKNOWN.value, detail
+    if not valid or not base:
+        return [], R.SYSTEMS_NO_VALID_BALLOT.value, detail
+    left, right = yes * rule["denominator"], base * rule["numerator"]
+    met = left >= right if rule["operator"] == "AT_LEAST" else left > right
+    return [("adopted" if met else "not-adopted",)], None, detail
+
+
 def count(case: Any) -> dict[str, Any]:
     """Apply the rule exactly as the case states it."""
     check_version(case)
@@ -175,19 +226,26 @@ def count(case: Any) -> dict[str, Any]:
     counted = _Count(case)
     codes: set[str] = set()
     participated = _participated(case)
-    valid = sum(b["count"] for b in case["ballots"] if b["ranking"])
+    field = "approvals" if rule["method"] == "APPROVAL" else "ranking"
+    valid = sum(b["count"] for b in case["ballots"] if b[field])
     results: list[Result] = []
+    trace: dict[str, Any] = {}
     if rule["participation_quorum"] is not None and participated < rule["participation_quorum"]:
         codes.add(SystemsReason.SYSTEMS_QUORUM_NOT_MET.value)
         results = [("no-decision",)]
     elif rule["method"] == "WEIGHTED_THRESHOLD":
         results = [_weighted(case)]
+    elif rule["method"] == "BALLOT_THRESHOLD":
+        results, reason, detail = _ballot_threshold(counted, valid, participated)
+        trace["threshold_check"] = detail
+        if reason is not None:
+            codes.add(reason)
     elif not valid:
         codes.add(SystemsReason.SYSTEMS_NO_VALID_BALLOT.value)
-    elif rule["method"] == "PLURALITY":
-        results = list(counted.plurality())
+    elif rule["method"] in ("PLURALITY", "APPROVAL"):
+        results = list(counted.plurality(approval=rule["method"] == "APPROVAL"))
     elif rule["method"] == "INSTANT_RUNOFF":
-        results = list(counted.runoff(case["options"], record=True))
+        results = [(name,) for name in counted.runoff(tuple(case["options"]), record=True)]
     else:
         results = list(counted.remainder())
 
@@ -222,7 +280,7 @@ def count(case: Any) -> dict[str, Any]:
         },
         "shares": _shares(counted, result, participated) if one_path else {},
         "scope": case["scope"],
-    }
+    } | trace
 
 
 def _first_tie(counted: _Count) -> int:
@@ -231,10 +289,17 @@ def _first_tie(counted: _Count) -> int:
 
 def _shares(counted: _Count, result: Result, participated: int) -> dict[str, str]:
     """The same count of votes over each denominator a report might use."""
-    if len(result) != 1 or not counted.rounds or result[0] not in counted.rounds[-1]:
+    if (
+        counted.rule["method"] == "BALLOT_THRESHOLD"
+        or len(result) != 1
+        or not counted.rounds
+        or result[0] not in counted.rounds[-1]
+    ):
         return {}
     last = counted.rounds[-1]
     votes = last[result[0]]
+    if counted.rule["method"] == "APPROVAL":
+        return {"winner_percent_of_all_ballots": percent(votes, participated)}
     return {
         "winner_percent_of_continuing": percent(votes, sum(last.values())),
         "winner_percent_of_all_ballots": percent(votes, participated),

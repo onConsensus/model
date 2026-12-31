@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/apportionment_case.schema.json",
+  "title": "Synthetic bounded apportionment",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "scope",
+    "method",
+    "groups",
+    "seats",
+    "tie_order"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "scope": {
+      "$ref": "decision_case.schema.json#/properties/scope"
+    },
+    "method": {
+      "enum": [
+        "LARGEST_REMAINDER",
+        "DHONDT",
+        "SAINTE_LAGUE"
+      ]
+    },
+    "groups": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 32,
+      "items": {
+        "type": "object",
+        "required": [
+          "group",
+          "weight"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "group": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "weight": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1000000000
+          }
+        }
+      }
+    },
+    "seats": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 512
+    },
+    "tie_order": {
+      "type": "array",
+      "uniqueItems": true,
+      "maxItems": 32,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    }
+  }
+}

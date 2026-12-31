@@ -30,6 +30,12 @@ PYTHONPATH=src python -m oc systems count tests/fixtures/synthetic/systems/case-
 | `claims` | A card as a core claim record with its sources |
 | `graph` | Cards as typed claims in a claim graph |
 | `verify` | Whether every cited line still matches a local checkout |
+| `governance` | Versioned institutional and theoretical profiles and cross-domain comparisons |
+| `apportion` | Exact proportional allocation and a controlled change of house size |
+| `pairwise` | Majority comparisons and a cycle witness for complete synthetic rankings |
+| `game`, `incentives` | Pure Nash equilibria and unilateral reporting deviations in finite tables |
+| `delegation`, `sortition` | Synthetic delegation resolution and exact selection probabilities |
+| `verify-process` | Whether permitted structured evidence binds adoption and an effective rule interval |
 
 Exit code `4` means that the evidence does not allow a conclusion.
 
@@ -156,6 +162,103 @@ oversight, agenda control, and truthful reporting in voting. The off-chain
 project example identifies who can approve a release and who can choose to
 adopt it. Authority to reverse a decision remains a gap in that example.
 
+## Governance reasoning
+
+```bash
+PYTHONPATH=src python -m oc systems governance majority@binary-v1 raft
+PYTHONPATH=src python -m oc systems governance ranked-choice@irv-v1 approval@votekit-cdb97ef
+```
+
+The [governance ontology](../contracts/v1/systems/governance_ontology.schema.json)
+distinguishes constitutive instruments, organizational and decentralized
+governance, collective choice, social choice, game theory, and accountability.
+Its profiles carry a revision, assumptions, citation roles, and relationships
+such as whether a concept constrains or informs a rule. The fairness,
+representation, participation and decision-efficiency facets have separate
+evidence or an explicit gap. The comparisons carry no combined fairness score.
+An objection procedure, falling share of the electorate, or number of count
+rounds each answers a different question.
+
+The comparison keeps institutional authority and participation separate from
+the membership predicates, quorums, safety and timing of a technical consensus
+protocol. An overlap in terminology carries no guarantee across domains.
+Theoretical findings and documented rules are reported alongside separately
+scoped observations. The Maine and EEC observations retain their evidence
+bindings and original denominators. A finding about pure strategies or ballot
+arithmetic supplies no observation about behavior.
+
+### Synthetic decision models
+
+```bash
+export PYTHONPATH=src
+fixtures=tests/fixtures/synthetic/systems/governance
+python -m oc systems count "$fixtures/approval.json"
+python -m oc systems apportion "$fixtures/seats-4.json" --compare "$fixtures/seats-5.json"
+python -m oc systems pairwise "$fixtures/cycle.json"
+python -m oc systems game "$fixtures/game.json"
+python -m oc systems incentives "$fixtures/mechanism.json"
+python -m oc systems delegation "$fixtures/delegated.json"
+python -m oc systems sortition "$fixtures/draw.json"
+```
+
+- Approval ballots declare an unordered `approvals` list. Support is counted
+  once per option per ballot. Report approval share over submitted ballots
+  because total marks can exceed the number of people submitting them.
+- Majority and supermajority cases use `BALLOT_THRESHOLD`. The rule names an
+  affirmative option, an exact fraction, the comparison operator, and a
+  denominator of valid ballots, participants or eligible members. A separate
+  quorum can apply. An unsupported eligible denominator leaves the result
+  unresolved.
+- Instant runoff retains its declared elimination path, possible winners under
+  other ties, and explicit exhausted-ballot treatment. Repeated elimination
+  orders reuse the outcome for the same surviving set.
+- [Apportionment](../contracts/v1/systems/apportionment_case.schema.json)
+  supports largest remainder, D’Hondt and Sainte-Laguë. Use exact population or
+  vote weights and an explicit ordering of groups for contested seats.
+  An unresolved boundary leaves the remaining allocation open. Reports show
+  exact seat and weight shares and quota checks. House-size comparison fixes
+  the population, weights, allocation method and tie order. The three-group
+  fixture shows why quota compliance and retaining seats when a house grows
+  are separate criteria.
+- Complete strict ranked ballots can produce a cyclic pairwise majority.
+  The tool returns the specific cycle and pairwise counts. Arrow’s and
+  Gibbard–Satterthwaite’s results have separate input, output and domain
+  conditions described in the profiles.
+- Normal-form games enumerate pure action profiles and unilateral deviations.
+  The direct mechanism checks every declared truthful type and alternative
+  report against the utility of the true type. Its result covers the supplied
+  model and does not infer strategic behavior in an institution.
+- Delegation resolves explicit direct votes, single-hop or transitive chains,
+  and unsettled weight due to cycles, abstentions or an unsupported extra hop.
+  Sortition calculates exact marginal inclusion and group nonrepresentation
+  probabilities under uniform sampling from a fixed, disjoint roster. It
+  performs no actual draw and estimates no effect of recruitment or refusal.
+
+The fixture exercise files include expected majority margins, seats, utility
+gains, and probability fractions. The tests replay the cases and check each
+requested answer against its independently specified value.
+
+### Verify an adoption and rule revision
+
+`process` describes the evidence claimed by a record. For verification, use
+`verify-process FILE --evidence REGISTER --evidence-digest DIGEST --sources ROOT
+--policy POLICY --policy-revision DIGEST --audience AUDIENCE --as-of UTC`.
+Add `--reviews LEDGER` when the policy needs human rights decisions. The
+authorized snapshot layout is `ROOT/<owner>/<repository>/<source.path>`.
+
+The verifier evaluates local retrieval rights for the whole file and each
+cited span before accessing bytes. It checks full-file and span digests,
+register and policy revisions, and the decision date against the supplied
+cutoff. A
+[structured adoption witness](../contracts/v1/systems/governance_attestation.schema.json)
+must name the exact record, adoption date and applicable rule version. A
+separate rule witness binds that version and its effective interval. The
+cited span in each structured witness holds one JSON object. Prose can support
+human review, while the verifier abstains if the required typed binding is
+missing. A matching binding establishes the content of permitted records.
+Source authority, legal interpretation and institutional legitimacy remain
+questions for independent review.
+
 ## Data
 
 `src/oc/systems/data/evidence.json` lists sources as core `SourceRef` values at
@@ -173,7 +276,9 @@ PYTHONPATH=src python -m oc systems verify <directory>
 - The original papers were not reachable when the cards were written. Cards for
   PBFT, HotStuff, Ouroboros, proof of work, FLP, CAP and others rest on
   onConsensus annotations, and Viewstamped Replication on one article.
-- Civic selection by lot has no source yet. Its card is mostly gaps.
+- Civic sortition is represented by a documented stratification example and a
+  separate synthetic uniform model. Evidence for any institution’s recruitment
+  and allocation effects remains case-specific.
 - Narwhal and Tusk, Egalitarian Paxos and leaderless consensus have little more
   than their fault model or status.
 - Quorum enumeration stops at 12 members, and cases at 8 options.
