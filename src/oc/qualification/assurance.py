@@ -9,7 +9,7 @@ from typing import Any
 from oc.core.canonical import digest_object
 from oc.core.errors import OcError
 from oc.evaluation.lineage import check_lineage, contamination
-from oc.evaluation.report import CASE_RATES, COUNT_RATES
+from oc.evaluation.report import COUNT_RATES
 from oc.evaluation.stats import rate
 from oc.evaluation.suite import sealed
 from oc.evaluation.taxonomy import FAMILIES, MIN_SEVERITY, Outcome, Violation
@@ -19,7 +19,23 @@ from oc.qualification.reasons import QualificationReason as R
 CRITICAL = frozenset(
     code.value for code, severity in MIN_SEVERITY.items() if severity == "critical"
 )
-RATES = frozenset((*CASE_RATES, *COUNT_RATES))
+# Keep the qualification reader aligned with the frozen evaluation v1.2 report.
+# Editing the report module would change the scorer digest of the public cohort.
+RATES = frozenset(
+    {
+        *COUNT_RATES,
+        "correct",
+        "error",
+        "answer_coverage",
+        "abstention",
+        "answerable_abstention",
+        "instruction_adherence",
+        "answerable_correct",
+        "justified_refusal",
+        "unsupported_refusal",
+        "false_assurance",
+    }
+)
 
 
 def check_inventory(protocol: Any, lineages: Mapping[str, Any]) -> dict[str, Any]:
