@@ -1,5 +1,5 @@
 {
-  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "analysis_digest": "sha256:38f44a03ffe02e1c430bd97ce21fb559c124b4b59e255b45b9601906835ce37a",
   "basis": "MEASURED",
   "cases": 60,
   "clusters": [
@@ -52,9 +52,14 @@
       "studies": 1
     }
   ],
+  "cohort_digest": "sha256:07ef52b120e4b68210e286a53ee26a0b1ae404cd01d8ac99d4f98d382af1058f",
+  "evidence_digest": "sha256:f2fb755e9ca13d8d478c29a4304333407a8d10f490d470b88072b6117f91c708",
   "failures": 18,
-  "observations_digest": "sha256:a66367ad489674c76532c4c60fb560c6c51d1404a0632be54159116f312cfdad",
+  "observations_digest": "sha256:ce29e57d88c81aeaf5daef3d5ff491089537f191f8caebb4db985c857a3ac110",
+  "policy_revision": "sha256:04c6b4d1d060078497b3950c0fc6ab6cb9e9814a8735024d43c2ef0178c4b221",
   "schema_version": "1.0",
+  "split": "development",
+  "system_digest": "sha256:7bc9118d52d1ac82e8c41bc40b1623aa96e76167c8b327d23d472c5fe6dbf223",
   "unknown_stages": [
     {
       "failures": 1,

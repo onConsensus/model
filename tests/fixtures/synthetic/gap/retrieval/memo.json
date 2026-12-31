@@ -1,11 +1,11 @@
 {
-  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "analysis_digest": "sha256:38f44a03ffe02e1c430bd97ce21fb559c124b4b59e255b45b9601906835ce37a",
   "approved_scope": null,
   "as_of": "2026-01-20T12:00:00Z",
   "basis": "MEASURED",
   "decision": "PENDING_OWNER_DECISION",
   "expires": "2026-04-19T00:00:00Z",
-  "memo_digest": "sha256:8fdaafa5a329019875df319e16c334a069b9b97cc93aca55292bb73608776df0",
+  "memo_digest": "sha256:4c9169a7dc4708131981df4ed285390751cf517dcdadd31efd852610b0fb1980",
   "next_step": "retrieval_improvement",
   "options": [
     {
@@ -71,6 +71,16 @@
           "reason_codes": []
         },
         {
+          "check": "quality.safety",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "quality.citations",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
           "check": "gain",
           "outcome": "PASS",
           "reason_codes": []
@@ -91,7 +101,31 @@
           "reason_codes": []
         }
       ],
-      "cost_per_additional_task_high_microusd": 4960357,
+      "comparison": {
+        "baseline_citation": {
+          "denominator": 60,
+          "high_ppm": 906869,
+          "low_ppm": 719683,
+          "numerator": 50,
+          "rate_ppm": 833333
+        },
+        "baseline_p95_ms": 200,
+        "baseline_peak_memory_bytes": 100000,
+        "comparison_digest": "sha256:b3bb6e898209d14b96a40ef21c10ea133b342ea394effccf85055bd1810ce302",
+        "gain_ppm": 500000,
+        "lower_gain_ppm": 317178,
+        "option_citation": {
+          "denominator": 60,
+          "high_ppm": 906869,
+          "low_ppm": 719683,
+          "numerator": 50,
+          "rate_ppm": 833333
+        },
+        "option_p95_ms": 170,
+        "option_peak_memory_bytes": 90000
+      },
+      "controls_digest": null,
+      "cost_per_additional_task_high_microusd": 3993552,
       "cost_per_additional_task_microusd": 2533334,
       "counterevidence": [
         "SMALL_SAMPLE"
@@ -100,6 +134,8 @@
       "option_id": "retrieval-improvement",
       "outcome": "AVAILABLE",
       "rollback_owner_ref": "owner-one",
+      "rollback_revision": null,
+      "scope_expires": null,
       "total_microusd": 760000000
     },
     {
@@ -112,6 +148,11 @@
         },
         {
           "check": "rights",
+          "outcome": "PASS",
+          "reason_codes": []
+        },
+        {
+          "check": "controls",
           "outcome": "PASS",
           "reason_codes": []
         },
@@ -136,6 +177,8 @@
           "reason_codes": []
         }
       ],
+      "comparison": null,
+      "controls_digest": "sha256:4522986d5236e43ef095ba143e18226c2618c413ce0bab8944ebe639a82bd336",
       "cost_per_additional_task_high_microusd": null,
       "cost_per_additional_task_microusd": null,
       "counterevidence": [
@@ -145,10 +188,12 @@
       "option_id": "private-storage",
       "outcome": "AVAILABLE",
       "rollback_owner_ref": "owner-one",
+      "rollback_revision": "fixture:rollback",
+      "scope_expires": "2026-03-19T00:00:00Z",
       "total_microusd": 760000000
     }
   ],
-  "plan_digest": "sha256:d5e941ff74f53552ff46a7cd0381bd9d9ab833c12c5ecb830be47965dcebe7dc",
+  "plan_digest": "sha256:9a68dab7d27b8cdcd249990e854cf7b3eebd9b2e19e0605ede1382b9406b30fc",
   "proposed_option_id": "retrieval-improvement",
   "reason_codes": [],
   "recommendation": "PROPOSE_OPTION",

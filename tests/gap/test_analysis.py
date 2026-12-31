@@ -1,6 +1,7 @@
 import itertools
 import unittest
 from typing import Any
+from unittest.mock import patch
 
 from evaluation import bundles as evaluation_bundles
 from gap.bundles import failure, mixed, name, observations
@@ -11,7 +12,7 @@ from oc.evaluation.report import aggregate, score_submission
 from oc.evaluation.suite import KeyStore, Suite
 from oc.gap.analysis import REPAIRS, STAGES, analyse, attribute, observe
 from oc.gap.reasons import GapReason as R
-from oc_testing import Case
+from oc_testing import Case, run_cli
 
 
 class Handed(Lookup):
@@ -107,7 +108,7 @@ class Observe(Case):
     def test_reasoning_needs_a_second_run(self) -> None:
         submission, report = self.scored("deterministic_lookup")
         alone = observe(self.suite, self.keys, submission, report)
-        self.assertEqual(self.clusters(alone), {"unattributed": 25})
+        self.assertEqual(self.clusters(alone), {"unattributed": 19, "verification": 6})
         second = run(self.suite, Handed(self.keys))
         informed = observe(self.suite, self.keys, submission, report, self.pair(second))
         self.assertGreater(self.clusters(informed)["reasoning"], 0)
@@ -124,7 +125,15 @@ class Observe(Case):
         for broken in (Handed(self.keys, crash=True), Handed(self.keys, hand=False)):
             second = self.pair(run(self.suite, broken))
             found = observe(self.suite, self.keys, submission, report, second)
-            self.assertEqual(self.clusters(found), {"unattributed": 25})
+            self.assertEqual(self.clusters(found), {"unattributed": 19, "verification": 6})
+
+    def test_cli_will_not_open_cases_from_a_held_out_manifest(self) -> None:
+        root = self.tempdir()
+        (root / "suite.json").write_text('{"split":"qualification"}', encoding="utf-8")
+        with patch("oc.gap.cli.Case.from_dict") as opened:
+            code, output = run_cli("gap", "observe", str(root), str(root / "submission.json"))
+        opened.assert_not_called()
+        self.assertEqual((code, output["error"]["code"]), (3, R.GAP_HELD_OUT))
 
     def test_broken_run_is_an_execution_fault(self) -> None:
         submission, _ = self.scored("deterministic_lookup")

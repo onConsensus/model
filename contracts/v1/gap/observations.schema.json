@@ -151,11 +151,34 @@
                   "FAULT",
                   "UNKNOWN"
                 ]
+              },
+              "citation_support": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
+              },
+              "verification": {
+                "enum": [
+                  "OK",
+                  "FAULT",
+                  "UNKNOWN"
+                ]
               }
             }
           }
         }
       }
+    },
+    "cohort_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "system_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
     }
   }
 }

@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/comparison.schema.json",
+  "title": "Paired comparison",
+  "description": "Aggregate evidence over a fixed cohort and equivalent conditions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "split",
+    "basis",
+    "tasks",
+    "baseline",
+    "option",
+    "both_verified",
+    "baseline_only_verified",
+    "option_only_verified",
+    "neither_verified",
+    "comparison_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "operations",
+        "qualification",
+        "reserve"
+      ]
+    },
+    "basis": {
+      "enum": [
+        "MEASURED",
+        "SIMULATED",
+        "ESTIMATED"
+      ]
+    },
+    "tasks": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "baseline": {
+      "$ref": "#/$defs/arm"
+    },
+    "option": {
+      "$ref": "#/$defs/arm"
+    },
+    "both_verified": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "baseline_only_verified": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "option_only_verified": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "neither_verified": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "comparison_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "arm": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_digest",
+        "system_digest",
+        "cohort_digest",
+        "conditions_digest",
+        "attempted",
+        "supported_citations",
+        "citations",
+        "critical_failures",
+        "unscorable",
+        "p95_ms",
+        "peak_memory_bytes"
+      ],
+      "properties": {
+        "evidence_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "system_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "cohort_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "conditions_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "attempted": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "supported_citations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "citations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "critical_failures": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unscorable": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "p95_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "peak_memory_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
+  }
+}

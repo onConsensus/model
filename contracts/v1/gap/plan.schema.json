@@ -95,7 +95,8 @@
               "workflow_change",
               "runtime_upgrade",
               "model_adaptation",
-              "private_storage"
+              "private_storage",
+              "verification_tools"
             ]
           },
           "stages": {
@@ -110,6 +111,8 @@
                 "parsing",
                 "tool_selection",
                 "retrieval",
+                "verification",
+                "citation_support",
                 "reasoning"
               ]
             },
@@ -218,6 +221,9 @@
               "option_verified": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "comparison": {
+                "$ref": "comparison.schema.json"
               }
             }
           },
@@ -244,9 +250,15 @@
               "null"
             ],
             "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+          },
+          "controls": {
+            "$ref": "controls.schema.json"
           }
         }
       }
+    },
+    "qualification": {
+      "$ref": "qualification.schema.json"
     }
   }
 }

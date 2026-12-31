@@ -60,6 +60,8 @@
               "parsing",
               "tool_selection",
               "retrieval",
+              "verification",
+              "citation_support",
               "reasoning",
               "unattributed"
             ]
@@ -103,7 +105,8 @@
                 "workflow_change",
                 "runtime_upgrade",
                 "model_adaptation",
-                "private_storage"
+                "private_storage",
+                "verification_tools"
               ]
             },
             "uniqueItems": true
@@ -132,6 +135,8 @@
               "parsing",
               "tool_selection",
               "retrieval",
+              "verification",
+              "citation_support",
               "reasoning"
             ]
           },
@@ -144,6 +149,37 @@
     },
     "analysis_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "cohort_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "system_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "policy_revision": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "evidence_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "operations"
+      ]
     }
   }
 }

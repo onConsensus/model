@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/scope.schema.json",
+  "title": "Recorded investment scope",
+  "description": "Reference to a human selection of one memo alternative.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "memo_digest",
+    "option_id",
+    "decision_digest",
+    "subject_digest",
+    "expires",
+    "rollback_owner_ref",
+    "controls_digest",
+    "grants_execution",
+    "scope_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "memo_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "option_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "decision_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "subject_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "expires": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "rollback_owner_ref": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^[a-z0-9][a-z0-9._-]{0,127}$"
+    },
+    "controls_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "grants_execution": {
+      "const": false
+    },
+    "scope_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
