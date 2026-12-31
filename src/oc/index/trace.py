@@ -13,7 +13,19 @@ from oc.index.site import Page, Reference, SiteIndex
 
 # What a page is built from. Links and reading lists point elsewhere; they are not ingredients.
 _MADE_FROM = frozenset(
-    {"layout", "includes", "data", "config", "member", "asset", "imports", "symlink"}
+    {
+        "layout",
+        "includes",
+        "data",
+        "config",
+        "member",
+        "asset",
+        "imports",
+        "symlink",
+        "figure_data",
+        "table_data",
+        "supporting_code",
+    }
 )
 # What passes a change on. `written_by` is included because a script can rewrite its output.
 _PASSES_ON = _MADE_FROM | {"lists", "entry", "term", "next", "written_by"}
@@ -55,14 +67,18 @@ def trace_page(index: SiteIndex, address: str) -> dict[str, Any]:
             if reference.relation not in _MADE_FROM:
                 continue
             if not reference.resolved:
-                unknowns.add((R.INDEX_REFERENCE_DYNAMIC.value, f"{here}:{reference.line}"))
+                unknowns.add((index.reference_issue(reference).value, f"{here}:{reference.line}"))
             elif not index.has_file(reference.target) and not reference.target.endswith("/"):
                 unknowns.add((R.INDEX_REFERENCE_MISSING.value, f"{here}:{reference.line}"))
             elif reference.target not in reached:
                 reached[reference.target] = (*reached[here], reference)
                 if reference.relation != "member":
                     queue.append(reference.target)
-    unknowns.update((code, path) for code, path in index.unknowns if path in reached)
+    unknowns.update(
+        (code, path)
+        for code, path in index.unknowns
+        if path in reached or path.rpartition(":")[0] in reached
+    )
     facts = index.facts[page.path]
     own = {name: facts.field(name) for name in ("paper_url", "pdf_url", "doi", "arxiv")}
     result = {
@@ -83,7 +99,7 @@ def trace_page(index: SiteIndex, address: str) -> dict[str, Any]:
         "lists": [r.to_dict() for r in dict.fromkeys(listed)],
         "related": [
             r.to_dict() for r in index.uses(page.path)
-            if r.relation in ("links", "entry", "term", "next")
+            if r.relation in ("links", "entry", "term", "next", "cites")
         ],
         "proofs": sorted(r.source for r in index.users(page.path) if r.relation == "proves"),
         "unknowns": [{"code": code, "path": path} for code, path in sorted(unknowns)],
@@ -98,9 +114,12 @@ def trace_source(index: SiteIndex, path: str, line: int | None = None) -> dict[s
     `match` is `entry` when the page selects the very data entry that holds `line`, and
     `file` when the page uses the file but this line may not concern it.
     """
-    if not index.has_file(path):
+    target = index.regular_path(path)
+    if target is None:
         raise OcError(R.INDEX_PATH_UNKNOWN, "no such file at this revision")
-    facts = index.facts.get(path)
+    if line is not None:
+        index.locate(target, line, line)
+    facts = index.facts.get(target)
     keys = [k for k, a, b in facts.keys if a <= line <= b] if facts and line is not None else []
     key = keys[0] if index.inventory_kind(path) == "data" and len(keys) == 1 else None
     reached: dict[str, tuple[bool, tuple[Reference, ...]]] = {path: (True, ())}
@@ -113,7 +132,7 @@ def trace_source(index: SiteIndex, path: str, line: int | None = None) -> dict[s
                     continue
                 if here in index.pages and via and reference.relation != "asset":
                     continue  # another page does not change because this one is redrawn
-                if not reference.resolved and (settled or not certain):
+                if not reference.resolved and settled:
                     continue
                 found = (certain and reference.resolved, (*via, reference))
                 reached[reference.source] = found

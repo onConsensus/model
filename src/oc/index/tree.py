@@ -2,14 +2,15 @@
 
 from __future__ import annotations
 
+import hashlib
 import re
 from collections import deque
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
 
-from oc.core.errors import OcError
-from oc.core.paths import safe_relpath
+from oc.core.errors import OcError, Reason
+from oc.core.paths import MAX_SOURCE_BYTES, safe_relpath
 from oc.engineering.reasons import EngineeringReason
 from oc.engineering.sources import GitSource
 from oc.index.reasons import IndexReason as R
@@ -111,6 +112,24 @@ class Tree(GitSource):
             fields = line.split()
             sizes[blob] = int(fields[2]) if len(fields) == 3 and fields[1] == b"blob" else None
         return sizes
+
+    def read(self, path: str) -> bytes:
+        if path in self.files and path not in self._cache and path not in self._unavailable:
+            size = self.blob_sizes((path,))[self.files[path]]
+            if size is None:
+                self._unavailable.add(path)
+            elif size > MAX_SOURCE_BYTES:
+                raise OcError(Reason.SOURCE_TOO_LARGE, "the file is too large", where=path)
+        data = super().read(path)
+        oid = self.files[path].removeprefix("git:")
+        algorithm = "sha1" if len(oid) == 40 else "sha256"
+        digest = hashlib.new(
+            algorithm, f"blob {len(data)}\0".encode("ascii"), usedforsecurity=False
+        )
+        digest.update(data)
+        if digest.hexdigest() != oid:
+            raise OcError(Reason.DIGEST_MISMATCH, "Git blob bytes differ from their ID", where=path)
+        return data
 
     def require_current(self, ref: str) -> None:
         """Refuse this revision unless `ref` still points at it in the local clone."""

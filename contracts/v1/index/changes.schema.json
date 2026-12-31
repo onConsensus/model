@@ -91,6 +91,29 @@
           }
         }
       }
+    },
+    "addresses_reassigned": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "url",
+          "from",
+          "to"
+        ],
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "from": {
+            "type": "string"
+          },
+          "to": {
+            "type": "string"
+          }
+        }
+      }
     }
   }
 }

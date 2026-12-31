@@ -20,14 +20,17 @@ from pathlib import Path
 from posixpath import dirname, join, normpath, splitext
 from typing import Any
 
-from oc.core.canonical import digest_object
+from oc.core.canonical import digest_bytes, digest_object
+from oc.core.contracts import Locator
 from oc.core.errors import OcError, Reason
 from oc.core.interfaces import Edge, IndexedFile
-from oc.core.paths import MAX_SOURCE_BYTES, safe_relpath
+from oc.core.paths import MAX_SOURCE_BYTES, line_span, safe_relpath
+from oc.engineering.reasons import EngineeringReason
 from oc.engineering.scan import suffix
 from oc.engineering.yamlish import Node, parse, strings
 from oc.index.facts import ARCHIVES, MAX_TEXT, Fact, Facts, read_facts, reader_for
 from oc.index.reasons import IndexReason as R
+from oc.index.science import link_science
 from oc.index.tree import SUBMODULE, Tree
 
 _EMPTY = Facts()
@@ -180,8 +183,9 @@ class SiteIndex:
         self._names = tree.files
         self._folders = {f for path in tree.files for f in _parents(path)}
         self._below: dict[str, list[str]] = {}
-        for path in sorted(tree.files):
-            self._below.setdefault(dirname(path), []).append(path)
+        for path in sorted(tree.entries):
+            if self.regular_path(path) is not None:
+                self._below.setdefault(dirname(path), []).append(path)
         self.config = self._read_config()
         lock = self._metadata("Gemfile.lock")
         self._bare = b" jekyll-optional-front-matter (" in lock
@@ -195,8 +199,11 @@ class SiteIndex:
         self.unknowns.update(
             (code.value, path) for path, code in self.skipped.items() if code in unread
         )
+        self._conflicts: dict[str, set[str]] = {}
         self.urls = self._addresses()
         self._found: set[Reference] = set()
+        self._reference_issues: dict[Reference, R] = {}
+        self._glossary = {key for key, *_ in self.facts.get("_data/glossary.yml", _EMPTY).keys}
         for entry in self.tree.entries.values():
             if entry.target is not None and not entry.target.endswith("/"):
                 self._add(entry.path, entry.target, "symlink", 1)
@@ -208,6 +215,7 @@ class SiteIndex:
         self._link_proofs()
         self._link_glossary()
         self._link_generated()
+        link_science(self)
         self.references = tuple(sorted(self._found, key=_order))
         self._refuse_cycles()
 
@@ -226,12 +234,23 @@ class SiteIndex:
 
     def edges(self) -> Sequence[Edge]:
         found = {Edge(r.source, r.target, r.relation, r.line, r.resolved) for r in self.references}
+        found.update(
+            Edge(
+                r.source, self.regular_path(r.target) or r.target, "study_input", r.line, r.resolved
+            )
+            for r in self.references
+            if r.relation in ("figure_data", "table_data", "supporting_code")
+        )
         return sorted(found, key=lambda e: (e.source, e.line, e.target, e.relation, e.resolved))
 
     def read(self, path: str) -> bytes:
         return self.tree.read(path)
 
     # Beyond the protocol.
+
+    def locate(self, path: str, start: int, end: int) -> Locator:
+        """Bind an inclusive line span to the original Git bytes."""
+        return Locator(start, end, digest_bytes(line_span(self.read(path), start, end)))
 
     def require(self, revision: str) -> None:
         if revision != self.revision:
@@ -285,9 +304,14 @@ class SiteIndex:
         entry = self.tree.entries[path]
         return self.kinds.get(path, "submodule" if entry.mode == SUBMODULE else "link")
 
-    def has_file(self, path: str) -> bool:
+    def regular_path(self, path: str) -> str | None:
+        if path in self._names:
+            return path
         entry = self.tree.entries.get(path)
-        return path in self._names or bool(entry and entry.target in self._names)
+        return entry.target if entry and entry.target in self._names else None
+
+    def has_file(self, path: str) -> bool:
+        return self.regular_path(path) is not None
 
     def unknown_list(self) -> list[dict[str, str]]:
         return [{"code": code, "path": path} for code, path in sorted(self.unknowns)]
@@ -353,7 +377,13 @@ class SiteIndex:
         if batch:
             self.tree.load([path for _, path in batch])
         for key, path in batch:
-            self._cache[key] = read_facts(key[0], self.tree.read(path))
+            try:
+                self._cache[key] = read_facts(key[0], self.tree.read(path))
+            except OcError as error:
+                if error.code == EngineeringReason.ENGINEERING_FILE_UNAVAILABLE:
+                    self._cache[key] = Facts(problem=R.INDEX_BLOB_UNAVAILABLE)
+                else:
+                    raise
 
     def _metadata(self, path: str) -> bytes:
         if path not in self.tree.files:
@@ -557,21 +587,39 @@ class SiteIndex:
             if len(paths) == 1:
                 found[url] = next(iter(paths))
             else:
+                self._conflicts[url] = paths
                 self.unknowns.update((R.INDEX_URL_CONFLICT.value, path) for path in paths)
         return found
 
     # References.
 
     def _add(
-        self, source: str, target: str, relation: str, line: int, sure: bool = True, key: str = ""
+        self,
+        source: str,
+        target: str,
+        relation: str,
+        line: int,
+        sure: bool = True,
+        key: str = "",
+        issue: R | None = None,
     ) -> None:
         if source == target and relation not in ("includes", "layout"):
             return
-        self._found.add(Reference(source, target, relation, line, sure, key))
+        reference = Reference(source, target, relation, line, sure, key)
+        self._found.add(reference)
         if not sure:
-            self.unknowns.add((R.INDEX_REFERENCE_DYNAMIC.value, source))
+            issue = issue or R.INDEX_REFERENCE_DYNAMIC
+            self._reference_issues[reference] = issue
+            self.unknowns.add((issue.value, source))
         elif not target.endswith("/") and not self.has_file(target):
             self.unknowns.add((R.INDEX_REFERENCE_MISSING.value, source))
+
+    def reference_issue(self, reference: Reference) -> R:
+        return self._reference_issues.get(reference, R.INDEX_REFERENCE_DYNAMIC)
+
+    def _term(self, path: str, fact: Fact) -> None:
+        issue = None if fact.value in self._glossary else R.INDEX_REFERENCE_MISSING
+        self._add(path, "_data/glossary.yml", "term", fact.line, issue is None, fact.value, issue)
 
     def _link(self, path: str, facts: Facts) -> None:
         for fact in facts.found:
@@ -595,7 +643,7 @@ class SiteIndex:
                 case "link" | "post_url":
                     self._liquid_link(path, fact)
                 case "term":
-                    self._add(path, "_data/glossary.yml", "term", fact.line, key=fact.value)
+                    self._term(path, fact)
                 case "sass":
                     self._sass(path, fact)
                 case "import":
@@ -610,11 +658,21 @@ class SiteIndex:
         if name != "data":
             return
         base = "_data"
-        for part in rest.split(".") if rest else []:
+        parts = rest.split(".") if rest else []
+        if not parts and (key := re.fullmatch(r"""(["'])([\w-]+)\1""", fact.detail.strip())):
+            parts = [key[2]]
+        for number, part in enumerate(parts):
             found = [t for end in ("yml", "yaml", "json", "csv")
-                     if (t := f"{base}/{part}.{end}") in self._names]  # fmt: skip
+                     if self.has_file(t := f"{base}/{part}.{end}")]  # fmt: skip
             if found:
-                self._add(path, found[0], "data", fact.line, key=fact.detail)
+                if f"{base}/{part}" in self._folders:
+                    found.append(f"{base}/{part}/")
+                issue = R.INDEX_REFERENCE_AMBIGUOUS if len(found) > 1 else None
+                selection = parts[number + 1] if number + 1 < len(parts) else fact.detail
+                if not rest:
+                    selection = ""
+                for target in found:
+                    self._add(path, target, "data", fact.line, issue is None, selection, issue)
                 return
             if f"{base}/{part}" not in self._folders:
                 if part not in ("size", "first", "last"):
@@ -648,11 +706,14 @@ class SiteIndex:
             return
         style = self.kinds.get(path) == "style"
         local = value.lstrip("/") if value.startswith("/") else normpath(join(dirname(path), value))
-        if value.startswith("/") and (target := self.urls.get(_address(value))):
+        if value.startswith("/") and (conflicts := self._conflicts.get(_address(value))):
+            for candidate in sorted(conflicts):
+                self._add(path, candidate, "links", fact.line, False, issue=R.INDEX_URL_CONFLICT)
+        elif value.startswith("/") and (target := self.urls.get(_address(value))):
             asset = self.kinds[target] == "style"
             self._add(path, target, "asset" if asset else "links", fact.line)
-        elif local in self._names:
-            page = self.kinds[local] in ("page", "document")
+        elif self.has_file(local):
+            page = self.kinds.get(local) in ("page", "document")
             self._add(path, local, "links" if page and not style else "asset", fact.line)
 
     def _sass(self, path: str, fact: Fact) -> None:
@@ -724,7 +785,7 @@ class SiteIndex:
             for fact in facts.fields(key):
                 self._add(path, "_data/sections.yml", "data", fact.line, key=fact.value)
         for fact in facts.fields("glossary_terms"):
-            self._add(path, "_data/glossary.yml", "term", fact.line, key=fact.value)
+            self._term(path, fact)
         axis, value = facts.field("axis"), facts.fields("axis_value")
         if value and axis == "glossary":
             self._add(path, "_data/glossary.yml", "data", value[0].line, key=value[0].value)
@@ -761,9 +822,11 @@ class SiteIndex:
         if not re.fullmatch(r"[\w.-]+", name) or name in (".", ".."):
             self._add(path, "_layouts/", "layout", line, False)
             return
-        found = [f for f in self._below.get("_layouts", []) if f.startswith(f"_layouts/{name}.")]
+        found = [f for f in self._below.get("_layouts", [])
+                 if splitext(f)[0] == f"_layouts/{name}"]  # fmt: skip
+        issue = R.INDEX_REFERENCE_AMBIGUOUS if len(found) > 1 else None
         for target in found or [f"_layouts/{name}.html"]:
-            self._add(path, target, "layout", line)
+            self._add(path, target, "layout", line, issue is None, issue=issue)
 
     def _link_proofs(self) -> None:
         """Timestamps and signatures belong to the document they were made for."""
@@ -786,14 +849,13 @@ class SiteIndex:
 
     def _link_glossary(self) -> None:
         """The same three routes as `_includes/reading-terms.html`, plus `next` readings."""
-        glossary = {key for key, *_ in self.facts.get("_data/glossary.yml", _EMPTY).keys}
         by_slug = {page.slug: page.path for page in self.pages.values()
                    if page.collection in ("posts", "papers") and page.held[:1] != (("draft",
                    "_drafts"),)}  # fmt: skip
         topics = "_data/learning_topics.yml"
         for fact in self.facts.get(topics, _EMPTY).found:
             if fact.relation == "terms":
-                self._add(topics, "_data/glossary.yml", "term", fact.line, key=fact.value)
+                self._term(topics, fact)
                 if fact.detail in by_slug:
                     self._add(by_slug[fact.detail], topics, "data", 1, key=fact.detail)
             elif fact.relation == "next":
@@ -801,8 +863,8 @@ class SiteIndex:
                 self._add(topics, target, "next", fact.line, key=fact.detail)
         for path in by_slug.values():
             for fact in self.facts[path].fields("tags"):
-                if fact.value in glossary:
-                    self._add(path, "_data/glossary.yml", "term", fact.line, key=fact.value)
+                if fact.value in self._glossary:
+                    self._term(path, fact)
 
     def _link_marked(self) -> None:
         """A marker in the file settles its generator."""
