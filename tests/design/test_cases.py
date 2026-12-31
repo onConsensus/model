@@ -146,9 +146,11 @@ class AccountingTest(oc_testing.Case):
         self.rows.append(self.rows[0] | {"attempt": 2})
         report = account(self.ledger, self.rows)
         self.assertEqual(self.codes(report), {"DESIGN_CASE_DUPLICATE", "DESIGN_CASE_RETRIED"})
+        self.assertFalse(report["sweep_complete"])
         self.rows[0] |= {"state": "failed", "reason": "runner lost"}
         report = account(self.ledger, self.rows)
         self.assertEqual((report["verdict"], report["retried"]), ("PASS", ["w30-n3-h00"]))
+        self.assertEqual(report["attempt_counts"], {"completed": 122, "failed": 1})
         self.assertEqual(self.codes(report), {"DESIGN_CASE_RETRIED"})
         self.rows.append(self.rows[1])
         report = account(self.ledger, self.rows)

@@ -226,7 +226,7 @@ def mcnemar(only_first: int, only_second: int) -> Fraction:
     return min(Fraction(1), Fraction(2 * tail, 2**changed))
 
 
-def block_mean(blocks: Sequence[Fraction], confidence: Decimal) -> tuple[Fraction, Interval]:
+def block_mean(blocks: Sequence[Fraction], confidence: Decimal) -> tuple[Fraction, Interval | None]:
     """Mean of independent blocks with a t interval over the block values.
 
     For a simulation the blocks are independently seeded batches, and the interval
@@ -234,19 +234,65 @@ def block_mean(blocks: Sequence[Fraction], confidence: Decimal) -> tuple[Fractio
     """
     if len(blocks) < 2:
         raise _invalid("a t interval needs at least two independent blocks")
-    mean = sum(blocks, Fraction(0)) / len(blocks)
-    variance = sum(((value - mean) ** 2 for value in blocks), Fraction(0)) / (len(blocks) - 1)
-    return mean, _around(mean, variance / len(blocks), len(blocks) - 1, confidence)
+    return _block_interval(len(blocks), sum(blocks, Fraction(0)), _squares(blocks), confidence)
+
+
+def _squares(blocks: Sequence[Fraction]) -> Fraction:
+    return sum((value * value for value in blocks), Fraction(0))
+
+
+def _block_interval(
+    count: int, total: Fraction, squares: Fraction, confidence: Decimal
+) -> tuple[Fraction, Interval | None]:
+    mean = total / count
+    variance = (squares - total * mean) / (count * (count - 1))
+    # Identical observed blocks do not establish a variance of zero in the population.
+    return mean, _around(mean, variance, count - 1, confidence) if variance else None
+
+
+def block_completion_interval(
+    observed: Sequence[Fraction], missing: int, low: Fraction, high: Fraction, confidence: Decimal
+) -> Interval | None:
+    """Enclose all completed t intervals for block values bounded by low and high.
+
+    The t half-width is proportional to the norm of the centered values. The
+    lower endpoint is concave in the missing values and the upper is convex.
+    Their extrema occur at vertices of the bounds box. Permuting missing
+    values has no effect, so only the number at either bound is needed.
+    """
+    count = len(observed) + missing
+    if (
+        missing < 0
+        or count < 2
+        or low > high
+        or any(not low <= value <= high for value in observed)
+    ):
+        raise _invalid("the completed blocks need a valid range and at least two blocks")
+    total, squares = sum(observed, Fraction(0)), _squares(observed)
+    intervals: list[Interval] = []
+    for at_high in range(missing + 1):
+        at_low = missing - at_high
+        _, interval = _block_interval(
+            count,
+            total + at_low * low + at_high * high,
+            squares + at_low * low**2 + at_high * high**2,
+            confidence,
+        )
+        if interval is None:
+            return None
+        intervals.append(interval)
+    return Interval(min(item.low for item in intervals), max(item.high for item in intervals))
 
 
 def clustered_proportion(
     clusters: Sequence[tuple[int, int]], confidence: Decimal
-) -> tuple[Fraction, Interval, Fraction | None]:
+) -> tuple[Fraction, Interval | None, Fraction | None]:
     """A proportion whose rows are dependent within clusters.
 
     Ratio estimator with its linearized between-cluster variance and G - 1 degrees
     of freedom (Cochran, Sampling Techniques). Also returns the
-    design effect, or None if every row is alike and there is no variance.
+    design effect. Without observed between-cluster variation the interval and
+    design effect are unavailable.
     """
     if len(clusters) < 2:
         raise _invalid("dependence needs at least two clusters to be measured")
@@ -257,6 +303,8 @@ def clustered_proportion(
     residual = sum(((events - p * total) ** 2 for events, total in clusters), Fraction(0))
     count = len(clusters)
     variance = Fraction(count, count - 1) * residual / rows**2
+    if not variance:
+        return p, None, None
     simple = p * (1 - p) / rows
     interval = _around(p, variance, count - 1, confidence)
     clipped = Interval(max(interval.low, Decimal(0)), min(interval.high, Decimal(1)))

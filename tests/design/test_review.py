@@ -155,6 +155,33 @@ class ReviewTest(oc_testing.Case):
         records[1] = plans.record(other, plans.SCORED)
         self.assertEqual(required(review(plan, records)), {"DESIGN_HOLDOUT_REUSED"})
 
+    def test_scored_predecessor_blocks_confirmation_even_without_holdouts(self) -> None:
+        before, after, records = plans.scored_lineage()
+        report = review(after, records)
+        self.assertEqual((report["verdict"], report["supports"]), ("FAIL", "description"))
+        self.assertEqual(required(report), {"DESIGN_AMENDED_AFTER_RESULT"})
+        self.assertEqual(required(amend(before, after, records)), required(report))
+        self.assertFalse(checklist(after, records)["ready_for_owner"])
+        self.assertEqual(report, review(after, list(reversed(records))))
+
+    def test_an_amendment_needs_the_exact_predecessor_record(self) -> None:
+        _, after, records = plans.scored_lineage()
+        report = review(after, records[1:])
+        self.assertEqual(
+            (report["verdict"], required(report)), ("UNKNOWN", {"DESIGN_PREDECESSOR_UNREGISTERED"})
+        )
+        stale = records[0] | {"plan_digest": "sha256:" + "0" * 64, "first_result_at": None}
+        self.assertEqual(
+            required(review(after, [stale, records[1]])), {"DESIGN_PREDECESSOR_MISMATCH"}
+        )
+
+    def test_amendment_registered_before_the_first_result_can_confirm(self) -> None:
+        _, after, records = plans.scored_lineage()
+        records[1]["registered_at"] = "2026-01-08T00:00:00Z"
+        report = review(after, records)
+        self.assertEqual((report["verdict"], report["supports"]), ("PASS", "confirmation"))
+        self.assertTrue(checklist(after, records)["ready_for_owner"])
+
     def test_classes_other_than_confirmation(self) -> None:
         for name, supports in (("exploratory", "exploration"), ("retrospective", "description")):
             plan = plans.sampled() | {"class": name, "controls": []}
@@ -218,6 +245,12 @@ class AmendmentTest(oc_testing.Case):
         after = plans.successor()
         after["question"] = "Another question?"
         self.check(after, None, "DESIGN_CHANGE_UNDECLARED")
+
+    def test_rule_commitments_are_part_of_the_amendment(self) -> None:
+        after = plans.successor() | {"analysis_rules": {"H1": "sha256:" + "1" * 64}}
+        self.check(after, None, "DESIGN_CHANGE_UNDECLARED")
+        after["supersedes"]["changes"].append("analysis_rules")
+        self.assertEqual(self.check(after)["changed"], ["analysis_rules", "stopping"])
         after = plans.successor()
         after["supersedes"]["changes"].append("question")
         self.check(after, None, "DESIGN_CHANGE_UNDECLARED")
@@ -357,6 +390,29 @@ class CommandTest(oc_testing.Case):
         self.assertEqual(self.run_design("account", str(path), "outcomes-complete.json")[0], 0)
         code, report = self.run_design("account", str(path), "outcomes-subgrid.json")
         self.assertEqual((code, report["counts"]["unrecorded"]), (3, 92))
+
+    def test_registered_lineage_commands_agree(self) -> None:
+        evidence = ("--registrations", "scored-registrations.json")
+        for action, expected in (("review", 3), ("checklist", 4), ("diff", 3)):
+            before = ("scored-plan.json",) if action == "diff" else ()
+            args = (action, *before, "scored-amendment.json", *evidence)
+            code, report = self.run_design(*args)
+            self.assertEqual(code, expected)
+            self.assertEqual((code, report), self.run_design(*args))
+            if action == "checklist":
+                self.assertFalse(report["ready_for_owner"])
+                self.assertIn("DESIGN_AMENDED_AFTER_RESULT", report["items"][0]["codes"])
+            else:
+                self.assertIn("DESIGN_AMENDED_AFTER_RESULT", required(report))
+
+    def test_malformed_recorded_attempt_returns_a_reason_code(self) -> None:
+        planned, recorded = self.tempdir() / "planned.json", self.tempdir() / "ledger.jsonl"
+        planned.write_text(json.dumps(case_ledger(plans.sweep())))
+        row = {"case_id": "w30-n3-h00", "status": "completed", "output_sha256": "aa"}
+        for change in ({}, {"attempt": None}, {"attempt": True}, {"attempt": 0}):
+            recorded.write_bytes(archive.jsonl([row | change]))
+            code, report = self.run_design("account", str(planned), str(recorded))
+            self.assertEqual((code, report["error"]["code"]), (3, "DESIGN_OUTCOME_INVALID"))
 
     def test_recorded_ledger_that_was_cut_off(self) -> None:
         coin = plans.sweep()

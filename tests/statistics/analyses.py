@@ -14,7 +14,10 @@ if __package__ in (None, ""):
     # This folder shares its name with a standard module, so it must not be searched.
     sys.path[0] = str(Path(__file__).resolve().parents[1])
 import oc_testing
+from design import plans
 from oc.core.canonical import pretty
+from oc.design.cases import plan_digest
+from oc.statistics.registration import rule_commitment, rule_specification
 
 FIXTURE = oc_testing.FIXTURES / "statistics"
 PLAN = "sha256:" + "d" * 64
@@ -106,6 +109,27 @@ def simulated() -> dict[str, Any]:
     return request
 
 
+def missing_blocks() -> dict[str, Any]:
+    """Four observed blocks and three bounded missing blocks."""
+    request = simulated()
+    request["data"] |= {"blocks": ["8", "6", "6", "6"], "bounds": {"low": "0", "high": "100"}}
+    request["accounting"] |= {"planned": 7, "missing": 3}
+    request["rule"] = rule(("gt", "0"), ("le", "0"))
+    return request
+
+
+def constant_clusters() -> dict[str, Any]:
+    request = clustered()
+    request["data"]["arms"][0] |= {
+        "events": 0,
+        "total": 4,
+        "clusters": [{"events": 0, "total": 2}] * 2,
+    }
+    request["accounting"]["planned"] = 4
+    request["rule"] = rule(("lt", "0.001"), ("ge", "0.001"))
+    return request
+
+
 def enumerated() -> dict[str, Any]:
     """Two of five listed cases: a complete count with a negative outcome."""
     request = proportion(2, 5)
@@ -159,15 +183,46 @@ def missing_trials() -> dict[str, Any]:
     return request
 
 
+def registered_analysis() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any]]:
+    """A synthetic 20-block analysis whose rule was committed before its results."""
+    plan = plans.sampled()
+    request = simulated()
+    population = plan["estimand"]["population"]
+    request |= {"study": plan["study"], "metric": "difference in block means", "unit": "minutes"}
+    request["claim"]["population"] = population
+    request["observed"] |= {"population": population, "frame": plan["estimand"]["frame"]}
+    request["unit_of_analysis"] = {"observation": "customer", "clustered_by": "day"}
+    request["data"]["blocks"] = ["4", "3", "2", "3", "4"] * 4
+    request["accounting"]["planned"] = 20
+    request["rule"]["unit"] = "minutes"
+    plan["hypothesis"] |= {
+        "statement": "Two counters increase the mean wait by more than one minute.",
+        "null": "Two counters increase the mean wait by at most one minute.",
+        "refuted_by": "The entire interval lies below one minute.",
+    }
+    plan["endpoints"][0]["rule"] = "supported if the whole interval is above one minute"
+    plan["analysis_rules"] = {"H1": rule_commitment(rule_specification(request))}
+    request["rule"]["plan_digest"] = plan_digest(plan)
+    history = {"schema_version": "1.0", "records": [plans.record(plan, plans.SCORED)]}
+    return request, plan, history
+
+
 def fixture() -> dict[str, bytes]:
+    analysis, plan, history = registered_analysis()
     documents = {
         "difference.json": base(),
         "clustered.json": clustered(),
         "enumerated.json": enumerated(),
         "missing-trials.json": missing_trials(),
+        "missing-blocks.json": missing_blocks(),
+        "constant-clusters.json": constant_clusters(),
         "splits.json": splits(),
         "splits-leaking.json": leaking(),
         "family.json": family(),
+        "registered-analysis.json": analysis,
+        "registered-plan.json": plan,
+        "registered-history.json": history,
+        "proposed-rule.json": rule_specification(analysis),
     }
     return {name: pretty(document).encode() for name, document in documents.items()}
 

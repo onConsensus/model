@@ -28,10 +28,57 @@ def registration(plan: Mapping[str, Any], records: Records) -> Mapping[str, Any]
     """The record of exactly this plan. Another version's record does not count."""
     digest = plan_digest(plan)
     return min(
-        (record for record in records if record["plan_digest"] == digest),
+        (
+            record
+            for record in records
+            if (record["study"], record["version"], record["plan_digest"])
+            == (plan["study"], plan["version"], digest)
+        ),
         key=lambda record: str(record["registered_at"]),
         default=None,
     )
+
+
+def _result_seen(records: Records, current: Mapping[str, Any] | None) -> bool:
+    return any(
+        row["first_result_at"] is not None
+        and (current is None or row["first_result_at"] <= current["registered_at"])
+        for row in records
+    )
+
+
+def _lineage(
+    plan: Mapping[str, Any], records: Records, current: Mapping[str, Any] | None, f: Findings
+) -> None:
+    """Check predecessor evidence separately from holdout reuse."""
+    confirming = plan["class"] in CONFIRMING
+    study, version, declared = plan["study"], plan["version"], plan["supersedes"]
+    digest = plan_digest(plan)
+    same_version = [row for row in records if (row["study"], row["version"]) == (study, version)]
+    if any(row["plan_digest"] != digest or (current and row != current) for row in same_version):
+        f.fail("registration", R.DESIGN_REGISTRATION_CONFLICT, study, required=confirming)
+    if version == 1 and declared is None:
+        return
+    if declared is None or declared["version"] != version - 1 or declared["digest"] == digest:
+        f.fail("lineage", R.DESIGN_PREDECESSOR_MISMATCH, "supersedes", required=confirming)
+        return
+
+    older = [row for row in records if row["study"] == study and row["version"] < version]
+    predecessor = [row for row in older if row["version"] == declared["version"]]
+    if not predecessor:
+        f.unknown("lineage", R.DESIGN_PREDECESSOR_UNREGISTERED, "supersedes", required=confirming)
+    elif any(
+        row["plan_digest"] != declared["digest"]
+        or row != predecessor[0]
+        or (current is not None and row["registered_at"] > current["registered_at"])
+        for row in predecessor
+    ):
+        f.fail("lineage", R.DESIGN_PREDECESSOR_MISMATCH, "supersedes", required=confirming)
+    elif len({row["version"] for row in older}) < version - 1:
+        f.unknown("lineage", R.DESIGN_PREDECESSOR_UNREGISTERED, "history", required=confirming)
+    if _result_seen(older, current):
+        f.fail("lineage", R.DESIGN_AMENDED_AFTER_RESULT, "class", required=confirming)
+    f.settle("lineage")
 
 
 def _hypothesis(plan: Mapping[str, Any], f: Findings) -> None:
@@ -132,6 +179,7 @@ def _timing(plan: Mapping[str, Any], records: Records, f: Findings) -> None:
         f.unknown("registration", R.DESIGN_UNREGISTERED, plan["study"], required=confirming)
     elif record["first_result_at"] and record["first_result_at"] <= record["registered_at"]:
         f.fail("registration", R.DESIGN_POST_HOC, "first_result_at", required=confirming)
+    _lineage(plan, records, record, f)
     exposure = plan["exposure"]
     if exposure["data"] == "scored":
         f.fail("exposure", R.DESIGN_POST_HOC, "data", required=confirming)
@@ -194,7 +242,11 @@ def amend(
 ) -> dict[str, Any]:
     """Compare two versions. A registered plan only changes by way of a new version."""
     findings = Findings()
-    changed = sorted(k for k in before if before[k] != after[k] and k not in _BOOKKEEPING)
+    changed = sorted(
+        k
+        for k in before.keys() | after.keys()
+        if k not in _BOOKKEEPING and before.get(k) != after.get(k)
+    )
     digest = plan_digest(before)
     if before["study"] != after["study"]:
         findings.fail("study", R.DESIGN_STUDY_MISMATCH, after["study"])
@@ -215,11 +267,16 @@ def amend(
         for name in sorted(listed ^ set(changed)):
             findings.fail("changes", R.DESIGN_CHANGE_UNDECLARED, name)
         # Results seen before the amendment can have shaped it.
-        first = record["first_result_at"] if record else None
         later = registration(after, records)
-        seen = first is not None and (later is None or first <= later["registered_at"])
-        if changed and seen and after["class"] in CONFIRMING:
+        older = [
+            row
+            for row in records
+            if row["study"] == before["study"] and row["version"] <= before["version"]
+        ]
+        if _result_seen(older, later) and after["class"] in CONFIRMING:
             findings.fail("timing", R.DESIGN_AMENDED_AFTER_RESULT, "class")
+        elif record is None and later is not None and after["class"] in CONFIRMING:
+            findings.unknown("timing", R.DESIGN_PREDECESSOR_UNREGISTERED, "supersedes")
     for check in ("study", "version", "supersedes", "changes", "timing"):
         findings.settle(check)
     report = {

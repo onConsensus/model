@@ -211,6 +211,28 @@
               "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
             }
           }
+        },
+        "block_interval_envelope": {
+          "description": "Extremes of the completed block intervals over the declared missing-value range.",
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "low",
+            "high"
+          ],
+          "properties": {
+            "low": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            },
+            "high": {
+              "type": "string",
+              "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$"
+            }
+          }
         }
       }
     },
@@ -275,6 +297,14 @@
     },
     "assessment_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "rule_commitment": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$",
+      "description": "Digest of the rule and its analysis scope, without observations or dates."
     }
   }
 }

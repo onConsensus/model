@@ -1,0 +1,76 @@
+{
+  "accounting": {
+    "excluded": [],
+    "missing": 0,
+    "no_response": 0,
+    "planned": 4
+  },
+  "allocation": "randomized",
+  "claim": {
+    "horizon": null,
+    "kind": "causal",
+    "population": "the 150 invented tasks"
+  },
+  "confidence": "0.95",
+  "confounders": [],
+  "data": {
+    "arms": [
+      {
+        "clusters": [
+          {
+            "events": 0,
+            "total": 2
+          },
+          {
+            "events": 0,
+            "total": 2
+          }
+        ],
+        "events": 0,
+        "name": "all",
+        "total": 4
+      }
+    ],
+    "blocks": null,
+    "bounds": null,
+    "kind": "proportion",
+    "pairs": null
+  },
+  "error_source": "sampling",
+  "family": {
+    "correction": "none",
+    "size": 1
+  },
+  "metric": "share of correct answers",
+  "missing_arms": null,
+  "observed": {
+    "frame": "all invented tasks",
+    "horizon": null,
+    "horizon_unit": null,
+    "population": "the 150 invented tasks",
+    "selection": "random"
+  },
+  "rule": {
+    "frozen_at": "2026-01-05T00:00:00Z",
+    "id": "H1",
+    "observed_at": "2026-01-10T00:00:00Z",
+    "plan_digest": "sha256:dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+    "refuted_if": {
+      "relation": "ge",
+      "threshold": "0.001"
+    },
+    "supported_if": {
+      "relation": "lt",
+      "threshold": "0.001"
+    },
+    "unit": "share"
+  },
+  "schema_version": "1.0",
+  "study": "synthetic-answers",
+  "target_half_width": null,
+  "unit": "share",
+  "unit_of_analysis": {
+    "clustered_by": "site",
+    "observation": "task"
+  }
+}
