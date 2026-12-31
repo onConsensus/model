@@ -175,6 +175,14 @@ class ReviewTest(oc_testing.Case):
             required(review(after, [stale, records[1]])), {"DESIGN_PREDECESSOR_MISMATCH"}
         )
 
+    def test_interim_access_before_a_formal_result_blocks_confirmation(self) -> None:
+        before, after, records = plans.scored_lineage()
+        records[0]["first_outcome_access_at"] = plans.SCORED
+        records[0]["first_result_at"] = "2026-02-01T00:00:00Z"
+        for report in (review(after, records), amend(before, after, records)):
+            self.assertEqual(report["verdict"], "FAIL")
+            self.assertIn("DESIGN_AMENDED_AFTER_RESULT", required(report))
+
     def test_amendment_registered_before_the_first_result_can_confirm(self) -> None:
         _, after, records = plans.scored_lineage()
         records[1]["registered_at"] = "2026-01-08T00:00:00Z"

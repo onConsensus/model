@@ -1,0 +1,43 @@
+{
+  "adjust": [],
+  "assumptions": {
+    "consistency": "asserted",
+    "graph_adequacy": "asserted",
+    "positivity": "asserted",
+    "selection": "absent"
+  },
+  "case_id": "unblocked-common-cause",
+  "edges": [
+    {
+      "source": "cause",
+      "target": "treat"
+    },
+    {
+      "source": "cause",
+      "target": "result"
+    },
+    {
+      "source": "treat",
+      "target": "result"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "treat",
+      "observed": true
+    },
+    {
+      "id": "result",
+      "observed": true
+    },
+    {
+      "id": "cause",
+      "observed": true
+    }
+  ],
+  "outcome": "result",
+  "schema_version": "1.0",
+  "synthetic": true,
+  "target_population": "invented workflows",
+  "treatment": "treat"
+}

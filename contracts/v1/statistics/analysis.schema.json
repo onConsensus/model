@@ -25,6 +25,11 @@
     "rule"
   ],
   "properties": {
+    "planned_units": {
+      "description": "Preregistered number of analysis units, in the same denominator as accounting.planned.",
+      "type": "integer",
+      "minimum": 1
+    },
     "schema_version": {
       "$ref": "../core/common.schema.json#/$defs/version"
     },
@@ -251,6 +256,10 @@
         "bounds"
       ],
       "properties": {
+        "dependence": {
+          "description": "Repeated data must give one aggregate per independent block, never raw repeated measurements.",
+          "enum": ["independent", "paired", "clustered", "repeated"]
+        },
         "kind": {
           "enum": [
             "proportion",

@@ -1,0 +1,61 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/bayes.schema.json",
+  "title": "Synthetic beta-binomial posterior case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "trials",
+    "successes",
+    "prior_alpha",
+    "prior_beta",
+    "credible_mass",
+    "exceeds"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 48
+    },
+    "synthetic": {
+      "const": true
+    },
+    "trials": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "successes": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 255
+    },
+    "prior_alpha": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 128
+    },
+    "prior_beta": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 128
+    },
+    "credible_mass": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    },
+    "exceeds": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    }
+  }
+}

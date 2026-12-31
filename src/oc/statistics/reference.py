@@ -184,6 +184,19 @@ def clopper_pearson(events: int, total: int, confidence: Decimal) -> Interval:
         return Interval(low, high)
 
 
+def beta_interval(a: int, b: int, mass: Decimal) -> Interval:
+    """Equal-tailed beta interval via the integer-shape binomial CDF identity."""
+    if min(a, b) < 1 or a + b > 512:
+        raise _invalid("positive beta shapes must sum to at most 512")
+    upper = _tail(mass)
+    with localcontext(_CONTEXT):
+
+        def quantile(target: Decimal) -> Decimal:
+            return _root(lambda p: _at_least(a, a + b - 1, p) - target, Decimal(0), Decimal(1))
+
+        return Interval(quantile(1 - upper), quantile(upper))
+
+
 def newcombe(
     first: tuple[int, int], second: tuple[int, int], confidence: Decimal
 ) -> tuple[Fraction, Interval]:

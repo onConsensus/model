@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/sensitivity.schema.json",
+  "title": "Synthetic nonresponse sensitivity case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "baseline",
+    "comparison",
+    "threshold"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 48
+    },
+    "synthetic": {
+      "const": true
+    },
+    "baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "events",
+        "total",
+        "missing",
+        "delta_low",
+        "delta_high"
+      ],
+      "properties": {
+        "events": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "delta_low": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+          "maxLength": 18
+        },
+        "delta_high": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+          "maxLength": 18
+        }
+      }
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "events",
+        "total",
+        "missing",
+        "delta_low",
+        "delta_high"
+      ],
+      "properties": {
+        "events": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "total": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "missing": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "delta_low": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+          "maxLength": 18
+        },
+        "delta_high": {
+          "type": "string",
+          "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+          "maxLength": 18
+        }
+      }
+    },
+    "threshold": {
+      "type": "string",
+      "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+      "maxLength": 18
+    }
+  }
+}

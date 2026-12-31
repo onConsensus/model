@@ -1,0 +1,144 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/identify.schema.json",
+  "title": "Synthetic DAG backdoor identification claim",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "nodes",
+    "edges",
+    "treatment",
+    "outcome",
+    "adjust",
+    "target_population",
+    "assumptions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 48
+    },
+    "synthetic": {
+      "const": true
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "observed"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "maxLength": 48
+          },
+          "observed": {
+            "type": "boolean"
+          }
+        }
+      },
+      "minItems": 2,
+      "maxItems": 64
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "target"
+        ],
+        "properties": {
+          "source": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "maxLength": 48
+          },
+          "target": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "maxLength": 48
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 512
+    },
+    "treatment": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 48
+    },
+    "outcome": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 48
+    },
+    "adjust": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z][a-z0-9_-]*$",
+        "maxLength": 48
+      },
+      "minItems": 0,
+      "maxItems": 64
+    },
+    "target_population": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "consistency",
+        "positivity",
+        "graph_adequacy",
+        "selection"
+      ],
+      "properties": {
+        "consistency": {
+          "enum": [
+            "asserted",
+            "violated",
+            "unknown"
+          ]
+        },
+        "positivity": {
+          "enum": [
+            "asserted",
+            "violated",
+            "unknown"
+          ]
+        },
+        "graph_adequacy": {
+          "enum": [
+            "asserted",
+            "violated",
+            "unknown"
+          ]
+        },
+        "selection": {
+          "enum": [
+            "absent",
+            "ignorable_given_adjustment",
+            "present",
+            "unknown"
+          ]
+        }
+      }
+    }
+  }
+}

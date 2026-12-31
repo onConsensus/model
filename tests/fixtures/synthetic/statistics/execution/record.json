@@ -1,0 +1,8 @@
+{
+  "analysis_digest": "sha256:d2d4b2a78932abd75cfadbbad6205e391facc946a03083d2e6e0fc0314544fd9",
+  "interim_looks": 0,
+  "observed_at": "2026-01-10T00:00:00Z",
+  "plan_digest": "sha256:6294befd33707d0e8aebc9210ef25b2480f30385a9a904559189b854a2c0ea25",
+  "schema_version": "1.0",
+  "stopped_by": "fixed_target"
+}

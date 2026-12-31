@@ -1,0 +1,12 @@
+{
+  "alpha": "0.1",
+  "alternative_probability": "0.75",
+  "case_id": "four-draws",
+  "confidence": "0.95",
+  "null_probability": "0.5",
+  "schema_version": "1.0",
+  "synthetic": true,
+  "target_half_width": "0.2",
+  "target_power": "0.8",
+  "trials": 4
+}

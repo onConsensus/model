@@ -54,6 +54,10 @@
             ],
             "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
           },
+          "first_outcome_access_at": {
+            "description": "First interim or informal access to any outcome, including access before a formal result.",
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
           "holdouts": {
             "type": "array",
             "items": {

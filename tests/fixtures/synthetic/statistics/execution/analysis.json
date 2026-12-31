@@ -1,0 +1,82 @@
+{
+  "accounting": {
+    "excluded": [],
+    "missing": 0,
+    "no_response": 0,
+    "planned": 20
+  },
+  "allocation": "randomized",
+  "claim": {
+    "horizon": null,
+    "kind": "causal",
+    "population": "simulated days of the invented arrival model"
+  },
+  "confidence": "0.95",
+  "confounders": [],
+  "data": {
+    "arms": [],
+    "blocks": [
+      "4",
+      "3",
+      "2",
+      "3",
+      "4",
+      "4",
+      "3",
+      "2",
+      "3",
+      "4",
+      "4",
+      "3",
+      "2",
+      "3",
+      "4",
+      "4",
+      "3",
+      "2",
+      "3",
+      "4"
+    ],
+    "bounds": null,
+    "kind": "mean",
+    "pairs": null
+  },
+  "error_source": "monte_carlo",
+  "family": {
+    "correction": "none",
+    "size": 1
+  },
+  "metric": "difference in block means",
+  "missing_arms": null,
+  "observed": {
+    "frame": "simulated days of the invented arrival model",
+    "horizon": null,
+    "horizon_unit": null,
+    "population": "simulated days of the invented arrival model",
+    "selection": "random"
+  },
+  "planned_units": 20,
+  "rule": {
+    "frozen_at": "2026-01-05T00:00:00Z",
+    "id": "H1",
+    "observed_at": "2026-01-10T00:00:00Z",
+    "plan_digest": "sha256:6294befd33707d0e8aebc9210ef25b2480f30385a9a904559189b854a2c0ea25",
+    "refuted_if": {
+      "relation": "lt",
+      "threshold": "1"
+    },
+    "supported_if": {
+      "relation": "gt",
+      "threshold": "1"
+    },
+    "unit": "minutes"
+  },
+  "schema_version": "1.0",
+  "study": "synthetic-queue",
+  "target_half_width": null,
+  "unit": "minutes",
+  "unit_of_analysis": {
+    "clustered_by": "day",
+    "observation": "customer"
+  }
+}

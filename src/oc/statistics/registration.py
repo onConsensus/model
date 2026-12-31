@@ -7,6 +7,7 @@ from decimal import Decimal
 from typing import Any
 
 from oc.core.canonical import digest_object
+from oc.core.contracts import parse_time
 from oc.core.schema import validate
 from oc.design.cases import load_plan, plan_digest
 from oc.design.review import registration, review
@@ -31,18 +32,48 @@ SCOPE = (
 def rule_specification(request: Mapping[str, Any]) -> dict[str, Any]:
     """The planned parts of an analysis that can be pinned without observing data."""
     rule, data = request["rule"], request["data"]
-    return {key: request[key] for key in SCOPE} | {
-        "schema_version": "1.0",
-        "data_kind": data["kind"],
-        "arm_order": [arm["name"] for arm in data["arms"]],
-        "block_bounds": data["bounds"],
-        "decision": {key: rule[key] for key in ("id", "supported_if", "refuted_if")},
-    }
+    return (
+        {key: request[key] for key in SCOPE}
+        | {
+            "schema_version": "1.0",
+            "data_kind": data["kind"],
+            "arm_order": [arm["name"] for arm in data["arms"]],
+            "block_bounds": data["bounds"],
+            "decision": {key: rule[key] for key in ("id", "supported_if", "refuted_if")},
+        }
+        | ({"dependence": data["dependence"]} if "dependence" in data else {})
+        | ({"planned_units": request["planned_units"]} if "planned_units" in request else {})
+    )
 
 
 def rule_commitment(specification: Mapping[str, Any]) -> str:
     validate(specification, CONTRACT)
     return digest_object("statistics.rule_commitment", specification)
+
+
+def check_execution(
+    request: Mapping[str, Any], record: Mapping[str, Any], findings: Findings
+) -> str:
+    """Audit a supplied fixed-sample run record against the exact registered analysis."""
+    validate(record, "v1/statistics/execution.schema.json")
+    rule = request["rule"]
+    observed = parse_time(record["observed_at"], "observed_at")
+    if rule is None or (
+        record["analysis_digest"] != digest_object("statistics.analysis", request)
+        or record["plan_digest"] != rule["plan_digest"]
+        or observed != parse_time(rule["observed_at"], "observed_at")
+    ):
+        findings.fail("execution", R.STATISTICS_PLAN_MISMATCH, "execution identity")
+    if "planned_units" not in request:
+        findings.unknown("execution", R.STATISTICS_PLAN_UNVERIFIED, "planned_units")
+    if record["interim_looks"] or record["stopped_by"] == "outcome":
+        findings.fail(
+            "execution", R.STATISTICS_STOPPING_UNVERIFIED, "interim or outcome-dependent stop"
+        )
+    elif record["stopped_by"] != "fixed_target":
+        findings.unknown("execution", R.STATISTICS_STOPPING_UNVERIFIED, "fixed target in doubt")
+    findings.settle("execution")
+    return digest_object("statistics.execution", record)
 
 
 def check_registration(
@@ -67,15 +98,19 @@ def check_registration(
     expected_source = plan["uncertainty"]["source"]
     expected_source = "enumeration" if expected_source == "none" else expected_source
     expected_scope = {
+        "allocation": plan["allocation"]["method"],
         "unit": plan["estimand"]["unit"],
         "population": plan["estimand"]["population"],
+        "frame": plan["estimand"]["frame"],
         "observation": plan["unit"]["observation"],
         "clustered_by": plan["unit"]["clustered_by"],
         "error_source": expected_source,
     }
     scope = {
+        "allocation": request["allocation"],
         "unit": request["unit"],
         "population": request["claim"]["population"],
+        "frame": request["observed"]["frame"],
         **request["unit_of_analysis"],
         "error_source": request["error_source"],
     }
@@ -88,6 +123,10 @@ def check_registration(
         return
     if expected != commitment:
         findings.fail("registration", R.STATISTICS_RULE_CHANGED, rule["id"])
+        return
+    stopping = plan["stopping"]
+    if stopping["kind"] != "fixed" or stopping["interim_looks"] or stopping["outcome_dependent"]:
+        findings.unknown("registration", R.STATISTICS_STOPPING_UNVERIFIED, "fixed-sample method")
         return
     result = review(plan, records)
     if result["verdict"] == "FAIL":

@@ -22,6 +22,10 @@
     "decision"
   ],
   "properties": {
+    "planned_units": {"type": "integer", "minimum": 1},
+    "dependence": {
+      "enum": ["independent", "paired", "clustered", "repeated"]
+    },
     "study": {
       "$ref": "analysis.schema.json#/properties/study"
     },

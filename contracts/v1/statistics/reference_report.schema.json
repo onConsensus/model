@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/reference_report.schema.json",
+  "title": "Synthetic statistical reference report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "synthetic",
+    "case_id",
+    "input_digest",
+    "calculation",
+    "scope",
+    "limitations",
+    "findings",
+    "verdict",
+    "results"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "synthetic": {
+      "const": true
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 48
+    },
+    "input_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "calculation": {
+      "enum": [
+        "binomial",
+        "bayes",
+        "effect",
+        "sensitivity",
+        "meta",
+        "identify"
+      ]
+    },
+    "scope": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/text"
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      },
+      "minItems": 1,
+      "maxItems": 64
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "results": {
+      "type": "object"
+    }
+  }
+}

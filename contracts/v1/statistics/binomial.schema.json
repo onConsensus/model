@@ -1,0 +1,67 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/binomial.schema.json",
+  "title": "Synthetic binomial power and precision case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "trials",
+    "null_probability",
+    "alternative_probability",
+    "alpha",
+    "confidence",
+    "target_half_width",
+    "target_power"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 48
+    },
+    "synthetic": {
+      "const": true
+    },
+    "trials": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 256
+    },
+    "null_probability": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    },
+    "alternative_probability": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    },
+    "alpha": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    },
+    "confidence": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    },
+    "target_half_width": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    },
+    "target_power": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    }
+  }
+}

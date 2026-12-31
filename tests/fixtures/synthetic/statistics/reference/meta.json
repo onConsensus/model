@@ -1,0 +1,28 @@
+{
+  "assumptions": {
+    "comparable_populations": "asserted",
+    "compatible_estimands": "asserted",
+    "exchangeable_effects": "asserted",
+    "independent": "asserted"
+  },
+  "case_id": "two-study-synthesis",
+  "confidence": "0.95",
+  "estimand": "difference in time",
+  "method": "random_effects",
+  "population": "invented workflows",
+  "schema_version": "1.0",
+  "studies": [
+    {
+      "estimate": "0",
+      "study_id": "one",
+      "variance": "0.25"
+    },
+    {
+      "estimate": "2",
+      "study_id": "two",
+      "variance": "0.25"
+    }
+  ],
+  "synthetic": true,
+  "unit": "minutes"
+}
