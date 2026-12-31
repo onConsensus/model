@@ -7,7 +7,9 @@ passes, and a decision that stops counting stays in the history.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Iterator, Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass
 from typing import Any
 
@@ -15,6 +17,7 @@ from oc.core.canonical import digest_object
 from oc.core.contracts import parse_time
 from oc.core.errors import OcError, Reason
 from oc.core.interfaces import HumanDecision
+from oc.core.schema import validate
 from oc.review.log import Entry, LogFormat, append_entry, empty_log, read_log
 from oc.review.policy import DECISIONS, Independence, is_clear_consent
 from oc.review.reasons import ReviewReason as R
@@ -33,8 +36,14 @@ _VOID = frozenset(
         R.REVIEW_ROLE_NOT_PERMITTED,
         R.REVIEW_TIME_INVALID,
         R.REVIEW_SUPERSEDED,
+        R.REVIEW_SUBJECT_CHANGED,
     }
 )
+
+
+# Only an attributable human statement can suspend a prior approval. An
+# ambiguous but otherwise attributable replacement cannot lift an objection.
+_UNATTRIBUTABLE = _VOID - {R.REVIEW_CONSENT_AMBIGUOUS}
 
 
 @dataclass(frozen=True, slots=True)
@@ -84,17 +93,31 @@ def _codes(found: set[R]) -> tuple[R, ...]:
 class ReviewLedger:
     """Implements `oc.core.interfaces.ReviewRegistry`."""
 
-    def __init__(self, document: Any) -> None:
-        self._entries = read_log(FORMAT, document)
+    def __init__(self, document: Any, *, expected_head: str | None = None) -> None:
+        self._entries = read_log(FORMAT, deepcopy(document))
+        if expected_head is not None and expected_head != self.head:
+            raise OcError(R.REVIEW_LOG_BROKEN, "the ledger does not match the pinned head")
         self._check_references()
+        self._by_kind: dict[str, list[Entry]] = defaultdict(list)
+        for entry in self._entries:
+            self._by_kind[entry.kind].append(entry)
+        self._history_cache: tuple[str, tuple[Assessment, ...]] | None = None
+
+    @property
+    def head(self) -> str | None:
+        return self._entries[-1].digest if self._entries else None
 
     # Reading the log -------------------------------------------------------
 
     def _of(self, kind: str, as_of: str) -> Iterator[Entry]:
-        return (e for e in self._entries if e.kind == kind and e.at <= as_of)
+        for entry in self._by_kind.get(kind, ()):
+            if entry.at > as_of:
+                return
+            yield entry
 
     def _check_references(self) -> None:
         people: dict[str, Mapping[str, Any]] = {}
+        controllers: dict[str, str] = {}
         assignments: set[str] = set()
         subjects: dict[str, str] = {}
         receipts: dict[str, Mapping[str, Any]] = {}
@@ -121,6 +144,7 @@ class ReviewLedger:
                         R.REVIEW_NOT_HUMAN, "only a person can hold a review role", where=where
                     )
                 people[name] = body
+                controllers[name] = name if name == controller else controllers[controller]
             elif entry.kind == "subject":
                 if subjects.setdefault(body["digest"], body["subject_id"]) != body["subject_id"]:
                     raise OcError(Reason.DUPLICATE_ID, "two subjects share one digest", where=where)
@@ -147,8 +171,7 @@ class ReviewLedger:
                         R.REVIEW_REFERENCE_UNKNOWN, "supersedes another decision", where=where
                     )
                 if earlier is not None and (
-                    people[earlier["identity_ref"]]["controller"]
-                    != people[body["identity_ref"]]["controller"]
+                    controllers[earlier["identity_ref"]] != controllers[body["identity_ref"]]
                 ):
                     raise OcError(
                         R.REVIEW_POSTED_BY_OTHER, "only the decider can supersede", where=where
@@ -156,18 +179,30 @@ class ReviewLedger:
                 receipt_ids.add(body["receipt_id"])
                 receipts[receipt_digest(body)] = body
         self._people = people
+        self._controllers = controllers
 
     def _person(self, identity_ref: str) -> str:
         """The person behind an identity. Two accounts of one person are one reviewer."""
-        controller: str = self._people[identity_ref]["controller"]
-        return controller
+        return self._controllers[identity_ref]
 
-    def _identity(self, identity_ref: str, as_of: str) -> Mapping[str, Any] | None:
+    def _identity_entry(
+        self,
+        identity_ref: str,
+        as_of: str,
+        *,
+        through: int | None = None,
+    ) -> Entry | None:
         found = None
         for entry in self._of("identity", as_of):
+            if through is not None and entry.index > through:
+                break
             if entry.body["identity_ref"] == identity_ref:
-                found = entry.body
+                found = entry
         return found
+
+    def _identity(self, identity_ref: str, as_of: str) -> Mapping[str, Any] | None:
+        entry = self._identity_entry(identity_ref, as_of)
+        return entry.body if entry else None
 
     def _people_with(self, roles: frozenset[str], as_of: str) -> set[str]:
         names = {e.body["identity_ref"] for e in self._of("identity", as_of)}
@@ -233,27 +268,48 @@ class ReviewLedger:
         return _codes(found)
 
     def _assignments(
-        self, subject_digest: str, as_of: str
+        self,
+        subject_digest: str,
+        as_of: str,
+        *,
+        through: int | None = None,
     ) -> Iterator[tuple[Mapping[str, Any], bool]]:
-        recused = {e.body["assignment_id"] for e in self._of("recusal", as_of)}
+        recused = {
+            e.body["assignment_id"]
+            for e in self._of("recusal", as_of)
+            if through is None or e.index <= through
+        }
         for entry in self._of("assignment", as_of):
+            if through is not None and entry.index > through:
+                break
             if entry.body["subject_digest"] == subject_digest:
                 yield entry.body, entry.body["assignment_id"] in recused
 
     # Decisions -------------------------------------------------------------
 
-    def _assess(self, entry: Entry, superseded: set[str], as_of: str) -> Assessment:
+    def _assess(self, entry: Entry, as_of: str) -> Assessment:
         body = entry.body
         source, kind = body["source"], body["decision_type"]
         rule = DECISIONS[kind]
         name = body["identity_ref"]
         found: set[R] = set()
 
-        identity = self._identity(name, entry.at)
-        if identity is None or identity["kind"] != "human":
+        decided_at = body["decided_at"]
+        declaration = self._identity_entry(name, min(decided_at, entry.at), through=entry.index)
+        required = {body["role"]}
+        if kind == "editorial_sole_owner":
+            required.add("release_owner")
+        if declaration is None or declaration.body["kind"] != "human":
             found.add(R.REVIEW_NOT_HUMAN)
-        elif body["role"] not in identity["capabilities"]:
+        elif required - set(declaration.body["capabilities"]):
             found.add(R.REVIEW_ROLE_NOT_PERMITTED)
+        elif body["outcome"] == "APPROVE" and any(
+            change.index > declaration.index
+            and change.body["identity_ref"] == name
+            and required - set(change.body["capabilities"])
+            for change in self._of("identity", as_of)
+        ):
+            found.add(R.REVIEW_ROLE_REVOKED)
         if body["role"] not in rule.roles:
             found.add(R.REVIEW_ROLE_NOT_PERMITTED)
         if source["author_type"] != "user":
@@ -271,25 +327,32 @@ class ReviewLedger:
         if kind == "replication_confirmation" and not body["evidence"]:
             found.add(R.REVIEW_EVIDENCE_MISSING)
         if rule.independence is Independence.FULL:
+            found.update(self._assignment_faults(body, decided_at, through=entry.index))
             found.update(self._assignment_faults(body, as_of))
         if kind == "editorial_sole_owner":
-            editors = {self._person(n) for n in self._people_with(rule.roles, entry.at)}
-            if editors - {self._person(name)}:
+            at_decision = self._people_with(rule.roles, decided_at)
+            at_query = self._people_with(rule.roles, as_of)
+            if {self._person(n) for n in at_decision | at_query} - {self._person(name)}:
                 found.add(R.REVIEW_SECOND_EDITOR_EXISTS)
 
-        if body["decided_at"] > entry.at:
+        if decided_at > entry.at or (body["expires"] is not None and body["expires"] <= decided_at):
             found.add(R.REVIEW_TIME_INVALID)
         if body["expires"] is not None and body["expires"] <= as_of:
             found.add(R.REVIEW_EXPIRED)
-        digest = receipt_digest(body)
-        if digest in superseded:
-            found.add(R.REVIEW_SUPERSEDED)
-        return Assessment(digest, body, _codes(found))
+        return Assessment(receipt_digest(body), body, _codes(found))
 
-    def _assignment_faults(self, body: Mapping[str, Any], as_of: str) -> set[R]:
+    def _assignment_faults(
+        self,
+        body: Mapping[str, Any],
+        as_of: str,
+        *,
+        through: int | None = None,
+    ) -> set[R]:
         mine = [
             (assignment, recused)
-            for assignment, recused in self._assignments(body["subject_digest"], as_of)
+            for assignment, recused in self._assignments(
+                body["subject_digest"], as_of, through=through
+            )
             if self._person(assignment["identity_ref"]) == self._person(body["identity_ref"])
         ]
         if any(recused for _, recused in mine):
@@ -299,21 +362,95 @@ class ReviewLedger:
             return {R.REVIEW_NOT_ASSIGNED}
         return {R.REVIEW_ASSIGNMENT_CONFLICT} if len(kinds) > 1 else set()
 
-    def history(self, as_of: str) -> tuple[Assessment, ...]:
-        """Every recorded decision up to `as_of`, including those that do not count."""
+    def _subject_revisions(self, as_of: str) -> tuple[dict[str, Entry], dict[str, str]]:
+        current: dict[str, Entry] = {}
+        subjects = {}
+        for entry in self._of("subject", as_of):
+            name, digest = entry.body["subject_id"], entry.body["digest"]
+            subjects[digest] = name
+            if name not in current or current[name].body["digest"] != digest:
+                current[name] = entry
+        return current, subjects
+
+    def _stale(
+        self,
+        entry: Entry,
+        revisions: Mapping[str, Entry],
+        subjects: Mapping[str, str],
+    ) -> bool:
+        digest = entry.body["subject_digest"]
+        name = subjects.get(digest)
+        current = revisions.get(name) if name is not None else None
+        return current is not None and (
+            current.body["digest"] != digest
+            or entry.index < current.index
+            or entry.body["decided_at"] < current.at
+        )
+
+    def _history(self, as_of: str) -> tuple[Assessment, ...]:
         parse_time(as_of)
+        cached = self._history_cache
+        if cached is not None and cached[0] == as_of:
+            return cached[1]
         entries = tuple(self._of("receipt", as_of))
-        alone = {receipt_digest(e.body): self._assess(e, set(), as_of) for e in entries}
-        superseded = set()
-        for item in alone.values():
-            earlier = item.receipt["supersedes"]
-            # An unclear statement is enough to suspend an approval, but it
-            # cannot remove a clear objection.
-            if earlier and (
-                not _VOID.intersection(item.codes) or alone[earlier].receipt["outcome"] == "APPROVE"
-            ):
-                superseded.add(earlier)
-        return tuple(self._assess(entry, superseded, as_of) for entry in entries)
+        revisions, subjects = self._subject_revisions(as_of)
+        assessments: dict[str, Assessment] = {}
+        positions: dict[tuple[str, str, str], list[Assessment]] = defaultdict(list)
+        superseded: set[str] = set()
+        for entry in entries:
+            item = self._assess(entry, as_of)
+            body = item.receipt
+            scope = (
+                self._person(body["identity_ref"]),
+                body["subject_digest"],
+                body["decision_type"],
+            )
+            previous = body["supersedes"]
+            codes = set(item.codes)
+            if previous is not None:
+                targets = [assessments[previous]]
+            elif body["outcome"] == "WITHDRAW":
+                targets = [
+                    prior
+                    for prior in positions[scope]
+                    if prior.receipt_digest not in superseded
+                    and prior.receipt["decided_at"] <= body["decided_at"]
+                    and not _VOID.intersection(prior.codes)
+                ]
+                if not targets:
+                    codes.add(R.REVIEW_WITHDRAWAL_NO_TARGET)
+            else:
+                targets = []
+            for prior in targets:
+                if body["decided_at"] < prior.receipt["decided_at"]:
+                    codes.add(R.REVIEW_TIME_INVALID)
+                elif not _UNATTRIBUTABLE.intersection(codes) and (
+                    R.REVIEW_CONSENT_AMBIGUOUS not in codes or prior.receipt["outcome"] == "APPROVE"
+                ):
+                    superseded.add(prior.receipt_digest)
+            item = Assessment(item.receipt_digest, body, _codes(codes))
+            assessments[item.receipt_digest] = item
+            if body["outcome"] != "WITHDRAW":
+                positions[scope].append(item)
+
+        history = []
+        for entry, item in zip(entries, assessments.values(), strict=True):
+            codes = set(item.codes)
+            if self._stale(entry, revisions, subjects):
+                codes.add(R.REVIEW_SUBJECT_CHANGED)
+            if item.receipt_digest in superseded:
+                codes.add(R.REVIEW_SUPERSEDED)
+            history.append(Assessment(item.receipt_digest, item.receipt, _codes(codes)))
+        result = tuple(history)
+        self._history_cache = as_of, result
+        return result
+
+    def history(self, as_of: str) -> tuple[Assessment, ...]:
+        """Every recorded decision up to `as_of`, detached from the ledger."""
+        return tuple(
+            Assessment(item.receipt_digest, deepcopy(item.receipt), item.codes)
+            for item in self._history(as_of)
+        )
 
     def decisions(self, subject_digest: str, as_of: str) -> tuple[HumanDecision, ...]:
         """Approvals in force for exactly this digest.
@@ -321,8 +458,9 @@ class ReviewLedger:
         An objection to the same decision removes the approvals: people who
         disagree have not decided.
         """
-        parse_time(as_of)
-        relevant = [a for a in self.history(as_of) if a.receipt["subject_digest"] == subject_digest]
+        relevant = [
+            a for a in self._history(as_of) if a.receipt["subject_digest"] == subject_digest
+        ]
         rejected = {a.receipt["decision_type"] for a in relevant if a.rejects}
         return tuple(
             HumanDecision(
@@ -348,7 +486,7 @@ class ReviewLedger:
             if name in current:
                 older.setdefault(name, set()).add(current[name]["digest"])
             current[name] = entry.body
-        history = self.history(as_of)
+        history = self._history(as_of)
         return tuple(
             self._requirement(current[name], kind, older.get(name, set()), history, as_of)
             for name in sorted(current)
@@ -390,8 +528,14 @@ class ReviewLedger:
                 name
                 for name in names
                 if not self.assignment_conflicts(subject_digest, decision_type, name, as_of)
+                and (decision_type != "editorial_sole_owner" or self._only_owner(name, as_of))
             )
         )
+
+    def _only_owner(self, identity_ref: str, as_of: str) -> bool:
+        owners = self._people_with(frozenset({"release_owner"}), as_of)
+        editors = self._people_with(frozenset({"editor"}), as_of)
+        return identity_ref in owners and len({self._person(name) for name in editors}) == 1
 
 
 def new_ledger(project: str = "onconsensus") -> dict[str, Any]:
@@ -405,6 +549,7 @@ def append(document: Mapping[str, Any], kind: str, at: str, body: Mapping[str, A
     the record shows what was claimed and why it was not accepted.
     """
     if kind == "assignment":
+        validate(dict(body), FORMAT.body_contract(kind))
         faults = ReviewLedger(document).assignment_conflicts(
             body["subject_digest"], body["decision_type"], body["identity_ref"], at
         )

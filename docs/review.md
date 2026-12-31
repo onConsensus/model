@@ -8,12 +8,16 @@ posts anything.
 PYTHONPATH=src python -m oc reviews tests/fixtures/synthetic/review/pending/reviews.json --as-of 2026-01-15T12:00:00Z
 ```
 
-Exit code `0` means every required decision is approved, `4` that one is not.
+Exit code `0` means all recorded requirements are approved. Exit code `4`
+means a requirement is unresolved or the ledger lists none. The report
+contains subject digests, roles, reason codes and the ledger head.
 
 ## The ledger
 
-A ledger is an append-only list. Each entry names the digest of the one before,
-so a changed, removed or reordered entry is refused with `REVIEW_LOG_BROKEN`.
+A ledger is an append-only list. Each entry names the digest of the one before.
+This detects broken links and reordering. Supply `--head` from trusted storage
+to detect truncation or replacement, including a self-consistent rewritten
+history. A mismatch returns `REVIEW_LOG_BROKEN`.
 
 | Entry | Meaning |
 |---|---|
@@ -31,12 +35,14 @@ a machine's claim to have approved something visible as exactly that.
 | Type | Role | Independence |
 |---|---|---|
 | `editorial_acceptance`, `dispute_resolution` | editor | not an author |
-| `editorial_sole_owner` | editor | none, but only while no second editor exists |
+| `editorial_sole_owner` | editor and release owner | none, while no second editor exists |
 | `scientific_review` | scientific reviewer | full |
 | `replication_confirmation` | verifier | full, with evidence from another run |
 | `model_qualification` | verifier or scientific reviewer | not an author |
 | `claim_retraction` | editor | none |
 | `rights_interpretation`, `rights_grant`, `embargo_lift`, `register_confirmation`, `release`, `hosted_transfer` | release owner | none |
+| `generation_activation`, `generation_reinstatement`, `operations_restart`, `policy_activation` | operator or release owner | none |
+| `qualification_run`, `supervised_use`, `investment_scope` | release owner | none |
 
 **Full** independence needs an assignment, and no shared authorship, execution
 or evidence. If nobody recorded who wrote the subject, independence is unknown
@@ -48,24 +54,34 @@ receipt can raise a scientific or replication requirement.
 ## Rules that are easy to miss
 
 - **People, not accounts.** An AI or a second account shares the independence of
-  the person who controls it. The owner of an AI author is an author.
+  the person who controls it, including through chains of linked accounts.
+  The owner of an AI author is an author.
 - **Exact words.** The only accepted statement is
   `oc-decision: APPROVE <type> <subject digest>`, alone. "LGTM", quotations,
   conditions and edited comments are `REVIEW_CONSENT_AMBIGUOUS` or
   `REVIEW_SOURCE_EDITED`. A sole owner adds the website's disclosure line.
 - **Objections block.** A `REJECT` from someone with the role removes all
-  approvals of that decision, even when they are not independent. Only the
-  same person can supersede it, with a statement that is itself clear.
+  approvals of that decision, even when they are not independent. A person
+  can replace their own receipt with an explicit reference. A clear
+  `WITHDRAW` without a reference ends that person's applicable earlier
+  decisions for the same digest and decision type. The original receipts
+  remain in the audit history.
 - **Changed subjects.** A decision covers one digest. A new revision starts with
   every decision pending and `REVIEW_SUBJECT_CHANGED`.
-- **As of.** A query for an earlier time ignores everything recorded later. A
-  conflict discovered later ends an approval from then on.
+- **As of.** A query for an earlier time ignores everything recorded later.
+  Role and assignment prerequisites apply at decision time. Later conflicts,
+  recusals and capability revocations can end an approval. Restoring a
+  capability requires a fresh decision.
 
 ## Limits
 
-- The ledger is not signed, and `oc` works offline: it does not check that a
-  permalink exists or that a person wrote those words. Whoever can write the
-  ledger is trusted. Keep the real one with the owner, outside this repository.
+- The ledger is evaluated offline. A pinned head establishes the exact
+  supplied record, while human attribution still depends on trusted capture
+  of the source statement and identity. Keep the real ledger and its
+  independently recorded head with the owner, outside this repository.
+- Sealed-suite custody and qualification-result receipts remain pending
+  until the owner defines the named custodian and evaluator authorization
+  and coordinates the handoff contract with #30.
 - An undeclared relationship between two people cannot be detected.
 - The people, roles and decision types are a proposal. The owner has not
   confirmed them, and no real person or decision is recorded here.

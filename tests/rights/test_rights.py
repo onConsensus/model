@@ -68,6 +68,7 @@ class Policy(Case):
         grant = {
             "grant_id": "synthetic-grant",
             "holder": holder,
+            "authority_ref": "fixture-owner",
             "clause": "synthetic letter, item 1",
             "digests": [source(path)["digest"]],
             "actions": ["train"],
@@ -199,8 +200,7 @@ class Exclusions(Policy):
         self.assertRights(self.ask(f"{EVIDENCE}/inputs/{POST}"), DENY, R.RIGHTS_EMBARGOED)
         sealed = self.document["embargoes"][0]["digests"][0]
         self.assertRights(self.ask(ESSAY, digest=sealed), DENY, R.RIGHTS_EMBARGOED)
-        found = self.ask(ESSAY, span=lines(1, 2, sealed))
-        self.assertRights(found, DENY, R.RIGHTS_EMBARGOED)
+        self.assertRights(self.ask(ESSAY, span=lines(1, 2, sealed)), ALLOW)
 
     def test_the_date_alone_does_not_lift_an_embargo(self) -> None:
         found = self.ask(POST, as_of=self.LATER)
@@ -220,6 +220,7 @@ class Exclusions(Policy):
                 "repository": REPOSITORY,
                 "paths": [],
                 "digests": [source(RESULT)["digest"]],
+                "digest_scope": "whole_source",
                 "grants": [],
                 "reason_code": "HOLDER_REQUEST",
             }

@@ -11,6 +11,8 @@
   ],
   "embargoes": [
     {
+      "authority_ref": "fixture-owner",
+      "digest_scope": "whole_source",
       "digests": [
         "sha256:456c39124d9c779b07a8d55d29fac82c2fbc6f7d63f8bc5c85b9f47ec0676f80"
       ],
@@ -25,6 +27,7 @@
   "grants": [],
   "instruments": [
     {
+      "authority_ref": "fixture-owner",
       "clause": "LICENSE item 1; LICENSE-CONTENT",
       "holder": "On Consensus and contributors",
       "instrument_id": "cc-by-sa-4.0",
@@ -44,6 +47,7 @@
       "title": "Editorial content"
     },
     {
+      "authority_ref": "fixture-owner",
       "clause": "LICENSE item 2; LICENSE-CODE",
       "holder": "On Consensus and contributors",
       "instrument_id": "mit",
@@ -63,6 +67,7 @@
       "title": "Code, configuration and stylesheets"
     },
     {
+      "authority_ref": "fixture-owner",
       "clause": "LICENSE item 3; LICENSE-DATA",
       "holder": "On Consensus and contributors",
       "instrument_id": "cc0-1.0",
@@ -80,6 +85,7 @@
       "title": "Generated evidence data"
     },
     {
+      "authority_ref": "fixture-owner",
       "clause": "LICENSE, reserved marks",
       "holder": "On Consensus and contributors",
       "instrument_id": "marks",

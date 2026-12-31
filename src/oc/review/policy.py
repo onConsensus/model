@@ -45,6 +45,13 @@ DECISIONS: Mapping[str, DecisionRule] = {
     "release": _rule(_N, "release_owner"),
     "model_qualification": _rule(_A, "verifier", "scientific_reviewer"),
     "hosted_transfer": _rule(_N, "release_owner"),
+    "generation_activation": _rule(_N, "operator", "release_owner"),
+    "generation_reinstatement": _rule(_N, "operator", "release_owner"),
+    "operations_restart": _rule(_N, "operator", "release_owner"),
+    "policy_activation": _rule(_N, "operator", "release_owner"),
+    "qualification_run": _rule(_N, "release_owner"),
+    "supervised_use": _rule(_N, "release_owner"),
+    "investment_scope": _rule(_N, "release_owner"),
 }
 
 

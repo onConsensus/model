@@ -28,7 +28,14 @@
         "register_confirmation",
         "release",
         "model_qualification",
-        "hosted_transfer"
+        "hosted_transfer",
+        "generation_activation",
+        "generation_reinstatement",
+        "operations_restart",
+        "policy_activation",
+        "qualification_run",
+        "supervised_use",
+        "investment_scope"
       ]
     }
   },

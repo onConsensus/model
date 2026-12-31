@@ -8,6 +8,7 @@ Everything the policy leaves open is UNKNOWN, which permits nothing.
 from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
+from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
@@ -141,6 +142,7 @@ class RightsPolicy:
     def __init__(self, document: Any, reviews: ReviewRegistry | None = None) -> None:
         check_version(document)
         validate(document, "v1/rights/policy.schema.json")
+        document = deepcopy(document)
         self._policy = document
         self._reviews: ReviewRegistry = reviews or NoReviews()
         self._instruments = _by_id(document["instruments"], "instrument_id")
@@ -170,8 +172,15 @@ class RightsPolicy:
             if set(withdrawal["grants"]) - grants.keys():
                 raise OcError(R.RIGHTS_POLICY_INVALID, "a withdrawal names an unknown grant")
         for item in (*policy["embargoes"], *policy["withdrawals"]):
-            if not (item["paths"] or item["digests"] or item.get("grants")):
+            if item["digests"] and item.get("digest_scope") != "whole_source":
+                raise OcError(
+                    R.RIGHTS_POLICY_INVALID, "declare whether exclusions cover whole sources"
+                )
+            spans = item.get("spans", ())
+            if not (item["paths"] or item["digests"] or spans or item.get("grants")):
                 raise OcError(R.RIGHTS_POLICY_INVALID, "an exclusion covers nothing")
+            if any(span["end_line"] < span["start_line"] for span in spans):
+                raise OcError(R.RIGHTS_POLICY_INVALID, "an exclusion ends before it starts")
         seen: set[tuple[str, str]] = set()
         for scope in policy["scopes"]:
             for revision in scope["revisions"]:
@@ -193,6 +202,14 @@ class RightsPolicy:
                     raise OcError(R.RIGHTS_POLICY_INVALID, "a span ends before it starts")
 
     # Public interface ------------------------------------------------------
+
+    def withdrawn_digests(self) -> frozenset[str]:
+        """Source digests to invalidate in a cache, including sources with withdrawn ranges."""
+        return frozenset(
+            digest
+            for item in self._policy["withdrawals"]
+            for digest in (*item["digests"], *(s["source_digest"] for s in item.get("spans", ())))
+        )
 
     def evaluate(
         self,
@@ -225,6 +242,8 @@ class RightsPolicy:
             finding.refuse(R.RIGHTS_OTHER_PROJECT)
         elif as_of >= self._policy["valid_until"]:
             finding.reasons.add(R.RIGHTS_POLICY_EXPIRED)
+        elif span is not None and not 1 <= span.start_line <= span.end_line:
+            finding.reasons.add(R.RIGHTS_SPAN_INVALID)
         else:
             self._exclusions(query, finding)
             if not finding.reasons:
@@ -286,8 +305,11 @@ class RightsPolicy:
     def _covers(self, item: Mapping[str, Any], query: _Query) -> bool:
         if query.subject.digest in item["digests"]:
             return True
-        if query.span is not None and query.span.span_digest in item["digests"]:
-            return True
+        for excluded in item.get("spans", ()):
+            if query.subject.digest == excluded["source_digest"] and (
+                query.span is None or _overlaps(excluded, query.span)
+            ):
+                return True
         return item["repository"] == query.subject.repository and any(
             matches(path, item["paths"]) for path in query.paths
         )
@@ -304,8 +326,13 @@ class RightsPolicy:
                 continue
             if embargo["until"] is None or query.now < embargo["until"]:
                 finding.refuse(R.RIGHTS_EMBARGOED)
-            elif not self._confirm(
-                "embargo_lift", lift_subject(embargo), query.now, finding, since=embargo["until"]
+            elif not embargo.get("authority_ref") or not self._confirm(
+                "embargo_lift",
+                lift_subject(embargo),
+                query.now,
+                finding,
+                since=embargo["until"],
+                authority=embargo["authority_ref"],
             ):
                 # `as_of` is supplied by the caller, so passing the date is not enough.
                 finding.reasons.add(R.RIGHTS_LIFT_NOT_CONFIRMED)
@@ -343,7 +370,7 @@ class RightsPolicy:
                 attempt.refuse(R.RIGHTS_HOSTED_NOT_PUBLIC)
             else:
                 self._instrument(instrument, query, attempt)
-            if attempt.reasons and self._granted(instrument["holder"], query, attempt):
+            if attempt.reasons and self._granted(instrument, query, attempt):
                 attempt.reasons.clear()
                 attempt.denied = False
             finding.reasons |= attempt.reasons
@@ -356,26 +383,28 @@ class RightsPolicy:
     def _instruments_for(
         self, query: _Query, scope: Mapping[str, Any]
     ) -> tuple[set[str], R | None]:
-        """Terms for the lines asked about. Each uncovered line has the file's terms."""
-        path = query.paths[-1]
-        spans = [span for span in scope["spans"] if span["path"] == path]
+        """Original terms always apply. Copy spans add restrictions to the same lines."""
+        original = query.paths[-1]
+        rules = self._rules(scope, original)
+        if any(rule["copy_depth"] is not None for rule in rules):
+            problem = R.RIGHTS_RULE_AMBIGUOUS if len(rules) > 1 else R.RIGHTS_NO_RULE
+            return set(), problem
+        spans = [span for span in scope["spans"] if span["path"] in query.paths]
         if any(span["digest"] != query.subject.digest for span in spans):
             return set(), R.RIGHTS_SPAN_STALE
-        names: set[str] = set()
         needs_default = True
         if query.span is not None:
-            first, last = query.span.start_line, query.span.end_line
-            spans = [s for s in spans if s["start_line"] <= last and s["end_line"] >= first]
-            position = first
-            for span in sorted(spans, key=lambda s: int(s["start_line"])):
-                if span["start_line"] > position:
+            span = query.span
+            spans = [rule for rule in spans if _overlaps(rule, span)]
+            original_spans = (rule for rule in spans if rule["path"] == original)
+            position = span.start_line
+            for rule in sorted(original_spans, key=lambda rule: int(rule["start_line"])):
+                if rule["start_line"] > position:
                     break
-                position = max(position, span["end_line"] + 1)
-            needs_default = position <= last
-        for span in spans:
-            names.update(span["instruments"])
+                position = max(position, rule["end_line"] + 1)
+            needs_default = position <= span.end_line
+        names = {name for span_rule in spans for name in span_rule["instruments"]}
         if needs_default:
-            rules = self._rules(scope, path)
             if len(rules) > 1:
                 return set(), R.RIGHTS_RULE_AMBIGUOUS
             if not rules or not rules[0]["instruments"]:
@@ -390,15 +419,25 @@ class RightsPolicy:
         elif stated is None:
             finding.reasons.add(R.RIGHTS_NOT_STATED)
         elif not self._confirm(
-            "rights_interpretation", instrument_subject(instrument), query.now, finding
+            "rights_interpretation",
+            instrument_subject(instrument),
+            query.now,
+            finding,
+            authority=instrument.get("authority_ref"),
         ):
             finding.reasons.add(R.RIGHTS_NOT_CONFIRMED)
 
-    def _granted(self, holder: str, query: _Query, finding: _Finding) -> bool:
+    def _granted(
+        self,
+        instrument: Mapping[str, Any],
+        query: _Query,
+        finding: _Finding,
+    ) -> bool:
+        authority = instrument.get("authority_ref")
         revoked = {name for item in self._policy["withdrawals"] for name in item["grants"]}
         for grant in self._policy["grants"]:
             if (
-                grant["holder"] != holder
+                grant["holder"] != instrument["holder"]
                 or query.subject.digest not in grant["digests"]
                 or query.action.value not in grant["actions"]
                 or query.audience not in grant["audiences"]
@@ -409,7 +448,15 @@ class RightsPolicy:
                 finding.reasons.add(R.RIGHTS_GRANT_REVOKED)
             elif query.now >= grant["expires"]:
                 finding.reasons.add(R.RIGHTS_GRANT_EXPIRED)
-            elif not self._confirm("rights_grant", grant_subject(grant), query.now, finding):
+            elif not authority or grant.get("authority_ref") != authority:
+                finding.reasons.add(R.RIGHTS_GRANT_AUTHORITY_UNKNOWN)
+            elif not self._confirm(
+                "rights_grant",
+                grant_subject(grant),
+                query.now,
+                finding,
+                authority=authority,
+            ):
                 finding.reasons.add(R.RIGHTS_GRANT_NOT_CONFIRMED)
             else:
                 finding.clauses.add(grant["clause"])
@@ -418,13 +465,22 @@ class RightsPolicy:
         return False
 
     def _confirm(
-        self, kind: str, subject: str, now: str, finding: _Finding, since: str = ""
+        self,
+        kind: str,
+        subject: str,
+        now: str,
+        finding: _Finding,
+        *,
+        since: str = "",
+        authority: str | None = None,
     ) -> bool:
         """Whether a person recorded this decision and it still applies."""
         for decision in self._reviews.decisions(subject, now):
             if (
                 decision.decision_type == kind
                 and decision.subject_digest == subject
+                and decision.role == "release_owner"
+                and (authority is None or decision.identity_ref == authority)
                 and since <= decision.decided_at <= now
                 and (decision.expires is None or decision.expires > now)
             ):
@@ -433,6 +489,10 @@ class RightsPolicy:
                     finding.expiries.add(decision.expires)
                 return True
         return False
+
+
+def _overlaps(rule: Mapping[str, Any], span: Locator) -> bool:
+    return bool(rule["start_line"] <= span.end_line and rule["end_line"] >= span.start_line)
 
 
 def _by_id(items: Sequence[Mapping[str, Any]], key: str) -> dict[str, Mapping[str, Any]]:

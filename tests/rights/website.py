@@ -41,7 +41,7 @@ def instrument(name: str, title: str, holder: str | None, clause: str, **terms: 
         "clause": clause,
         "permits": terms.get("permits", {}),
         "obligations": terms.get("obligations", []),
-    }
+    } | ({"authority_ref": "fixture-owner"} if holder == OWNER else {})
 
 
 def allow(*actions: str) -> dict[str, str]:
@@ -187,6 +187,8 @@ def policy() -> dict[str, Any]:
                     "sha256:456c39124d9c779b07a8d55d29fac82c2fbc6f7d63f8bc5c85b9f47ec0676f80"
                 ],
                 "until": "2026-12-15T14:00:00Z",
+                "digest_scope": "whole_source",
+                "authority_ref": "fixture-owner",
             }
         ],
         "withdrawals": [],
