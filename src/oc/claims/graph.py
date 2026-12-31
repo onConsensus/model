@@ -2,8 +2,10 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Mapping
+from collections import defaultdict
+from collections.abc import Iterable, Iterator, Mapping
 from dataclasses import dataclass
+from types import MappingProxyType
 from typing import Any
 
 from oc.claims.reasons import ClaimsReason as R
@@ -27,11 +29,35 @@ RELATIONS: Mapping[str, frozenset[tuple[str, str]]] = {
 
 def claim_digest(body: Mapping[str, Any]) -> str:
     """Names one revision. Review decisions about a claim name this digest."""
-    return digest_object("claims.claim", dict(body))
+    return digest_object("claims.claim", _plain(body))
+
+
+def assumption_digest(assumption: Mapping[str, Any]) -> str:
+    """Bind the identity and wording of a premise independently of its assessed state."""
+    return digest_object(
+        "claims.assumption",
+        {"id": assumption["assumption_id"], "statement": assumption["statement"]},
+    )
 
 
 def evidence_digest(body: Mapping[str, Any]) -> str:
-    return digest_object("claims.evidence", dict(body))
+    return digest_object("claims.evidence", _plain(body))
+
+
+def _freeze(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return MappingProxyType({key: _freeze(item) for key, item in value.items()})
+    if isinstance(value, (list, tuple)):
+        return tuple(_freeze(item) for item in value)
+    return value
+
+
+def _plain(value: Any) -> Any:
+    if isinstance(value, Mapping):
+        return {key: _plain(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_plain(item) for item in value]
+    return value
 
 
 @dataclass(frozen=True, slots=True)
@@ -39,7 +65,16 @@ class Node:
     digest: str
     kind: str
     at: str
-    body: Mapping[str, Any]
+    data: Mapping[str, Any]
+    index: int
+
+    @property
+    def body(self) -> dict[str, Any]:
+        """A detached JSON-shaped revision for readers and exporters."""
+        return self.to_dict()
+
+    def to_dict(self) -> dict[str, Any]:
+        return {key: _plain(value) for key, value in self.data.items()}
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,50 +93,71 @@ def _invalid(code: R, detail: str, entry: Entry) -> OcError:
 class ClaimLog:
     """A validated graph. Every reading method takes the time to read it at."""
 
-    def __init__(self, document: Any) -> None:
-        self._entries = read_log(FORMAT, document)
+    def __init__(self, document: Any, *, expected_head: str | None = None) -> None:
+        entries = read_log(FORMAT, document)
+        self.head = entries[-1].digest if entries else None
+        if expected_head is not None and expected_head != self.head:
+            raise OcError(R.CLAIMS_LOG_BROKEN, "the graph does not match the pinned head")
         self.project: str = document["project"]
         self._nodes: dict[str, Node] = {}
-        self._links: list[Link] = []
-        self._latest: dict[str, Node] = {}
+        self._incoming: dict[str, list[Link]] = defaultdict(list)
+        self._outgoing: dict[str, list[Link]] = defaultdict(list)
+        self._by_kind: dict[str, list[Entry]] = defaultdict(list)
+        self._revisions: dict[str, list[Node]] = defaultdict(list)
+        self._statuses: dict[str, list[Entry]] = defaultdict(list)
+        self._publications: dict[str, list[Entry]] = defaultdict(list)
         self._evidence_ids: set[str] = set()
         self._runs: set[tuple[str, str, str]] = set()
         # Claim to claim, by ID: revising a claim must not hide circular reasoning.
         self._reach: dict[str, dict[str, set[str]]] = {"derived_from": {}, "supersedes": {}}
-        for entry in self._entries:
+        for raw in entries:
+            entry = Entry(raw.index, raw.kind, raw.at, raw.digest, _freeze(raw.body))
             getattr(self, f"_add_{entry.kind}")(entry)
+            self._by_kind[entry.kind].append(entry)
 
     # Building --------------------------------------------------------------
 
     def _source(self, entry: Entry, data: Mapping[str, Any]) -> None:
-        if SourceRef.from_dict(data).project != self.project:
+        if SourceRef.from_dict(dict(data)).project != self.project:
             raise _invalid(R.CLAIMS_REFERENCE_UNKNOWN, "a source is another project's", entry)
 
     def _add_claim(self, entry: Entry) -> None:
         body = entry.body
-        before = self._latest.get(body["claim_id"])
-        expected = (before.body["revision"] + 1, before.digest) if before else (1, None)
+        revisions = self._revisions[body["claim_id"]]
+        expected = (len(revisions) + 1, revisions[-1].digest if revisions else None)
         if (body["revision"], body["previous_revision"]) != expected:
             raise _invalid(R.CLAIMS_REVISION_INVALID, "does not follow the last revision", entry)
         if parse_time(body["valid_from"]) >= parse_time(body["valid_until"]):
             raise _invalid(R.CLAIMS_REVISION_INVALID, "validity ends before it starts", entry)
+        identities: dict[str, Mapping[str, Any]] = {}
         for item in body["sources"]:
-            self._source(entry, item["source"])
+            source = item["source"]
+            self._source(entry, source)
+            if identities.setdefault(source["source_id"], source) != source:
+                raise _invalid(
+                    R.CLAIMS_REFERENCE_UNKNOWN, "a source ID names different sources", entry
+                )
             Locator.from_dict(item["locator"])
-        node = Node(claim_digest(body), "claim", entry.at, body)
-        self._nodes[node.digest] = self._latest[body["claim_id"]] = node
+        assumptions = {item["assumption_id"] for item in body["assumptions"]}
+        if len(assumptions) != len(body["assumptions"]):
+            raise _invalid(R.CLAIMS_REVISION_INVALID, "a claim repeats an assumption ID", entry)
+        node = Node(claim_digest(body), "claim", entry.at, body, entry.index)
+        revisions.append(node)
+        self._nodes[node.digest] = node
 
     def _add_evidence(self, entry: Entry) -> None:
         body = entry.body
         self._source(entry, body["source"])
         parse_time(body["valid_until"])
+        if body.get("locator") is not None:
+            Locator.from_dict(body["locator"])
         run = (body["package_id"], body["run_id"], body["result_digest"])
         if body["evidence_id"] in self._evidence_ids or run in self._runs:
             # One result under two names would look like two results.
             raise _invalid_duplicate(entry)
         self._evidence_ids.add(body["evidence_id"])
         self._runs.add(run)
-        node = Node(evidence_digest(body), "evidence", entry.at, body)
+        node = Node(evidence_digest(body), "evidence", entry.at, body, entry.index)
         self._nodes[node.digest] = node
 
     def _node(self, entry: Entry, digest: str) -> Node:
@@ -117,11 +173,13 @@ class ClaimLog:
             raise _invalid(R.CLAIMS_EDGE_INVALID, "this relation cannot join these nodes", entry)
         if relation in self._reach:
             reach = self._reach[relation]
-            first, last = source.body["claim_id"], target.body["claim_id"]
+            first, last = source.data["claim_id"], target.data["claim_id"]
             if first == last or self._reaches(reach, last, first):
                 raise _invalid(R.CLAIMS_CYCLE, "a claim would rest on itself", entry)
             reach.setdefault(first, set()).add(last)
-        self._links.append(Link(relation, source, target, entry.at, entry.index))
+        link = Link(relation, source, target, entry.at, entry.index)
+        self._incoming[target.digest].append(link)
+        self._outgoing[source.digest].append(link)
 
     @staticmethod
     def _reaches(reach: Mapping[str, set[str]], start: str, goal: str) -> bool:
@@ -136,53 +194,110 @@ class ClaimLog:
         return False
 
     def _add_status(self, entry: Entry) -> None:
-        self._node(entry, entry.body["target"])
+        node = self._node(entry, entry.body["target"])
+        self._statuses[node.digest].append(entry)
 
     def _add_publication(self, entry: Entry) -> None:
         self._source(entry, entry.body["source"])
         if self._node(entry, entry.body["claim"]).kind != "claim":
             raise _invalid(R.CLAIMS_REFERENCE_UNKNOWN, "only a claim can be published", entry)
+        self._publications[entry.body["claim"]].append(entry)
 
     # Reading ---------------------------------------------------------------
 
     def entries(self, kind: str, as_of: str) -> Iterator[Entry]:
-        return (e for e in self._entries if e.kind == kind and e.at <= as_of)
+        return _through(self._by_kind.get(kind, ()), as_of)
+
+    def statuses(self, node: Node, as_of: str) -> Iterator[Entry]:
+        return _through(self._statuses.get(node.digest, ()), as_of)
+
+    def publications(self, node: Node, as_of: str) -> Iterator[Entry]:
+        return _through(self._publications.get(node.digest, ()), as_of)
 
     def current(self, claim_id: str, as_of: str) -> Node:
         """The revision of this claim in force at `as_of`."""
         parse_time(as_of)
-        found = None
-        for node in self._nodes.values():
-            if node.kind == "claim" and node.at <= as_of and node.body["claim_id"] == claim_id:
-                found = node  # nodes are kept in the order they were recorded
+        found = next(
+            (node for node in reversed(self._revisions.get(claim_id, [])) if node.at <= as_of),
+            None,
+        )
         if found is None:
             raise OcError(Reason.CLAIM_UNKNOWN, "no such claim at this time")
         return found
 
+    def revision(self, claim_id: str, digest: str, as_of: str) -> Node:
+        """Look up one exact claim revision that was already recorded at `as_of`."""
+        parse_time(as_of)
+        node = self._nodes.get(digest)
+        if (
+            node is None
+            or node.kind != "claim"
+            or node.data["claim_id"] != claim_id
+            or node.at > as_of
+        ):
+            raise OcError(Reason.CLAIM_UNKNOWN, "no such claim revision at this time")
+        return node
+
+    def lineage(self, node: Node) -> tuple[Node, ...]:
+        """Recorded revisions from the first revision through this node."""
+        return tuple(self._revisions[node.data["claim_id"]][: node.data["revision"]])
+
+    def in_force_at(self, node: Node, position: int) -> bool:
+        """Whether a later revision had already replaced this one in the log."""
+        revisions = self._revisions[node.data["claim_id"]]
+        next_revision: int = node.data["revision"]
+        return next_revision == len(revisions) or revisions[next_revision].index > position
+
     def claims(self, as_of: str) -> tuple[Node, ...]:
         """The revision in force of every claim."""
-        latest = {
-            node.body["claim_id"]: node
-            for node in self._nodes.values()
-            if node.kind == "claim" and node.at <= as_of
-        }
-        return tuple(latest[name] for name in sorted(latest))
+        parse_time(as_of)
+        return tuple(
+            self.current(name, as_of)
+            for name, revisions in sorted(self._revisions.items())
+            if revisions[0].at <= as_of
+        )
 
-    def into(self, node: Node, as_of: str, *relations: str) -> tuple[Link, ...]:
+    def into(
+        self,
+        node: Node,
+        as_of: str,
+        *relations: str,
+        first_assertion: bool = False,
+    ) -> tuple[Link, ...]:
         """Links that point at `node`, oldest first and without repeats."""
-        return self._select(as_of, relations, lambda link: link.target is node)
+        return self._select(
+            self._incoming.get(node.digest, ()),
+            as_of,
+            relations,
+            first_assertion=first_assertion,
+        )
 
     def out_of(self, node: Node, as_of: str, *relations: str) -> tuple[Link, ...]:
-        return self._select(as_of, relations, lambda link: link.source is node)
+        return self._select(self._outgoing.get(node.digest, ()), as_of, relations)
 
-    def _select(self, as_of: str, relations: tuple[str, ...], test: Any) -> tuple[Link, ...]:
+    @staticmethod
+    def _select(
+        links: Iterable[Link],
+        as_of: str,
+        relations: tuple[str, ...],
+        *,
+        first_assertion: bool = False,
+    ) -> tuple[Link, ...]:
         found: dict[tuple[str, str, str], Link] = {}
-        for link in self._links:
-            if link.at <= as_of and link.relation in relations and test(link):
+        for link in _through(links, as_of):
+            if link.relation in relations:
                 key = (link.relation, link.source.digest, link.target.digest)
-                # A repeated link is new information about when it was asserted.
-                found[key] = link
-        return tuple(found.values())
+                # Reasserting a link can reopen an objection.
+                if not first_assertion or key not in found:
+                    found[key] = link
+        return tuple(sorted(found.values(), key=lambda link: link.index))
+
+
+def _through[T: (Link, Entry)](entries: Iterable[T], as_of: str) -> Iterator[T]:
+    for entry in entries:
+        if entry.at > as_of:
+            break
+        yield entry
 
 
 def _invalid_duplicate(entry: Entry) -> OcError:

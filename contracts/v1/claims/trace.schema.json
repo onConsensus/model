@@ -37,7 +37,7 @@
       "$ref": "../core/common.schema.json#/$defs/digest"
     },
     "claim": {
-      "$ref": "claim.schema.json"
+      "$ref": "claim.schema.json#/$defs/redactable"
     },
     "status": {
       "enum": [
@@ -89,7 +89,8 @@
           "enum": [
             "UNPUBLISHED",
             "PUBLISHED",
-            "WITHDRAWN"
+            "WITHDRAWN",
+            "UNVERIFIED"
           ]
         },
         "dispute": {
@@ -112,207 +113,21 @@
       "type": "array",
       "maxItems": 100000,
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "evidence_id",
-          "evidence_digest",
-          "package_id",
-          "run_id",
-          "result_digest",
-          "setting",
-          "controls",
-          "finding",
-          "usable",
-          "same_result_as"
-        ],
-        "properties": {
-          "evidence_id": {
-            "$ref": "../core/common.schema.json#/$defs/id"
-          },
-          "evidence_digest": {
-            "$ref": "../core/common.schema.json#/$defs/digest"
-          },
-          "package_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "run_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "result_digest": {
-            "$ref": "../core/common.schema.json#/$defs/digest"
-          },
-          "setting": {
-            "$ref": "graph.schema.json#/$defs/setting"
-          },
-          "controls": {
-            "enum": [
-              "passed",
-              "failed",
-              "not_run"
-            ]
-          },
-          "finding": {
-            "enum": [
-              "positive",
-              "negative",
-              "inconclusive"
-            ]
-          },
-          "usable": {
-            "type": "boolean"
-          },
-          "same_result_as": {
-            "type": "array",
-            "maxItems": 100000,
-            "items": {
-              "$ref": "../core/common.schema.json#/$defs/id"
-            },
-            "uniqueItems": true
-          }
-        }
+        "$ref": "trace.schema.json#/$defs/evidence_item"
       }
     },
     "contradicting": {
       "type": "array",
       "maxItems": 100000,
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "evidence_id",
-          "evidence_digest",
-          "package_id",
-          "run_id",
-          "result_digest",
-          "setting",
-          "controls",
-          "finding",
-          "usable",
-          "same_result_as"
-        ],
-        "properties": {
-          "evidence_id": {
-            "$ref": "../core/common.schema.json#/$defs/id"
-          },
-          "evidence_digest": {
-            "$ref": "../core/common.schema.json#/$defs/digest"
-          },
-          "package_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "run_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "result_digest": {
-            "$ref": "../core/common.schema.json#/$defs/digest"
-          },
-          "setting": {
-            "$ref": "graph.schema.json#/$defs/setting"
-          },
-          "controls": {
-            "enum": [
-              "passed",
-              "failed",
-              "not_run"
-            ]
-          },
-          "finding": {
-            "enum": [
-              "positive",
-              "negative",
-              "inconclusive"
-            ]
-          },
-          "usable": {
-            "type": "boolean"
-          },
-          "same_result_as": {
-            "type": "array",
-            "maxItems": 100000,
-            "items": {
-              "$ref": "../core/common.schema.json#/$defs/id"
-            },
-            "uniqueItems": true
-          }
-        }
+        "$ref": "trace.schema.json#/$defs/evidence_item"
       }
     },
     "reproducing": {
       "type": "array",
       "maxItems": 100000,
       "items": {
-        "type": "object",
-        "additionalProperties": false,
-        "required": [
-          "evidence_id",
-          "evidence_digest",
-          "package_id",
-          "run_id",
-          "result_digest",
-          "setting",
-          "controls",
-          "finding",
-          "usable",
-          "same_result_as"
-        ],
-        "properties": {
-          "evidence_id": {
-            "$ref": "../core/common.schema.json#/$defs/id"
-          },
-          "evidence_digest": {
-            "$ref": "../core/common.schema.json#/$defs/digest"
-          },
-          "package_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "run_id": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 200
-          },
-          "result_digest": {
-            "$ref": "../core/common.schema.json#/$defs/digest"
-          },
-          "setting": {
-            "$ref": "graph.schema.json#/$defs/setting"
-          },
-          "controls": {
-            "enum": [
-              "passed",
-              "failed",
-              "not_run"
-            ]
-          },
-          "finding": {
-            "enum": [
-              "positive",
-              "negative",
-              "inconclusive"
-            ]
-          },
-          "usable": {
-            "type": "boolean"
-          },
-          "same_result_as": {
-            "type": "array",
-            "maxItems": 100000,
-            "items": {
-              "$ref": "../core/common.schema.json#/$defs/id"
-            },
-            "uniqueItems": true
-          }
-        }
+        "$ref": "trace.schema.json#/$defs/evidence_item"
       }
     },
     "related_claims": {
@@ -358,6 +173,123 @@
     },
     "trace_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "dependencies": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "claim_id",
+          "revision_digest",
+          "depends_on",
+          "gaps"
+        ],
+        "properties": {
+          "claim_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "revision_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "depends_on": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            }
+          },
+          "gaps": {
+            "type": "array",
+            "maxItems": 100000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            }
+          }
+        }
+      }
+    },
+    "evidence_links": {
+      "type": "array",
+      "maxItems": 100000,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "edge.schema.json"
+      }
+    }
+  },
+  "$defs": {
+    "evidence_item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "evidence_digest",
+        "package_id",
+        "run_id",
+        "result_digest",
+        "setting",
+        "controls",
+        "finding",
+        "usable",
+        "same_result_as"
+      ],
+      "properties": {
+        "evidence_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "evidence_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "package_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "run_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "result_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "setting": {
+          "$ref": "graph.schema.json#/$defs/setting"
+        },
+        "controls": {
+          "enum": [
+            "passed",
+            "failed",
+            "not_run"
+          ]
+        },
+        "finding": {
+          "enum": [
+            "positive",
+            "negative",
+            "inconclusive"
+          ]
+        },
+        "usable": {
+          "type": "boolean"
+        },
+        "same_result_as": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "uniqueItems": true
+        },
+        "source": {
+          "$ref": "../core/source_ref.schema.json"
+        },
+        "locator": {
+          "$ref": "locator.schema.json"
+        }
+      }
     }
   }
 }

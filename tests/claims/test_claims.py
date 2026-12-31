@@ -10,7 +10,6 @@ from claims.graphs import (
     FAR,
     T1,
     T2,
-    Graph,
     claim,
     decide,
     evidence,
@@ -20,6 +19,9 @@ from claims.graphs import (
     reviewed,
     source,
     supported,
+)
+from claims.graphs import (
+    DocumentedGraph as Graph,
 )
 from oc.claims.graph import ClaimLog
 from oc.claims.numbers import agrees

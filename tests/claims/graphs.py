@@ -12,7 +12,14 @@ from typing import Any
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import oc_testing
-from oc.claims.graph import ClaimLog, append, claim_digest, evidence_digest, new_graph
+from oc.claims.graph import (
+    ClaimLog,
+    append,
+    assumption_digest,
+    claim_digest,
+    evidence_digest,
+    new_graph,
+)
 from oc.claims.trace import ClaimGraph, Terms
 from oc.core.canonical import digest_bytes, pretty
 from oc.review.ledger import ReviewLedger, receipt_digest
@@ -136,9 +143,28 @@ class Graph:
         )
 
 
+class DocumentedGraph(Graph):
+    """Claim fixtures with pinned measurements and documented premises."""
+
+    def evidence(self, name: str, at: str = T0, **changes: Any) -> Graph:
+        metadata = {
+            "locator": {
+                "start_line": 1,
+                "end_line": 2,
+                "span_digest": digest_bytes(
+                    b"synthetic lines"
+                    if name == "run-a"
+                    else f"synthetic lines for {name}".encode()
+                ),
+            },
+            "assumptions_tested": [assumption_digest(item) for item in claim()["assumptions"]],
+        }
+        return super().evidence(name, at, **(metadata | changes))
+
+
 def supported(**changes: Any) -> Graph:
     """One claim, its evidence and an independent reproduction with the same digest."""
-    graph = Graph().claim(**changes).evidence("run-a").evidence("run-b")
+    graph = DocumentedGraph().claim(**changes).evidence("run-a").evidence("run-b")
     graph.link("run-a", "supports", CLAIM_ID)
     return graph.link("run-b", "reproduces", "run-a")
 

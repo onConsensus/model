@@ -1,0 +1,29 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/claims/locator.schema.json",
+  "title": "Optional evidence locator",
+  "description": "Exact lines of a source used as evidence. null denotes a whole source.",
+  "type": [
+    "object",
+    "null"
+  ],
+  "additionalProperties": false,
+  "required": [
+    "start_line",
+    "end_line",
+    "span_digest"
+  ],
+  "properties": {
+    "start_line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "end_line": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "span_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

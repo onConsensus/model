@@ -11,6 +11,7 @@ from oc.claims.reasons import ClaimsReason as R
 
 NUMERIC = frozenset({"quantity", "proportion", "rate", "count"})
 NEEDS_DENOMINATOR = frozenset({"proportion", "rate", "count"})
+_UNIT = re.compile(r"[A-Za-z0-9%°µμ][A-Za-z0-9%°µμ_/ .^*-]*")
 _NUMBER = re.compile(r"-?(?:0|[1-9][0-9]*)(?:\.([0-9]+))?", re.ASCII)
 
 
@@ -34,18 +35,24 @@ def check_claim(claim: Mapping[str, Any]) -> set[R]:
         return {R.CLAIMS_VALUE_INVALID}
     found: set[R] = set()
     value = Fraction(stated["value"])
-    if stated["unit"] is None:
-        return {R.CLAIMS_UNIT_MISMATCH}  # without a unit no range can be checked
+    unit = stated["unit"]
+    if (
+        unit is None
+        or not _UNIT.fullmatch(unit)
+        or (kind == "proportion" and unit not in ("percent", "ratio"))
+    ):
+        return {R.CLAIMS_UNIT_MISMATCH}
     if kind in NEEDS_DENOMINATOR and claim["denominator"] is None:
         found.add(R.CLAIMS_DENOMINATOR_MISSING)
-    top = 100 if stated["unit"] == "percent" else 1
+    top = 100 if unit == "percent" else 1
     if kind == "proportion" and not 0 <= value <= top:
         found.add(R.CLAIMS_VALUE_INVALID)
     if kind == "count" and (value < 0 or value.denominator != 1):
         found.add(R.CLAIMS_VALUE_INVALID)
     interval = claim["uncertainty"]
     if interval is not None:
-        if not Fraction(interval["lower"]) <= value <= Fraction(interval["upper"]):
+        lower, upper = Fraction(interval["lower"]), Fraction(interval["upper"])
+        if not lower <= value <= upper or (kind == "proportion" and not 0 <= lower <= upper <= top):
             found.add(R.CLAIMS_UNCERTAINTY_INVALID)
     elif claim["nature"] == "estimate":
         found.add(R.CLAIMS_UNCERTAINTY_MISSING)
@@ -74,6 +81,8 @@ def check_measurement(claim: Mapping[str, Any], evidence: Mapping[str, Any]) -> 
         if stated["type"] == "proportion":
             if measured["numerator"] is None:
                 return found | {R.CLAIMS_MEASUREMENT_MISSING}
+            if not 0 <= measured["numerator"] <= measured["denominator"]:
+                return found | {R.CLAIMS_VALUE_INVALID}
             ratio = Fraction(measured["numerator"], measured["denominator"])
             ratio *= 100 if stated["unit"] == "percent" else 1
             if not agrees(measured["value"], ratio) or not agrees(stated["value"], ratio):
