@@ -59,6 +59,11 @@
           "refusals": {
             "type": "integer",
             "minimum": 0
+          },
+          "task_types": {
+            "description": "Case counts for each required discipline within the family.",
+            "type": "object",
+            "additionalProperties": {"type": "integer", "minimum": 0}
           }
         }
       }

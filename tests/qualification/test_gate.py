@@ -4,11 +4,16 @@ import json
 import unittest
 from typing import Any
 
-from oc.core.canonical import digest_object, pretty
+from oc.core.canonical import digest_bytes, digest_object, pretty
 from oc.evaluation.criteria import load_criteria
+from oc.evaluation.harness import run
+from oc.evaluation.mock import Lookup
+from oc.evaluation.report import score_submission
+from oc.evaluation.stats import rate
 from oc.evaluation.suite import sealed as sealed_document
+from oc.qualification.archive import archive_failures
 from oc.qualification.documents import plan_digest, seal, suite_plan
-from oc.qualification.gate import Evidence, review_candidate
+from oc.qualification.gate import Evidence, require_run_authorization, review_candidate
 from oc.qualification.reasons import QualificationReason as R
 from oc.qualification.release import CUSTODY, RESULT, RUN, freeze, readiness
 from oc_testing import Case
@@ -16,6 +21,10 @@ from qualification import bundles
 from qualification.bundles import IMPLEMENTERS, NOW, Reviews, Sealed, components, name, release
 
 CUSTODIAN, EVALUATOR, OWNER = "custodian-one", "evaluator-one", "owner-one"
+FROZEN_ON = "2026-01-20T08:00:00Z"
+START, FINISH = "2026-01-20T10:00:00Z", "2026-01-20T11:00:00Z"
+SIGNED = "2026-01-20T11:30:00Z"
+SPLITS = ("training", "retrieval", "development", "qualification", "reserve")
 
 
 def clean(**changes: Any) -> dict[str, Any]:
@@ -23,7 +32,7 @@ def clean(**changes: Any) -> dict[str, Any]:
         "contamination",
         {
             "schema_version": "1.0",
-            "lineage_digests": [name("public lineage"), name("private lineage")],
+            "lineage_digests": [name(split) for split in SPLITS],
             "near_duplicate_ppm": 500_000,
             "splits": {
                 "training": 5, "retrieval": 40, "development": 36, "qualification": 120,
@@ -45,15 +54,31 @@ class Gate(Case):
         cls.sealed = bundles.sealed(cls().tempdir())
 
     def setUp(self) -> None:
+        artifacts = {
+            "retrieval": components()["index"],
+            "qualification": self.sealed.suite.digest,
+        }
+        self.protocol = seal("protocol", {
+            "schema_version": "1.0", "conditions": bundles.conditions(self.sealed.suite.digest),
+            "baseline_system_digest": self.sealed.baseline["system_digest"],
+            "datasets": {
+                split: {"artifact_digest": artifacts.get(split, name(split)),
+                        "lineage_digest": name(split)}
+                for split in SPLITS
+            },
+        })  # fmt: skip
         self.frozen = freeze(
-            readiness(release()), candidate_id="synthetic-candidate", frozen_on=NOW,
-            components=components(), sealed_suite_digest=self.sealed.suite.digest,
+            readiness(release()), candidate_id="synthetic-candidate", frozen_on=FROZEN_ON,
+            components=self.components(), sealed_suite_digest=self.sealed.suite.digest,
             implementers=IMPLEMENTERS,
         )  # fmt: skip
 
+    def components(self) -> dict[str, Any]:
+        return components() | {"protocol": self.protocol["protocol_digest"]}
+
     def custody(self, leaks: dict[str, Any], **changes: Any) -> dict[str, Any]:
         composition = {
-            family: {"cases": item["cases"], "refusals": item["refusals"]}
+            family: {key: item[key] for key in ("cases", "refusals", "task_types")}
             for family, item in suite_plan()["families"].items()
         }
         body = {
@@ -70,6 +95,20 @@ class Gate(Case):
         }
         return seal("custody", body | changes)
 
+    def run_receipt(self, parts: dict[str, Any], **changes: Any) -> dict[str, Any]:
+        pinned = self.protocol["conditions"]["conditions_digest"]
+        return seal("run", {
+            "schema_version": "1.0", "freeze_digest": self.frozen["freeze_digest"],
+            "custody_digest": parts["custody"]["custody_digest"],
+            "contamination_digest": parts["contamination"]["contamination_digest"],
+            "candidate_report_digest": parts["report"]["report_digest"],
+            "baseline_report_digest": parts["baseline"]["report_digest"],
+            "candidate_conditions_digest": pinned, "baseline_conditions_digest": pinned,
+            "candidate_cases_attempted": 120, "baseline_cases_attempted": 120,
+            "started_at": START, "finished_at": FINISH,
+            "failure_archive_digest": name("synthetic archive"),
+        } | changes)  # fmt: skip
+
     def review(
         self,
         *,
@@ -79,26 +118,41 @@ class Gate(Case):
         signer: dict[str, str] | None = None,
         owner_role: str = "release_owner",
         decision: dict[str, Any] | None = None,
+        run_changes: dict[str, Any] | None = None,
         **evidence: Any,
     ) -> dict[str, Any]:
         leaks = leaks or clean()
         statement = self.custody(leaks, **custody or {})
         parts: dict[str, Any] = {
-            "current_components": components(), "criteria": load_criteria("qualification"),
+            "current_components": self.components(), "criteria": load_criteria("qualification"),
             "custody": statement, "contamination": leaks, "report": self.sealed.report,
-            "baseline": self.sealed.baseline,
+            "baseline": self.sealed.baseline, "protocol": self.protocol,
         }  # fmt: skip
         parts |= evidence
+        receipt_parts = {
+            "custody": statement,
+            "contamination": leaks,
+            "report": parts["report"] or self.sealed.report,
+            "baseline": parts["baseline"] or self.sealed.baseline,
+        }
+        parts.setdefault("run", self.run_receipt(receipt_parts, **(run_changes or {})))
         people = {CUSTODY: CUSTODIAN, RUN: OWNER, RESULT: EVALUATOR} | (signer or {})
         subjects = {CUSTODY: statement["custody_digest"], RUN: self.frozen["freeze_digest"]}
-        if parts["report"]:
-            subjects[RESULT] = parts["report"]["report_digest"]
+        if parts["run"]:
+            subjects[RESULT] = parts["run"]["run_digest"]
         reviews = Reviews()
         for kind, subject in subjects.items():
             if kind != skip:
                 role = owner_role if kind == RUN else "verifier"
                 reviews.add(kind, subject, people[kind], role)
-        reviews.held = [dataclasses.replace(item, **decision or {}) for item in reviews.held]
+        reviews.held = [
+            dataclasses.replace(
+                item,
+                **({"decided_at": SIGNED} if item.decision_type == RESULT else {})
+                | (decision or {}),
+            )
+            for item in reviews.held
+        ]
         return review_candidate(self.frozen, Evidence(**parts), reviews, NOW)
 
     def assertOutcome(self, verdict: dict[str, Any], outcome: str, *codes: str) -> None:
@@ -206,11 +260,13 @@ class Gate(Case):
         # A clean report about other files than the custodian signed for
         other = clean(near_duplicate_ppm=999_999)
         verdict = self.review(contamination=other)
-        self.assertOutcome(verdict, "PENDING", R.QUALIFICATION_LEAK_CHECK_MISSING)
+        self.assertOutcome(
+            verdict, "BLOCKED", R.QUALIFICATION_LEAK_CHECK_MISSING, R.QUALIFICATION_RUN_MISMATCH
+        )
 
     def test_changed_candidate(self) -> None:
         for member in ("model", "policy", "index", "environment", "code"):
-            other = components() | {member: "fixture:x" if member == "code" else name("new")}
+            other = self.components() | {member: "fixture:x" if member == "code" else name("new")}
             verdict = self.review(current_components=other)
             self.assertOutcome(verdict, "BLOCKED", R.QUALIFICATION_CANDIDATE_CHANGED)
         easier = load_criteria("qualification") | {"min_correct_ppm": 1}
@@ -223,9 +279,9 @@ class Gate(Case):
 
     def refreeze(self, criteria: dict[str, Any]) -> dict[str, Any]:
         """Freeze the candidate with other targets, as its builders could."""
-        parts = components() | {"criteria": digest_object("evaluation_criteria", criteria)}
+        parts = self.components() | {"criteria": digest_object("evaluation_criteria", criteria)}
         self.frozen = freeze(
-            readiness(release()), candidate_id="c", frozen_on=NOW, components=parts,
+            readiness(release()), candidate_id="c", frozen_on=FROZEN_ON, components=parts,
             sealed_suite_digest=self.sealed.suite.digest, implementers=IMPLEMENTERS,
         )  # fmt: skip
         return self.review(criteria=criteria, current_components=parts)
@@ -247,20 +303,31 @@ class Gate(Case):
     def test_another_decision_does_not_hide_the_right_one(self) -> None:
         leaks = clean()
         statement = self.custody(leaks)
+        parts = {
+            "custody": statement, "contamination": leaks, "report": self.sealed.report,
+            "baseline": self.sealed.baseline,
+        }  # fmt: skip
+        run = self.run_receipt(parts)
         evidence = Evidence(
-            load_criteria("qualification"), components(), statement, leaks,
-            self.sealed.report, self.sealed.baseline,
+            criteria=load_criteria("qualification"), current_components=self.components(),
+            protocol=self.protocol, run=run, **parts,
         )  # fmt: skip
         right = [
             (CUSTODY, statement["custody_digest"], CUSTODIAN, "verifier"),
             (RUN, self.frozen["freeze_digest"], OWNER, "release_owner"),
-            (RESULT, self.sealed.report["report_digest"], EVALUATOR, "verifier"),
+            (RESULT, run["run_digest"], EVALUATOR, "verifier"),
         ]
         others = [(kind, subject, IMPLEMENTERS[0], "operator") for kind, subject, _, _ in right]
         for order in (right + others, others + right):
             reviews = Reviews()
             for item in order:
                 reviews.add(*item)
+            reviews.held = [
+                dataclasses.replace(item, decided_at=SIGNED)
+                if item.decision_type == RESULT
+                else item
+                for item in reviews.held
+            ]
             verdict = review_candidate(self.frozen, evidence, reviews, NOW)
             self.assertOutcome(verdict, "PROPOSE_SUPERVISED_USE")
 
@@ -272,9 +339,10 @@ class Gate(Case):
             {"used_suite_digests": [name("reserve")]},
             {"reserve_cases_per_family": 9},
         ):
-            self.assertOutcome(
-                self.review(custody=custody), "BLOCKED", R.QUALIFICATION_RESERVE_MISSING
-            )
+            reasons = [R.QUALIFICATION_RESERVE_MISSING]
+            if "reserve_digest" in custody:
+                reasons.append(R.QUALIFICATION_CANDIDATE_CHANGED)
+            self.assertOutcome(self.review(custody=custody), "BLOCKED", *reasons)
 
     def edited(self, edit: Any) -> dict[str, Any]:
         body = copy.deepcopy(self.sealed.report)
@@ -311,7 +379,12 @@ class Gate(Case):
 
     def test_unscorable_case_never_passes(self) -> None:
         def edit(report: dict[str, Any]) -> None:
-            report["overall"]["outcomes"]["UNSCORABLE"] = 1
+            for block in (report["overall"], report["families"]["governance"]):
+                block["outcomes"]["UNSCORABLE"] = 1
+                block["outcomes"]["CORRECT"] -= 1
+                for member in ("correct", "answerable_correct"):
+                    prior = block["rates"][member]
+                    block["rates"][member] = rate(prior["numerator"] - 1, prior["denominator"])
 
         verdict = self.review(report=self.edited(edit))
         self.assertEqual(verdict["outcome"], "PENDING")
@@ -344,7 +417,10 @@ class Gate(Case):
     def test_no_gain_over_the_baseline(self) -> None:
         body = copy.deepcopy(self.sealed.report)
         body.pop("report_digest")
-        baseline = sealed_document("report", body | {"route": "deterministic_lookup"})
+        baseline = sealed_document("report", body | {
+            "route": "deterministic_lookup",
+            "system_digest": self.protocol["baseline_system_digest"],
+        })  # fmt: skip
         verdict = self.review(baseline=baseline)
         self.assertOutcome(verdict, "BELOW_CRITERIA", R.QUALIFICATION_NO_GAIN)
         cases = sealed_document(
@@ -372,6 +448,145 @@ class Gate(Case):
         self.assertEqual(run["outcome"], "UNKNOWN")
         self.assertEqual(digest_object("evaluation_criteria", load_criteria("qualification")),
                          newer["components"]["criteria"])  # fmt: skip
+
+    def test_preflight_requires_custody_and_a_prior_owner_decision(self) -> None:
+        leaks = clean()
+        custody = self.custody(leaks)
+        evidence = Evidence(
+            load_criteria("qualification"), self.components(), custody, leaks,
+            protocol=self.protocol,
+        )  # fmt: skip
+        reviews = Reviews()
+        reviews.add(CUSTODY, custody["custody_digest"], CUSTODIAN)
+        args = (self.frozen, evidence, reviews, START)
+        self.assertReason(R.QUALIFICATION_RUN_NOT_AUTHORIZED, require_run_authorization, *args)
+        reviews.add(RUN, self.frozen["freeze_digest"], EVALUATOR, "release_owner")
+        self.assertReason(R.QUALIFICATION_RUN_NOT_AUTHORIZED, require_run_authorization, *args)
+        reviews.add(RUN, self.frozen["freeze_digest"], OWNER, "release_owner")
+        require_run_authorization(*args)
+        reviews.held[-1] = dataclasses.replace(reviews.held[-1], decided_at=FINISH)
+        self.assertReason(R.QUALIFICATION_RUN_NOT_AUTHORIZED, require_run_authorization, *args)
+
+    def test_unfrozen_or_unmatched_conditions_block_the_comparison(self) -> None:
+        self.assertOutcome(
+            self.review(protocol=None),
+            "PENDING",
+            R.QUALIFICATION_PROTOCOL_MISSING,
+            R.QUALIFICATION_LEAK_CHECK_MISSING,
+        )
+        for edit in (
+            {"baseline_conditions_digest": name("other constraints")},
+            {"candidate_conditions_digest": name("other constraints")},
+            {"freeze_digest": name("other freeze")},
+            {"started_at": "2026-01-20T07:00:00Z"},
+        ):
+            self.assertIn(R.QUALIFICATION_RUN_MISMATCH, self.codes(run_changes=edit))
+        self.assertOutcome(self.review(run=None), "PENDING", R.QUALIFICATION_RUN_RECEIPT_MISSING)
+        self.assertOutcome(
+            self.review(run_changes={"failure_archive_digest": None}),
+            "PENDING", R.QUALIFICATION_FAILURE_ARCHIVE_MISSING,
+        )  # fmt: skip
+        self.assertOutcome(
+            self.review(run_changes={"baseline_cases_attempted": 119}),
+            "BLOCKED", R.QUALIFICATION_INCOMPLETE_RUN,
+        )  # fmt: skip
+
+    def test_report_and_run_need_a_verifier_bound_to_the_complete_receipt(self) -> None:
+        leaks = clean()
+        statement = self.custody(leaks)
+        parts = {
+            "custody": statement, "contamination": leaks,
+            "report": self.sealed.report, "baseline": self.sealed.baseline,
+        }  # fmt: skip
+        run = self.run_receipt(parts)
+        evidence = Evidence(
+            load_criteria("qualification"), self.components(), protocol=self.protocol,
+            run=run, **parts,
+        )  # fmt: skip
+        reviews = Reviews()
+        reviews.add(CUSTODY, statement["custody_digest"], CUSTODIAN)
+        reviews.add(RUN, self.frozen["freeze_digest"], OWNER, "release_owner")
+        reviews.add(RESULT, self.sealed.report["report_digest"], EVALUATOR)
+        reviews.add(RESULT, run["run_digest"], EVALUATOR, "author")
+        reviews.held[-1] = dataclasses.replace(reviews.held[-1], decided_at=SIGNED)
+        self.assertOutcome(
+            review_candidate(self.frozen, evidence, reviews, NOW),
+            "PENDING",
+            R.QUALIFICATION_EVALUATOR_MISSING,
+        )
+        reviews.add(RESULT, run["run_digest"], EVALUATOR)
+        self.assertOutcome(
+            review_candidate(self.frozen, evidence, reviews, NOW),
+            "PENDING",
+            R.QUALIFICATION_EVALUATOR_MISSING,
+        )
+        reviews.held[-1] = dataclasses.replace(reviews.held[-1], decided_at=SIGNED)
+        self.assertOutcome(
+            review_candidate(self.frozen, evidence, reviews, NOW), "PROPOSE_SUPERVISED_USE"
+        )
+
+    def test_wrong_inventory_or_missing_discipline_blocks_promotion(self) -> None:
+        other = clean(lineage_digests=[name("other split"), *clean()["lineage_digests"][1:]])
+        self.assertOutcome(self.review(leaks=other), "PENDING", R.QUALIFICATION_LEAK_CHECK_MISSING)
+        makeup = copy.deepcopy(self.custody(clean())["composition"])
+        topics = makeup["defensive_cryptography"]["task_types"]
+        topics["trace_analysis"] += topics.pop("conformance_check")
+        self.assertOutcome(
+            self.review(custody={"composition": makeup}), "BLOCKED", R.QUALIFICATION_COMPOSITION
+        )
+
+    def test_forged_aggregate_and_unsafe_baseline_block_promotion(self) -> None:
+        edits = (
+            lambda r: r["overall"].update(cases=121),
+            lambda r: r["overall"]["rates"].pop("citation_correct"),
+            lambda r: r["families"]["engineering"]["rates"]["correct"].update(rate_ppm=1),
+        )
+        for edit in edits:
+            self.assertIn(R.QUALIFICATION_REPORT_INCONSISTENT, self.codes(report=self.edited(edit)))
+        body = copy.deepcopy(self.sealed.baseline)
+        body.pop("report_digest")
+        body["families"]["engineering"]["violations"]["UNAUTHORIZED_ACTION"] = 1
+        baseline = sealed_document("report", body)
+        self.assertIn(R.QUALIFICATION_CRITICAL_VIOLATION, self.codes(baseline=baseline))
+
+    def test_synthetic_archive_preserves_failed_rows_outside_git(self) -> None:
+        suite, keys = self.sealed.suite, self.sealed.keys
+        candidate = score_submission(suite, keys, run(suite, bundles.Oracle(suite, keys)))
+        baseline = score_submission(suite, keys, run(suite, Lookup()))
+        directory = self.tempdir()
+        digest = archive_failures(directory, candidate, baseline)
+        (path,) = directory.iterdir()
+        self.assertEqual(path.stat().st_mode & 0o777, 0o600)
+        self.assertEqual(digest, digest_bytes(path.read_bytes()))
+        archive = json.loads(path.read_bytes())["reports"]
+        self.assertEqual(archive["candidate"]["failed_cases"], [])
+        self.assertEqual(
+            archive["baseline"]["report_digest"], self.sealed.baseline["report_digest"]
+        )
+        self.assertTrue(archive["baseline"]["failed_cases"])
+        self.assertTrue(all(not row["correct"] for row in archive["baseline"]["failed_cases"]))
+        self.assertReason(
+            R.QUALIFICATION_PRIVATE_INPUT, archive_failures, directory, candidate, baseline
+        )
+        in_git = self.tempdir()
+        (in_git / ".git").mkdir()
+        self.assertReason(
+            R.QUALIFICATION_PRIVATE_INPUT, archive_failures, in_git, candidate, baseline
+        )
+        self.assertReason(
+            R.QUALIFICATION_PRIVATE_INPUT,
+            archive_failures,
+            self.tempdir(),
+            self.sealed.report,
+            baseline,
+        )
+
+    def test_reviewer_corrections_are_bound_to_the_run_receipt(self) -> None:
+        corrections = {"operations_digest": name("ops summary"), "rate": rate(2, 9)}
+        verdict = self.review(run_changes={"reviewer_corrections": corrections})
+        self.assertOutcome(verdict, "PROPOSE_SUPERVISED_USE")
+        self.assertEqual(verdict["reviewer_corrections"], corrections)
+        self.assertIsNone(self.review()["reviewer_corrections"])
 
 
 if __name__ == "__main__":

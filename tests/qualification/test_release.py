@@ -1,5 +1,6 @@
 import unittest
 from typing import Any
+from unittest.mock import patch
 
 from evaluation import bundles as evaluation_bundles
 from oc.core.canonical import pretty
@@ -143,6 +144,36 @@ class Handoff(Case):
         self.assertEqual((code, output["outcome"]), (4, "PENDING"))
         passed = [c["check"] for c in output["checks"] if c["outcome"] != "UNKNOWN"]
         self.assertEqual(passed, ["targets.programme"])
+
+    def test_handoff_refuses_private_split_before_opening_cases(self) -> None:
+        root = self.tempdir()
+        write_tree(root, {
+            "release.json": pretty(release()).encode(),
+            "suite.json": b'{"split":"qualification"}',
+        })  # fmt: skip
+        with patch.object(Suite, "load") as opened:
+            code, output = run_cli(
+                "qualification", "handoff", str(root / "release.json"), "--suite", str(root)
+            )
+        opened.assert_not_called()
+        self.assertEqual((code, output["error"]["code"]), (3, R.QUALIFICATION_PRIVATE_INPUT))
+
+    def test_freeze_command_binds_supplied_components(self) -> None:
+        root = self.tempdir()
+        data = components() | {"protocol": name("synthetic protocol")}
+        write_tree(root, {
+            "release.json": pretty(release()).encode(),
+            "components.json": pretty(data).encode(),
+        })  # fmt: skip
+        args = (
+            "qualification", "freeze", str(root / "release.json"),
+            "--candidate-id", "synthetic-candidate", "--components", str(root / "components.json"),
+            "--sealed-suite-digest", name("suite"), "--frozen-on", NOW,
+            "--implementer", IMPLEMENTERS[0], "--implementer", IMPLEMENTERS[1],
+        )  # fmt: skip
+        code, result = run_cli(*args)
+        self.assertEqual((code, result["components"]), (0, data))
+        self.assertEqual(run_cli(*args), (code, result))
 
 
 if __name__ == "__main__":

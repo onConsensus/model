@@ -6,14 +6,16 @@ import argparse
 from collections.abc import Sequence
 from pathlib import Path
 
-from oc.core.canonical import load_file
+from oc.core.canonical import load_file, loads
 from oc.core.cli import NO_DECISION, OK, emit
+from oc.core.errors import OcError
 from oc.core.extensions import Command
 from oc.core.interfaces import HumanDecision
+from oc.core.paths import read_below
 from oc.evaluation.criteria import load_criteria
-from oc.evaluation.suite import Suite
 from oc.qualification.gate import Evidence, review_candidate
-from oc.qualification.release import handoff, readiness
+from oc.qualification.reasons import QualificationReason as R
+from oc.qualification.release import freeze, handoff_manifest, readiness
 
 
 class NoReviews:
@@ -31,11 +33,20 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     package.add_argument("release", type=Path)
     package.add_argument("--suite", type=Path, required=True, help="the public development suite")
     package.add_argument("--freeze", type=Path)
+    package.add_argument("--criteria", type=Path)
+    candidate = actions.add_parser("freeze", help="freeze an exact candidate from readiness inputs")
+    candidate.add_argument("release", type=Path)
+    candidate.add_argument("--components", type=Path, required=True)
+    candidate.add_argument("--candidate-id", required=True)
+    candidate.add_argument("--frozen-on", required=True)
+    candidate.add_argument("--sealed-suite-digest", required=True)
+    candidate.add_argument("--implementer", action="append", required=True)
     review = actions.add_parser("review", help="review a frozen candidate")
     review.add_argument("freeze", type=Path)
     review.add_argument("--as-of", required=True)
     review.add_argument("--current-components", type=Path, help="component digests as they are now")
-    for name in ("custody", "contamination", "report", "baseline"):
+    review.add_argument("--criteria", type=Path)
+    for name in ("custody", "contamination", "report", "baseline", "protocol", "run"):
         review.add_argument(f"--{name}", type=Path)
 
 
@@ -44,20 +55,44 @@ def _run(args: argparse.Namespace) -> int:
         found = readiness(load_file(args.release))
         emit(found)
         return OK if found["outcome"] == "READY" else NO_DECISION
-    criteria = load_criteria("qualification")
+    if args.action == "freeze":
+        emit(freeze(
+            readiness(load_file(args.release)), candidate_id=args.candidate_id,
+            frozen_on=args.frozen_on, components=load_file(args.components),
+            sealed_suite_digest=args.sealed_suite_digest, implementers=args.implementer,
+        ))  # fmt: skip
+        return OK
+    criteria = load_file(args.criteria) if args.criteria else load_criteria("qualification")
     if args.action == "handoff":
         frozen = load_file(args.freeze) if args.freeze else None
         found = readiness(load_file(args.release))
-        emit(handoff(found, frozen, Suite.load(args.suite), criteria))
+        try:
+            manifest = loads(read_below(args.suite, "suite.json"))
+        except OcError:
+            raise OcError(
+                R.QUALIFICATION_PRIVATE_INPUT, "development manifest unavailable"
+            ) from None
+        emit(handoff_manifest(found, frozen, manifest, criteria))
         return NO_DECISION  # it is always pending
-    frozen = load_file(args.freeze)
-    parts = {
-        name: load_file(path)
-        for name in ("current_components", "custody", "contamination", "report", "baseline")
-        if (path := getattr(args, name)) is not None
-    }
-    evidence = Evidence(criteria, **parts)
-    emit(review_candidate(frozen, evidence, NoReviews(), args.as_of))
+    try:
+        frozen = load_file(args.freeze)
+        parts = {
+            name: load_file(path)
+            for name in (
+                "current_components",
+                "custody",
+                "contamination",
+                "report",
+                "baseline",
+                "protocol",
+                "run",
+            )
+            if (path := getattr(args, name)) is not None
+        }
+        evidence = Evidence(criteria, **parts)
+        emit(review_candidate(frozen, evidence, NoReviews(), args.as_of))
+    except OcError:
+        raise OcError(R.QUALIFICATION_DOCUMENT_INVALID, "invalid qualification evidence") from None
     return NO_DECISION  # without a review registry no review can end
 
 

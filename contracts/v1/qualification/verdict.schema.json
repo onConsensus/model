@@ -109,6 +109,22 @@
         }
       }
     },
+    "baseline_metrics": {
+      "$ref": "#/properties/metrics"
+    },
+    "reviewer_corrections": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["operations_digest", "rate"],
+      "properties": {
+        "operations_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
+        "rate": {"$ref": "../evaluation/common.schema.json#/$defs/rate"}
+      }
+    },
+    "run_digest": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
     "resources": {
       "description": "Time and cost of both runs on the same cases. null means unknown.",
       "type": "object",

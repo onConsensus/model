@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/run.schema.json",
+  "title": "Qualification run receipt",
+  "description": "Aggregate evidence signed by the independent evaluator. Contains no case identities.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "freeze_digest",
+    "custody_digest",
+    "contamination_digest",
+    "candidate_report_digest",
+    "baseline_report_digest",
+    "candidate_conditions_digest",
+    "baseline_conditions_digest",
+    "candidate_cases_attempted",
+    "baseline_cases_attempted",
+    "started_at",
+    "finished_at",
+    "failure_archive_digest",
+    "run_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "freeze_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "custody_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "contamination_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "candidate_report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "baseline_report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "candidate_conditions_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "baseline_conditions_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "candidate_cases_attempted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "baseline_cases_attempted": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "started_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "finished_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "failure_archive_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "run_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "reviewer_corrections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operations_digest",
+        "rate"
+      ],
+      "properties": {
+        "operations_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "rate": {
+          "$ref": "../evaluation/common.schema.json#/$defs/rate"
+        }
+      }
+    }
+  }
+}
