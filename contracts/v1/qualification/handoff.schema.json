@@ -54,6 +54,14 @@
       },
       "uniqueItems": true
     },
+    "evidence_required": {
+      "type": "array",
+      "items": {"$ref": "../core/common.schema.json#/$defs/id"},
+      "uniqueItems": true
+    },
+    "limitations": {
+      "$ref": "#/properties/open_items"
+    },
     "decisions_needed": {
       "type": "array",
       "items": {

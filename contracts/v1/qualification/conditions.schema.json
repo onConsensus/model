@@ -1,0 +1,85 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/conditions.schema.json",
+  "title": "Qualification comparison conditions",
+  "description": "Common evidence, restrictions and resource ceilings for both routes.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_revision",
+    "environment_digest",
+    "index_digest",
+    "suite_digest",
+    "scorer_digest",
+    "source_snapshot_digest",
+    "as_of",
+    "allowed_tools",
+    "ceilings",
+    "conditions_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "environment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "index_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "scorer_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "source_snapshot_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "allowed_tools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    },
+    "ceilings": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "max_attempts_per_case",
+        "max_wall_ms_per_case",
+        "max_tokens_per_case",
+        "max_cost_microusd_per_case"
+      ],
+      "properties": {
+        "max_attempts_per_case": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_wall_ms_per_case": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_tokens_per_case": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "max_cost_microusd_per_case": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "conditions_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

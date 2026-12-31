@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/protocol.schema.json",
+  "title": "Qualification protocol",
+  "description": "Frozen route conditions and exact inventories used for the leakage check.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "conditions",
+    "baseline_system_digest",
+    "datasets",
+    "protocol_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "conditions": {
+      "$ref": "conditions.schema.json"
+    },
+    "baseline_system_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "datasets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "development",
+        "retrieval",
+        "qualification",
+        "reserve"
+      ],
+      "properties": {
+        "development": {
+          "$ref": "#/$defs/dataset"
+        },
+        "retrieval": {
+          "$ref": "#/$defs/dataset"
+        },
+        "training": {
+          "$ref": "#/$defs/dataset"
+        },
+        "qualification": {
+          "$ref": "#/$defs/dataset"
+        },
+        "reserve": {
+          "$ref": "#/$defs/dataset"
+        }
+      }
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "dataset": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_digest",
+        "lineage_digest"
+      ],
+      "properties": {
+        "artifact_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "lineage_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    }
+  }
+}

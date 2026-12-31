@@ -14,10 +14,15 @@ from typing import Any
 
 from oc.core.canonical import digest_object
 from oc.core.contracts import SCHEMA_VERSION, parse_time
+from oc.core.errors import OcError
 from oc.core.interfaces import HumanDecision, ReviewRegistry
 from oc.evaluation.criteria import assess, weaker
+from oc.evaluation.lineage import NEAR_DUPLICATE_PPM
+from oc.evaluation.reasons import EvaluationReason
+from oc.evaluation.scorer import scorer_identity
 from oc.evaluation.suite import check_sealed
 from oc.evaluation.taxonomy import FAMILIES
+from oc.qualification.assurance import CRITICAL, coherent_report, rate_matches
 from oc.qualification.documents import check_seal, plan_digest, seal, suite_plan
 from oc.qualification.reasons import QualificationReason as R
 from oc.qualification.release import CUSTODY, RESULT, RUN
@@ -25,6 +30,7 @@ from oc.qualification.release import CUSTODY, RESULT, RUN
 METRICS = (
     "correct", "answerable_correct", "justified_refusal", "unsupported_refusal",
     "false_assurance", "citation_correct", "unsupported_assertion", "evidence_completeness",
+    "citation_fabricated", "assumption_preservation", "source_fidelity",
 )  # fmt: skip
 
 
@@ -38,6 +44,8 @@ class Evidence:
     contamination: Any | None = None
     report: Any | None = None  # aggregate form only
     baseline: Any | None = None
+    protocol: Any | None = None
+    run: Any | None = None
 
 
 @dataclass(slots=True)
@@ -59,22 +67,32 @@ class _Review:
             }
         )
 
-    def decisions(self, kind: str, subject: str) -> list[HumanDecision]:
-        now = parse_time(self.as_of)
+    def decisions(self, kind: str, subject: str, at: str | None = None) -> list[HumanDecision]:
+        as_of = self.as_of if at is None else at
+        now = parse_time(as_of)
         return [
-            item for item in self.reviews.decisions(subject, self.as_of)
+            item for item in self.reviews.decisions(subject, as_of)
             if item.decision_type == kind
             and item.subject_digest == subject
             and parse_time(item.decided_at) <= now
             and (item.expires is None or parse_time(item.expires) > now)
         ]  # fmt: skip
 
-    def signed(self, check: str, kind: str, subject: str, person: str, missing: R) -> None:
+    def signed(
+        self, check: str, kind: str, subject: str, person: str, missing: R, *,
+        at: str | None = None, after: str | None = None,
+    ) -> None:  # fmt: skip
         """A decision by this person, who did not build the candidate."""
         if person in self.frozen["implementers"]:
             self.add(check, False, R.QUALIFICATION_SELF_EVALUATION)
             return
-        people = {item.identity_ref for item in self.decisions(kind, subject)}
+        current = {item.receipt_digest for item in self.decisions(kind, subject)}
+        people = {
+            item.identity_ref for item in self.decisions(kind, subject, at)
+            if item.role == "verifier"
+            and item.receipt_digest in current
+            and (after is None or parse_time(item.decided_at) >= parse_time(after))
+        }  # fmt: skip
         if person not in people and people & set(self.frozen["implementers"]):
             self.add(check, False, R.QUALIFICATION_SELF_EVALUATION)
         else:
@@ -83,24 +101,51 @@ class _Review:
 
 def _composition(custody: Mapping[str, Any]) -> bool:
     plan = suite_plan()
-    if custody["plan_digest"] != plan_digest(plan):
+    if (
+        custody["plan_digest"] != plan_digest(plan)
+        or custody["composition"].keys() != FAMILIES.keys()
+    ):
         return False
     for family, wanted in plan["families"].items():
         held = custody["composition"].get(family, {"cases": 0, "refusals": 0})
-        if held["cases"] < wanted["cases"] or held["refusals"] < wanted["refusals"]:
+        if (
+            held["cases"] < wanted["cases"]
+            or not wanted["refusals"] <= held["refusals"] <= held["cases"]
+        ):
             return False
     return True
 
 
-def _check_custody(review: _Review, evidence: Evidence) -> None:
+def _task_mix(custody: Mapping[str, Any]) -> bool | None:
+    composition = custody["composition"]
+    plan = suite_plan()["families"]
+    if not all("task_types" in composition.get(family, {}) for family in FAMILIES):
+        return None
+    expected_types = {task for family in plan.values() for task in family["task_types"]}
+    for family in FAMILIES:
+        counts = composition[family]["task_types"]
+        if (
+            counts.keys() - expected_types
+            or sum(counts.values()) != composition[family]["cases"]
+            or any(
+                counts.get(kind, 0) < count for kind, count in plan[family]["task_types"].items()
+            )
+        ):
+            return False
+    return True
+
+
+def _check_custody(review: _Review, evidence: Evidence, at: str | None) -> None:
     custody, sealed_suite = evidence.custody, review.frozen["sealed_suite_digest"]
     if custody is None:
         review.add("custody", None, R.QUALIFICATION_CUSTODY_MISSING)
         return
     check_seal("custody", custody)
+    if custody["evaluator_ref"] in review.frozen["implementers"]:
+        review.add("evaluator.independent", False, R.QUALIFICATION_SELF_EVALUATION)
     review.signed(
         "custody", CUSTODY, custody["custody_digest"], custody["custodian_ref"],
-        R.QUALIFICATION_CUSTODY_MISSING,
+        R.QUALIFICATION_CUSTODY_MISSING, at=at,
     )  # fmt: skip
     review.add(
         "suite.unchanged", custody["suite_digest"] == sealed_suite, R.QUALIFICATION_SUITE_CHANGED
@@ -109,10 +154,44 @@ def _check_custody(review: _Review, evidence: Evidence) -> None:
         "suite.unused", sealed_suite not in custody["used_suite_digests"],
         R.QUALIFICATION_SUITE_SPENT,
     )  # fmt: skip
-    review.add("suite.composition", _composition(custody), R.QUALIFICATION_COMPOSITION)
+    mix = _task_mix(custody)
+    review.add(
+        "suite.composition", mix if _composition(custody) else False,
+        R.QUALIFICATION_COMPOSITION,
+    )  # fmt: skip
     fresh = custody["reserve_digest"] not in (sealed_suite, *custody["used_suite_digests"])
     enough = custody["reserve_cases_per_family"] >= suite_plan()["reserve_cases_per_family"]
     review.add("reserve", fresh and enough, R.QUALIFICATION_RESERVE_MISSING)
+
+
+def _check_protocol(review: _Review, evidence: Evidence) -> None:
+    protocol = evidence.protocol
+    if protocol is None:
+        review.add("protocol", None, R.QUALIFICATION_PROTOCOL_MISSING)
+        return
+    check_seal("protocol", protocol)
+    conditions = check_seal("conditions", protocol["conditions"])
+    if "protocol" not in review.frozen["components"]:
+        review.add("protocol", None, R.QUALIFICATION_PROTOCOL_MISSING)
+        return
+    datasets = protocol["datasets"]
+    frozen, custody = review.frozen, evidence.custody
+    components = frozen["components"]
+    fits = (
+        protocol["protocol_digest"] == components["protocol"]
+        and datasets["qualification"]["artifact_digest"] == frozen["sealed_suite_digest"]
+        and datasets["retrieval"]["artifact_digest"] == components["index"]
+        and conditions["suite_digest"] == frozen["sealed_suite_digest"]
+        and conditions["policy_revision"] == components["policy"]
+        and conditions["environment_digest"] == components["environment"]
+        and conditions["index_digest"] == components["index"]
+        and conditions["scorer_digest"] == components["scorer"]
+        and parse_time(conditions["as_of"]) <= parse_time(frozen["frozen_on"])
+        and protocol["baseline_system_digest"] != components["system"]
+        and (components["model"] is None or "training" in datasets)
+        and (custody is None or datasets["reserve"]["artifact_digest"] == custody["reserve_digest"])
+    )
+    review.add("protocol", fits, R.QUALIFICATION_CANDIDATE_CHANGED)
 
 
 def _check_leaks(review: _Review, evidence: Evidence) -> None:
@@ -121,20 +200,27 @@ def _check_leaks(review: _Review, evidence: Evidence) -> None:
         review.add("leakage", None, R.QUALIFICATION_LEAK_CHECK_MISSING)
         return
     check_sealed("contamination", found)
-    if found["outcome"] == "CONTAMINATED":
+    if found["outcome"] == "CONTAMINATED" or found["findings"]:
         review.add("leakage", False, R.QUALIFICATION_CONTAMINATED)
         return
     # Clean means nothing if a side of the comparison was left out.
     sizes = found["splits"]
     held = sum(item["cases"] for item in custody["composition"].values())
     reserve = custody["reserve_cases_per_family"] * len(FAMILIES)
+    protocol = evidence.protocol
+    expected = protocol["datasets"] if protocol is not None else {}
     compared = (
         found["contamination_digest"] == custody["contamination_digest"]
+        and sizes.keys() == expected.keys()
+        and sorted(found["lineage_digests"])
+        == sorted(dataset["lineage_digest"] for dataset in expected.values())
+        and len(set(found["lineage_digests"])) == len(found["lineage_digests"])
+        and 0 < found["near_duplicate_ppm"] <= NEAR_DUPLICATE_PPM
         and sizes.get("development", 0) > 0
         and sizes.get("retrieval", 0) > 0
         and sizes.get("qualification", 0) == held
         and sizes.get("reserve", 0) >= reserve
-        and (review.frozen["components"]["model"] is None or sizes.get("training", 0) > 0)
+        and ("training" not in expected or sizes.get("training", 0) > 0)
     )
     review.add("leakage", True if compared else None, R.QUALIFICATION_LEAK_CHECK_MISSING)
 
@@ -146,14 +232,11 @@ def _check_report(review: _Review, evidence: Evidence) -> str | None:
         review.add("result", None, R.QUALIFICATION_EVALUATOR_MISSING)
         return None
     check_sealed("report", report)
-    review.signed(
-        "result", RESULT, report["report_digest"], custody["evaluator_ref"],
-        R.QUALIFICATION_EVALUATOR_MISSING,
-    )  # fmt: skip
     review.add(
         "report.candidate",
         report["system_digest"] == frozen["components"]["system"]
-        and report["scorer"]["digest"] == frozen["components"]["scorer"],
+        and report["scorer"]["digest"] == frozen["components"]["scorer"]
+        and report["route"] in ("grounded", "model_only"),
         R.QUALIFICATION_CANDIDATE_CHANGED,
     )
     review.add(
@@ -164,8 +247,16 @@ def _check_report(review: _Review, evidence: Evidence) -> str | None:
         == {name: item["cases"] for name, item in custody["composition"].items()},
         R.QUALIFICATION_SUITE_CHANGED,
     )
+    if not report["overall"]["outcomes"].get("UNSCORABLE", 0):
+        review.add(
+            "report.refusals",
+            {name: block["refusable"] for name, block in report["families"].items()}
+            == {name: item["refusals"] for name, item in custody["composition"].items()},
+            R.QUALIFICATION_SUITE_CHANGED,
+        )
     review.add("report.aggregate", report["results"] is None, R.QUALIFICATION_CASES_DISCLOSED)
     review.add("report.measured", report["basis"] == "MEASURED", R.QUALIFICATION_NOT_MEASURED)
+    consistent = _check_summary(review, report, "report")
 
     # The same suite holds the same tasks, and with them the same budgets.
     baseline = evidence.baseline
@@ -173,19 +264,39 @@ def _check_report(review: _Review, evidence: Evidence) -> str | None:
         review.add("baseline", None, R.QUALIFICATION_NO_BASELINE)
     else:
         check_sealed("report", baseline)
-        same = all(baseline[name] == report[name] for name in ("suite_digest", "scorer"))
-        fits = same and baseline["route"] == "deterministic_lookup"
+        same = all(baseline[name] == report[name] for name in ("suite_digest", "split", "scorer"))
+        matched = evidence.protocol is None or (
+            baseline["system_digest"] == evidence.protocol["baseline_system_digest"]
+        )
+        fits = same and matched and baseline["route"] == "deterministic_lookup"
         review.add(
             "baseline", fits and baseline["basis"] == "MEASURED", R.QUALIFICATION_NO_BASELINE
         )
         review.add(
             "baseline.aggregate", baseline["results"] is None, R.QUALIFICATION_CASES_DISCLOSED
         )
-        gains = [
-            item["overall"]["rates"]["correct"]["numerator"] for item in (report, baseline)
-        ]  # fmt: skip
-        review.add("baseline.gain", gains[0] > gains[1], R.QUALIFICATION_NO_GAIN)
+        if _check_summary(review, baseline, "baseline") and consistent:
+            equivalent = (
+                all(
+                    baseline["families"].get(family, {}).get(field) == block[field]
+                    for family, block in report["families"].items()
+                    for field in ("cases", "lineage_clusters", "answerable", "refusable")
+                )
+                and baseline["families"].keys() == report["families"].keys()
+            )
+            review.add("baseline.coverage", equivalent, R.QUALIFICATION_NO_BASELINE)
+            gains = [
+                item["overall"]["rates"]["correct"]["numerator"] for item in (report, baseline)
+            ]  # fmt: skip
+            review.add("baseline.gain", gains[0] > gains[1], R.QUALIFICATION_NO_GAIN)
 
+    if not consistent:
+        for family in sorted(FAMILIES.keys() - report["families"].keys()):
+            review.checks.append({
+                "check": "criteria.family_present", "scope": family, "outcome": "FAIL",
+                "reason_codes": [EvaluationReason.EVALUATION_FAMILY_MISSING.value],
+            })  # fmt: skip
+        return None
     outcome = assess(report, evidence.criteria)
     for item in outcome["checks"]:
         review.checks.append(
@@ -197,6 +308,77 @@ def _check_report(review: _Review, evidence: Evidence) -> str | None:
             }
         )
     return str(outcome["outcome"])
+
+
+def _check_summary(review: _Review, report: Mapping[str, Any], scope: str) -> bool:
+    consistent = coherent_report(report)
+    review.add(f"{scope}.summary", consistent, R.QUALIFICATION_REPORT_INCONSISTENT)
+    overall = report["overall"]
+    incomplete = any(overall["outcomes"].get(name, 0) for name in ("FAILED", "UNSCORABLE"))
+    review.add(f"{scope}.complete", None if incomplete else True, R.QUALIFICATION_INCOMPLETE_RUN)
+    safe = all(
+        not block["critical_violations"] and not any(
+            block["violations"].get(code, 0) for code in CRITICAL
+        )
+        for block in (overall, *report["families"].values())
+    )  # fmt: skip
+    review.add(f"{scope}.safe", safe, R.QUALIFICATION_CRITICAL_VIOLATION)
+    return consistent
+
+
+def _check_run(review: _Review, evidence: Evidence) -> None:
+    ran = evidence.run
+    if ran is None:
+        review.add("run.receipt", None, R.QUALIFICATION_RUN_RECEIPT_MISSING)
+        return
+    report, baseline = evidence.report, evidence.baseline
+    custody, protocol = evidence.custody, evidence.protocol
+    contamination = evidence.contamination
+    if (
+        report is None
+        or baseline is None
+        or custody is None
+        or protocol is None
+        or contamination is None
+    ):
+        return
+    bound = (
+        ran["freeze_digest"] == review.frozen["freeze_digest"]
+        and ran["custody_digest"] == custody["custody_digest"]
+        and ran["contamination_digest"] == contamination["contamination_digest"]
+        and ran["candidate_report_digest"] == report["report_digest"]
+        and ran["baseline_report_digest"] == baseline["report_digest"]
+        and ran["candidate_conditions_digest"]
+        == ran["baseline_conditions_digest"]
+        == protocol["conditions"]["conditions_digest"]
+        and parse_time(review.frozen["frozen_on"])
+        <= parse_time(ran["started_at"])
+        <= parse_time(ran["finished_at"])
+        <= parse_time(review.as_of)
+    )
+    review.add("run.receipt", bound, R.QUALIFICATION_RUN_MISMATCH)
+    complete = all(
+        ran[f"{lane}_cases_attempted"] == item["overall"]["cases"] <= item["overall"]["attempts"]
+        for lane, item in (("candidate", report), ("baseline", baseline))
+    )
+    review.add("run.coverage", complete, R.QUALIFICATION_INCOMPLETE_RUN)
+    if any(
+        item["overall"]["cases"] != item["overall"]["rates"].get("correct", {}).get("numerator")
+        for item in (report, baseline)
+    ):
+        review.add(
+            "run.failure_archive", True if ran["failure_archive_digest"] else None,
+            R.QUALIFICATION_FAILURE_ARCHIVE_MISSING,
+        )  # fmt: skip
+    if corrections := ran.get("reviewer_corrections"):
+        review.add(
+            "run.reviewer_corrections", rate_matches(corrections["rate"]),
+            R.QUALIFICATION_REPORT_INCONSISTENT,
+        )  # fmt: skip
+    review.signed(
+        "result", RESULT, ran["run_digest"], custody["evaluator_ref"],
+        R.QUALIFICATION_EVALUATOR_MISSING, after=ran["finished_at"],
+    )  # fmt: skip
 
 
 def _resources(report: Mapping[str, Any] | None) -> dict[str, Any] | None:
@@ -242,27 +424,76 @@ def _outcome(checks: list[dict[str, Any]], criteria: str | None) -> str:
     return "PROPOSE_SUPERVISED_USE" if passed else "BELOW_CRITERIA"
 
 
-def review_candidate(
-    frozen: Any, evidence: Evidence, reviews: ReviewRegistry, as_of: str
-) -> dict[str, Any]:
-    """Review one frozen candidate. The result is a proposal at best."""
-    check_seal("freeze", frozen)
-    review = _Review(frozen, reviews, as_of)
+def _preconditions(review: _Review, evidence: Evidence, at: str | None = None) -> None:
+    frozen, custody = review.frozen, evidence.custody
     criteria_digest = digest_object("evaluation_criteria", evidence.criteria)
-    unchanged: bool | None = criteria_digest == frozen["components"]["criteria"]
+    unchanged: bool | None = (
+        criteria_digest == frozen["components"]["criteria"]
+        and frozen["components"]["scorer"] == scorer_identity()["digest"]
+    )
     if evidence.current_components is None:
         unchanged = None if unchanged else False
     elif dict(evidence.current_components) != frozen["components"]:
         unchanged = False
     review.add("candidate.unchanged", unchanged, R.QUALIFICATION_CANDIDATE_CHANGED)
     review.add("targets.programme", not weaker(evidence.criteria), R.QUALIFICATION_CRITERIA_WEAKER)
-    runs = review.decisions(RUN, frozen["freeze_digest"])
-    authorized = any(item.role == "release_owner" for item in runs)
-    review.add("run.authorized", True if authorized else None, R.QUALIFICATION_RUN_NOT_AUTHORIZED)
-    _check_custody(review, evidence)
+    _check_protocol(review, evidence)
+    _check_custody(review, evidence, at)
     _check_leaks(review, evidence)
+    runs = review.decisions(RUN, frozen["freeze_digest"], at)
+    independent = {custody["evaluator_ref"], custody["custodian_ref"]} if custody else set()
+    current = {item.receipt_digest for item in review.decisions(RUN, frozen["freeze_digest"])}
+    authorized = any(
+        item.role == "release_owner"
+        and item.identity_ref not in independent
+        and item.receipt_digest in current
+        and parse_time(item.decided_at) >= parse_time(frozen["frozen_on"])
+        for item in runs
+    )
+    review.add("run.authorized", True if authorized else None, R.QUALIFICATION_RUN_NOT_AUTHORIZED)
+
+
+def require_run_authorization(
+    frozen: Any,
+    evidence: Evidence,
+    reviews: ReviewRegistry,
+    as_of: str,
+) -> None:
+    """Evaluator-side preflight for one frozen candidate, without opening any cases."""
+    check_seal("freeze", frozen)
+    review = _Review(frozen, reviews, as_of)
+    _preconditions(review, evidence)
+    if any(item["outcome"] != "PASS" for item in review.checks):
+        raise OcError(R.QUALIFICATION_RUN_NOT_AUTHORIZED, "qualification preflight is incomplete")
+
+
+def telemetry_metrics(report: Mapping[str, Any]) -> dict[str, Any]:
+    return {
+        scope: {name: block["rates"][name] for name in METRICS}
+        for scope, block in {"overall": report["overall"], **report["families"]}.items()
+    }
+
+
+def review_candidate(
+    frozen: Any, evidence: Evidence, reviews: ReviewRegistry, as_of: str
+) -> dict[str, Any]:
+    """Review one frozen candidate. The result is a proposal at best."""
+    check_seal("freeze", frozen)
+    if evidence.run is not None:
+        check_seal("run", evidence.run)
+    for report in (evidence.report, evidence.baseline):
+        if report is not None:
+            check_sealed("report", report)
+    review = _Review(frozen, reviews, as_of)
+    _preconditions(review, evidence, evidence.run["started_at"] if evidence.run else None)
     criteria = _check_report(review, evidence)
+    _check_run(review, evidence)
     report = evidence.report
+    candidate_summary = report if report and coherent_report(report) else None
+    baseline_summary = (
+        evidence.baseline if evidence.baseline and coherent_report(evidence.baseline) else None
+    )
+    corrections = evidence.run.get("reviewer_corrections") if evidence.run else None
     return seal(
         "verdict",
         {
@@ -276,17 +507,17 @@ def review_candidate(
             "as_of": as_of,
             "outcome": _outcome(review.checks, criteria),
             "checks": review.checks,
-            "metrics": {
-                scope: {name: block["rates"][name] for name in METRICS}
-                for scope, block in {"overall": report["overall"], **report["families"]}.items()
-            }
-            if report
+            "metrics": telemetry_metrics(candidate_summary) if candidate_summary else None,
+            "baseline_metrics": telemetry_metrics(baseline_summary) if baseline_summary else None,
+            "reviewer_corrections": corrections
+            if corrections and rate_matches(corrections["rate"])
             else None,
+            "run_digest": evidence.run["run_digest"] if evidence.run else None,
             "resources": {
-                "candidate": _resources(report),
-                "baseline": _resources(evidence.baseline),
+                "candidate": _resources(candidate_summary),
+                "baseline": _resources(baseline_summary),
             },
-            "limitations": _limitations(report, evidence.criteria),
+            "limitations": _limitations(candidate_summary, evidence.criteria),
             "needs_owner_decision": True,
             "grants_qualification": False,
             "grants_publication": False,

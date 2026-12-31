@@ -15,7 +15,8 @@ from oc.core.canonical import digest_object
 from oc.core.contracts import SCHEMA_VERSION, parse_time
 from oc.core.errors import OcError
 from oc.evaluation.scorer import scorer_identity
-from oc.evaluation.suite import Suite
+from oc.evaluation.suite import PUBLIC_SPLIT, Suite
+from oc.evaluation.suite import load_document as load_evaluation_document
 from oc.qualification.documents import check_seal, load_document, plan_digest, seal, suite_plan
 from oc.qualification.reasons import QualificationReason as R
 
@@ -99,7 +100,11 @@ def freeze(
 ) -> dict[str, Any]:
     """Fix the candidate. Refused while any area is not ready."""
     check_seal("readiness", ready)
-    if ready["outcome"] != "READY":
+    if (
+        ready["outcome"] != "READY"
+        or ready["uncovered_issues"]
+        or any(area["outcome"] != "READY" for area in ready["areas"])
+    ):
         raise OcError(R.QUALIFICATION_NOT_READY, "an area is not ready to be frozen")
     parse_time(frozen_on, "/frozen_on")
     if components.get("scorer") != scorer_identity()["digest"]:
@@ -120,7 +125,17 @@ def freeze(
 
 def handoff(ready: Any, frozen: Any | None, development: Suite, criteria: Any) -> dict[str, Any]:
     """The package for an independent evaluator. Its status is always pending."""
+    return handoff_manifest(ready, frozen, development.manifest, criteria)
+
+
+def handoff_manifest(
+    ready: Any, frozen: Any | None, manifest: Any, criteria: Any
+) -> dict[str, Any]:
+    """Prepare a pending handoff using the development commitment alone."""
     check_seal("readiness", ready)
+    if not isinstance(manifest, dict) or manifest.get("split") != PUBLIC_SPLIT:
+        raise OcError(R.QUALIFICATION_PRIVATE_INPUT, "handoff requires a public development suite")
+    load_evaluation_document(manifest, "suite")
     open_items = {code for area in ready["areas"] for code in area["reason_codes"]}
     if ready["uncovered_issues"]:
         open_items.add(R.QUALIFICATION_NOT_PUBLISHED.value)
@@ -130,13 +145,18 @@ def handoff(ready: Any, frozen: Any | None, development: Suite, criteria: Any) -
         check_seal("freeze", frozen)
         if frozen["readiness_digest"] != ready["readiness_digest"]:
             raise OcError(R.QUALIFICATION_CANDIDATE_CHANGED, "the freeze is of another release")
+        if frozen["components"]["criteria"] != digest_object("evaluation_criteria", criteria):
+            raise OcError(R.QUALIFICATION_CANDIDATE_CHANGED, "the freeze uses other criteria")
     # Whoever builds this package cannot know of these decisions, so they stay open.
     open_items |= {
         R.QUALIFICATION_CUSTODY_MISSING.value,
         R.QUALIFICATION_RUN_NOT_AUTHORIZED.value,
         R.QUALIFICATION_EVALUATOR_MISSING.value,
         R.QUALIFICATION_LEAK_CHECK_MISSING.value,
+        R.QUALIFICATION_RUN_RECEIPT_MISSING.value,
     }
+    if frozen is None or "protocol" not in frozen["components"]:
+        open_items.add(R.QUALIFICATION_PROTOCOL_MISSING.value)
     subject = frozen["freeze_digest"] if frozen else None
     return seal(
         "handoff",
@@ -148,8 +168,20 @@ def handoff(ready: Any, frozen: Any | None, development: Suite, criteria: Any) -
             "plan_digest": plan_digest(suite_plan()),
             "criteria_digest": digest_object("evaluation_criteria", criteria),
             "scorer": scorer_identity(),
-            "development_suite_digest": development.digest,
+            "development_suite_digest": digest_object("evaluation_suite", manifest),
             "open_items": sorted(open_items),
+            "evidence_required": [
+                "frozen_protocol",
+                "sealed_custody_and_reserve",
+                "clean_lineage_inventories",
+                "matched_route_receipts",
+                "private_failure_archive",
+                "aggregate_scores",
+            ],
+            "limitations": [
+                R.QUALIFICATION_PROSE_NOT_SCORED.value,
+                R.QUALIFICATION_ZERO_IS_NOT_NO_RISK.value,
+            ],
             "decisions_needed": [
                 {"decision_type": CUSTODY, "by": "custodian", "subject_digest": None},
                 {"decision_type": RUN, "by": "release_owner", "subject_digest": subject},

@@ -69,6 +69,9 @@
         "criteria": {
           "$ref": "../core/common.schema.json#/$defs/digest"
         },
+        "protocol": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
         "code": {
           "$ref": "../core/common.schema.json#/$defs/revision"
         }

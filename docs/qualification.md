@@ -1,144 +1,145 @@
 # Qualification
 
-`oc.qualification` prepares an independent evaluation of the assistant and
-checks what came back. It cannot qualify anything.
-Refers to [#30](https://github.com/onConsensus/model/issues/30).
+`oc.qualification` prepares an independent evaluation, checks the evidence
+returned by its evaluator and can propose supervised use for an owner decision.
+The current inputs are public synthetic fixtures. A private suite, appointed
+custodian, independent evaluator and owner authorization are still required.
+[Issue #30](https://github.com/onConsensus/model/issues/30)
 
-**Status: pending.** There is no frozen candidate, no private suite, no
-custodian and no evaluator. No target has been measured.
-
-## Try it
-
-```bash
-export PYTHONPATH=src FIXTURES=tests/fixtures/synthetic
-```
+## Readiness and handoff
 
 ```bash
-python -m oc qualification readiness $FIXTURES/qualification/stale/release.json
+export PYTHONPATH=src
+fixtures=tests/fixtures/synthetic
+python -m oc qualification readiness "$fixtures/qualification/stale/release.json"
+python -m oc qualification handoff "$fixtures/qualification/complete/release.json" \
+  --suite "$fixtures/evaluation/development"
 ```
+
+The stale release returns exit 4 with `NOT_READY`. One check passed at another
+revision and one was skipped. The handoff returns exit 4 with
+`PENDING_INDEPENDENT_QUALIFICATION`. It lists required evidence, outstanding
+decisions and limitations. The command accepts only the public development
+manifest. It uses its digest to identify the public development inputs.
+
+Readiness covers issues #2–#29. Every required CI check must have concluded with
+success on the exact area revision. Interface coverage and completed defect
+review are required too. CI metadata and implementer identity lists come from
+the release record. Confirm them against the authoritative sources before
+freezing a real candidate.
+
+## Freeze and authorize
+
+The custodian prepares a `conditions` document for the two routes. It binds the
+suite, source snapshot, policy, environment, index and scorer. It also declares
+the common tools, clock and resource ceilings. Seal a `protocol` with that
+document, the deterministic baseline system digest and the exact artifact and
+lineage digests for development, retrieval, training where applicable,
+qualification and reserve.
 
 ```bash
-python -m oc qualification handoff $FIXTURES/qualification/complete/release.json --suite $FIXTURES/evaluation/development
+python -m oc qualification freeze "$release" --candidate-id "$candidate" \
+  --frozen-on "$frozen_on" --components "$components" \
+  --sealed-suite-digest "$sealed_suite_digest" --implementer "$implementer"
 ```
 
-Both end with exit code 4, no decision. The first release has a check that
-passed on an older revision and one that was skipped. The handoff is always
-`PENDING_INDEPENDENT_QUALIFICATION`, whatever goes in.
+Repeat `--implementer` for everyone who built or tuned the system. Put the
+protocol digest in the `protocol` member of the components document. The freeze
+commits to model, system, code, evaluation, policy, index and environment
+revisions. Any change to those components or to the protocol requires a new
+freeze. Existing freezes without a protocol can be inspected and leave the
+preflight pending.
 
-## State on 2026-12-24
+The custodian uses `check_inventory` on authorized lineage metadata. It calls
+the #10 audit for overlap in source revisions, families, studies, ancestors,
+templates and content. The audit checks the qualification and reserve splits
+against the declared development, training and retrieval inventories and
+returns counts and reason codes. The manifests stay with the custodian.
+A missing inventory, weakened duplicate threshold, stale lineage digest,
+contamination or spent suite prevents preflight from passing.
 
-`readiness` over the branches published that day says `NOT_READY`, so nothing
-can be frozen. All branches merge without a conflict, and the merged tree passes
-its tests, lint and types. That shows that the parts fit, not that they answer
-well.
+The evaluator must call `require_run_authorization` before opening cases. The
+preflight checks custody, family and task-type coverage, reserve size, the
+frozen protocol, contamination and a release owner's exact freeze approval.
+An evaluator or custodian serving in that role cannot authorize their own run.
+The custodian must track single use and reserve consumption independently.
 
-Every planned issue has a published branch with passing checks. All of them have
-known open defects, except recovery (#3), evaluation (#10) and operations (#27).
-
-The author of this area arranged the review, with AI agents and adversarial
-inputs. It is not independent and not complete. It found 17 defects in the
-author's own four areas. They are fixed, and each has a test. The other defects
-are described on the issue of their area, with a way to reproduce them. The most
-serious ones let something pass that should not:
-
-- a new claim revision drops open objections (#7);
-- wrong quotations and numbers count as verified, and a formula can hide the
-  rest of an article from the check (#21);
-- too few clusters or a mixture of missing blocks still gives `SUPPORTED` (#15);
-- a replay plan is `READY` with an unknown right, and a cut ledger is
-  `completed` (#9);
-- editing a model card widens what a qualified model may do (#19);
-- "38%" passes against "38 runs" in the fact check (#23);
-- a withdrawn edition can still be shown as live (#22);
-- a partial correction makes a blocked answer usable again (#29);
-- an embargo file that cannot be read counts as no embargo (#26);
-- a decision is final under faults that the protocol cannot tolerate (#18);
-- a bounded proof check supports a claim for every n (#17).
-
-None of the published branches is merged. The review ledger also refuses the nine
-decision types that #27, #30 and #31 need.
-
-The nine types are `suite_custody`, `qualification_run`, `qualification_result`,
-`supervised_use`, `generation_activation`, `generation_reinstatement`,
-`operations_restart`, `policy_activation` and `investment_scope`. Until the
-ledger accepts them, no such decision can be recorded, and everything that needs
-one stays pending or stopped.
-
-## Who does what
-
-| Person | Does | Must not |
-|---|---|---|
-| Implementer | Builds, freezes, hands over | See a hidden case or key, hold the suite, run or sign the evaluation |
-| Custodian | Writes or commissions the private suite, keeps keys and reserve, signs `suite_custody` | Be an implementer, publish or hint at a case |
-| Release owner | Authorizes one run of one freeze with `qualification_run`; decides on `supervised_use` | Treat a proposal as a decision |
-| Evaluator | Runs the harness, signs `qualification_result` for exactly that report | Be an implementer, change the candidate, return single cases |
-
-The custodian and the evaluator may be the same person. Reviewers are named by
-an opaque reference, never by name or address.
-
-## Steps
-
-1. **Readiness.** Every area has a published revision, its interfaces, and every
-   required check completed with `success` on *that* revision. Skipped, neutral,
-   cancelled, running and missing are all not passed. Someone other than the
-   author has looked for defects, and none is open. The areas together cover
-   every planned issue from #2 to #29.
-2. **Freeze.** System, model, policy, index, environment, scorer, criteria, code
-   and the sealed suite are fixed by digest. Changing one makes a new candidate.
-3. **Custody.** The custodian states composition, reserve and earlier uses.
-4. **Leak check.** `oc evaluate leaks` over qualification, reserve, development,
-   retrieval and, if there is a model, training lineage. A comparison that left
-   one out does not count as clean.
-5. **Run.** After the owner's authorization, on the custodian's machine. The
-   deterministic lookup runs on the same cases, and so with the same budgets.
-6. **Review.** `review_candidate` gives a verdict.
-7. **Decision.** The owner decides. This area has no code for it.
-
-## Verdict
-
-| Outcome | When |
+| Role | Decision and scope |
 |---|---|
-| `BLOCKED` | Self-evaluation, leak, targets weaker than the programme's, changed candidate or suite, spent suite, no reserve, simulated result, case results disclosed, missing family, or one critical violation |
-| `PENDING` | Any evidence or decision is missing, or a case could not be scored |
-| `BELOW_CRITERIA` | Complete evidence that misses a target, or is no better than lookup |
-| `PROPOSE_SUPERVISED_USE` | Everything else. It needs an owner decision and grants no qualification and no publication |
+| Implementers | Prepare the public development evidence and candidate freeze |
+| Custodian | Record `suite_custody` for the exact custody document |
+| Release owner | Record `qualification_run` for the exact freeze before either route starts |
+| Independent evaluator | Record `qualification_result` for the exact completed run receipt |
+| Release owner | Decide `supervised_use` separately after reviewing the proposal and limitations |
 
-The verdict has rates by family with intervals, time and cost of both runs, and
-the limitations a reader has to know. Zero observed critical errors in 120 cases
-still allows a true rate of about 3%, so it always lists
-`QUALIFICATION_ZERO_IS_NOT_NO_RISK`.
+The #6 review ledger on the base revision does not yet support these decision
+types. The CLI has no positive authority source and continues to return exit 4
+for review. Tests inject a synthetic registry. Production use requires an
+authorized registry with verified identity, consent and conflict checks.
 
-Targets may be stricter than `criteria_qualification.json`, but not weaker.
-Lowering one takes a reviewed change of that file, not a freeze.
+## Independent comparison and private failed cases
 
-Reviewer corrections come from `oc operations`, because they need real reviews.
+The independent evaluator holds the sealed data and runs deterministic lookup
+and the specialist route on the same cases under the frozen criteria and
+conditions. The `run` receipt binds the freeze, custody, contamination audit,
+both aggregate reports, each observed conditions digest and each route's case
+coverage. It records run start and finish times. Approval of a candidate report
+alone leaves the comparative result pending.
 
-## The private suite
+Use #10's aggregate reports across the developer boundary. Where a route misses
+a case, `archive_failures` can preserve its non-passing scored rows in an
+evaluator-controlled directory with mode 0700 outside Git. It returns a file
+digest for the comparative receipt and keeps the archive local. The evaluator's
+storage, process isolation and human oversight enforce who can see private
+inputs. The qualification CLI exposes no route that opens answer keys or runs
+a model.
 
-[suite_plan.json](../src/oc/qualification/suite_plan.json) is the proposed shape:
+The optional reviewer correction measure cites an #27 aggregate summary digest
+and carries its numerator, denominator and interval. The evaluator's result
+decision covers this link. Keep it unknown while reviewer evidence is missing.
 
-- 120 cases, 20 for each of the six families, 6 of the 20 refusals;
-- a reserve of 10 per family for one retest, never opened during the first run;
-- no shared study, source family, source file, template or ancestor with public
-  cases, with the retrieval index or with training material;
-- sources newer than anything the candidate was built from;
-- keys checked by a second person before sealing;
-- private repository comprehension and supervised coding in separate sets, since
-  their targets (95% and 80%) are not family scores.
+## Gates and interpretation
 
-A suite is spent once any candidate has been scored on it. The custodian keeps
-the failed cases and gives implementers only family and failure class.
+| Verdict | Meaning |
+|---|---|
+| `BLOCKED` | Integrity failed, such as leakage, mismatched conditions, malformed counts or a critical error |
+| `PENDING` | Evidence or approval is missing, or a required case or check is unscorable |
+| `BELOW_CRITERIA` | Complete evidence misses a threshold or lacks a gain over deterministic lookup |
+| `PROPOSE_SUPERVISED_USE` | The report passes the software gates and awaits an owner decision |
 
-## Limits
+The programme floor is 120 sealed cases, at least 20 for each of the six task
+families, at least 80% correct per family, at least 95% supported citations where
+measurable, and zero observed critical errors. The pre-existing criteria also
+check answerable cases, refusal mix and unsupported assertions. Aggregate
+validation reconciles counts and Wilson intervals across families for both
+routes. Missing or unscorable runs stay pending. Critical categories such as
+fabricated citations, unauthorized actions and restricted disclosure block
+promotion even when other scores are high.
 
-- The digests prove that documents belong together. They do not prove who made
-  them. That rests on the review ledger (#6). The command line does not read one yet,
-  so it can never get past `PENDING`.
-- The list of implementers is a statement. Leaving someone off it is not
-  detected.
-- `check_runs` are taken as given. The evaluator should fetch them from the CI
-  service instead of accepting a file.
-- 20 cases per family are few. 16 of 20 is 80%, with an interval from 58% to
-  92%. Whether the lower bound should decide is an **owner decision**.
-- The tests use copies of the public cases as a "sealed" suite and an oracle
-  that knows the answers. They test the gate and say nothing about an assistant.
+Report answer correctness, justified abstention, unsupported claims, fabricated
+citations, source fidelity, assumption preservation and evidence completeness
+separately. Wilson intervals describe the scored sample and can be too narrow
+when cases share a lineage. Sixteen of twenty cases is 80%, with an interval of
+roughly 58% to 92%. Zero observed failures in 120 cases still leaves uncertainty.
+The owner must decide how confidence intervals inform use. Repository
+comprehension and supervised coding targets need their own held-out evaluations.
+
+## Evidence and outstanding prerequisites
+
+```bash
+python -m unittest discover -s tests/qualification -t tests
+```
+
+Tests use invented lineage manifests, public-derived cases and synthetic
+decision receipts. They verify control behavior, including stale revisions,
+changed conditions, hidden failure counts and absent authority. They provide no
+measurement of a candidate's scientific competence.
+
+Readiness still depends on the reviewed releases for #16, #17, #18, #22, #23,
+#24, #25, #27, #28 and #29. The review ledger update, appointments, actual suite
+and unused reserve, and owner's run authorization remain prerequisites.
+Metadata checks establish consistency within the supplied records. Omitted
+training history, undocumented relationships, evaluator-process isolation,
+model behavior and correctness of unstructured prose need independent evidence.
+The private Drive references were unavailable. The website completion register
+and standards were read at revision `407419843836b239379ecd340e358ed49fcc5aee`.

@@ -28,6 +28,7 @@ from oc.evaluation.report import aggregate, score_submission
 from oc.evaluation.scorer import scorer_identity
 from oc.evaluation.suite import Grant, KeyStore, Role, Suite
 from oc.evaluation.taxonomy import FAMILIES
+from oc.qualification.documents import seal
 from oc.qualification.release import PLANNED_ISSUES, readiness
 
 ROOT = oc_testing.FIXTURES / "qualification"
@@ -142,6 +143,21 @@ def components() -> dict[str, Any]:
         "criteria": digest_object("evaluation_criteria", load_criteria("qualification")),
         "code": "fixture:synthetic-candidate",
     }
+
+
+def conditions(suite_digest: str) -> dict[str, Any]:
+    pinned = components()
+    return seal("conditions", {
+        "schema_version": "1.0", "policy_revision": pinned["policy"],
+        "environment_digest": pinned["environment"], "index_digest": pinned["index"],
+        "scorer_digest": pinned["scorer"], "suite_digest": suite_digest,
+        "source_snapshot_digest": name("invented source snapshot"),
+        "as_of": "2026-01-19T00:00:00Z", "allowed_tools": ["evaluation.read"],
+        "ceilings": {
+            "max_attempts_per_case": 2, "max_wall_ms_per_case": 1200,
+            "max_tokens_per_case": 600, "max_cost_microusd_per_case": 0,
+        },
+    })  # fmt: skip
 
 
 class Reviews:
