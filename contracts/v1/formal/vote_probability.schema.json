@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/formal/vote_probability.schema.json",
+  "title": "Exact probability of a threshold under independent votes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "model",
+    "standing",
+    "voters",
+    "threshold",
+    "chance",
+    "probability",
+    "vote_counts_summed"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "model": {
+      "const": "INDEPENDENT_VOTES_WITH_COMMON_PROBABILITY"
+    },
+    "standing": {
+      "const": "CHECKED_INSTANCE"
+    },
+    "voters": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "threshold": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    },
+    "chance": {
+      "$ref": "vote_probability.schema.json#/$defs/rational"
+    },
+    "probability": {
+      "$ref": "vote_probability.schema.json#/$defs/rational"
+    },
+    "vote_counts_summed": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 64
+    }
+  },
+  "$defs": {
+    "rational": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "string",
+          "pattern": "^(0|[1-9][0-9]*)$",
+          "maxLength": 384
+        },
+        "denominator": {
+          "type": "string",
+          "pattern": "^[1-9][0-9]*$",
+          "maxLength": 384
+        }
+      }
+    }
+  }
+}

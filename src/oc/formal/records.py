@@ -12,8 +12,10 @@ from typing import Any
 
 from oc import __version__
 from oc.core.canonical import digest_bytes, loads
-from oc.core.contracts import SourceRef
+from oc.core.contracts import SourceRef, check_version
 from oc.core.errors import OcError, Reason
+from oc.core.paths import line_span
+from oc.core.schema import validate
 from oc.formal.reasons import FormalReason as Code
 from oc.systems.quorum import intersection, majority, quorums_of_size
 
@@ -28,7 +30,13 @@ def _unreadable(detail: str) -> OcError:
 def _record(source: SourceRef | None, **fields: Any) -> dict[str, Any]:
     origin = None
     if source is not None:
-        origin = {"source_id": source.source_id, "digest": source.digest, "path": source.path}
+        origin = {
+            "source_id": source.source_id,
+            "digest": source.digest,
+            "path": source.path,
+            "repository": source.repository,
+            "revision": source.revision,
+        }
     return _finish(origin, {"witness": None} | fields)
 
 
@@ -56,8 +64,59 @@ COUNTS = re.compile(
     rf"([\d,]+) states generated{RATE}, ([\d,]+) distinct states found{RATE}, "
     r"([\d,]+) states left on queue"
 )
-BROKEN = re.compile(r"^Error: (Invariant|Property|Action property) (\S+) (?:is|was) violated", re.M)
-STEP = re.compile(r"^(?:State )?(\d+): <([^>\n]{1,300})>?", re.MULTILINE)
+BROKEN = re.compile(
+    r"^Error: (?:Invariant|Property|Action property) (.{1,300}?) (?:is|was) violated"
+    r"(?:[.:]| by the initial state:)?[ \t]*$",
+    re.M,
+)
+VIOLATED = re.compile(r"^Error: (?:Deadlock reached|Temporal properties were violated)\.", re.M)
+TRACE_HEADER = "Error: The following behavior constitutes a counter-example:"
+STEP = re.compile(r"^(?:State )?(\d+):[ \t]*<([^>\n]{1,300})>?")
+LOOP = re.compile(r"^(?:(?:State \d+:[ \t]*)?Back to state \d+|(?:State )?\d+:[ \t]*Stuttering)\b")
+TIMEOUT = re.compile(
+    r"^(?:Error: )?(?:TLC (?:was stopped after a timeout|timed out)|Timeout)\b", re.M
+)
+
+
+def _tlc_witness(data: bytes, text: str, offset: int) -> dict[str, Any] | None:
+    """Keep ordered state labels and the original source locator, including loop markers."""
+    first = last = count = 0
+    labels: list[str] = []
+    loop = None
+    # Keep only a sample of labels. The locator preserves the full behaviour.
+    for line_no, line in enumerate(text.split("\n"), 1):
+        if line_no < offset:
+            continue
+        step = STEP.match(line)
+        if step:
+            first = first or line_no
+            last = line_no
+            count += 1
+            if len(labels) < MAX_WITNESS:
+                labels.append(f"{step[1]}: {step[2]}")
+        elif first and LOOP.match(line):
+            loop = line
+            last = line_no
+            break
+        elif first and (line.startswith("Error:") or COUNTS.search(line)):
+            break
+        elif first and line:
+            last = line_no
+    if not count:
+        return None
+    witness: dict[str, Any] = {
+        "size": count,
+        "smallest": None,
+        "items": labels,
+        "locator": {
+            "start_line": first,
+            "end_line": last,
+            "span_digest": digest_bytes(line_span(data, first, last)),
+        },
+    }
+    if loop is not None:
+        witness["loop"] = loop
+    return witness
 
 
 def tlc_log(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
@@ -73,15 +132,15 @@ def tlc_log(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
     left = int(counts[-1][2].replace(",", "")) if counts else None
     simulated = "Simulation" in text
     broken = BROKEN.search(text)
+    violation = broken or VIOLATED.search(text)
     witness = None
-    if broken or "Error: Deadlock reached" in text:
+    if violation:
         outcome = "VIOLATED"
-        steps = [f"{number}: {name}" for number, name in STEP.findall(text)]
-        if steps:
-            # TLC does not promise the shortest behaviour in every mode.
-            witness = {"size": len(steps), "smallest": None, "items": steps[:MAX_WITNESS]}
-    elif re.search(r"^Error: Temporal properties were violated", text, re.M):
-        outcome = "VIOLATED"
+        marker = text.find(TRACE_HEADER, violation.end())
+        offset = marker if marker >= 0 else violation.start()
+        witness = _tlc_witness(data, text, 1 + text.count("\n", 0, offset))
+    elif TIMEOUT.search(text):
+        outcome = "TIMEOUT"
     elif re.search(r"^Error:", text, re.M):
         outcome = "ERROR"
     elif "Model checking completed. No error has been found." in text and left == 0:
@@ -95,7 +154,7 @@ def tlc_log(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
         kind="MODEL_CHECK",
         checker="TLC",
         checker_version=version[1],
-        property=broken[2] if broken else None,
+        property=broken[1] if broken else None,
         bounds=[],
         exhaustive=False if simulated or outcome != "PASSED" else True,
         outcome=outcome,
@@ -131,6 +190,7 @@ def tla_manifest(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
         checker_version=None,
         property=None,
         bounds=[],
+        basis="EXPECTED",
         exhaustive=model["mode"] == "exhaustive search",
         outcome=RESULTS[model["result"]],
         cases=model.get("distinctStates"),
@@ -162,6 +222,42 @@ def quorum_result(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
         exhaustive=result["method"] == "exact_enumeration",
         outcome="VIOLATED" if failing else "PASSED",
         cases=row["pairs"],
+    )
+
+
+LEAN_REPORT_FIELDS = frozenset(
+    {
+        "schema_version",
+        "checker_version",
+        "property",
+        "bounds",
+        "exhaustive",
+        "outcome",
+        "cases",
+        "witness",
+        "artifact",
+    }
+)
+
+
+def lean_report(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
+    """Convert a normalized, recorded Lean result supplied by an authorized reader."""
+    parsed = loads(data)
+    check_version(parsed)
+    if parsed.keys() != LEAN_REPORT_FIELDS:
+        raise _unreadable("the normalized Lean report does not name its complete scope")
+    fields = {
+        key: value for key, value in parsed.items() if key not in ("schema_version", "artifact")
+    }
+    if parsed["artifact"] is not None:
+        fields["artifact"] = SourceRef.from_dict(parsed["artifact"]).to_dict()
+    return _record(source, record_id=case, kind="PROOF_CHECK", checker="Lean", **fields)
+
+
+def is_expected(record: Mapping[str, Any]) -> bool:
+    """Preserve the distinction for legacy imports of expected outcomes too."""
+    return (
+        record.get("basis") == "EXPECTED" or record["checker"] == "TLC, as listed in the manifest"
     )
 
 
@@ -199,6 +295,26 @@ def enumerate_majorities(first: Collection[str], second: Collection[str]) -> dic
     )
 
 
+def is_builtin_enumeration(record: Mapping[str, Any]) -> bool:
+    return (
+        record["source"] is None
+        and record["kind"] == "ENUMERATION"
+        and record["checker"] == "oc.systems.quorum"
+    )
+
+
+def matches_enumeration(record: Mapping[str, Any]) -> bool:
+    """Recompute a local enumeration before accepting a source-less pass."""
+    bounds = record["bounds"]
+    if [bound["name"] for bound in bounds] != ["first members", "second members"]:
+        return False
+    try:
+        expected = enumerate_majorities(*(bound["value"].split(", ") for bound in bounds))
+    except OcError:
+        return False
+    return expected == record
+
+
 def describe(
     record: Mapping[str, Any], checked: str | None, bounds: list[dict[str, str]]
 ) -> dict[str, Any]:
@@ -221,6 +337,7 @@ ADAPTERS: Mapping[str, Callable[[bytes, SourceRef, str], dict[str, Any]]] = {
     "tlc-log": tlc_log,
     "tla-manifest": tla_manifest,
     "quorum-availability": quorum_result,
+    "lean-report": lean_report,
 }
 
 
@@ -229,6 +346,8 @@ def read(adapter: str, data: bytes, source: SourceRef, case: str) -> dict[str, A
     if digest_bytes(data) != source.digest:
         raise OcError(Reason.DIGEST_MISMATCH, "the record differs from its reference")
     try:
-        return ADAPTERS[adapter](data, source, case)
+        record = ADAPTERS[adapter](data, source, case)
+        validate(record, "v1/formal/record.schema.json")
+        return record
     except (KeyError, TypeError, AttributeError, ValueError):
         raise _unreadable("the file does not have the expected layout") from None

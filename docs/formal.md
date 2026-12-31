@@ -20,6 +20,7 @@ PYTHONPATH=src python -m oc formal overlap a,b,c a,b,c,d,e
 | `review` | What the evidence supports, and what falls if a statement fails |
 | `record` | A saved checker result as a verification record |
 | `overlap` | Whether the majorities of two small sets always meet, with the smallest exception |
+| `probability` | The exact probability of reaching a vote threshold under independent votes |
 | `graph` | The dossier as typed claims for the claim graph |
 | `verify` | Whether the cited lines still match local checkouts |
 
@@ -53,6 +54,8 @@ evidence register.
 - **Evidence** holds a verification record: checker, version, property, bounds,
   outcome, cases and any exception found. `covers` names the finite domains that
   the run examined completely.
+- **Incompatible assumptions** can be declared with `incompatible_with`. A
+  conclusion that relies directly or indirectly on both is rejected.
 - **Pins.** Every premise and input carries the digest of the wording it was read
   with. The digest includes the domains.
 
@@ -81,11 +84,50 @@ What leads to a rejection:
 | A timeout offered as support | `FORMAL_TIMEOUT_NOT_PROOF` |
 | A recorded exception | `FORMAL_EXCEPTION_WITNESSED` |
 | A run that reports a pass and an exception | `FORMAL_RECORD_CONFLICT` |
+| An attached source disagrees with its registered revision, digest or path | `FORMAL_RECORD_SOURCE_MISMATCH` |
+| A conclusion requires two declared incompatible assumptions | `FORMAL_ASSUMPTIONS_CONFLICT` |
 
 An exception keeps the bounds it was found under, and counts wherever the dossier
-refers to it. A conclusion is never stronger than its weakest input. If a premise
+refers to it. A conflicting run stays visible beside a citation. The report
+lists the evidence bounds used by each statement, its steps and its obligations.
+A conclusion is never stronger than its weakest input. If a premise
 or input is open or rejected, the statement above it is `OPEN` with
 `FORMAL_INPUT_UNSUPPORTED`, and `caused_by` names where the problem starts.
+
+## Recorded verification
+
+`record` accepts a public `SourceRef` from an authorized local snapshot. It
+checks the file digest. With a Git revision it reads the file at the exact
+local commit. Fixture revisions use regular local directories. The dossier
+must register the record source and any referenced proof artifact.
+
+A record with finite bounds is assessed within those bounds, including one
+tagged `PROOF_CHECK`. A checker pass without finite scope is still a recorded
+pass. The theorem review needs a primary citation. Source-less passes are
+accepted only for the built-in quorum enumeration after replaying that
+enumeration and matching the complete result. Manifest expectations carry
+`FORMAL_RUN_EXPECTED`; they provide no observed execution.
+
+The `lean-report` adapter takes normalized JSON with schema version `1.0`
+and the fields `checker_version`, `property`, `bounds`, `exhaustive`,
+`outcome`, `cases`, `witness` and `artifact`. Use a core `SourceRef` for the
+artifact or `null` when it is unavailable. The adapter parses this report
+offline. The bundled fixture is synthetic.
+
+```bash
+fixtures=tests/fixtures/synthetic/formal/lean
+PYTHONPATH=src python -m oc formal record lean-report "$fixtures" --source "$fixtures/source.json" --case invented
+PYTHONPATH=src python -m oc formal probability 3 2 --chance 1/2
+```
+
+TLC witness locators point to the original output span and preserve printed
+loop markers. The action and temporal message formats follow the [TLC 1.7.4
+message definitions](https://github.com/tlaplus/tlaplus/blob/5a47802b5c391f59ecdd44117981f4ff8c0656ba/tlatools/org.lamport.tlatools/src/tlc2/output/MP.java#L506-L528).
+The voting example sums the exact binomial tail for the declared electorate,
+threshold and per-voter probability, assuming independent votes with the same
+probability. The result is a checked instance under those assumptions.
+Numerators and denominators are decimal strings so large exact fractions
+survive JSON serialization.
 
 ## Shipped dossiers
 
@@ -107,5 +149,6 @@ or input is open or rejected, the statement above it is `OPEN` with
   adds them, and the statement must cite where they come from.
 - TLC compares states by hash. Its runs count as checks within bounds here, not
   as proofs.
-- The TLA+ manifests record expected results without a checker version, so
-  statements that rest on them stay open.
+- A registry match identifies the recorded artifact. Its interpretation and
+  the authenticity of the underlying checker claim require independent review.
+- The private P02 and A02 conformance references were unavailable.

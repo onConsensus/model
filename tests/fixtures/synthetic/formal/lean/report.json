@@ -1,0 +1,25 @@
+{
+  "artifact": {
+    "digest": "sha256:ec5ba85a87325d81ca83dbedb0d9174bf266b87d53b5a3e9fc265ae681e6883a",
+    "kind": "evidence_package",
+    "path": "artifact.txt",
+    "project": "onconsensus",
+    "repository": "onConsensus/synthetic",
+    "revision": "fixture:formal-v1",
+    "sensitivity": "public",
+    "source_id": "src.proof-artifact"
+  },
+  "bounds": [
+    {
+      "name": "members",
+      "value": "3"
+    }
+  ],
+  "cases": 9,
+  "checker_version": "synthetic-4.1",
+  "exhaustive": true,
+  "outcome": "PASSED",
+  "property": "Invented assertion",
+  "schema_version": "1.0",
+  "witness": null
+}

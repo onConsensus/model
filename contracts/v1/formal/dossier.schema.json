@@ -184,6 +184,14 @@
             "$ref": "../core/common.schema.json#/$defs/id"
           },
           "uniqueItems": true
+        },
+        "incompatible_with": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "description": "Other stated assumptions declared incompatible with this assumption."
         }
       }
     },

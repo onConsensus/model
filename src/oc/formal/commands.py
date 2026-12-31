@@ -13,8 +13,10 @@ from oc.core.errors import OcError
 from oc.core.extensions import Command
 from oc.core.paths import read_below
 from oc.core.schema import validate
+from oc.engineering.sources import GitSource
 from oc.formal.claims import dossier_export
 from oc.formal.dossier import Dossier
+from oc.formal.probability import threshold_probability
 from oc.formal.reasons import FormalReason
 from oc.formal.records import ADAPTERS, enumerate_majorities, read
 from oc.formal.review import review
@@ -76,14 +78,29 @@ def _review(args: argparse.Namespace) -> int:
 
 def _record(args: argparse.Namespace) -> int:
     source = SourceRef.from_dict(load_file(args.source))
-    record = read(args.adapter, read_below(args.checkout, source.path), source, args.case)
-    validate(record, "v1/formal/record.schema.json")
+    if source.sensitivity != "public":
+        raise OcError(
+            FormalReason.FORMAL_RECORD_UNREADABLE,
+            "record requires a public source from an authorized local snapshot",
+        )
+    if source.revision.startswith("git:"):
+        data = GitSource(args.checkout, source.revision.removeprefix("git:")).read(source.path)
+    else:
+        data = read_below(args.checkout, source.path)
+    record = read(args.adapter, data, source, args.case)
     emit(record)
     return OK
 
 
 def _overlap(args: argparse.Namespace) -> int:
     emit(enumerate_majorities(args.first.split(","), args.second.split(",")))
+    return OK
+
+
+def _probability(args: argparse.Namespace) -> int:
+    result = threshold_probability(args.voters, args.threshold, args.chance)
+    validate(result, "v1/formal/vote_probability.schema.json")
+    emit(result)
     return OK
 
 
@@ -134,6 +151,11 @@ def configure(parser: argparse.ArgumentParser) -> None:
     sub = actions.add_parser("verify", help="check the cited lines against local checkouts")
     sub.add_argument("checkouts", type=Path, help="folder with <owner>/<repository> checkouts")
     sub.set_defaults(_formal=_verify)
+    sub = actions.add_parser("probability", help="calculate an exact independent-vote threshold")
+    sub.add_argument("voters", type=int)
+    sub.add_argument("threshold", type=int)
+    sub.add_argument("--chance", required=True, help="rational probability per affirmative vote")
+    sub.set_defaults(_formal=_probability)
 
 
 def run(args: argparse.Namespace) -> int:

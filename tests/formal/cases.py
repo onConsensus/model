@@ -20,6 +20,8 @@ from oc.formal.records import enumerate_majorities
 type Doc = dict[str, Any]
 
 TEXT = b"Lemma. Every two majorities of one set share a member.\nNotes from a reader.\n"
+CHECKER_OUTPUT = b"Invented checker 1.2: synthetic test output for formal review.\n"
+PROOF_ARTIFACT = b"Synthetic proof artifact reference for adapter tests. No proof ran.\n"
 LINE_1 = [
     {
         "source_id": "src.invented",
@@ -63,7 +65,17 @@ def register() -> Doc:
     return {
         "schema_version": "1.0",
         "register_version": "synthetic-1",
-        "sources": [entry("src.invented", "PRIMARY"), entry("src.notes", "SECONDARY")],
+        "sources": [
+            entry("src.invented", "PRIMARY"),
+            entry("src.notes", "SECONDARY"),
+            {
+                "source": source(CHECKER_OUTPUT, "checker.txt")
+                | {"source_id": "src.checker-result"},
+                "title": "Synthetic checker output",
+                "edition": "Fixture 1",
+                "role": "EVIDENCE",
+            },
+        ],
         "works": [],
     }
 
@@ -128,7 +140,12 @@ def record(**changes: Any) -> Doc:
         "kind": "MODEL_CHECK",
         "checker": "Invented checker",
         "checker_version": "1.2",
-        "source": None,
+        "source": {
+            "source_id": "src.checker-result",
+            "path": "checker.txt",
+            "digest": digest_bytes(CHECKER_OUTPUT),
+            "revision": "fixture:formal-v1",
+        },
         "property": "Invented property",
         "bounds": [{"name": "members", "value": "3"}],
         "exhaustive": True,
@@ -221,6 +238,35 @@ def membership() -> Doc:
     )  # fmt: skip
 
 
+def bounded_proof() -> Doc:
+    return dossier(
+        [statement("claim", "CITED_THEOREM", over=[("FORALL", "x", "all")], evidence=["e"])],
+        evidence=[evidence("e", record(kind="PROOF_CHECK", exhaustive=False), "three")],
+    )
+
+
+def conflicting_record() -> Doc:
+    witness = {"size": 1, "smallest": None, "items": ["synthetic exception"]}
+    return dossier(
+        [statement("claim", "CITED_THEOREM", citations=LINE_1, evidence=["e"])],
+        evidence=[evidence("e", record(witness=witness))],
+    )
+
+
+def lean_capture() -> Doc:
+    return {
+        "schema_version": "1.0",
+        "checker_version": "synthetic-4.1",
+        "property": "Invented assertion",
+        "bounds": [{"name": "members", "value": "3"}],
+        "exhaustive": True,
+        "outcome": "PASSED",
+        "cases": 9,
+        "witness": None,
+        "artifact": source(PROOF_ARTIFACT, "artifact.txt") | {"source_id": "src.proof-artifact"},
+    }
+
+
 HEAD = "TLC2 Version 9.99 of 1 January 2000\nThis log is invented.\n{mode}\n"
 COUNT = "{made} states generated, {found} distinct states found, {left} states left on queue.\n"
 GOOD = "Model checking completed. No error has been found.\n"
@@ -242,6 +288,20 @@ def logs() -> dict[str, bytes]:
         "violated": head + broken + COUNT.format(made=9, found=4, left=2),
         "walked": walk + GOOD + done,
         "failed": head + "Error: The constant N has no value.\n",
+        "action-violation": head
+        + broken.replace(
+            "Invariant Agreement", "Action property line 12, col 9 to line 12, col 30 of module M"
+        ),
+        "temporal-violation": (
+            head
+            + broken.replace(
+                "Error: Invariant Agreement is violated.\nError: The behavior up to this point is:",
+                "Error: Temporal properties were violated.\n"
+                "Error: The following behavior constitutes a counter-example:",
+            )
+            + "Back to state 1: <Initial predicate>\n"
+        ),
+        "timeout": head + "Error: TLC timed out.\n",
     }
     return {name: body.encode() for name, body in text.items()}
 
@@ -262,7 +322,18 @@ def source(data: bytes, path: str) -> Doc:
 def committed() -> dict[str, bytes]:
     files = {f"logs/{name}.out": body for name, body in logs().items()}
     files["logs/passed.source.json"] = pretty(source(logs()["passed"], "passed.out")).encode()
-    documents = {"chain": chain(), "changed-assumption": changed(), "membership": membership()}
+    files["checker.txt"] = CHECKER_OUTPUT
+    files["lean/artifact.txt"] = PROOF_ARTIFACT
+    capture = pretty(lean_capture()).encode()
+    files["lean/report.json"] = capture
+    files["lean/source.json"] = pretty(source(capture, "report.json")).encode()
+    documents = {
+        "chain": chain(),
+        "changed-assumption": changed(),
+        "membership": membership(),
+        "bounded-proof": bounded_proof(),
+        "conflicting-record": conflicting_record(),
+    }
     for name, document in documents.items():
         files[f"{name}.json"] = pretty(document).encode()
     files["evidence.json"] = pretty(register()).encode()

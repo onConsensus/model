@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://onconsensus.com/contracts/v1/formal/record.schema.json",
   "title": "Verification record",
-  "description": "What one recorded checker, prover or enumeration run reports. Nothing here was run by this repository unless the checker says so.",
+  "description": "One verification record from reported output or a reproducible local enumeration.",
   "type": "object",
   "additionalProperties": false,
   "required": [
@@ -66,9 +66,17 @@
         },
         "path": {
           "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "revision": {
+          "$ref": "../core/common.schema.json#/$defs/revision"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$",
+          "maxLength": 200
         }
       },
-      "description": "The exact file the record was read from. null for a computation of this repository."
+      "description": "The exact recorded file. A source-less local enumeration must be reproducible."
     },
     "property": {
       "type": [
@@ -154,6 +162,12 @@
             "$ref": "../core/common.schema.json#/$defs/text"
           },
           "maxItems": 200
+        },
+        "locator": {
+          "$ref": "../core/common.schema.json#/$defs/locator"
+        },
+        "loop": {
+          "$ref": "../core/common.schema.json#/$defs/text"
         }
       }
     },
@@ -163,6 +177,15 @@
         "$ref": "../core/common.schema.json#/$defs/reason_code"
       },
       "uniqueItems": true
+    },
+    "artifact": {
+      "$ref": "../core/source_ref.schema.json"
+    },
+    "basis": {
+      "enum": [
+        "EXPECTED"
+      ],
+      "description": "The source described an expected outcome."
     }
   }
 }

@@ -1,0 +1,10 @@
+{
+  "digest": "sha256:d77b399e26934dabafbaa336c6576067cc45b64bed3b14cb62a5ba6a264e66d8",
+  "kind": "evidence_package",
+  "path": "report.json",
+  "project": "onconsensus",
+  "repository": "onConsensus/synthetic",
+  "revision": "fixture:formal-v1",
+  "sensitivity": "public",
+  "source_id": "src.log"
+}

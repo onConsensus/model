@@ -1,0 +1,10 @@
+TLC2 Version 9.99 of 1 January 2000
+This log is invented.
+Running breadth-first search Model-Checking
+Error: Action property line 12, col 9 to line 12, col 30 of module M is violated.
+Error: The behavior up to this point is:
+State 1: <Initial predicate>
+/\ x = 0
+
+State 2: <Vote line 1 of module M>
+/\ x = 1

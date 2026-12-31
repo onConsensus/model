@@ -1,0 +1,121 @@
+{
+  "domains": [
+    {
+      "description": "Invented domain all",
+      "domain_id": "all",
+      "extent": "INFINITE",
+      "size": null,
+      "subset_of": null
+    },
+    {
+      "description": "Invented domain three",
+      "domain_id": "three",
+      "extent": "FINITE",
+      "size": 3,
+      "subset_of": "all"
+    },
+    {
+      "description": "Invented domain two",
+      "domain_id": "two",
+      "extent": "FINITE",
+      "size": 2,
+      "subset_of": "three"
+    },
+    {
+      "description": "Invented domain none",
+      "domain_id": "none",
+      "extent": "FINITE",
+      "size": 0,
+      "subset_of": "all"
+    },
+    {
+      "description": "Invented domain vague",
+      "domain_id": "vague",
+      "extent": "UNKNOWN",
+      "size": null,
+      "subset_of": "all"
+    }
+  ],
+  "dossier_id": "case",
+  "dossier_version": 1,
+  "evidence": [
+    {
+      "covers": [],
+      "evidence_id": "e",
+      "record": {
+        "bounds": [
+          {
+            "name": "members",
+            "value": "3"
+          }
+        ],
+        "cases": 9,
+        "checker": "Invented checker",
+        "checker_version": "1.2",
+        "exhaustive": true,
+        "kind": "MODEL_CHECK",
+        "outcome": "PASSED",
+        "property": "Invented property",
+        "reason_codes": [],
+        "record_id": "run",
+        "schema_version": "1.0",
+        "source": {
+          "digest": "sha256:7dda9be3f78f72d245c5ccdce0a78c0dfc641e06421dff3dae6d9edca9acf2a7",
+          "path": "checker.txt",
+          "revision": "fixture:formal-v1",
+          "source_id": "src.checker-result"
+        },
+        "witness": {
+          "items": [
+            "synthetic exception"
+          ],
+          "size": 1,
+          "smallest": null
+        }
+      }
+    }
+  ],
+  "obligations": [],
+  "schema_version": "1.0",
+  "statements": [
+    {
+      "citations": [
+        {
+          "locator": {
+            "end_line": 1,
+            "span_digest": "sha256:a0e87d8edd21083cb758a297cb25145168d50a166c13cb82f73217fd18d2fe3e",
+            "start_line": 1
+          },
+          "source_id": "src.invented"
+        }
+      ],
+      "evidence": [
+        "e"
+      ],
+      "predicate": null,
+      "premises": [],
+      "quantifiers": [],
+      "role": "CONCLUSION",
+      "standing": "CITED_THEOREM",
+      "statement_id": "claim",
+      "text": "Invented statement claim"
+    }
+  ],
+  "steps": [],
+  "symbols": [
+    {
+      "domain_id": "all",
+      "meaning": "An element",
+      "notation": "x",
+      "symbol_id": "x"
+    },
+    {
+      "domain_id": "all",
+      "meaning": "An element",
+      "notation": "y",
+      "symbol_id": "y"
+    }
+  ],
+  "synthetic": true,
+  "title": "Invented dossier"
+}
