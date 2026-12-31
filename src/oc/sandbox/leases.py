@@ -38,7 +38,8 @@ CREATE TABLE IF NOT EXISTS leases (
     scope TEXT NOT NULL,
     acquired_at TEXT NOT NULL,
     expires_at TEXT NOT NULL,
-    state TEXT NOT NULL CHECK (state IN ('active', 'released', 'expired'))
+    state TEXT NOT NULL CHECK (state IN ('active', 'released', 'expired')),
+    task_digest TEXT
 ) STRICT;
 CREATE TABLE IF NOT EXISTS clock (id INTEGER PRIMARY KEY CHECK (id = 1), seen TEXT NOT NULL) STRICT;
 """
@@ -55,6 +56,7 @@ class Lease:
     acquired_at: str
     expires_at: str
     state: str
+    task_digest: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -68,7 +70,7 @@ class Lease:
             "acquired_at": self.acquired_at,
             "expires_at": self.expires_at,
             "state": self.state,
-        }
+        } | ({"task_digest": self.task_digest} if self.task_digest is not None else {})
 
     def covers(self, path: str) -> bool:
         """Whether `path` is inside the scope, compared exactly."""
@@ -98,6 +100,12 @@ class LeaseStore:
         self._path = path
         with closing(self._connect()) as db:
             db.executescript(_TABLES)
+            db.execute("BEGIN IMMEDIATE")
+            if not any(
+                row["name"] == "task_digest" for row in db.execute("PRAGMA table_info(leases)")
+            ):
+                db.execute("ALTER TABLE leases ADD COLUMN task_digest TEXT")
+            db.execute("COMMIT")
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self._path, timeout=10, isolation_level=None)
@@ -153,6 +161,7 @@ class LeaseStore:
         scope: Sequence[str],
         now: str,
         expires_at: str,
+        task_digest: str | None = None,
     ) -> Lease:
         """Take a lease, or raise SANDBOX_LEASE_HELD.
 
@@ -162,9 +171,11 @@ class LeaseStore:
         self._check_expiry(now, expires_at)
         lease = Lease(
             0, task_id, repository, base_revision, writer, tuple(sorted(set(scope))), now,
-            expires_at, "active",
+            expires_at, "active", task_digest,
         )  # fmt: skip
         validate(lease.to_dict() | {"token": 1}, "v1/sandbox/lease.schema.json")
+        for path in lease.scope:
+            safe_relpath(path)
         with self._at(now) as db:
             rows = db.execute(
                 "SELECT * FROM leases WHERE state = 'active' AND repository = ? COLLATE NOCASE",
@@ -174,9 +185,10 @@ class LeaseStore:
                 raise OcError(R.SANDBOX_LEASE_HELD, "another lease covers one of these paths")
             token = db.execute(
                 "INSERT INTO leases (task_id, repository, base_revision, writer, scope,"
-                " acquired_at, expires_at, state) VALUES (?, ?, ?, ?, ?, ?, ?, 'active')",
+                " acquired_at, expires_at, state, task_digest)"
+                " VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?)",
                 (task_id, repository, base_revision, writer, pretty(list(lease.scope)), now,
-                 expires_at),
+                 expires_at, task_digest),
             ).lastrowid  # fmt: skip
             return self._get(db, token or 0)
 

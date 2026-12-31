@@ -1,0 +1,27 @@
+{
+  "actor_role": "verifier",
+  "as_of": "2026-01-01T10:00:00Z",
+  "base_revision": "git:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "command": {
+    "id": "python.unittest",
+    "parameters": {
+      "tests": "tests"
+    }
+  },
+  "expected_outputs": [],
+  "job_id": "synthetic-stale",
+  "lease": null,
+  "limits": {
+    "cpu_seconds": 60,
+    "memory_bytes": 1073741824,
+    "output_bytes": 16777216,
+    "processes": 32,
+    "scratch_bytes": 268435456,
+    "wall_ms": 10000
+  },
+  "protected": [],
+  "repository": "onConsensus/synthetic",
+  "schema_version": "1.0",
+  "source_digest": "sha256:ba209069644f97571899944880ef181ebcd3be778ba846ebb774f1b0ccb6e9e3",
+  "task_digest": "sha256:dad21850fb9fa36af876cafa1a27d7dae83384d7be6c7e72fa7d56459048142e"
+}

@@ -80,7 +80,7 @@ class JobCase(Case):
     def propose(self, **changes: Any) -> dict[str, Any]:
         lease = self.leases.acquire(
             task_id="t", repository=REPO, base_revision=BASE, writer="writer-1",
-            scope=["src", "methodology"], now=T0, expires_at=T1,
+            scope=["src", "methodology"], now=T0, expires_at=T1, task_digest=DIGEST,
         )  # fmt: skip
         return self.job(
             command={"id": "edit", "parameters": {"file": "src/a.txt"}},
@@ -91,6 +91,7 @@ class JobCase(Case):
     def run_job(self, job: dict[str, Any], backend: Any, **options: Any) -> dict[str, Any]:
         """Run a job and check what must hold for every receipt."""
         before = read_tree(self.layout.source)
+        options.setdefault("now", (T0, T0))
         receipt = run_job(
             job, layout=self.layout, policy=POLICY, backend=backend, leases=self.leases, **options
         )
