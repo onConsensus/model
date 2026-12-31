@@ -33,6 +33,8 @@ _CASES = (
     ("truncated_bars", ARTICLE, {"ticks": ["35", "45", "55", "65"]},
      "FACTCHECK_CHART_BAR_BASELINE_REVIEW"),
     ("denominator", ARTICLE, {"measure": "rate"}, "FACTCHECK_CHART_DENOMINATOR_UNSTATED"),
+    ("denominator_display", ARTICLE, {"measure": "rate", "denominators": [40, 50]},
+     "FACTCHECK_CHART_TABLE_DENOMINATOR_UNSTATED"),
 )  # fmt: skip
 
 

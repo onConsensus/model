@@ -21,6 +21,7 @@ class TechnicalDossier(Case):
         allowed: bool = True,
         stale: bool = False,
         tamper: bool = False,
+        denominator_column: int | None = None,
         **chart: Any,
     ) -> dict[str, Any]:
         bundle = files(article, **chart)
@@ -33,8 +34,10 @@ class TechnicalDossier(Case):
             policy["rules"].clear()
         rights = SnapshotPolicy(policy)
         reader = Evidence(DirectoryResolver(folder), rights, rights.revision, AS_OF)
-        return dossier(article + b"\n" if stale else article, json.loads(bundle["request.json"]),
-                       reader)  # fmt: skip
+        request = json.loads(bundle["request.json"])
+        if denominator_column is not None:
+            request["charts"][0]["denominator_column"] = denominator_column
+        return dossier(article + b"\n" if stale else article, request, reader)
 
     def codes(self, report: dict[str, Any]) -> set[str]:
         return {f["code"] for f in report["findings"]}
@@ -132,6 +135,31 @@ This suggests a limited interpretation.[^result]
         self.assertIn("FACTCHECK_CHART_NONPOSITIVE_LOG", self.codes(log))
         unequal = self.make(ticks=["0", "24", "60"])
         self.assertIn("FACTCHECK_CHART_TICKS_UNEVEN", self.codes(unequal))
+
+    def test_rate_denominator_must_be_visible_and_agree(self) -> None:
+        totals = {"measure": "rate", "denominators": [40, 50]}
+        self.assertIn("FACTCHECK_CHART_TABLE_DENOMINATOR_UNSTATED",
+                      self.codes(self.make(**totals)))  # fmt: skip
+        reported = ARTICLE.replace(b"First | 41.25", b"First | 41.25% of 40").replace(
+            b"Second | 55.5", b"Second | 55.5% of 50"
+        )
+        self.assertNotIn("FACTCHECK_CHART_TABLE_DENOMINATOR_UNSTATED",
+                         self.codes(self.make(reported, **totals)))  # fmt: skip
+        wrong = reported.replace(b"of 50", b"of 60")
+        self.assertIn("FACTCHECK_CHART_TABLE_DENOMINATOR_DIFFERS",
+                      self.codes(self.make(wrong, **totals)))  # fmt: skip
+
+    def test_explicit_denominator_column_completes_the_coverage_check(self) -> None:
+        article = (
+            ARTICLE.replace(
+                b"| Series | Median (ms) |\n| --- | --- |",
+                b"| Series | Median | Trials |\n| --- | --- | --- |",
+            )
+            .replace(b"First | 41.25 |", b"First | 41.25 | 40 |")
+            .replace(b"Second | 55.5 |", b"Second | 55.5 | 50 |")
+        )
+        report = self.make(article, measure="rate", denominators=[40, 50], denominator_column=3)
+        self.assertEqual(report["findings"], [])
 
     def test_denied_modified_or_stale_evidence_stays_open(self) -> None:
         for report in (self.make(allowed=False), self.make(tamper=True)):

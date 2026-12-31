@@ -308,33 +308,49 @@ def _check_charts(
                   "digest": ref.digest, "pointer": binding["pointer"]}  # fmt: skip
         for outcome, code in findings:
             add(code, line, outcome=outcome, source=source)
-        prefix = binding["table"] + "/"
-        column = "/" + str(binding["column"])
-        cells = [
-            i
-            for i in plan
-            if i.kind == "table_cell"
-            and i.name.startswith(prefix)
-            and "/head/" not in i.name
-            and i.name.endswith(column)
-        ]
-        if len(cells) != len(chart["values"]):
-            add("FACTCHECK_CHART_TABLE_COVERAGE", line, source=source)
-        else:
-            for cell, value in zip(cells, chart["values"], strict=True):
-                found = numbers(cell.text)
-                if len(found) != 1:
-                    add(
-                        "FACTCHECK_CHART_TABLE_COVERAGE",
-                        line,
-                        related=cell.start_line,
-                        source=source,
-                    )
-                elif found[0].value != numeric_value(value):
-                    add(
-                        "FACTCHECK_CHART_TABLE_VALUE_DIFFERS",
-                        line,
-                        related=cell.start_line,
-                        outcome="FAIL",
-                        source=source,
-                    )
+        _check_table(binding, plan, chart, line, source, add)
+
+
+def _check_table(
+    binding: dict[str, Any],
+    plan: tuple[Item, ...],
+    chart: dict[str, Any],
+    line: int,
+    source: dict[str, Any],
+    add: _ReportFinding,
+) -> None:
+    table = binding["table"]
+    rows = [i for i in plan if i.kind == "table_cell" and i.name.startswith(table + "/")
+            and "/head/" not in i.name]  # fmt: skip
+    column = "/" + str(binding["column"])
+    cells = [i for i in rows if i.name.endswith(column)]
+    if len(cells) != len(chart["values"]):
+        add("FACTCHECK_CHART_TABLE_COVERAGE", line, source=source)
+        return
+    by_name = {i.name: i for i in rows}
+    totals = chart["denominators"]
+    for row, (cell, value) in enumerate(zip(cells, chart["values"], strict=True)):
+        found = numbers(cell.text)
+        if len(found) != 1:
+            add("FACTCHECK_CHART_TABLE_COVERAGE", line, related=cell.start_line,
+                source=source)  # fmt: skip
+            continue
+        shown = found[0]
+        if shown.value != numeric_value(value):
+            add("FACTCHECK_CHART_TABLE_VALUE_DIFFERS", line, related=cell.start_line,
+                outcome="FAIL", source=source)  # fmt: skip
+        if chart["measure"] == "rate" and row < len(totals) and totals[row] is not None:
+            reported = {shown.of} if shown.of is not None else set()
+            other_column = binding.get("denominator_column")
+            if other_column is not None and other_column != binding["column"]:
+                other = by_name.get(f"{cell.name.rsplit('/', 1)[0]}/{other_column}")
+                if other and len(found := numbers(other.text)) == 1:
+                    denominator = found[0]
+                    if not denominator.percent and denominator.of is None:
+                        reported.add(denominator.value)
+            if not reported:
+                add("FACTCHECK_CHART_TABLE_DENOMINATOR_UNSTATED", line, related=cell.start_line,
+                    source=source)  # fmt: skip
+            elif reported != {numeric_value(totals[row])}:
+                add("FACTCHECK_CHART_TABLE_DENOMINATOR_DIFFERS", line, related=cell.start_line,
+                    outcome="FAIL", source=source)  # fmt: skip

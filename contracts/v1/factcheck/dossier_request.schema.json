@@ -105,6 +105,10 @@
           "pointer": {
             "type": "string",
             "maxLength": 500
+          },
+          "denominator_column": {
+            "type": "integer",
+            "minimum": 1
           }
         }
       },

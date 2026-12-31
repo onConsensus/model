@@ -116,7 +116,9 @@ and `Figure #identifier`. The chart record binds an image and a specific table
 column to a revision of structured data. It checks ordered tick values for an
 axis whose recorded ticks are equally positioned, checks its domain and bar
 baseline, and compares the numeric table cells in order. A rate needs a
-recorded denominator for each plotted value. The dossier does not read axis
+recorded denominator for each plotted value and its matching table value.
+Denominators can appear as `95% of 40` or in a separate table column named by
+`denominator_column`. The dossier does not read axis
 geometry from rendered graphics or verify that the graphics were generated
 from the chart record. Use the existing queue to check text inside a pinned
 SVG, and have a person inspect the figure geometry.
