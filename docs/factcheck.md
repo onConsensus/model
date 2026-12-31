@@ -79,3 +79,55 @@ These are places to read. None of them is known to be wrong.
   in an anchor leaves a review item open. Bind each fact to the narrowest place
   that states it. Counts expressed as percentages need an explicit denominator.
 - The evidence file is trusted for scope, effect, population and assumptions.
+
+## Technical dossier
+
+Generate a technical dossier beside the ordinary evidence queue. The original
+website binding checker retains authority for its result bindings.
+
+```bash
+fixture=tests/fixtures/synthetic/factcheck-dossier
+PYTHONPATH=src python -m oc factcheck dossier "$fixture/article.md" "$fixture/request.json" --policy "$fixture/policy.json" --as-of 2026-03-01T00:00:00Z
+python tests/factcheck/benchmark_dossier.py
+```
+
+The dossier identifies candidate theoretical, experimental and interpretive
+statements, and lists factual-looking sentences it could not classify. It
+keeps byte digests of the exact source line spans. Its coverage counts use
+locally defined, unambiguous linked footnotes. Citation support and quotation
+accuracy still come from the citations dossier. Topic cues and article-type
+section checks are review leads. A section heading and content establish
+presence only.
+
+To start, use a request with the exact draft digest, an article type
+(`experiment`, `theory` or `review`), and empty `symbols`, `bindings` and
+`charts` arrays. Copy candidate IDs from the report to bind an abstract claim
+and a results statement to the same recorded fact. Both use the existing
+numeric, scope, denominator and qualification checks. A binding cites an
+exact source and JSON pointer. After access and digest checks, the dossier
+records the outcomes independently with both locations. A changed draft
+leaves the supplied bindings stale.
+
+Notation checks cover simple single-letter identifiers in equations and
+explicit declarations like `\\(n\\) denotes the run count`. An unknown
+identifier or conflicting declaration goes to a technical reviewer.
+Markdown table IDs and HTML figure IDs can be cited as `Table #identifier`
+and `Figure #identifier`. The chart record binds an image and a specific table
+column to a revision of structured data. It checks ordered tick values for an
+axis whose recorded ticks are equally positioned, checks its domain and bar
+baseline, and compares the numeric table cells in order. A rate needs a
+recorded denominator for each plotted value. The dossier does not read axis
+geometry from rendered graphics or verify that the graphics were generated
+from the chart record. Use the existing queue to check text inside a pinned
+SVG, and have a person inspect the figure geometry.
+
+Unit comparison applies the conversion before rounding, using exact ratios
+for supported time, byte and compatible rate units. At exact ties, the
+existing half-up and half-even policies both remain acceptable. Unsupported
+conversions stay in the review queue.
+
+The dossier CLI returns 3 for a conflict, 4 for an open finding, and 0 when
+its configured checks found no issues. These results are advisory. Keep
+the draft, sources and reports local. The CLI policy snapshot is intended
+for offline fixtures. An authorized caller can supply a rights evaluator and
+source resolver to the Python interface.

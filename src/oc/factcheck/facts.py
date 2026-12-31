@@ -7,6 +7,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from decimal import Decimal, InvalidOperation
+from fractions import Fraction
 from typing import Any
 
 from oc.core.canonical import digest_bytes
@@ -50,11 +51,23 @@ def known_unit(text: str) -> bool:
     return unit in _ONE or unit.endswith("bit") or unit == "percentage points"
 
 
-def factor(one: str, other: str) -> Decimal | None:
+def factor(one: str, other: str) -> Fraction | None:
     """How many of `other` make one `one`, when both measure the same thing."""
+    if one.count("/") == other.count("/") == 1:
+        number, period = one.split("/")
+        target_number, target_period = other.split("/")
+        numerator = _simple_factor(number, target_number)
+        denominator = _simple_factor(period, target_period)
+        return numerator / denominator if numerator and denominator else None
+    return _simple_factor(one, other)
+
+
+def _simple_factor(one: str, other: str) -> Fraction | None:
+    if one == other:
+        return Fraction(1)
     for table in _FACTORS:
         if one in table and other in table:
-            return Decimal(table[one]) / Decimal(table[other])
+            return Fraction(table[one], table[other])
     return None
 
 
@@ -79,7 +92,7 @@ class Fact:
     uncertainty_required: bool = False
 
 
-def _number(text: Any) -> Decimal:
+def numeric_value(text: Any) -> Decimal:
     try:
         value = Decimal(str(text))
     except InvalidOperation:
@@ -129,10 +142,18 @@ class Evidence:
         self._as_of, self._audience = as_of, audience
         self._read: dict[SourceRef, bytes] = {}
 
+    @property
+    def as_of(self) -> str:
+        return self._as_of
+
+    @property
+    def policy_revision(self) -> str:
+        return self._policy
+
     def bytes_of(self, source: SourceRef) -> bytes:
         if source not in self._read:
             answer = self._rights.evaluate(
-                source, None, Action.RETRIEVE_LOCAL, self._audience, self._as_of, self._policy
+                source, None, Action.RETRIEVE_LOCAL, self._audience, self.as_of, self._policy
             )
             if answer.result is not RightsResult.ALLOW or answer.policy_revision != self._policy:
                 raise OcError(R.FACTCHECK_EVIDENCE_MISSING, f"RIGHTS_{answer.result}")
@@ -147,23 +168,27 @@ class Evidence:
             self._read[source] = content
         return self._read[source]
 
+    def json_at(self, source: SourceRef, pointer: str) -> Any:
+        """Read a field from permitted, exact source bytes."""
+        content = self.bytes_of(source)
+        try:
+            document = json.loads(content, parse_float=str, object_pairs_hook=_unique)
+        except (ValueError, RecursionError):
+            raise OcError(
+                R.FACTCHECK_EVIDENCE_MISSING, "the source has invalid or ambiguous JSON"
+            ) from None
+        return _lookup(document, pointer)
+
     def fact(self, data: Mapping[str, Any]) -> Fact:
         """The recorded fact, if its source still says so."""
         source = SourceRef.from_dict(data["source"])
-        content = self.bytes_of(source)
-        value = None if data["value"] is None else _number(data["value"])
-        denominator = None if data["denominator"] is None else _number(data["denominator"])
+        self.bytes_of(source)
+        value = None if data["value"] is None else numeric_value(data["value"])
+        denominator = None if data["denominator"] is None else numeric_value(data["denominator"])
         fields = ((data["pointer"], value), (data["denominator_pointer"], denominator))
-        if any(pointer is not None for pointer, _ in fields):
-            try:
-                document = json.loads(content, parse_float=str, object_pairs_hook=_unique)
-            except (ValueError, RecursionError):
-                raise OcError(
-                    R.FACTCHECK_EVIDENCE_MISSING, "the source has invalid or ambiguous JSON"
-                ) from None
-            for pointer, stated in fields:
-                if pointer is not None and _number(_lookup(document, pointer)) != stated:
-                    raise OcError(R.FACTCHECK_EVIDENCE_STALE, "the source has another value")
+        for pointer, stated in fields:
+            if pointer is not None and numeric_value(self.json_at(source, pointer)) != stated:
+                raise OcError(R.FACTCHECK_EVIDENCE_STALE, "the source has another value")
         if any(stated is not None and pointer is None for pointer, stated in fields):
             raise OcError(
                 R.FACTCHECK_EVIDENCE_MISSING, "a numerical value lacks a machine-readable locator"

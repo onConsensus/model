@@ -5,7 +5,8 @@ from __future__ import annotations
 import re
 from collections.abc import Iterator
 from dataclasses import dataclass, replace
-from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal, localcontext
+from decimal import Decimal, localcontext
+from fractions import Fraction
 from typing import Protocol
 
 from oc.bibliography.library import fold
@@ -27,8 +28,8 @@ from oc.factcheck.reasons import FactcheckReason as R
 _LEFT_OUT = re.compile(
     r"\b(?:exclud\w*|missing|omit\w*|dropped|fail\w*|did not finish|left out|incomplete)\b", re.I
 )
-_POWERS = frozenset(Decimal(10) ** n for n in range(-12, 13) if n) | {
-    Decimal(n) for n in (60, 1024, 3600)
+_POWERS = frozenset(Fraction(10) ** n for n in range(-12, 13) if n) | {
+    Fraction(n) for n in (60, 1024, 3600)
 }
 _MAGNITUDE = re.compile(r"^\s*(thousand|million|billion|trillion)\b", re.I)
 _MAGNITUDES = {"thousand": 3, "million": 6, "billion": 9, "trillion": 12}
@@ -69,12 +70,18 @@ def show(value: Decimal) -> str:
     return text.rstrip("0").rstrip(".") if "." in text else text
 
 
-def _rounds_to(value: Decimal, shown: Number) -> bool:
-    step = Decimal(1).scaleb(-shown.places)
-    return shown.value in {
-        value.quantize(step, ROUND_HALF_UP),
-        value.quantize(step, ROUND_HALF_EVEN),
-    }
+def _rounds_to(value: Fraction, shown: Number) -> bool:
+    # Exact calculation, including ties after a unit conversion.
+    scale = Fraction(10) ** shown.places
+    scaled = abs(value * scale)
+    whole, remainder = divmod(scaled.numerator, scaled.denominator)
+    twice = remainder * 2
+    nearest = {whole + int(twice >= scaled.denominator)}
+    if twice == scaled.denominator:
+        nearest.add(whole + whole % 2)
+    return abs(Fraction(shown.value) * scale) in nearest and (
+        shown.value == 0 or (shown.value < 0) == (value < 0)
+    )
 
 
 def _unit(number: Number, fact: Fact, header: str) -> str:
@@ -149,7 +156,7 @@ def _numbers(text: str, fact: Fact, header: str) -> Iterator[Finding]:
     def distance(number: Number) -> tuple[bool, bool, Decimal]:
         unit = _unit(number, fact, header)
         target = _target(fact, number, unit) or Decimal(0)
-        same = _rounds_to(target * (factor(fact.unit, unit) or 1), number)
+        same = _rounds_to(Fraction(target) * (factor(fact.unit, unit) or 1), number)
         return not same, unit != fact.unit, abs(target - number.value)
 
     number = min(found, key=distance)
@@ -157,21 +164,22 @@ def _numbers(text: str, fact: Fact, header: str) -> Iterator[Finding]:
     target = _target(fact, number, unit)
     assert target is not None  # noqa: S101 - fact.value was checked above
     derived = _derived_count(fact, number, unit)
-    if number.value == target:
+    convert = factor(fact.unit, unit) if unit and unit != fact.unit else None
+    comparable = Fraction(target) * (convert or 1)
+    actual = Fraction(number.value)
+    if convert and _rounds_to(comparable, number):
+        yield _pass("scale", f"{show(target)} {fact.unit}", f"{show(number.value)} {unit}")
+        unit = fact.unit
+    elif actual == comparable:
         yield _pass("value", show(target), show(number.value))
-    elif _rounds_to(target, number):
+    elif _rounds_to(comparable, number):
         yield _pass("rounding", show(target), show(number.value))
-    elif abs(target - number.value) < Decimal(1).scaleb(-number.places):
+    elif abs(comparable - actual) < Fraction(10) ** -number.places:
         yield _fail("rounding", R.FACTCHECK_ROUNDING_DIFFERS, show(target), show(number.value))
+    elif comparable and actual and _scaled(actual / comparable):
+        yield _fail("scale", R.FACTCHECK_SCALE_DIFFERS, show(target), show(number.value))
     else:
-        convert = factor(fact.unit, unit) if unit and unit != fact.unit else None
-        if convert and _rounds_to(target * convert, number):
-            yield _pass("scale", f"{show(target)} {fact.unit}", f"{show(number.value)} {unit}")
-            unit = fact.unit
-        elif target and number.value and _scaled(number.value / target):
-            yield _fail("scale", R.FACTCHECK_SCALE_DIFFERS, show(target), show(number.value))
-        else:
-            yield _fail("value", R.FACTCHECK_VALUE_DIFFERS, show(target), show(number.value))
+        yield _fail("value", R.FACTCHECK_VALUE_DIFFERS, show(target), show(number.value))
     if (fact.unit or unit) and not derived:
         if not unit:
             yield _ask("unit", R.FACTCHECK_UNIT_UNSTATED, fact.unit)
@@ -189,7 +197,7 @@ def _numbers(text: str, fact: Fact, header: str) -> Iterator[Finding]:
             yield _ask("denominator", R.FACTCHECK_DENOMINATOR_UNSTATED, show(fact.denominator))
 
 
-def _scaled(ratio: Decimal) -> bool:
+def _scaled(ratio: Fraction) -> bool:
     return any(abs(r - p) <= abs(p) / 100 for r in (ratio, 1 / ratio) for p in _POWERS)
 
 

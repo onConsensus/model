@@ -1,0 +1,62 @@
+{
+  "article": "sha256:dae3f4982a3a546debce56a3ec06640a7e7c0c83ad1fc313fd3d1a00b68d8779",
+  "article_type": "experiment",
+  "bindings": [
+    {
+      "abstract": "b174df3656b201d1",
+      "fact": {
+        "assessment": null,
+        "assumptions": [],
+        "contradicts": [],
+        "denominator": null,
+        "denominator_pointer": null,
+        "effect": null,
+        "fact_id": "median",
+        "missing_cases": null,
+        "place": null,
+        "pointer": "/median",
+        "population": [],
+        "quantifier": null,
+        "source": {
+          "digest": "sha256:89c4bce1cb30344d857438218132e1fcd5597430a5d55ecde3b4b8c838342d72",
+          "kind": "repository_file",
+          "path": "results.json",
+          "project": "onconsensus",
+          "repository": "onConsensus/synthetic",
+          "revision": "fixture:study-1",
+          "sensitivity": "public",
+          "source_id": "results"
+        },
+        "statistic": "median",
+        "unit": "ms",
+        "value": "41.25"
+      },
+      "result": "81ad896b6eec6999"
+    }
+  ],
+  "charts": [
+    {
+      "asset": "fig.svg",
+      "column": 2,
+      "pointer": "/chart",
+      "source": {
+        "digest": "sha256:89c4bce1cb30344d857438218132e1fcd5597430a5d55ecde3b4b8c838342d72",
+        "kind": "repository_file",
+        "path": "results.json",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:study-1",
+        "sensitivity": "public",
+        "source_id": "results"
+      },
+      "table": "medians"
+    }
+  ],
+  "schema_version": "1.0",
+  "symbols": [
+    {
+      "meaning": "the run count",
+      "symbol": "n"
+    }
+  ]
+}

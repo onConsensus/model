@@ -104,3 +104,21 @@ No receipts were available, so every stage of every piece is unknown.
 - Names in disclosures are matched as words. A mention is not a conflict.
 - The recorded history is trusted. This area does not check that a receipt exists.
 - Review receipts have no type for an independent fact check. It is a record here.
+
+## Technical dossier and correction history
+
+Pass `--technical` to attach the output of `oc factcheck dossier`. The report
+checks its draft digest and cutoff, and includes a summary of the checks and
+their line numbers in the Markdown view. Outstanding findings or a stale
+dossier keep technical review open. The existing citation dossier still
+checks quotations, and the scientific reviewer must provide the exact human
+decision.
+
+Pass `--corrections` with a local correction record to check the draft digest
+against its recorded dependencies. An unrecorded or changed basis reopens fact
+checking. An observed past release is preserved. The report exposes the
+reason code without copying the correction reason or embargo detail.
+
+Related-work discovery skips ambiguous glossary aliases, and a series must
+be visible to be included in the reading suggestions. The Markdown report
+shows the evidence gap codes recorded for imported literature candidates.

@@ -205,14 +205,50 @@ def _equations(text: str) -> Iterator[Item]:
                    digest_bytes(body.encode()))  # fmt: skip
 
 
-def read_plan(data: bytes) -> tuple[Item, ...]:
-    """Tables, figures, equations and sentences, in the order of the article."""
+def live_text(data: bytes) -> str:
+    """Mask front matter, comments and fenced examples while preserving line positions."""
     try:
         text = data.decode("utf-8").replace("\r\n", "\n")
     except UnicodeDecodeError:
         raise OcError(Reason.LOCATOR_INVALID, "the article is not UTF-8") from None
-    live = re.sub(r"(?ms)^(```|~~~).*?^\1[^\n]*$|<!--.*?-->",
-                  lambda m: re.sub(r"[^\n]", " ", m[0]), text)  # fmt: skip
+    lines = text.split("\n")
+    if lines[0].strip() == "---":
+        end = next((i for i, line in enumerate(lines[1:], 1) if line.strip() == "---"), None)
+        if end is None:
+            raise OcError(Reason.LOCATOR_INVALID, "the front matter is unterminated")
+        lines[: end + 1] = [""] * (end + 1)
+    fence, in_comment = "", False
+    for index, line in enumerate(lines):
+        mark = None if in_comment else re.match(r"^ {0,3}(`{3,}|~{3,})(.*)$", line)
+        if fence:
+            lines[index] = " " * len(line)
+            if mark and mark[1].startswith(fence) and not mark[2].strip():
+                fence = ""
+            continue
+        if mark:
+            fence = mark[1]
+            lines[index] = " " * len(line)
+            continue
+        cursor = 0
+        while cursor < len(line):
+            if in_comment:
+                close = line.find("-->", cursor)
+                end = len(line) if close < 0 else close + 3
+                line = line[:cursor] + " " * (end - cursor) + line[end:]
+                cursor = end
+                in_comment = close < 0
+            else:
+                opening = line.find("<!--", cursor)
+                if opening < 0:
+                    break
+                cursor, in_comment = opening, True
+        lines[index] = line
+    return "\n".join(lines)
+
+
+def read_plan(data: bytes) -> tuple[Item, ...]:
+    """Tables, figures, equations and sentences, in the order of the article."""
+    live = live_text(data)
     lines = live.split("\n")
     items = [*_tables(lines), *_figures(live), *_equations(live)]
     spans = [(i.start_line, i.end_line) for i in items if i.kind == "table_cell"]
@@ -220,7 +256,8 @@ def read_plan(data: bytes) -> tuple[Item, ...]:
         first = live.count("\n", 0, box.start()) + 1
         spans.append((first, first + box[0].count("\n")))
     taken = {n for first, last in spans for n in range(first, last + 1)}
-    for sentence in read_article(live.encode()).sentences:
+    prose = re.sub(r"(?m)^ {0,3}#{1,6}[ \t].*$", "", live)
+    for sentence in read_article(prose.encode()).sentences:
         if sentence.start_line in taken or sentence.text.startswith(("{:", "|", "$$")):
             continue
         source = sentence.source

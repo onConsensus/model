@@ -19,6 +19,7 @@ from corrections.chain import (
 )
 from index.repository import SITE, Repository
 from oc.core.canonical import canonical_bytes
+from oc.core.errors import OcError
 from oc.core.interfaces import ClaimView
 from oc.corrections.connect import CorrectedClaims, site_nodes, withdraw_from
 from oc.corrections.impact import impact, public_view
@@ -416,6 +417,40 @@ class Connections(Base):
         code, seen = run_cli("corrections", "public", str(FOLDER / "correction.json"),
                              "--as-of", NOW)  # fmt: skip
         self.assertEqual((code, len(seen["pages"])), (0, 2))
+
+
+class Summaries(Case):
+    def test_summary_is_revoked_before_rebuild_and_inherited_by_answers(self) -> None:
+        nodes = [
+            *NODES,
+            node("summary", "summary", link("citation"), link("article", relation="mentions")),
+            node("summary-answer", "cached_answer", link("summary")),
+        ]
+        data = Record(record(CORRECTION, nodes=nodes))
+        line = Timeline(data)
+        self.assertEqual(line.states(BEFORE)[name("summary")].state, "current")
+        states = line.states(NOW)
+        self.assertEqual(states[name("summary")].state, "stale")
+        self.assertEqual(states[name("summary-answer")].state, "stale")
+        self.assertEqual(states[name("citation")].state, "recheck")
+        with self.assertRaises(OcError):
+            line.require_usable(name("summary"), NOW, NOW)
+        report = impact(data, NOW)
+        planned = {a["kind"]: a for a in report["actions"] if a["digest"] == name("summary")}
+        self.assertEqual(planned["revoke"]["state"], "pending")
+        self.assertEqual(planned["rebuild"]["state"], "waiting")
+        self.assertIn(planned["revoke"]["action_id"], planned["rebuild"]["after"])
+
+    def test_summary_without_recorded_basis_is_unknown(self) -> None:
+        data = Record(
+            record(
+                nodes=[*NODES, node("summary", "summary", link("citation", relation="mentions"))]
+            )
+        )
+        line = Timeline(data)
+        self.assertEqual(line.states(NOW)[name("summary")].state, "unknown")
+        with self.assertRaises(OcError):
+            line.require_usable(name("summary"), NOW, NOW)
 
 
 if __name__ == "__main__":

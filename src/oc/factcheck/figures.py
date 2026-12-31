@@ -15,13 +15,19 @@ from oc.factcheck.reasons import FactcheckReason as R
 
 def labels(data: bytes) -> tuple[str, ...] | None:
     """Every text in an SVG, or None when the image is not readable as one."""
-    if re.search(rb"<!(?:DOCTYPE|ENTITY)", data, re.IGNORECASE):
+    try:
+        # XML parsers also support other encodings. Validate the same decoded
+        # input that is scanned for declarations before passing it on.
+        text = data.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        return None
+    if "\x00" in text or re.search(r"<!(?:DOCTYPE|ENTITY)", text, re.IGNORECASE):
         return None
     try:
-        root = ElementTree.fromstring(data)  # noqa: S314 - see above
+        root = ElementTree.fromstring(text)  # noqa: S314 - see above
     except (ElementTree.ParseError, ValueError):
         return None
-    if not root.tag.endswith("svg"):
+    if root.tag.rsplit("}", 1)[-1] != "svg":
         return None
     found = (" ".join("".join(node.itertext()).split()) for node in root.iter()
              if node.tag.endswith("}text") or node.tag == "text")  # fmt: skip

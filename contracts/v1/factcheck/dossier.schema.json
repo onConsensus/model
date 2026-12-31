@@ -1,0 +1,277 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/factcheck/dossier.schema.json",
+  "title": "Advisory technical review with article spans and source locators",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "article",
+    "as_of",
+    "request",
+    "policy_revision",
+    "article_type",
+    "checklist",
+    "coverage",
+    "statements",
+    "findings",
+    "comparisons"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "article": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "request": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "article_type": {
+      "enum": [
+        "experiment",
+        "theory",
+        "review"
+      ]
+    },
+    "checklist": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item",
+          "state"
+        ],
+        "properties": {
+          "item": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "state": {
+            "enum": [
+              "present",
+              "missing"
+            ]
+          }
+        }
+      }
+    },
+    "coverage": {
+      "$ref": "#/$defs/coverage"
+    },
+    "statements": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "line",
+          "end_line",
+          "span_digest",
+          "section",
+          "kind",
+          "reference_count"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "end_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "span_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "section": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "kind": {
+            "enum": [
+              "experimental",
+              "theoretical",
+              "interpretive",
+              "unclassified"
+            ]
+          },
+          "reference_count": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "code",
+          "line",
+          "related_line",
+          "outcome",
+          "source"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^FACTCHECK_[A-Z_]+$"
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "related_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "outcome": {
+            "enum": [
+              "FAIL",
+              "UNKNOWN"
+            ]
+          },
+          "source": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "revision",
+              "path",
+              "digest",
+              "pointer"
+            ],
+            "properties": {
+              "revision": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "path": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              },
+              "pointer": {
+                "type": "string",
+                "maxLength": 500
+              }
+            }
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "compared_to_line",
+          "outcome",
+          "source"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "compared_to_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "outcome": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN"
+            ]
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "statements",
+        "with_reference",
+        "topics"
+      ],
+      "properties": {
+        "statements": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "with_reference": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "topics": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "path",
+        "digest",
+        "pointer"
+      ],
+      "properties": {
+        "revision": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "path": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "pointer": {
+          "type": "string",
+          "maxLength": 500
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/factcheck/chart_record.schema.json",
+  "title": "Recorded chart series values and uniformly positioned tick labels",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "mark",
+    "scale",
+    "measure",
+    "ticks",
+    "values",
+    "denominators"
+  ],
+  "properties": {
+    "mark": {
+      "enum": [
+        "bar",
+        "line",
+        "points"
+      ]
+    },
+    "scale": {
+      "enum": [
+        "linear",
+        "log"
+      ]
+    },
+    "measure": {
+      "enum": [
+        "rate",
+        "value"
+      ]
+    },
+    "ticks": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+        "maxLength": 160
+      },
+      "minItems": 2,
+      "maxItems": 1000
+    },
+    "values": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^-?[0-9]+(\\.[0-9]+)?$",
+        "maxLength": 160
+      },
+      "minItems": 1,
+      "maxItems": 1000
+    },
+    "denominators": {
+      "type": "array",
+      "items": {
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "maxItems": 1000
+    }
+  }
+}

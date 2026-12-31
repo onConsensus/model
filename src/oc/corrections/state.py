@@ -124,7 +124,9 @@ class Timeline:
         elif changes:
             state = "replaced"
             codes.add(R.CORRECTIONS_REPLACED.value)
-        elif node is None:
+        elif node is None or (
+            node.kind == "summary" and not any(link.relies for link in node.depends_on)
+        ):
             state = "unknown"
             codes.add(R.CORRECTIONS_DEPENDENCY_UNKNOWN.value)
         else:
@@ -161,7 +163,7 @@ class Timeline:
             for node, link in self._dependents.get(digest, ()):
                 before = states[node.digest]
                 path = (*(origin.via or (digest,)), node.digest)
-                if link.relies and _touches(link, spans):
+                if (link.relies and _touches(link, spans)) or node.kind == "summary":
                     # Losing a dependency invalidates the dependent's whole basis.
                     # This can widen an already queued partial correction.
                     if node.digest not in scopes or scopes[node.digest]:

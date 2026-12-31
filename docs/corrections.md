@@ -108,3 +108,20 @@ An invented, unconfirmed withdrawal of one paper annotation at
 - On the website, an article counts as relying on every annotation it links.
 - Two events recorded in the same second are ordered by their ID.
 - The decision type that confirms each kind of event is a proposal (`CONFIRMED_BY`).
+
+## Summaries
+
+Register a summary by its exact byte digest with kind `summary` and links to
+the claims, citations or results on which it relies. A summary with no recorded
+reliance stays unknown. A correction that touches any recorded dependency
+requires the summary to be rebuilt, including summaries that mention
+the changed source or rely on another span of it. Any dependent answer or
+index entry that relies on the stale summary loses eligibility too. The impact
+report orders revocation before rebuilding. Historical snapshots remain
+queryable at their recorded cutoff.
+
+A consumer serving current summaries must call `Timeline.require_usable`
+at its current cutoff and execute the recorded revocation or repair steps in
+its own store. The timeline computes eligibility and does not itself mutate
+other stores. The editorial command can check an exact draft against the
+same record.

@@ -374,6 +374,60 @@
           }
         }
       }
+    },
+    "technical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "digest",
+        "status",
+        "findings"
+      ],
+      "properties": {
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "status": {
+          "enum": [
+            "recorded",
+            "stale"
+          ]
+        },
+        "coverage": {
+          "$ref": "../factcheck/dossier.schema.json#/$defs/coverage"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "code",
+              "line",
+              "outcome"
+            ],
+            "properties": {
+              "code": {
+                "type": "string",
+                "pattern": "^FACTCHECK_[A-Z_]+$"
+              },
+              "line": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "outcome": {
+                "enum": [
+                  "FAIL",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {
