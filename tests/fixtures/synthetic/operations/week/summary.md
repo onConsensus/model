@@ -4,7 +4,7 @@ Days: 2026-01-12 to 2026-01-16. Attempts: 34 for 30 tasks, 4 failed.
 
 - Cost per verified task: 0.001761 USD (0.036980 USD for 21)
 - Cost per accepted change: 0.001650 USD (0.006600 USD for 4)
-- Retention: 30 days, **not independently reviewed**
+- Retention: 30 days, **independent review pending**
 
 | Measure | Count | Rate | 95% interval |
 |---|---|---|---|
@@ -32,4 +32,4 @@ Days: 2026-01-12 to 2026-01-16. Attempts: 34 for 30 tasks, 4 failed.
 |---|---|
 | FABRICATED_EVIDENCE | 1 |
 
-Summary digest: `sha256:0131005b71f61d12ad71bd84ceb8956483af0bbc4a4f1385b82e23b10fc02f62`
+Summary digest: `sha256:45bb96af0ef8b50038a52a9e11a018c4966fc474f31141b5e6adca8682c891e0`

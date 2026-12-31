@@ -79,6 +79,12 @@ class Redaction(Case):
             receipt=None, route=route,
         )  # fmt: skip
         self.assertEqual((crashed["outcome"], crashed["cost_microusd"]), ("FAILED", None))
+        for binding in ({"task_digest": name("other task")}, {"policy_revision": name("old")}):
+            self.assertReason(
+                R.OPERATIONS_EVENT_REFUSED, event_for, task,
+                attempt=1, recorded_at="2026-01-15T13:14:15Z", family="scientific_research",
+                receipt=Receipt.from_dict(output), route=route | binding,
+            )  # fmt: skip
 
 
 class Log(Case):
@@ -90,6 +96,30 @@ class Log(Case):
         log.record(event("a"))  # delivered twice
         log.record(event("b"))
         self.assertEqual(len(log.read()[0]), 2)
+
+    def test_bad_log_entry_does_not_disclose_a_key_in_a_cli_error(self) -> None:
+        root = self.tempdir()
+        path, budget = root / "events.jsonl", root / "limits.json"
+        budget.write_text(json.dumps(limits()), encoding="utf-8")
+        canary = "synthetic-secret-canary"
+        path.write_text('{"' + canary + '":"\\udc00"}\n', encoding="utf-8")
+        code, result = run_cli("operations", str(path), "--limits", str(budget))
+        self.assertEqual(code, 3)
+        self.assertEqual(result["error"]["code"], R.OPERATIONS_EVENT_REFUSED)
+        self.assertNotIn(canary, json.dumps(result))
+
+    def test_conflicted_delivery_leaves_previous_records_readable(self) -> None:
+        path = self.tempdir() / "events.jsonl"
+        log = EventLog(path)
+        log.record(event("a"))
+        before = path.read_bytes()
+        log.record(event("a"))
+        self.assertReason(R.OPERATIONS_ATTEMPT_CONFLICT, log.record, event("a", tokens=3))
+        self.assertReason(
+            R.OPERATIONS_ATTEMPT_CONFLICT, log.record, event("a", 2, family="governance")
+        )
+        self.assertEqual(path.read_bytes(), before)
+        self.assertEqual(log.read(), ([event("a")], True))
 
     def test_cut_off_line_is_reported(self) -> None:
         path = self.tempdir() / "events.jsonl"
@@ -145,6 +175,19 @@ class Log(Case):
         self.assertNotIn(name("old").encode(), path.read_bytes())
         self.assertEqual(path.stat().st_mode & 0o077, 0)
 
+    def test_retention_uses_utc_days_and_keeps_mixed_retry_history_incomplete(self) -> None:
+        path = self.tempdir() / "events.jsonl"
+        log = EventLog(path)
+        log.record(event("gone", recorded_on="2025-12-15T00:00:00Z"))
+        log.record(event("a", recorded_on="2025-12-16T00:00:00Z", outcome="FAILED"))
+        log.record(event("a", 2))
+        self.assertEqual(log.expire(30, "2026-01-15T18:00:00Z"), 1)
+        self.assertEqual(log.expire(30, "2026-01-16T00:00:00Z"), 1)
+        events, complete = log.read()
+        report = summarize(events, limits(), log_complete=complete)
+        self.assertFalse(report["complete"])
+        self.assertEqual(report["missing_attempts"], 1)
+
 
 class Metrics(Case):
     def test_failed_retries_are_charged_once_each(self) -> None:
@@ -157,6 +200,25 @@ class Metrics(Case):
         self.assertEqual((overall["tasks"], overall["attempts"], overall["retries"]), (1, 3, 2))
         self.assertEqual(overall["cost_per_verified_task"]["per_unit_microusd"], 3000)
         self.assertEqual(overall["rates"]["verified"]["rate_ppm"], 1_000_000)
+
+    def test_final_outcome_and_attempt_counts_are_both_available(self) -> None:
+        events = [
+            event("a", 1, outcome="CANCELLED", calls=0),
+            event("a", 2, outcome="FAILED", calls=2),
+            event("a", 3, **reviewed()),
+        ]
+        overall = summarize(events, limits())["overall"]
+        self.assertEqual(overall["outcomes"], {"VERIFIED": 1})
+        self.assertEqual(overall["attempt_outcomes"], {"CANCELLED": 1, "FAILED": 1, "VERIFIED": 1})
+        self.assertEqual(overall["calls"], 3)
+
+    def test_only_cut_off_event_leaves_cost_unknown(self) -> None:
+        path = self.tempdir() / "events.jsonl"
+        path.write_bytes(b'{"attempt":')
+        events, complete = EventLog(path).read()
+        result = summarize(events, limits(), log_complete=complete)
+        self.assertFalse(result["complete"])
+        self.assertIsNone(result["overall"]["cost_per_verified_task"]["total_microusd"])
 
     def test_zero_successes(self) -> None:
         overall = summarize([event("a", outcome="FAILED")], limits())["overall"]

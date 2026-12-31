@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import Counter
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -71,6 +72,7 @@ def _block(events: Sequence[Event]) -> dict[str, Any]:
         "attempts": len(events),
         "retries": len(events) - len(final),
         "outcomes": outcomes,
+        "attempt_outcomes": dict(Counter(event["outcome"] for event in events)),
         "failed_attempts": sum(event["outcome"] == "FAILED" for event in events),
         "rates": {
             "verified": rate(outcomes.get("VERIFIED", 0), len(final)),
@@ -100,8 +102,10 @@ def _block(events: Sequence[Event]) -> dict[str, Any]:
             "p95": percentile(durations, 95),
             "missing": len(events) - len(durations),
         },
+        "calls": sum(event["calls"] for event in events),
         "tokens": _sum([event["tokens"] for event in events]),
         "max_memory_bytes": max((value for value in memory if value is not None), default=None),
+        "memory_measurements_missing": sum(value is None for value in memory),
         "energy_millijoules": _sum([e["resources"]["energy_millijoules"] for e in events]),
         "reviewer_minutes": _sum([event["review"]["minutes"] for event in events]),
         "incidents": incidents,
@@ -140,8 +144,6 @@ def summarize(events: Sequence[Any], limits: Any, *, log_complete: bool = True) 
     if not body["complete"]:
         # A lost attempt had a cost, so no total can be trusted.
         for block in (body["overall"], *body["families"].values()):
-            if not block["attempts"]:
-                continue
             for name in ("cost_per_verified_task", "cost_per_accepted_change"):
                 block[name] |= {
                     "total_microusd": None,

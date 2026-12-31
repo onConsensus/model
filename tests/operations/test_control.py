@@ -3,15 +3,16 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from core import bundles as core_bundles
-from oc.core.canonical import loads
+from oc.core.canonical import loads, pretty
 from oc.core.contracts import Task
 from oc.core.interfaces import HumanDecision
 from oc.core.offline import SnapshotPolicy
 from oc.operations import control
 from oc.operations.control import Controller, Store, reinstatement_subject
+from oc.operations.health import health
 from oc.operations.incidents import INCIDENTS, check_outbound, classify, replay_incident
 from oc.operations.reasons import OperationsReason as R
-from oc_testing import Case
+from oc_testing import Case, run_cli
 from operations.bundles import event, limits, name
 
 NOW = "2026-01-15T12:00:00Z"
@@ -166,6 +167,59 @@ class Generations(ControlCase):
         controller.quarantine(digest, "OPERATIONS_INCIDENT")
         self.assertFalse(controller.may_serve())
 
+    def test_a_new_manifest_of_a_quarantined_artifact_requires_reinstatement(self) -> None:
+        controller = self.controller()
+        (original,) = self.serve(controller, "one")
+        controller.quarantine(original, R.OPERATIONS_INCIDENT)
+        controller = self.controller()
+        changed = self.generation("one", sources=[name("other source")])
+        successor = controller.admit(changed)
+        self.reviews.approve(control.ACTIVATION, successor)
+        self.assertReason(R.OPERATIONS_GENERATION_INELIGIBLE, controller.activate, successor, NOW)
+        held = controller.state["generations"][-1]
+        self.reviews.approve(control.REINSTATEMENT, reinstatement_subject(held))
+        controller.reinstate(successor, NOW)
+        controller.activate(successor, NOW)
+        self.assertFalse(controller.may_serve())
+        self.restart(controller)
+        self.assertTrue(controller.may_serve())
+
+    def test_rollback_cannot_reactivate_a_merely_reinstated_generation(self) -> None:
+        controller = self.controller()
+        first, second = self.serve(controller, "one", "two")
+        controller.quarantine(second, R.OPERATIONS_INCIDENT)
+        held = controller.state["generations"][-1]
+        self.reviews.approve(control.REINSTATEMENT, reinstatement_subject(held))
+        controller.reinstate(second, NOW)
+        controller.quarantine(first, R.OPERATIONS_INCIDENT)
+        self.assertFalse(controller.may_serve())
+        self.assertIsNone(controller.state["active"]["index"])
+
+    def test_dispatch_requires_current_revisions_and_non_revoked_sources(self) -> None:
+        controller = self.controller()
+        self.serve(controller, "one", "two", kind="index")
+        self.serve(controller, "model", kind="model")
+        controller.require_route(
+            index_revision=name("two"), policy_revision=POLICY, model_revision=name("model")
+        )
+        for field in ("policy_revision", "index_revision", "model_revision"):
+            route = {
+                "index_revision": name("two"),
+                "policy_revision": POLICY,
+                "model_revision": name("model"),
+            } | {field: name("stale")}
+            self.assertReason(R.OPERATIONS_GENERATION_STALE, controller.require_route, **route)
+        self.assertReason(
+            R.OPERATIONS_GENERATION_STALE, controller.require_route,
+            index_revision=None, policy_revision=POLICY,
+        )  # fmt: skip
+        controller.revoke_source(name("source of two"))
+        controller.require_route(index_revision=name("one"), policy_revision=POLICY)
+        self.assertReason(
+            R.OPERATIONS_SOURCE_REVOKED, controller.require_route, index_revision=name("one"),
+            policy_revision=POLICY, sources=[name("source of two")],
+        )  # fmt: skip
+
     def test_rollback_to_the_last_permitted_generation(self) -> None:
         controller = self.controller()
         first, second, third = self.serve(controller, "one", "two", "three")
@@ -209,6 +263,25 @@ class Generations(ControlCase):
         late = controller.admit(self.generation("late"))
         self.reviews.approve(control.ACTIVATION, late)
         self.assertReason(R.OPERATIONS_SOURCE_REVOKED, controller.activate, late, NOW)
+
+    def test_withdrawn_artifact_stays_blocked_if_manifest_drops_its_source(self) -> None:
+        controller = self.controller()
+        (original,) = self.serve(controller, "one")
+        incomplete = controller.admit(self.generation("one", sources=[]))
+        self.reviews.approve(control.ACTIVATION, incomplete)
+        controller.activate(incomplete, NOW)
+        controller.revoke_source(name("source of one"))
+        controller = self.controller()
+        rebuilt = controller.admit(self.generation("one", sources=[name("other source")]))
+        for digest in (original, incomplete, rebuilt):
+            item = next(
+                g for g in controller.state["generations"] if g["generation_digest"] == digest
+            )
+            self.reviews.approve(control.REINSTATEMENT, reinstatement_subject(item))
+            self.assertReason(R.OPERATIONS_GENERATION_INELIGIBLE, controller.reinstate, digest, NOW)
+            self.reviews.approve(control.ACTIVATION, digest)
+            self.assertReason(R.OPERATIONS_SOURCE_REVOKED, controller.activate, digest, NOW)
+        self.assertFalse(controller.may_serve())
 
     def test_reinstatement_covers_one_quarantine(self) -> None:
         controller = self.controller()
@@ -337,6 +410,51 @@ class Recovery(ControlCase):
         (self.root / "restrictions.json").unlink()
         self.assertReason(R.OPERATIONS_STATE_INVALID, self.controller)
 
+    def test_restored_backup_keeps_artifact_hold_and_rejects_stale_restrictions(self) -> None:
+        controller = self.controller()
+        (first,) = self.serve(controller, "one")
+        state = self.root / "control.json"
+        restrictions = self.root / "restrictions.json"
+        earlier_state, earlier_restrictions = state.read_bytes(), restrictions.read_bytes()
+        (second,) = self.serve(controller, "two")
+        controller.quarantine(second, R.OPERATIONS_INCIDENT)
+        latest_restrictions = restrictions.read_bytes()
+        restrictions.write_bytes(earlier_restrictions)
+        self.assertReason(R.OPERATIONS_STATE_RESTORED, self.controller)
+        restrictions.write_bytes(latest_restrictions)
+        state.write_bytes(earlier_state)
+        controller = self.controller()
+        self.assertEqual(controller.state["active"]["index"], first)
+        self.assertFalse(controller.may_serve())
+        rebuilt = controller.admit(self.generation("two", sources=[]))
+        self.reviews.approve(control.ACTIVATION, rebuilt)
+        self.assertReason(R.OPERATIONS_GENERATION_INELIGIBLE, controller.activate, rebuilt, NOW)
+
+    def test_same_sequence_backup_without_a_stop_is_detected(self) -> None:
+        controller = self.controller()
+        self.serve(controller, "one")
+        controller.kill(NOW)
+        state = controller.state
+        state["stops"] = []
+        (self.root / "control.json").write_text(pretty(state), encoding="utf-8")
+        restored = self.controller()
+        self.assertFalse(restored.may_serve())
+        self.assertIn(R.OPERATIONS_KILL_SWITCH, restored.restart_subjects().values())
+        self.assertIn(R.OPERATIONS_STATE_RESTORED, restored.restart_subjects().values())
+
+    def test_crash_in_policy_change_cannot_restore_previous_policy(self) -> None:
+        store = CrashingStore(self.root)
+        controller = self.controller(store)
+        self.serve(controller, "one")
+        new_policy = name("new policy")
+        self.reviews.approve(control.POLICY, new_policy)
+        store.left = 1
+        self.assertRaises(Crash, controller.change_policy, new_policy, NOW)
+        self.assertReason(R.OPERATIONS_GENERATION_STALE, self.controller)
+        recovered = Controller(Store(self.root), limits(), new_policy, self.reviews)
+        self.assertEqual(recovered.state["policy_revision"], new_policy)
+        self.assertFalse(recovered.may_serve())
+
 
 class Budget(ControlCase):
     def setUp(self) -> None:
@@ -372,6 +490,33 @@ class Budget(ControlCase):
         self.reserve("t", 2)
         self.control.settle(event("t", 2, cost_microusd=900, tokens=10))
         self.assertEqual(self.control.state["spend"]["cost_microusd"], 1600)
+
+    def test_reservation_and_failed_settlement_survive_interruption(self) -> None:
+        store = CrashingStore(self.root)
+        self.control = self.controller(store)
+        store.left = 1
+        self.assertRaises(Crash, self.reserve, "t")
+        store.left = None
+        self.control = self.controller(store)
+        self.assertReason(R.OPERATIONS_ATTEMPT_CONFLICT, self.reserve, "t")
+        store.left = 1
+        failed = event("t", outcome="FAILED", cost_microusd=700, tokens=10)
+        self.assertRaises(Crash, self.control.settle, failed)
+        self.control = self.controller()
+        self.assertReason(R.OPERATIONS_ATTEMPT_CONFLICT, self.control.settle, failed)
+        self.assertEqual(self.control.state["consecutive_failures"], 1)
+        self.assertEqual(self.control.state["spend"]["cost_microusd"], 700)
+        self.reserve("t", 2)
+        self.control.settle(event("t", 2, cost_microusd=800, tokens=10))
+        self.assertEqual(self.control.state["spend"]["cost_microusd"], 1500)
+
+    def test_completion_after_midnight_is_charged_on_its_recorded_day(self) -> None:
+        self.reserve("t")
+        next_day = "2026-01-16T00:00:00Z"
+        self.control.settle(event("t", recorded_on=next_day, cost_microusd=2000))
+        self.reserve("u", as_of=next_day)
+        self.assertEqual(self.control.state["spend"]["cost_microusd"], 2000)
+        self.assertEqual(self.control.state["spend"]["day"], next_day)
 
     def test_overflow_and_unknown_cost_stop_serving(self) -> None:
         self.reserve("t")
@@ -430,6 +575,59 @@ class Budget(ControlCase):
         self.control._store = Full(self.root)
         self.assertRaises(OSError, self.control.revoke_source, name("source of one"))
         self.assertStopped(R.OPERATIONS_STATE_INVALID)
+        self.assertFalse(self.control.may_use_source(name("source of one")))
+
+
+class ResourceBudget(ControlCase):
+    def test_resource_limits_refuse_unknown_bounds_and_trip_on_violation(self) -> None:
+        controller = self.controller(
+            max_duration_ms_per_attempt=1000, max_peak_memory_bytes_per_attempt=8000
+        )
+        self.serve(controller, "one")
+        common = {"cost_microusd": 1000, "tokens": 1200, "duration_ms": 1000}
+        args = (name("t"), 1, NOW)
+        self.assertReason(R.OPERATIONS_RESOURCE_UNKNOWN, controller.reserve, *args, **common)
+        self.assertReason(
+            R.OPERATIONS_BUDGET_EXCEEDED, controller.reserve, *args,
+            **common, peak_memory_bytes=8001,
+        )  # fmt: skip
+        controller.reserve(*args, **common, peak_memory_bytes=8000)
+        controller.settle(event(
+            "t", duration_ms=None,
+            resources={"peak_memory_bytes": 8001, "energy_millijoules": None},
+        ))  # fmt: skip
+        self.assertFalse(controller.may_serve())
+        self.assertEqual(set(controller.restart_subjects().values()), {
+            R.OPERATIONS_RESOURCE_UNKNOWN, R.OPERATIONS_BUDGET_EXCEEDED,
+        })  # fmt: skip
+
+
+class Health(ControlCase):
+    def test_health_is_read_only_and_refuses_a_stale_index(self) -> None:
+        store = CrashingStore(self.root)
+        controller = self.controller(store)
+        self.serve(controller, "one", "two")
+        variants = (("two", 0, []), ("one", 4, [R.OPERATIONS_GENERATION_STALE]))
+        for revision, expected_exit, reasons in variants:
+            path = self.root / "limits.json"
+            path.write_text(pretty(limits()), encoding="utf-8")
+            args = (
+                "operations-health", str(self.root), "--limits", str(path),
+                "--policy-revision", POLICY, "--index-revision", name(revision),
+            )  # fmt: skip
+            code, output = run_cli(*args)
+            self.assertEqual((code, output["reason_codes"]), (expected_exit, reasons))
+            self.assertEqual(run_cli(*args), (code, output))
+        store.left = 1
+        self.assertRaises(Crash, controller.revoke_source, name("source of two"))
+        before = (self.root / "control.json").read_bytes()
+        report = health(store, limits(), POLICY)
+        self.assertEqual(report["reason_codes"], [R.OPERATIONS_RECOVERY_REQUIRED])
+        self.assertEqual((self.root / "control.json").read_bytes(), before)
+        self.controller()  # completes the recovery
+        self.assertEqual(
+            health(store, limits(), POLICY, index_revision=name("one"))["status"], "READY"
+        )
 
 
 class Incidents(ControlCase):

@@ -32,7 +32,10 @@ def _rate(item: Mapping[str, Any]) -> str:
 
 
 def _money(value: int | None) -> str:
-    return "unknown" if value is None else f"{value / 1_000_000:.6f} USD"
+    if value is None:
+        return "unknown"
+    dollars, microusd = divmod(value, 1_000_000)
+    return f"{dollars}.{microusd:06d} USD"
 
 
 def _cost(item: Mapping[str, Any]) -> str:
@@ -47,7 +50,11 @@ def markdown(summary: Mapping[str, Any]) -> str:
     span = "no events"
     if summary["first_day"]:
         span = f"{summary['first_day'][:10]} to {summary['last_day'][:10]}"
-    review = "reviewed" if retention["review_digest"] else "**not independently reviewed**"
+    review = (
+        "review receipt referenced"
+        if retention["review_digest"]
+        else "**independent review pending**"
+    )
     lines = [
         "# Operations summary",
         "",

@@ -8,11 +8,13 @@ from __future__ import annotations
 
 import datetime as dt
 import os
+import stat
+import tempfile
 from collections.abc import Iterable, Mapping, Sequence
 from pathlib import Path
 from typing import Any
 
-from oc.core.canonical import canonical_bytes, digest_object, loads
+from oc.core.canonical import MAX_DOCUMENT_BYTES, canonical_bytes, digest_object, loads
 from oc.core.contracts import SCHEMA_VERSION, Receipt, Status, Task, check_version, parse_time
 from oc.core.errors import OcError
 from oc.core.schema import validate
@@ -92,6 +94,15 @@ def event_for(
     Only digests, enums and counts are taken over. `receipt` is None if the
     attempt crashed: that attempt still becomes an event, with outcome FAILED.
     """
+    if receipt is not None and receipt.task_digest != task.digest:
+        raise OcError(R.OPERATIONS_EVENT_REFUSED, "the receipt is for another task")
+    if "kind" not in route or "card_digest" not in route:
+        raise OcError(R.OPERATIONS_EVENT_REFUSED, "a full route document is required")
+    if (
+        route.get("task_digest", task.digest) != task.digest
+        or route.get("policy_revision", task.policy_revision) != task.policy_revision
+    ):
+        raise OcError(R.OPERATIONS_EVENT_REFUSED, "the route does not match the task and policy")
     usage = receipt.usage if receipt else None
     return check_event(
         {
@@ -157,10 +168,17 @@ def merge(events: Iterable[Any]) -> list[dict[str, Any]]:
     A later event may add what a reviewer found. Any other difference between
     two events for one attempt is an error, not a choice.
     """
+    return _merge_valid(check_event(item) for item in events)
+
+
+def _merge_valid(events: Iterable[dict[str, Any]]) -> list[dict[str, Any]]:
     held: dict[tuple[str, int], dict[str, Any]] = {}
-    for item in events:
-        event = check_event(item)
-        key = (event["task_digest"], event["attempt"])
+    families: dict[str, str] = {}
+    for event in events:
+        task = event["task_digest"]
+        if families.setdefault(task, event["family"]) != event["family"]:
+            raise OcError(R.OPERATIONS_ATTEMPT_CONFLICT, "one task has two task families")
+        key = (task, event["attempt"])
         old = held.setdefault(key, event)
         if _amends(old, event):
             held[key] = event
@@ -171,8 +189,17 @@ def merge(events: Iterable[Any]) -> list[dict[str, Any]]:
 
 def retained(events: Sequence[Mapping[str, Any]], days: int, as_of: str) -> list[Mapping[str, Any]]:
     """Events that are still inside the retention period."""
-    oldest = parse_time(as_of) - dt.timedelta(days=days)
+    oldest = _retention_start(days, as_of)
     return [event for event in events if parse_time(event["recorded_on"]) >= oldest]
+
+
+def _retention_start(days: int, as_of: str) -> dt.datetime:
+    if type(days) is not int or not 1 <= days <= 3650:
+        raise OcError(R.OPERATIONS_EVENT_REFUSED, "invalid retention period")
+    try:
+        return parse_time(day(as_of)) - dt.timedelta(days=days)
+    except OverflowError:
+        raise OcError(R.OPERATIONS_EVENT_REFUSED, "invalid retention date") from None
 
 
 class EventLog:
@@ -182,37 +209,68 @@ class EventLog:
         self._path = path
 
     def record(self, event: Mapping[str, Any]) -> None:
-        line = canonical_bytes(check_event(event)) + b"\n"
+        event = check_event(event)
         held, marks, cut_off = self._lines()
+        merged = _merge_valid([*held, event])
         if cut_off:
             # Never append to half a line. Note the loss before going on.
-            days = [event["recorded_on"], *(item["recorded_on"] for item in held)]
-            self._rewrite([*held, *marks, {CUT_OFF: max(days)}])
+            latest = max(item["recorded_on"] for item in merged)
+            self._rewrite([*merged, *marks, {CUT_OFF: latest}])
+            return
+        if event in held:
+            return
         handle = os.open(self._path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | os.O_NOFOLLOW, 0o600)
         with os.fdopen(handle, "ab") as stream:
-            stream.write(line)
+            stream.write(canonical_bytes(dict(event)) + b"\n")
             stream.flush()
             os.fsync(stream.fileno())
 
-    def _lines(self) -> tuple[list[Any], list[Any], bool]:
+    def _lines(self) -> tuple[list[dict[str, Any]], list[dict[str, str]], bool]:
         """Events, marks of earlier losses, and whether the last line is cut off."""
-        data = self._path.read_bytes() if self._path.exists() else b""
-        lines = data.split(b"\n")
-        cut_off = lines.pop() != b""
-        items = [loads(line) for line in lines]
-        marks = [item for item in items if isinstance(item, dict) and item.keys() == {CUT_OFF}]
-        for mark in marks:
-            parse_time(mark[CUT_OFF])
-        return [check_event(item) for item in items if item not in marks], marks, cut_off
+        events: list[dict[str, Any]] = []
+        marks: list[dict[str, str]] = []
+        try:
+            handle = os.open(self._path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+        except FileNotFoundError:
+            return events, marks, False
+        try:
+            with os.fdopen(handle, "rb") as stream:
+                if not stat.S_ISREG(os.fstat(stream.fileno()).st_mode):
+                    raise OcError(R.OPERATIONS_EVENT_REFUSED, "log must be a regular file")
+                while line := stream.readline(MAX_DOCUMENT_BYTES + 2):
+                    if len(line) > MAX_DOCUMENT_BYTES + 1:
+                        raise OcError(R.OPERATIONS_EVENT_REFUSED, "oversized log entry")
+                    if not line.endswith(b"\n"):
+                        return events, marks, True
+                    item = loads(line[:-1])
+                    if isinstance(item, dict) and item.keys() == {CUT_OFF}:
+                        value = item[CUT_OFF]
+                        if not isinstance(value, str) or day(value) != value:
+                            raise OcError(R.OPERATIONS_EVENT_REFUSED, "invalid loss marker")
+                        marks.append({CUT_OFF: value})
+                    else:
+                        events.append(check_event(item))
+        except OcError:
+            raise OcError(R.OPERATIONS_EVENT_REFUSED, "invalid operations log entry") from None
+        return events, marks, False
 
     def _rewrite(self, items: Iterable[Any]) -> None:
-        fresh = self._path.with_suffix(".new")
-        fresh.unlink(missing_ok=True)
-        with os.fdopen(os.open(fresh, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "wb") as stream:
-            stream.write(b"".join(canonical_bytes(item) + b"\n" for item in items))
-            stream.flush()
-            os.fsync(stream.fileno())
-        fresh.replace(self._path)
+        handle, temporary = tempfile.mkstemp(prefix=".operations-log.", dir=self._path.parent)
+        fresh = Path(temporary)
+        try:
+            with os.fdopen(handle, "wb") as stream:
+                for item in items:
+                    stream.write(canonical_bytes(item) + b"\n")
+                stream.flush()
+                os.fsync(stream.fileno())
+            fresh.replace(self._path)
+            directory = os.open(self._path.parent, os.O_RDONLY | os.O_DIRECTORY)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
+        finally:
+            fresh.unlink(missing_ok=True)
 
     def read(self) -> tuple[list[dict[str, Any]], bool]:
         """The events, and whether none was lost.
@@ -221,18 +279,18 @@ class EventLog:
         also after more events were recorded. Damage anywhere else is an error.
         """
         events, marks, cut_off = self._lines()
-        return merge(events), not cut_off and not marks
+        return _merge_valid(events), not cut_off and not marks
 
     def expire(self, days: int, as_of: str) -> int:
         """Delete events older than `days`. Returns how many were removed.
 
         The mark of a lost event stays as long as that event could have.
         """
+        oldest = _retention_start(days, as_of)
         held, marks, cut_off = self._lines()
         if cut_off:
             marks.append({CUT_OFF: day(as_of)})
-        events = merge(held)
-        kept = retained(events, days, as_of)
-        oldest = parse_time(as_of) - dt.timedelta(days=days)
+        events = _merge_valid(held)
+        kept = [item for item in events if parse_time(item["recorded_on"]) >= oldest]
         self._rewrite([*kept, *(mark for mark in marks if parse_time(mark[CUT_OFF]) >= oldest)])
         return len(events) - len(kept)
