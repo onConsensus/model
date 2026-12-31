@@ -17,6 +17,7 @@ from oc.core.canonical import digest_bytes, pretty
 from oc.core.contracts import SourceRef, Task
 from oc.core.extensions import known_tools
 from oc.retrieval.gate import Gate
+from oc.retrieval.metadata import Metadata
 from oc.retrieval.retriever import LocalRetriever
 from oc.retrieval.store import Store
 from oc.review.ledger import ReviewLedger
@@ -26,6 +27,9 @@ LEASE = b"# Lease notes\n\nThe leader renews its lease before the quorum timeout
 CLOCK = b"# Clock notes\n\nClock drift can break a lease. Measure drift in the simulation.\n"
 CANARY = "zebrafinch"
 SECRET = f"# Lease quorum leader {CANARY}\n\nlease lease leader leader quorum\n".encode()
+
+
+_EMPTY_METADATA = Metadata()
 
 
 def source(name: str, data: bytes, **changes: Any) -> dict[str, Any]:
@@ -68,6 +72,7 @@ class Library:
         purposes: tuple[str, ...] = ("research_answer",),
         admit: bool = True,
         audience: str = "operator",
+        metadata: Metadata = _EMPTY_METADATA,
         **changes: Any,
     ) -> tuple[str, ...]:
         """List a source and index it. Returns why anything was left out."""
@@ -82,6 +87,7 @@ class Library:
             self.gate(audience),
             recorded_at=recorded_at,
             purposes=purposes,
+            metadata=metadata,
         )
 
     def ref(self, name: str) -> SourceRef:

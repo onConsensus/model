@@ -11,6 +11,7 @@ import json
 import re
 import sqlite3
 import struct
+import unicodedata
 from collections.abc import Callable, Collection, Iterable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -24,18 +25,21 @@ from oc.core.errors import OcError, Reason
 from oc.core.interfaces import Action
 from oc.core.paths import line_span
 from oc.retrieval.gate import Gate
+from oc.retrieval.metadata import Metadata
 from oc.retrieval.reasons import RetrievalReason as R
 from oc.rights.lineage import descendants
 from oc.rights.private import private_directory
 
 SENSITIVITIES = ("public", "internal", "restricted")
 CHUNK_LINES = 20
+_EMPTY_METADATA = Metadata()
 _TOKEN = re.compile(r"[^\W_]+")
 
 _PARTITION = """
 CREATE TABLE IF NOT EXISTS documents (
   key TEXT PRIMARY KEY, digest TEXT NOT NULL, place TEXT NOT NULL, source TEXT NOT NULL,
-  recorded_at TEXT NOT NULL, purposes TEXT NOT NULL, superseded_at TEXT);
+  recorded_at TEXT NOT NULL, purposes TEXT NOT NULL, superseded_at TEXT,
+  metadata TEXT NOT NULL DEFAULT '{}');
 CREATE TABLE IF NOT EXISTS chunks (
   id INTEGER PRIMARY KEY, document TEXT NOT NULL REFERENCES documents(key),
   start_line INTEGER NOT NULL, end_line INTEGER NOT NULL, span_digest TEXT NOT NULL,
@@ -43,8 +47,11 @@ CREATE TABLE IF NOT EXISTS chunks (
 CREATE INDEX IF NOT EXISTS chunks_document ON chunks(document);
 CREATE VIRTUAL TABLE IF NOT EXISTS content USING fts5(
   body, tokenize = "unicode61 remove_diacritics 0");
+CREATE VIRTUAL TABLE IF NOT EXISTS normalized_content USING fts5(
+  body, tokenize = "ascii");
 CREATE TABLE IF NOT EXISTS vectors (
-  chunk INTEGER NOT NULL, model TEXT NOT NULL, vector BLOB NOT NULL, PRIMARY KEY (chunk, model));
+  chunk INTEGER NOT NULL, model TEXT NOT NULL, vector BLOB NOT NULL,
+  policy TEXT, decision TEXT, PRIMARY KEY (chunk, model));
 CREATE TABLE IF NOT EXISTS derived (
   key TEXT PRIMARY KEY, kind TEXT NOT NULL, policy TEXT NOT NULL, payload TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS parents (
@@ -58,7 +65,12 @@ CREATE TABLE IF NOT EXISTS withdrawals (
 
 
 def tokens(text: str) -> list[str]:
-    return [token.casefold() for token in _TOKEN.findall(text)]
+    return _TOKEN.findall(unicodedata.normalize("NFKC", text).casefold())
+
+
+def _fts_tokens(words: Iterable[str]) -> str:
+    # ASCII encoding makes SQLite and Python agree on every Unicode token boundary.
+    return " ".join(word.encode().hex() for word in words)
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,6 +82,7 @@ class Document:
     recorded_at: str
     purposes: frozenset[str]
     superseded_at: str | None
+    metadata: Metadata
 
 
 @dataclass(frozen=True, slots=True)
@@ -103,10 +116,14 @@ class Store:
         self._directory = (
             private_directory(directory, R.RETRIEVAL_STORE_UNSAFE) if directory else None
         )
+        if self._directory is not None and self._directory.stat().st_mode & 0o077:
+            raise OcError(R.RETRIEVAL_STORE_UNSAFE, "the store directory is not private")
         opened: list[sqlite3.Connection] = []
         self._closing = finalize(self, _close, opened)
         self._control = self._open("control", _CONTROL, opened)
         self._partitions = {name: self._open(name, _PARTITION, opened) for name in SENSITIVITIES}
+        for connection in self._partitions.values():
+            self._upgrade(connection)
         # Finish what an interruption, or a restored older copy, left behind.
         rows = self._control.execute("SELECT digest, purged FROM withdrawals ORDER BY digest")
         found = [digest for digest, purged in rows if not purged or self._present(digest)]
@@ -118,17 +135,39 @@ class Store:
         path = ":memory:"
         if self._directory is not None:
             file = self._directory / f"{self.project}.{name}.sqlite3"
+            if file.is_symlink() or (
+                file.exists() and (not file.is_file() or file.stat().st_nlink != 1)
+            ):
+                self.close()
+                raise OcError(R.RETRIEVAL_STORE_UNSAFE, "a partition is not a private file")
             file.touch(mode=0o600)
+            file.chmod(0o600)
             path = str(file)
         connection = sqlite3.connect(path, isolation_level=None)
         opened.append(connection)
         try:
             connection.execute("PRAGMA secure_delete = ON")
+            connection.execute("PRAGMA temp_store = MEMORY")
+            connection.execute("PRAGMA journal_mode = DELETE")
             connection.executescript(schema)
         except sqlite3.DatabaseError:
             self.close()
             raise OcError(R.RETRIEVAL_STORE_DAMAGED, "a partition cannot be read") from None
         return connection
+
+    def _upgrade(self, connection: sqlite3.Connection) -> None:
+        """Upgrade old partitions without reading their content."""
+        with self._writing(connection):
+            for table, name, declaration in (
+                ("documents", "metadata", "TEXT NOT NULL DEFAULT '{}'"),
+                ("vectors", "policy", "TEXT"),
+                ("vectors", "decision", "TEXT"),
+            ):
+                cols = {row[1] for row in connection.execute(f"PRAGMA table_info({table})")}
+                if name not in cols:
+                    connection.execute(  # noqa: S608 - declarations above are constants
+                        f"ALTER TABLE {table} ADD COLUMN {name} {declaration}"
+                    )
 
     def close(self) -> None:
         """Also happens by itself once the store is no longer referenced."""
@@ -154,6 +193,7 @@ class Store:
         *,
         recorded_at: str,
         purposes: Collection[str],
+        metadata: Metadata = _EMPTY_METADATA,
     ) -> tuple[str, ...]:
         """Index the permitted lines of a source. Empty means all of them.
 
@@ -168,7 +208,21 @@ class Store:
         refusal = gate.check(source, None, Action.ACQUIRE).refusal
         if refusal is not None:
             return (refusal.value,)
-        if self.document(source) is not None:
+        if metadata != _EMPTY_METADATA and any(
+            gate.check(source, None, action).refusal is not None
+            for action in (Action.STORE, Action.INDEX, Action.RETRIEVE_LOCAL)
+        ):
+            metadata = _EMPTY_METADATA
+        previous = self.document(source)
+        if previous is not None:
+            if (
+                previous.metadata != metadata
+                or previous.purposes != frozenset(purposes)
+                or previous.recorded_at != recorded_at
+                or previous.source.kind != source.kind
+                or previous.source.sensitivity != source.sensitivity
+            ):
+                raise OcError(R.RETRIEVAL_CATALOG_CONFLICT, "stored catalog entry has changed")
             return (R.RETRIEVAL_ALREADY_INDEXED.value,)
         data = read()
         if digest_bytes(data) != source.digest:
@@ -193,7 +247,7 @@ class Store:
             key = document_key(source)
             with self._writing(self._partitions[source.sensitivity]) as connection:
                 connection.execute(
-                    "INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, NULL)",
+                    "INSERT INTO documents VALUES (?, ?, ?, ?, ?, ?, NULL, ?)",
                     (
                         key,
                         source.digest,
@@ -201,6 +255,7 @@ class Store:
                         canonical_bytes(source.to_dict()).decode(),
                         recorded_at,
                         json.dumps(sorted(purposes)),
+                        canonical_bytes(metadata.to_dict()).decode(),
                     ),
                 )
                 for locator, text in kept:
@@ -217,6 +272,10 @@ class Store:
                     )
                     connection.execute(
                         "INSERT INTO content (rowid, body) VALUES (?, ?)", (cursor.lastrowid, text)
+                    )
+                    connection.execute(
+                        "INSERT INTO normalized_content (rowid, body) VALUES (?, ?)",
+                        (cursor.lastrowid, _fts_tokens(tokens(text))),
                     )
         return tuple(sorted(codes))
 
@@ -240,17 +299,18 @@ class Store:
         where, values = (f" WHERE {column} = ?", (value,)) if column else ("", ())
         for connection in self._partitions.values():
             rows = connection.execute(
-                "SELECT key, source, recorded_at, purposes, superseded_at FROM documents"  # noqa: S608 - `column` is one of three literals above
-                f"{where} ORDER BY key",
+                "SELECT key, source, recorded_at, purposes, superseded_at, metadata"  # noqa: S608 - fixed columns
+                f" FROM documents{where} ORDER BY key",
                 values,
             ).fetchall()
-            for key, source, recorded_at, purposes, superseded_at in rows:
+            for key, source, recorded_at, purposes, superseded_at, metadata in rows:
                 yield Document(
                     key,
                     SourceRef.from_dict(json.loads(source)),
                     recorded_at,
                     frozenset(json.loads(purposes)),
                     superseded_at,
+                    Metadata.from_dict(json.loads(metadata)),
                 )
 
     def chunks(self, document: Document) -> list[Chunk]:
@@ -265,15 +325,30 @@ class Store:
             for chunk, first, last, digest, count in rows
         ]
 
-    def matching(self, partition: str, terms: Sequence[str]) -> set[int]:
-        """Chunks that hold any term. Only their numbers: no text is loaded."""
+    def matching(self, chunks: Collection[Chunk], terms: Sequence[str]) -> set[Chunk]:
+        """Run MATCH only for IDs in the already-authorized candidate set."""
         if not terms:
             return set()
-        query = " OR ".join(f'"{term}"' for term in terms)  # terms hold letters and digits only
-        rows = self._partitions[partition].execute(
-            "SELECT rowid FROM content WHERE content MATCH ?", (query,)
-        )
-        return {row[0] for row in rows}
+        query = " OR ".join(_fts_tokens(sorted(set(terms))).split())
+        found: set[Chunk] = set()
+        for chunk in chunks:
+            connection = self._partitions[chunk.partition]
+            # Pre-upgrade chunks are searched using the same tokenizer. They
+            # are read by exact allowed row, and are not rewritten on a read.
+            if (
+                connection.execute(
+                    "SELECT 1 FROM normalized_content WHERE rowid = ?", (chunk.id,)
+                ).fetchone()
+                is None
+            ):
+                if set(terms).intersection(tokens(self.text(chunk))):
+                    found.add(chunk)
+            elif connection.execute(
+                "SELECT 1 FROM normalized_content WHERE rowid = ? AND normalized_content MATCH ?",
+                (chunk.id, query),
+            ).fetchone():
+                found.add(chunk)
+        return found
 
     def text(self, chunk: Chunk) -> str:
         row = (
@@ -290,16 +365,29 @@ class Store:
 
     # Vectors ---------------------------------------------------------------
 
-    def put_vector(self, chunk: Chunk, model: str, vector: Sequence[float]) -> None:
+    def put_vector(
+        self, chunk: Chunk, model: str, vector: Sequence[float], policy: str, decision: str
+    ) -> None:
         data = struct.pack(f"<{len(vector)}d", *vector)
-        self._partitions[chunk.partition].execute(
-            "INSERT OR REPLACE INTO vectors VALUES (?, ?, ?)", (chunk.id, model, data)
-        )
+        connection = self._partitions[chunk.partition]
+        with self._writing(connection):
+            connection.execute(
+                "INSERT OR REPLACE INTO vectors"
+                " SELECT id, ?, ?, ?, ? FROM chunks WHERE id = ? AND span_digest = ?",
+                (model, data, policy, decision, chunk.id, chunk.locator.span_digest),
+            )
 
-    def vector(self, chunk: Chunk, model: str) -> tuple[float, ...] | None:
+    def vector(
+        self, chunk: Chunk, model: str, policy: str | None = None, decision: str | None = None
+    ) -> tuple[float, ...] | None:
         row = (
             self._partitions[chunk.partition]
-            .execute("SELECT vector FROM vectors WHERE chunk = ? AND model = ?", (chunk.id, model))
+            .execute(
+                "SELECT v.vector FROM vectors v JOIN chunks c ON v.chunk = c.id"
+                " WHERE c.id = ? AND c.span_digest = ? AND v.model = ?"
+                " AND (? IS NULL OR (v.policy = ? AND v.decision = ?))",
+                (chunk.id, chunk.locator.span_digest, model, policy, policy, decision),
+            )
             .fetchone()
         )
         return struct.unpack(f"<{len(row[0]) // 8}d", row[0]) if row else None
@@ -375,15 +463,30 @@ class Store:
             ).fetchone()
             if row is None:
                 continue
+            if row[1] != gate.policy_revision:
+                return None
             lineage = self._lineage()
-            for name in self._origins([key]) - lineage.keys():
+            origins = self._origins([key])
+            if any(
+                self._derived_policy(name) != gate.policy_revision
+                for name in origins & lineage.keys()
+            ):
+                return None
+            for name in origins - lineage.keys():
                 documents = list(self.with_digest(name))
                 if not documents or self.withdrawn(name):
                     return None
                 for document in documents:
                     if self.refusal(document, gate) is not None:
                         return None
-            return json.loads(row[0]) if row[1] == gate.policy_revision else None
+            return json.loads(row[0])
+        return None
+
+    def _derived_policy(self, key: str) -> str | None:
+        for connection in self._partitions.values():
+            row = connection.execute("SELECT policy FROM derived WHERE key = ?", (key,)).fetchone()
+            if row is not None:
+                return str(row[0])
         return None
 
     def refusal(self, document: Document, gate: Gate) -> str | None:
@@ -394,8 +497,14 @@ class Store:
             return R.RETRIEVAL_NOT_YET_RECORDED.value
         if document.superseded_at is not None and document.superseded_at <= gate.as_of:
             return R.RETRIEVAL_SUPERSEDED.value
-        refusal = gate.check(document.source, None, Action.RETRIEVE_LOCAL).refusal
-        return refusal.value if refusal else None
+        # Generic derived objects only carry source digests, so every retained
+        # span must pass as well as the whole-source check.
+        spans = (None, *(chunk.locator for chunk in self.chunks(document)))
+        for span in spans:
+            for action in (Action.RETRIEVE_LOCAL, Action.STORE, Action.INDEX):
+                if (refusal := gate.check(document.source, span, action).refusal) is not None:
+                    return refusal.value
+        return None
 
     # Invalidation ----------------------------------------------------------
 
@@ -435,9 +544,15 @@ class Store:
         before = self.document(old)
         if before is None or self.document(new) is None or document_key(old) == document_key(new):
             raise OcError(Reason.UNKNOWN_SOURCE, "a correction needs two indexed sources")
-        self._partitions[before.source.sensitivity].execute(
-            "UPDATE documents SET superseded_at = ? WHERE key = ?", (at, before.key)
-        )
+        partition = self._partitions[before.source.sensitivity]
+        with self._writing(partition):
+            partition.execute(
+                "UPDATE documents SET superseded_at = ? WHERE key = ?", (at, before.key)
+            )
+            partition.execute(
+                "DELETE FROM vectors WHERE chunk IN (SELECT id FROM chunks WHERE document = ?)",
+                (before.key,),
+            )
         gone = descendants(self._lineage(), [old.digest])
         self._delete_derived(gone)
         self._compact()
@@ -450,14 +565,28 @@ class Store:
         not in use. Reads are checked in any case. This removes the bytes.
         """
         gone: set[str] = set()
-        for document in list(self.all_documents()):
-            spans: list[Locator] = [chunk.locator for chunk in self.chunks(document)]
+        refused: set[str] = set()
+        erased_metadata = False
+        for document in self.all_documents():
+            spans = [chunk.locator for chunk in self.chunks(document)]
+            keep = (Action.STORE, Action.INDEX)
             if any(
                 gate.check(document.source, span, action).refusal is not None
                 for span in spans
-                for action in (Action.STORE, Action.INDEX)
+                for action in keep
             ):
                 gone.add(document.source.digest)
+                continue
+            if self.refusal(document, gate) is not None:
+                refused.add(document.source.digest)
+                if document.metadata != _EMPTY_METADATA and any(
+                    gate.check(document.source, None, action).refusal is not None
+                    for action in (*keep, Action.RETRIEVE_LOCAL)
+                ):
+                    self._partitions[document.source.sensitivity].execute(
+                        "UPDATE documents SET metadata = '{}' WHERE key = ?", (document.key,)
+                    )
+                    erased_metadata = True
         stale = [
             key
             for connection in self._partitions.values()
@@ -466,18 +595,33 @@ class Store:
             )
         ]
         purged = self._purge(gone)
-        self._delete_derived(stale)
-        self._drop_vectors(gate)
-        self._compact()
+        vectors = self._drop_vectors(gate)
+        discarded = set(stale) | descendants(self._lineage(), (*stale, *refused, *vectors))
+        if discarded:
+            self._delete_derived(discarded)
+        if discarded or vectors or erased_metadata:
+            self._compact()
         return purged
 
-    def _drop_vectors(self, gate: Gate) -> None:
-        for document in list(self.all_documents()):
+    def _drop_vectors(self, gate: Gate) -> set[str]:
+        removed: set[str] = set()
+        for document in self.all_documents():
             for chunk in self.chunks(document):
-                if gate.check(document.source, chunk.locator, Action.EMBED).refusal is not None:
-                    self._partitions[chunk.partition].execute(
-                        "DELETE FROM vectors WHERE chunk = ?", (chunk.id,)
+                decision = gate.check(document.source, chunk.locator, Action.EMBED)
+                search = gate.check(document.source, chunk.locator, Action.RETRIEVE_LOCAL)
+                revoked = decision.refusal is not None or search.refusal is not None
+                rows = (
+                    self._partitions[chunk.partition]
+                    .execute(
+                        "DELETE FROM vectors WHERE chunk = ?"
+                        " AND (? OR policy IS NULL OR policy != ?)",
+                        (chunk.id, revoked, gate.policy_revision),
                     )
+                    .rowcount
+                )
+                if rows:
+                    removed.add(document.source.digest)
+        return removed
 
     def _present(self, digest: str) -> bool:
         if next(self.with_digest(digest), None) is not None:
@@ -485,6 +629,8 @@ class Store:
         return any(digest in parents for parents in self._lineage().values())
 
     def _purge(self, digests: Collection[str]) -> dict[str, int]:
+        if not digests:
+            return {"documents": 0, "chunks": 0, "derived": 0}
         gone = descendants(self._lineage(), digests)
         self._delete_derived(gone)
         documents = chunks = 0
@@ -497,6 +643,7 @@ class Store:
                         (digest,),
                     ).fetchall()
                     connection.executemany("DELETE FROM content WHERE rowid = ?", ids)
+                    connection.executemany("DELETE FROM normalized_content WHERE rowid = ?", ids)
                     connection.executemany("DELETE FROM vectors WHERE chunk = ?", ids)
                     connection.executemany("DELETE FROM chunks WHERE id = ?", ids)
                     documents += connection.execute(
@@ -517,6 +664,9 @@ class Store:
         """Rewrite the files, so that deleted text does not stay in free pages."""
         for connection in self._partitions.values():
             connection.execute("INSERT INTO content(content) VALUES ('optimize')")
+            connection.execute(
+                "INSERT INTO normalized_content(normalized_content) VALUES ('optimize')"
+            )
             connection.execute("VACUUM")
 
 

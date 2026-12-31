@@ -8,10 +8,12 @@ from typing import Any
 from unittest import mock
 
 import oc_testing
-from claims.graphs import AS_OF, FAR, REPOSITORY, REVISION, T1, reader
+from claims.graphs import AS_OF, FAR, REPOSITORY, REVISION, T1
+from oc.claims.graph import ClaimLog
 from oc.core.canonical import digest_bytes, pretty
 from oc.core.interfaces import Edge, IndexedFile, Retriever
 from oc.core.schema import validate
+from oc.retrieval.counterevidence import RecordedCounterEvidence
 from oc.retrieval.retriever import Found
 from oc.retrieval.store import Store
 from retrieval.libraries import (
@@ -373,7 +375,7 @@ class ModelTests(oc_testing.Case):
 class CounterEvidenceTests(oc_testing.Case):
     def test_contradictions_are_shown_past_the_limit(self) -> None:
         made = library()
-        claims = reader(disputed(made))
+        claims = RecordedCounterEvidence(ClaimLog(disputed(made).document))
         found = made.retriever(claims=claims).find(made.task(), "leader", 1)
         self.assertEqual(ids(found), ["lease", "clock"])
         self.assertEqual(found.roles, ("result", "counterevidence"))
@@ -381,7 +383,7 @@ class CounterEvidenceTests(oc_testing.Case):
 
     def test_a_contradiction_that_cannot_be_shown_prevents_an_answer(self) -> None:
         made = library()
-        claims = reader(disputed(made))
+        claims = RecordedCounterEvidence(ClaimLog(disputed(made).document))
         found = made.retriever(claims=claims).find(made.task("lease"), "leader", 5)
         self.assertEqual(codes(found), ["RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE"])
         self.assertNotIn("clock", pretty(found.to_dict()))
@@ -391,7 +393,7 @@ class CounterEvidenceTests(oc_testing.Case):
 
     def test_a_contradiction_counts_only_once_it_is_known(self) -> None:
         made = library()
-        claims = reader(disputed(made))
+        claims = RecordedCounterEvidence(ClaimLog(disputed(made).document))
         task = made.task("lease", as_of="2026-01-01T12:00:00Z")
         self.assertEqual(codes(made.retriever(claims=claims).find(task, "leader", 5)), [])
 

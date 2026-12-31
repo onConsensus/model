@@ -8,7 +8,6 @@ from pathlib import Path
 
 import oc
 from oc.claims.graph import ClaimLog
-from oc.claims.trace import ClaimGraph, Terms
 from oc.core.canonical import load_file
 from oc.core.cli import DENIED, NO_DECISION, OK, emit
 from oc.core.contracts import Status, Task, check_version
@@ -16,7 +15,9 @@ from oc.core.errors import OcError, Reason
 from oc.core.extensions import Command, Extension, Tool, known_tools
 from oc.core.offline import DirectoryResolver
 from oc.core.schema import validate
+from oc.retrieval.counterevidence import RecordedCounterEvidence
 from oc.retrieval.gate import Gate
+from oc.retrieval.metadata import Filters, Metadata
 from oc.retrieval.reasons import RetrievalReason
 from oc.retrieval.retriever import TOOL, LocalRetriever
 from oc.retrieval.store import Store
@@ -30,9 +31,22 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("bundle", type=Path, help="see docs/retrieval.md for its files")
     parser.add_argument("--query", required=True)
     parser.add_argument("--limit", type=int, default=10)
+    parser.add_argument("--revision", help="exact source revision")
+    parser.add_argument("--domain")
+    parser.add_argument("--methodology")
+    parser.add_argument("--assumption", action="append", default=[])
+    parser.add_argument("--evidence-status")
+    parser.add_argument("--store", type=Path, help="private directory owned by the task audience")
+    parser.add_argument(
+        "--reconcile",
+        action="store_true",
+        help="purge derived material using this bundle's current policy and custodian audience",
+    )
 
 
-def load_bundle(bundle: Path) -> tuple[Task, LocalRetriever]:
+def load_bundle(
+    bundle: Path, *, directory: Path | None = None, reconcile: bool = False
+) -> tuple[Task, LocalRetriever]:
     """Index a bundle in memory, as its own task's audience."""
     task = Task.from_dict(load_file(bundle / "task.json"), known_tools=known_tools())
     reviews = ReviewLedger(load_file(bundle / "reviews.json"))
@@ -46,10 +60,19 @@ def load_bundle(bundle: Path) -> tuple[Task, LocalRetriever]:
     claims = None
     if (bundle / "graph.json").exists():
         log = ClaimLog(load_file(bundle / "graph.json"))
-        claims = ClaimGraph(log, reviews, Terms(rights, rights.revision, task.actor_role))
-    store = Store(project=task.project)
+        if log.project != task.project:
+            raise OcError(Reason.PROJECT_MISMATCH, "the claim graph belongs to another project")
+        claims = RecordedCounterEvidence(log, reviews)
+    store = Store(directory, project=task.project)
     resolver = DirectoryResolver(bundle / "sources")
     gate = Gate(rights, task.policy_revision, task.actor_role, task.as_of)
+    if reconcile:
+        if task.policy_revision != rights.revision:
+            store.close()
+            raise OcError(
+                Reason.POLICY_REVISION_MISMATCH, "reconciliation needs the current policy"
+            )
+        store.reconcile(gate)
     for source in task.source_refs:
         if source.source_id in listed:
             item = listed[source.source_id]
@@ -59,16 +82,29 @@ def load_bundle(bundle: Path) -> tuple[Task, LocalRetriever]:
                 gate,
                 recorded_at=item["recorded_at"],
                 purposes=item["purposes"],
+                metadata=Metadata.from_dict(item.get("metadata", {})),
             )
     return task, LocalRetriever(store, rights, claims)
 
 
 def _run(args: argparse.Namespace) -> int:
-    task, retriever = load_bundle(args.bundle)
-    found = retriever.find(task, args.query, args.limit)
-    receipt = found.receipt(oc.__version__)
-    emit({"receipt": receipt.to_dict(), "response": found.to_dict()})
-    return _EXIT.get(receipt.status, NO_DECISION)
+    if args.reconcile and args.store is None:
+        raise OcError(RetrievalReason.RETRIEVAL_STORE_UNSAFE, "--reconcile needs --store")
+    task, retriever = load_bundle(args.bundle, directory=args.store, reconcile=args.reconcile)
+    try:
+        filters = Filters(
+            args.revision,
+            args.domain,
+            args.methodology,
+            tuple(args.assumption),
+            args.evidence_status,
+        )
+        found = retriever.find(task, args.query, args.limit, filters=filters)
+        receipt = found.receipt(oc.__version__)
+        emit({"receipt": receipt.to_dict(), "response": found.to_dict()})
+        return _EXIT.get(receipt.status, NO_DECISION)
+    finally:
+        retriever.store.close()
 
 
 EXTENSION = Extension(
