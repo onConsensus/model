@@ -1,0 +1,72 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/replication/protocol.schema.json",
+  "title": "Registered comparison protocol",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "target",
+    "frozen_at",
+    "case_ledger_digest",
+    "tolerances",
+    "claim_id",
+    "claim_digest",
+    "edition_digest",
+    "source_method_digest",
+    "attempt_method_digest",
+    "implementation_revision",
+    "environment_revision",
+    "allow_exclusions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "target": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "frozen_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "case_ledger_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "tolerances": {
+      "$ref": "request.schema.json#/properties/tolerances"
+    },
+    "claim_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "claim_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "edition_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "source_method_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "attempt_method_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "implementation_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "environment_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "allow_exclusions": {
+      "type": "boolean"
+    }
+  }
+}

@@ -154,6 +154,7 @@
   "next_reviewer": {
     "must_not_be": [
       "synthetic-author",
+      "synthetic-cluster",
       "synthetic-other"
     ],
     "role": "scientific_reviewer",
@@ -161,7 +162,7 @@
   },
   "outcome": "NOT_EVALUABLE",
   "planned_label": "INDEPENDENT_REPLICATION",
-  "report_digest": "sha256:2009e1feced87637a62af01101b363a4c79687c16c6e676b9401844ca8204841",
+  "report_digest": "sha256:7f76138499339bc6fa8ba44ae13b67a59595081317728902b0c0cfb42a9ebdd3",
   "request_digest": "sha256:19c1812748b85919eb778ca1f944dfcaf4025eedd730c8e081fe19ed350ab573",
   "schema_version": "1.0",
   "source_digest": "sha256:697ab9c0c8c42d33032d89f71250b2984f96bd4eaeef2ebdcf0cd2158b2aabad",

@@ -195,6 +195,10 @@
       "enum": [
         "success",
         "failure",
+        "cancelled",
+        "timed_out",
+        "skipped",
+        "neutral",
         null
       ]
     },
@@ -270,6 +274,57 @@
       "type": "array",
       "items": {
         "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "method_digest",
+        "implementation_revision",
+        "environment_revision",
+        "dependencies"
+      ],
+      "properties": {
+        "method_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "implementation_revision": {
+          "$ref": "../core/common.schema.json#/$defs/revision"
+        },
+        "environment_revision": {
+          "$ref": "../core/common.schema.json#/$defs/revision"
+        },
+        "dependencies": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "digest"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "runtime",
+                  "library",
+                  "analysis",
+                  "oracle",
+                  "generator",
+                  "data_collection",
+                  "infrastructure",
+                  "source_output"
+                ]
+              },
+              "digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              }
+            }
+          },
+          "uniqueItems": true
+        }
       }
     }
   }

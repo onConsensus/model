@@ -16,6 +16,12 @@ from oc.core.contracts import Outcome, parse_time
 from oc.core.errors import OcError, Reason
 from oc.core.schema import validate
 from oc.manifest.findings import Findings
+from oc.replication.protocol import (
+    check_protocol,
+    differences,
+    protocol_digest,
+    shared_dependencies,
+)
 from oc.replication.reasons import ReplicationReason as R
 
 type Doc = Mapping[str, Any]
@@ -90,13 +96,25 @@ def independence(source: Doc, attempt: Doc) -> dict[str, bool]:
 def label(source: Doc, attempt: Doc) -> Label:
     """The strongest name these receipts support."""
     new = independence(source, attempt)
+    shared = shared_dependencies(source, attempt)
     if attempt["data"]["basis"] == "recorded_output":
-        if new["implementation"] and new["operator"]:
+        shared_analysis = any(
+            {"analysis", "oracle"} & (set(item["source_kinds"]) | set(item["attempt_kinds"]))
+            for item in shared
+        )
+        if new["implementation"] and new["operator"] and new["environment"] and not shared_analysis:
             return Label.INDEPENDENT_RECOUNT
+        if shared_analysis:
+            return Label.SAME_SOURCE_REPLAY
     elif new["inputs"] or new["seeds"]:
-        # The same program with other seeds mostly repeats the same mistakes.
+        # The same program with other seeds may repeat the same errors.
         separate = new["inputs"] or new["implementation"]
-        if new["operator"] and new["environment"] and separate:
+        if (
+            new["operator"]
+            and new["environment"]
+            and separate
+            and not any(item["compromises_independence"] for item in shared)
+        ):
             return Label.INDEPENDENT_REPLICATION
         return Label.FRESH_REPEAT
     if new["implementation"]:
@@ -114,6 +132,8 @@ def _binding(source: Doc, request: Doc, attempt: Doc, f: Findings) -> None:
         f.fail("binding", R.REPLICATION_REQUEST_CHANGED, request["request_id"])
     if request["frozen_at"] >= attempt["started_at"]:
         f.fail("binding", R.REPLICATION_FROZEN_LATE, "frozen_at")
+    if request["frozen_at"] < source["completed_at"]:
+        f.fail("binding", R.REPLICATION_TIME_INVALID, "request predates the source receipt")
     for name, item in (("source", source), ("attempt", attempt)):
         if item["started_at"] > item["completed_at"]:
             f.fail("binding", R.REPLICATION_TIME_INVALID, name)
@@ -169,7 +189,12 @@ def _people(source: Doc, request: Doc, attempt: Doc, allowed: Doc | None, f: Fin
         ("not a person", allowed["kind"] != "human"),
         ("not the owner", allowed["authorized_by"] != request["owner_ref"]),
         ("before the request", allowed["authorized_at"] < request["frozen_at"]),
-        ("after the start", allowed["authorized_at"] > attempt["started_at"]),
+        (
+            "after the start",
+            allowed["authorized_at"] > attempt["started_at"]
+            or request.get("protocol_digest") is not None
+            and allowed["authorized_at"] == attempt["started_at"],
+        ),
         (
             "expired",
             allowed["expires"] is not None and allowed["expires"] <= attempt["started_at"],
@@ -194,12 +219,24 @@ def _evidence(source: Doc, attempt: Doc, new: Mapping[str, bool], f: Findings) -
     if attempt["data"]["basis"] == "recorded_output":
         if output is None or attempt["data"]["output_digest"] != output:
             f.fail("evidence", R.REPLICATION_TARGET_MISMATCH, "recorded output")
-    elif new["inputs"] or new["seeds"]:
-        # Other inputs rarely give the same bytes. Only a person can tell why.
-        if source["result_digest"] == attempt["result_digest"] is not None:
-            f.unknown("evidence", R.REPLICATION_RESULT_IDENTICAL, "result_digest")
-        if output is not None and attempt["data"]["output_digest"] == output:
-            f.unknown("evidence", R.REPLICATION_RESULT_IDENTICAL, "output_digest")
+    else:
+        references = {
+            item["digest"]
+            for item in attempt.get("provenance", {}).get("dependencies", ())
+            if item["kind"] == "source_output"
+        }
+        if references:
+            f.fail("evidence", R.REPLICATION_EVIDENCE_REUSED, "declared source output")
+        if new["inputs"] or new["seeds"]:
+            original = {source["result_digest"], output, *source["evidence"]} - {None}
+            for member, value in (
+                ("result_digest", attempt["result_digest"]),
+                ("output_digest", attempt["data"]["output_digest"]),
+            ):
+                if value in original:
+                    f.unknown("evidence", R.REPLICATION_RESULT_IDENTICAL, member)
+            if set(attempt["evidence"]) & ({source["result_digest"], output} - {None}):
+                f.fail("evidence", R.REPLICATION_EVIDENCE_REUSED, "generated evidence")
     f.settle("evidence")
 
 
@@ -211,7 +248,7 @@ def _complete(name: str, item: Doc, code: R, f: Findings) -> bool:
         return False
     whole = (
         item["state"] == "COMPLETED"
-        and item["ci_conclusion"] != "failure"
+        and item["ci_conclusion"] in ("success", None)
         and item["result_digest"] is not None
         and cases["completed"] > 0
         and not cases["failed"]
@@ -226,7 +263,7 @@ def _metrics(source: Doc, request: Doc, attempt: Doc, f: Findings) -> list[dict[
     """Every planned metric with its exact difference, whether or not it is within the limit."""
     left, right = ({m["metric"]: m for m in item["metrics"]} for item in (source, attempt))
     frozen = not any(
-        item.check in ("binding", "authorization") and item.outcome is not Outcome.PASS
+        item.check in ("binding", "authorization", "protocol") and item.outcome is not Outcome.PASS
         for item in f.items
     )
     found = []
@@ -306,7 +343,9 @@ def receipt_links(receipt: Doc) -> dict[str, Any]:
     }
 
 
-def compare(source: Any, request: Any, attempt: Any, authorization: Any = None) -> dict[str, Any]:
+def compare(
+    source: Any, request: Any, attempt: Any, authorization: Any = None, *, protocol: Any = None
+) -> dict[str, Any]:
     """A discrepancy report. It never says that a replication is confirmed."""
     source, attempt = load("attempt", source), load("attempt", attempt)
     request = load("request", request)
@@ -316,6 +355,12 @@ def compare(source: Any, request: Any, attempt: Any, authorization: Any = None) 
     _binding(source, request, attempt, f)
     _plan(request, attempt, new, f)
     _people(source, request, attempt, allowed, f)
+    registered = check_protocol(source, request, attempt, protocol, f)
+    shared = shared_dependencies(source, attempt)
+    if request["planned_label"] == Label.INDEPENDENT_REPLICATION:
+        for dependency in shared:
+            if dependency["compromises_independence"]:
+                f.fail("independence", R.REPLICATION_SHARED_DEPENDENCY, dependency["digest"])
     _evidence(source, attempt, new, f)
     whole = _complete("source", source, R.REPLICATION_SOURCE_INCOMPLETE, f)
     finished = _complete("attempt", attempt, R.REPLICATION_INCOMPLETE, f)
@@ -328,6 +373,8 @@ def compare(source: Any, request: Any, attempt: Any, authorization: Any = None) 
 
     conclusions = (source["conclusion"], attempt["conclusion"])
     same = None if None in conclusions else conclusions[0] == conclusions[1]
+    if same is None:
+        f.unknown("conclusion", R.REPLICATION_CONCLUSION_MISSING, "scientific conclusion")
     if not finished:
         outcome = "INCOMPLETE"
     elif f.verdict is not Outcome.PASS:
@@ -337,7 +384,11 @@ def compare(source: Any, request: Any, attempt: Any, authorization: Any = None) 
     else:
         outcome = "DISAGREES"
 
-    people = sorted(operator_refs(source["operator"]) | operator_refs(attempt["operator"]))
+    people = sorted(
+        operator_refs(source["operator"])
+        | operator_refs(attempt["operator"])
+        | {item["environment"]["controller"] for item in (source, attempt)}
+    )
     planned = {rule["metric"] for rule in request["tolerances"]}
     measured = {item["metric"] for item in attempt["metrics"]}
     body = {
@@ -365,6 +416,17 @@ def compare(source: Any, request: Any, attempt: Any, authorization: Any = None) 
         "findings": f.to_list(),
         "verdict": f.verdict.value,
     }
+    if (
+        registered is not None
+        or request.get("protocol_digest")
+        or any("provenance" in item for item in (source, attempt))
+    ):
+        body["assurance"] = {
+            "protocol_digest": protocol_digest(registered) if registered is not None else None,
+            "provenance_complete": all("provenance" in item for item in (source, attempt)),
+            "shared_dependencies": shared,
+            "differences": differences(source, attempt),
+        }
     report = body | {"report_digest": record_digest("report", body)}
     validate(report, "v1/replication/report.schema.json")
     return report

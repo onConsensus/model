@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/replication/assessment.schema.json",
+  "title": "Replication evidence matrix and scoped claim interpretation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "report",
+    "protocol_digest",
+    "claim",
+    "edition_trace_digest",
+    "statistical_assessments",
+    "case_matrix",
+    "interpretation",
+    "review_standing",
+    "confirmations",
+    "taxonomy",
+    "findings",
+    "verdict",
+    "assessment_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "report": {
+      "$ref": "report.schema.json"
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "claim": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "claim_id",
+        "claim_digest",
+        "current_revision",
+        "recorded_alerts",
+        "source_links",
+        "attempt_links"
+      ],
+      "properties": {
+        "claim_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "claim_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "current_revision": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "recorded_alerts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "retracted",
+              "disputed"
+            ]
+          }
+        },
+        "source_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "relation",
+              "evidence_digest"
+            ],
+            "properties": {
+              "relation": {
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "disputes",
+                  "reproduces"
+                ]
+              },
+              "evidence_digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              }
+            }
+          }
+        },
+        "attempt_links": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "relation",
+              "evidence_digest"
+            ],
+            "properties": {
+              "relation": {
+                "enum": [
+                  "supports",
+                  "contradicts",
+                  "disputes",
+                  "reproduces"
+                ]
+              },
+              "evidence_digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "edition_trace_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "statistical_assessments": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest",
+            "outcome",
+            "confidence",
+            "interval"
+          ],
+          "properties": {
+            "digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "outcome": {
+              "$ref": "../statistics/assessment.schema.json#/properties/outcome"
+            },
+            "confidence": {
+              "$ref": "../statistics/assessment.schema.json#/properties/uncertainty/properties/confidence"
+            },
+            "interval": {
+              "$ref": "../statistics/assessment.schema.json#/properties/uncertainty/properties/interval"
+            }
+          }
+        },
+        "attempt": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "digest",
+            "outcome",
+            "confidence",
+            "interval"
+          ],
+          "properties": {
+            "digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "outcome": {
+              "$ref": "../statistics/assessment.schema.json#/properties/outcome"
+            },
+            "confidence": {
+              "$ref": "../statistics/assessment.schema.json#/properties/uncertainty/properties/confidence"
+            },
+            "interval": {
+              "$ref": "../statistics/assessment.schema.json#/properties/uncertainty/properties/interval"
+            }
+          }
+        }
+      }
+    },
+    "case_matrix": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "attempt"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "report.schema.json#/properties/cases"
+        },
+        "attempt": {
+          "$ref": "report.schema.json#/properties/cases"
+        }
+      }
+    },
+    "interpretation": {
+      "enum": [
+        "NO_DECISION",
+        "INCONCLUSIVE",
+        "DISPUTED",
+        "COMPUTATIONAL_AGREEMENT",
+        "CONCORDANT_REVIEW_RECORDED",
+        "CONCORDANT_PENDING_REVIEW"
+      ]
+    },
+    "review_standing": {
+      "enum": [
+        "WITHHELD",
+        "CONFIRMED_REPLICATION",
+        "AWAITING_CONFIRMATION",
+        "NOT_A_REPLICATION",
+        "DISAGREEMENT",
+        "INCOMPLETE",
+        "INVALID"
+      ]
+    },
+    "confirmations": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "taxonomy": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "category",
+          "codes"
+        ],
+        "properties": {
+          "category": {
+            "type": "string"
+          },
+          "codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            }
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "$ref": "../manifest/finding.schema.json"
+      }
+    },
+    "verdict": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "assessment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
