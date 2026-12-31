@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/index/graph.schema.json",
+  "title": "Pinned publication graph",
+  "description": "Git inventory, front matter locations and static publication dependencies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "files",
+    "pages",
+    "references",
+    "coverage",
+    "unknowns"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "files": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "mode",
+          "blob",
+          "link",
+          "kind",
+          "front_matter"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "mode": {
+            "enum": [
+              "100644",
+              "100755",
+              "120000",
+              "160000"
+            ]
+          },
+          "blob": {
+            "type": "string",
+            "pattern": "^git:([0-9a-f]{40}|[0-9a-f]{64})$"
+          },
+          "link": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "kind": {
+            "type": "string"
+          },
+          "front_matter": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "key",
+                "start_line",
+                "end_line"
+              ],
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "url",
+          "url_basis",
+          "url_line",
+          "collection",
+          "slug",
+          "aliases",
+          "held"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url_basis": {
+            "enum": [
+              "front_matter",
+              "collection",
+              "default",
+              "plugin",
+              "config_default"
+            ]
+          },
+          "url_line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "collection": {
+            "type": "string"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "aliases": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "held": {
+            "$ref": "shared.schema.json#/$defs/held"
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/reference"
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "files",
+          "read",
+          "skipped"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "read": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/unknown"
+      }
+    }
+  }
+}

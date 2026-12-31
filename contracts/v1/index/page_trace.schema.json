@@ -51,7 +51,8 @@
             "front_matter",
             "collection",
             "default",
-            "plugin"
+            "plugin",
+            "config_default"
           ]
         },
         "url_line": {

@@ -70,7 +70,8 @@
               "collection",
               "unpublished",
               "embargo",
-              "date"
+              "date",
+              "publication_unknown"
             ]
           },
           "value": {
