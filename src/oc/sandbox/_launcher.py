@@ -27,6 +27,19 @@ import struct
 import sys
 
 SETUP_FAILED = 97
+STOPPED = 98
+OUTPUT_LIMIT = 99
+WORKER_FAILED = 100
+TEARDOWN_UNVERIFIED = 101
+MAX_FRAME_HEADER = 1024 * 1024
+MAX_FILES = 4096
+MAX_MEMBER_BYTES = 32 * 1024 * 1024
+
+
+class CaptureLimit(Exception):
+    """The supervised worker exceeded the capture budget."""
+
+
 WORKER_ID = 65534  # nobody
 
 MS_RDONLY, MS_NOSUID, MS_NODEV = 1, 2, 4
@@ -159,37 +172,71 @@ def run_workload(spec: dict, stdout: int, stderr: int, failed: int) -> None:  # 
     os.execve(spec["argv"][0], spec["argv"], spec["env"])  # noqa: S606
 
 
-def collect(directory: str) -> tuple[list[dict[str, object]], list[bytes]]:
-    """Read /out after every other process is dead, so nothing can change under us."""
+def collect(directory: str, ceiling: int) -> tuple[list[dict[str, object]], list[bytes]]:
+    """Read outputs only after reaping the workloads, with a combined byte cap."""
     records: list[dict[str, object]] = []
     contents: list[bytes] = []
-    for here, names, files in os.walk(directory):
+
+    def unreadable(error: OSError) -> None:
+        raise error
+
+    for here, names, files in os.walk(directory, followlinks=False, onerror=unreadable):
         for name in sorted([*names, *files]):
             path = f"{here}/{name}"
-            mode = os.lstat(path).st_mode  # noqa: PTH116
+            metadata = os.lstat(path)  # noqa: PTH116
             relative = os.path.relpath(path, directory)
-            if stat.S_ISDIR(mode):
+            if stat.S_ISDIR(metadata.st_mode):
                 os.chmod(path, 0o700)  # noqa: PTH101, S103
                 continue
+            if len(records) >= MAX_FILES:
+                raise CaptureLimit
             text = os.fsencode(relative).decode("utf-8", "backslashreplace")
-            if not stat.S_ISREG(mode):
+            if not stat.S_ISREG(metadata.st_mode) or metadata.st_nlink != 1:
                 records.append({"path": text, "kind": "special", "size": 0})
                 continue
+            cap = min(ceiling, MAX_MEMBER_BYTES)
+            if metadata.st_size > cap:
+                raise CaptureLimit
             os.chmod(path, 0o600)  # noqa: PTH101
-            with open(path, "rb") as stream:  # noqa: PTH123
-                data = stream.read()
+            fd = os.open(path, os.O_RDONLY | os.O_NOFOLLOW | os.O_NONBLOCK)
+            with os.fdopen(fd, "rb") as stream:
+                data = stream.read(metadata.st_size + 1)
+            if len(data) != metadata.st_size:
+                raise OSError("the output changed after process teardown")
+            ceiling -= len(data)
             records.append({"path": text, "kind": "file", "size": len(data)})
             contents.append(data)
     return records, contents
 
 
-def read_memfd(handle: int) -> bytes:
-    os.lseek(handle, 0, os.SEEK_SET)
-    with os.fdopen(handle, "rb") as stream:
-        return stream.read()
+def capture(stdout: int, stderr: int, status: int, ceiling: int) -> None:
+    sizes = [os.fstat(handle).st_size for handle in (stdout, stderr)]
+    if sum(sizes) > ceiling or any(size > MAX_MEMBER_BYTES for size in sizes):
+        raise CaptureLimit
+    records, contents = collect("/out", ceiling - sum(sizes))
+    streams = []
+    for handle, size in zip((stdout, stderr), sizes, strict=True):
+        os.lseek(handle, 0, os.SEEK_SET)
+        with os.fdopen(handle, "rb") as stream:
+            data = stream.read(size + 1)
+        if len(data) != size:
+            raise OSError("the stream changed after process teardown")
+        streams.append(data)
+    header = {
+        "exit_code": os.waitstatus_to_exitcode(status),
+        "files": records,
+        "streams": sizes,
+    }
+    encoded = json.dumps(header).encode()
+    if len(encoded) > MAX_FRAME_HEADER:
+        raise CaptureLimit
+    with os.fdopen(1, "wb") as out:
+        out.write(struct.pack(">Q", len(encoded)) + encoded)
+        for data in (*streams, *contents):
+            out.write(data)
 
 
-def init(spec: dict, launcher_alive: int) -> None:  # type: ignore[type-arg]
+def init(spec: dict, launcher_alive: int) -> int:  # type: ignore[type-arg]
     """PID 1 of the worker. Writes the result to standard output."""
     prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
     if select.select([launcher_alive], [], [], 0)[0]:
@@ -203,8 +250,8 @@ def init(spec: dict, launcher_alive: int) -> None:  # type: ignore[type-arg]
     failure, failed = os.pipe()
     workload = os.fork()
     if workload == 0:
-        failed = fcntl.fcntl(failed, fcntl.F_DUPFD_CLOEXEC, 100)
         try:
+            failed = fcntl.fcntl(failed, fcntl.F_DUPFD_CLOEXEC, 100)
             run_workload(spec, stdout, stderr, failed)
         except BaseException as error:  # noqa: BLE001 - never return into init's code
             os.write(failed, f"workload: {error}".encode()[:512])
@@ -214,57 +261,68 @@ def init(spec: dict, launcher_alive: int) -> None:  # type: ignore[type-arg]
         if message := stream.read():
             raise OSError(message.decode())
 
-    status = None
-    while status is None:
-        pid, value = os.wait()  # orphans are reaped here too
-        if pid == workload:
-            status = value
-    with contextlib.suppress(ProcessLookupError):
-        os.kill(-1, signal.SIGKILL)
-    with contextlib.suppress(ChildProcessError):
-        while True:
-            os.wait()
-
-    records, contents = collect("/out")
-    streams = [read_memfd(stdout), read_memfd(stderr)]
-    header = {
-        "exit_code": os.waitstatus_to_exitcode(status),
-        "files": records,
-        "streams": [len(data) for data in streams],
-    }
-    encoded = json.dumps(header).encode()
-    with os.fdopen(1, "wb") as out:
-        out.write(struct.pack(">Q", len(encoded)) + encoded)
-        for data in (*streams, *contents):
-            out.write(data)
+    # The exec handshake has completed. Subsequent errors are worker failures.
+    try:
+        status = None
+        while status is None:
+            pid, value = os.wait()
+            if pid == workload:
+                status = value
+        with contextlib.suppress(ProcessLookupError):
+            os.kill(-1, signal.SIGKILL)
+        with contextlib.suppress(ChildProcessError):
+            while True:
+                os.wait()
+        capture(stdout, stderr, status, spec["output_bytes"])
+    except CaptureLimit:
+        return OUTPUT_LIMIT
+    except Exception:  # noqa: BLE001 - abandon the private namespace without exporting data
+        return WORKER_FAILED
+    return 0
 
 
 def main() -> int:
+    child = None
+    stopping = False
+
+    def stop(_signum: int, _frame: object) -> None:
+        nonlocal stopping
+        stopping = True
+        if child:
+            with contextlib.suppress(ProcessLookupError):
+                os.kill(child, signal.SIGKILL)
+
+    signal.signal(signal.SIGTERM, stop)
     spec = json.load(sys.stdin)
     enter_namespaces()  # before prctl: a change of credentials clears the setting
     prctl(PR_SET_PDEATHSIG, signal.SIGKILL)
     if os.getppid() != spec["parent"]:
         raise OSError("the host process is gone")
+    if stopping:
+        return STOPPED
     launcher_alive, _held_open = os.pipe()
     child = os.fork()
     if child == 0:
         os.close(_held_open)
         code = SETUP_FAILED
         try:
-            init(spec, launcher_alive)
-            code = 0
+            code = init(spec, launcher_alive)
         except BaseException as error:  # noqa: BLE001 - PID 1 must exit, not raise
-            os.write(2, f"{type(error).__name__}: {error}\n".encode())
+            os.write(2, f"{type(error).__name__}: {error}\n".encode()[:512])
         os._exit(code)
-
-    def stop(_signum: int, _frame: object) -> None:
-        with contextlib.suppress(ProcessLookupError):
-            os.kill(child, signal.SIGKILL)
-
-    signal.signal(signal.SIGTERM, stop)
-    # waitpid returns for PID 1 only once the kernel has reaped the whole namespace.
-    _, status = os.waitpid(child, 0)
-    return os.waitstatus_to_exitcode(status) & 0xFF
+    if stopping:
+        stop(signal.SIGTERM, None)
+    # Observe the namespace exit before releasing the PID. The signal handler must
+    # never address a PID that another process may already have acquired.
+    child_id = child
+    try:
+        os.waitid(os.P_PID, child_id, os.WEXITED | os.WNOWAIT)
+        child = None
+        _, status = os.waitpid(child_id, 0)
+    except OSError:
+        # PID 1 still has the parent-death signal. Do not claim that it was reaped.
+        return TEARDOWN_UNVERIFIED
+    return STOPPED if stopping else os.waitstatus_to_exitcode(status) & 0xFF
 
 
 if __name__ == "__main__":

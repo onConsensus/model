@@ -9,6 +9,7 @@ import tempfile
 import threading
 import unicodedata
 from collections.abc import Mapping, Sequence
+from contextlib import nullcontext
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -19,12 +20,20 @@ from oc.core.errors import OcError
 from oc.core.paths import MAX_SOURCE_BYTES, read_verified, safe_relpath
 from oc.core.schema import validate
 from oc.sandbox.authority import TaskAuthority
-from oc.sandbox.boundary import Layout, tree_digest
+from oc.sandbox.boundary import Layout, stage_source, tree_digest
 from oc.sandbox.commands import CommandPolicy, Origin
 from oc.sandbox.leases import Lease, LeaseStore
 from oc.sandbox.proposals import build_proposal
 from oc.sandbox.reasons import SandboxReason as R
-from oc.sandbox.workers import Ended, Limits, WorkerBackend, WorkerResult, require_isolation
+from oc.sandbox.workers import (
+    GUARANTEES,
+    Ended,
+    Limits,
+    NamespaceBackend,
+    WorkerBackend,
+    WorkerResult,
+    require_isolation,
+)
 
 PROPOSED = "proposed/"
 _MAX_OUTPUTS = 4096
@@ -87,7 +96,16 @@ def store_artifact(directory: Path, data: bytes) -> str:
                 stream.write(data)
                 stream.flush()
                 os.fsync(stream.fileno())
-            temporary.replace(directory / name)
+            try:
+                os.link(temporary, directory / name)
+            except FileExistsError:
+                # A digest identifies immutable bytes. Check an existing object in place.
+                pass
+            fd = os.open(directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
         finally:
             if temporary is not None:
                 temporary.unlink(missing_ok=True)
@@ -184,21 +202,30 @@ def run_job(
         safe_relpath(path)
         if path.startswith(PROPOSED) and not command.proposes:
             raise OcError(R.SANDBOX_OUTPUT_UNEXPECTED, "a read-only job cannot declare a proposal")
+    if isinstance(backend, NamespaceBackend):
+        backend.check_private_roots((layout.source, layout.scratch, layout.artifacts, layout.state))
     guarantees = require_isolation(backend)
-    if tree_digest(layout.source, allowed=allowed) != job.source_digest:
+    if allowed is None and tree_digest(layout.source) != job.source_digest:
         raise OcError(R.SANDBOX_SOURCE_CHANGED, "the source is not the tree the job names")
-
-    current = now[0] if now else _utc_now()
-    if lease is not None:
-        _check_lease(job, leases, current, authority)
     if authority is not None:
-        authority.sources(job, proposes=command.proposes, at=current)
-    stop = cancel if cancel is not None else threading.Event()
-    result = (
-        WorkerResult(Ended.CANCELLED, None, b"", b"", {}, (), True, 0)
-        if stop.is_set()
-        else backend.run(command.argv, layout.source, job.limits, stop)
+        authority.sources(job, proposes=command.proposes, at=now[0] if now else _utc_now())
+    snapshot = (
+        stage_source(layout, allowed, job.source_digest)
+        if allowed is not None
+        else (nullcontext(layout.source))
     )
+    stop = cancel if cancel is not None else threading.Event()
+    with snapshot as source:
+        current = now[0] if now else _utc_now()
+        if lease is not None:
+            _check_lease(job, leases, current, authority)
+        if authority is not None:
+            authority.sources(job, proposes=command.proposes, at=current)
+        result = (
+            WorkerResult(Ended.CANCELLED, None, b"", b"", {}, (), True, 0)
+            if stop.is_set()
+            else backend.run(command.argv, source, job.limits, stop)
+        )
 
     after = now[-1] if now else _utc_now()
     source_error: str | None = None
@@ -220,6 +247,8 @@ def run_job(
         status, codes = "TIMED_OUT", [R.SANDBOX_TIMEOUT.value]
     elif result.ended is Ended.CANCELLED or stop.is_set():
         status, codes = "CANCELLED", [R.SANDBOX_CANCELLED.value]
+    elif result.ended is Ended.OUTPUT_LIMIT:
+        status, codes = "REJECTED", [R.SANDBOX_OUTPUT_LIMIT.value]
     elif result.ended is Ended.CRASHED:
         status, codes = "REJECTED", [R.SANDBOX_WORKER_FAILED.value]
     elif result.exit_code != 0:
@@ -244,6 +273,8 @@ def run_job(
     if status == "COMPLETED":
         try:
             outputs = _check_outputs(job, result, command.proposes)
+            if authority is not None:
+                authority.sources(job, proposes=command.proposes, at=now[-1] if now else _utc_now())
             if lease is not None:
                 # The run took time. The lease must still be ours when we accept.
                 lease = _check_lease(job, leases, after, authority)
@@ -259,6 +290,10 @@ def run_job(
                     protected=job.protected,
                     max_diff_bytes=job.limits.output_bytes - output_size,
                 ).to_dict()
+                if allowed is not None and any(
+                    item["before"] != allowed.get(item["path"]) for item in proposal["files"]
+                ):
+                    raise OcError(R.SANDBOX_SOURCE_CHANGED, "proposal base differs from snapshot")
                 proposal_bytes = pretty(proposal).encode()
                 if len(proposal_bytes) > min(
                     MAX_SOURCE_BYTES, job.limits.output_bytes - output_size
@@ -279,15 +314,18 @@ def run_job(
             artifacts, proposal_digest = [], None
 
     stdout_digest, stderr_digest = None, None
-    if result.ended is Ended.EXITED and bounded and source_error is None:
+    if status in ("COMPLETED", "FAILED") and result.ended is Ended.EXITED and bounded:
         # Program output may quote the source, so it stays in local state and the
         # receipt names it by digest only.
         try:
+            if authority is not None:
+                authority.sources(job, proposes=command.proposes, at=now[-1] if now else _utc_now())
             stdout_digest = store_artifact(layout.state, result.stdout)
             stderr_digest = store_artifact(layout.state, result.stderr)
         except OcError as error:
             status = "REJECTED"
             codes.append(error.code.value)
+            stdout_digest, stderr_digest = None, None
             artifacts, proposal_digest = [], None
     body = {
         "schema_version": SCHEMA_VERSION,
@@ -333,6 +371,7 @@ def check_receipt(data: Any) -> None:
             and (
                 data["exit_code"] != 0
                 or data["reason_codes"]
+                or not GUARANTEES <= set(data["guarantees"])
                 or not data["cleanup"]["processes_gone"]
                 or not data["cleanup"]["source_unchanged"]
             )
@@ -341,6 +380,11 @@ def check_receipt(data: Any) -> None:
         or len({item["path"] for item in data["artifacts"]}) != len(data["artifacts"])
     ):
         raise OcError(R.SANDBOX_ARTIFACT_INVALID, "the receipt is inconsistent")
+    for item in data["artifacts"]:
+        try:
+            safe_relpath(item["path"])
+        except OcError:
+            raise OcError(R.SANDBOX_ARTIFACT_INVALID, "unsafe artifact path in receipt") from None
 
 
 class ReviewerView:

@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import json
 import os
-import signal
 import struct
 import subprocess
 import sys
@@ -12,13 +11,22 @@ import threading
 import time
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import StrEnum
 from functools import cache
 from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 from oc.core.errors import OcError
-from oc.sandbox._launcher import SETUP_FAILED
+from oc.sandbox._launcher import (
+    MAX_FILES,
+    MAX_FRAME_HEADER,
+    MAX_MEMBER_BYTES,
+    OUTPUT_LIMIT,
+    SETUP_FAILED,
+    STOPPED,
+    WORKER_FAILED,
+)
+from oc.sandbox._supervisor import Ended as Ended
+from oc.sandbox._supervisor import exchange as supervise
 from oc.sandbox.reasons import SandboxReason as R
 
 # A job runs only on a backend that has demonstrated every one of these.
@@ -50,13 +58,6 @@ class Limits:
 
     def to_dict(self) -> dict[str, int]:
         return {name: getattr(self, name) for name in self.__slots__}
-
-
-class Ended(StrEnum):
-    EXITED = "EXITED"
-    TIMED_OUT = "TIMED_OUT"
-    CANCELLED = "CANCELLED"
-    CRASHED = "CRASHED"  # the worker's own supervisor failed after the program started
 
 
 @dataclass(frozen=True, slots=True)
@@ -190,6 +191,18 @@ class NamespaceBackend:
     id = "linux-namespaces"
     _GRACE_SECONDS = 10
 
+    def check_private_roots(self, roots: tuple[Path, ...]) -> None:
+        """Trusted runtime mounts must not expose any controller-owned job data."""
+        runtime, _ = _runtime()
+        for root in roots:
+            if any(
+                root.is_relative_to(directory) or Path(directory).is_relative_to(root)
+                for directory in runtime
+            ):
+                raise OcError(
+                    R.SANDBOX_ISOLATION_UNAVAILABLE, "a job directory overlaps the mounted runtime"
+                )
+
     def probe(self) -> frozenset[str]:
         try:
             return _probe_namespaces()
@@ -236,62 +249,66 @@ class NamespaceBackend:
             "source": str(source.resolve(strict=True)),
         }
         launcher = str(Path(__file__).with_name("_launcher.py"))
+        if cancel.is_set():
+            return WorkerResult(Ended.CANCELLED, None, b"", b"", {}, (), True, 0)
         started = time.monotonic()
-        process = subprocess.Popen(
-            [os.path.realpath(sys.executable), "-I", "-S", launcher],
-            stdin=subprocess.PIPE,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-            env={},
-            cwd="/",
-            start_new_session=True,
-        )
-        ended, output, errors = Ended.EXITED, b"", b""
-        request: bytes | None = json.dumps(spec).encode()
         try:
-            while True:
-                try:
-                    output, errors = process.communicate(request, timeout=0.02)
-                    break
-                except subprocess.TimeoutExpired:
-                    request = None
-                if cancel.is_set():
-                    ended = Ended.CANCELLED
-                elif (time.monotonic() - started) * 1000 > limits.wall_ms:
-                    ended = Ended.TIMED_OUT
-                if ended is not Ended.EXITED:
-                    process.terminate()  # the launcher kills PID 1 and waits for the rest
-                    process.communicate(timeout=self._GRACE_SECONDS)
-                    break
-            torn_down = True
-        except subprocess.TimeoutExpired:
-            torn_down = False
-        finally:
-            if process.poll() is None:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait()
-        wall_ms = int((time.monotonic() - started) * 1000)
-        if ended is Ended.EXITED and process.returncode not in (0, SETUP_FAILED):
-            # If the launcher itself was killed, nobody saw the last process leave.
-            ended, torn_down = Ended.CRASHED, process.returncode > 0
-        if ended is not Ended.EXITED:
-            return WorkerResult(ended, None, b"", b"", {}, (), torn_down, wall_ms)
-        if process.returncode == SETUP_FAILED:
-            raise OcError(
-                R.SANDBOX_ISOLATION_UNAVAILABLE,
-                "the worker could not be isolated: " + errors.decode("utf-8", "replace")[:300],
+            process = subprocess.Popen(
+                [os.path.realpath(sys.executable), "-I", "-S", launcher],
+                stdin=subprocess.PIPE,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                close_fds=True,
+                env={},
+                cwd="/",
+                start_new_session=True,
             )
-        return self._decode(output, torn_down, wall_ms)
+        except OSError:
+            raise OcError(R.SANDBOX_ISOLATION_UNAVAILABLE, "could not start the launcher") from None
+        captured = supervise(
+            process,
+            json.dumps(spec).encode(),
+            cancel,
+            deadline=started + limits.wall_ms / 1000,
+            stdout_limit=8 + MAX_FRAME_HEADER + limits.output_bytes,
+            diagnostics_limit=4096,
+            shutdown_seconds=self._GRACE_SECONDS,
+        )
+        wall_ms = int((time.monotonic() - started) * 1000)
+        code, ended = captured.returncode, captured.ended
+        if ended is Ended.EXITED:
+            if code == SETUP_FAILED:
+                raise OcError(
+                    R.SANDBOX_ISOLATION_UNAVAILABLE,
+                    "the worker could not be isolated: "
+                    + captured.diagnostics.decode("utf-8", "replace")[:300],
+                )
+            if code == 0:
+                return self._decode(captured.output, True, wall_ms, limits.output_bytes)
+            ended = Ended.OUTPUT_LIMIT if code == OUTPUT_LIMIT else Ended.CRASHED
+        acknowledged = code in (0, STOPPED, OUTPUT_LIMIT, WORKER_FAILED)
+        return WorkerResult(ended, None, b"", b"", {}, (), acknowledged, wall_ms)
 
     @staticmethod
-    def _decode(output: bytes, torn_down: bool, wall_ms: int) -> WorkerResult:
+    def _decode(
+        output: bytes | bytearray,
+        torn_down: bool,
+        wall_ms: int,
+        output_limit: int,
+    ) -> WorkerResult:
         try:
             (length,) = struct.unpack_from(">Q", output)
             offset = 8 + length
-            if offset > len(output):
+            if length > MAX_FRAME_HEADER or offset > len(output):
                 raise ValueError
+            if len(output) - offset > output_limit:
+                return WorkerResult(Ended.OUTPUT_LIMIT, None, b"", b"", {}, (), torn_down, wall_ms)
             header = json.loads(output[8:offset])
-            if not isinstance(header["files"], list) or type(header["exit_code"]) is not int:
+            if (
+                not isinstance(header["files"], list)
+                or len(header["files"]) > MAX_FILES
+                or type(header["exit_code"]) is not int
+            ):
                 raise ValueError
             streams = header["streams"]
             if not isinstance(streams, list) or len(streams) != 2:
@@ -304,16 +321,21 @@ class NamespaceBackend:
                 if (
                     not isinstance(path, str)
                     or path in seen
-                    or (kind not in ("file", "special") or type(size) is not int or size < 0)
+                    or kind not in ("file", "special")
+                    or type(size) is not int
+                    or not 0 <= size <= MAX_MEMBER_BYTES
+                    or (kind == "special" and size != 0)
                 ):
                     raise ValueError
                 seen.add(path)
                 (regular if kind == "file" else special).append(item)
             parts: list[bytes] = []
             for size in (*streams, *(item["size"] for item in regular)):
-                if type(size) is not int or not 0 <= size <= len(output) - offset:
+                if type(size) is not int or not 0 <= size <= min(
+                    MAX_MEMBER_BYTES, len(output) - offset
+                ):
                     raise ValueError
-                parts.append(output[offset : offset + size])
+                parts.append(bytes(memoryview(output)[offset : offset + size]))
                 offset += size
             if offset != len(output):
                 raise ValueError
@@ -353,9 +375,22 @@ def _probe_namespaces() -> frozenset[str]:
              str(port), str(source), str(os.getpid())),
             source, limits, threading.Event(),
         )  # fmt: skip
-    if result.exit_code != 0 or "probe.json" not in result.files or not result.torn_down:
+    if (
+        result.ended is not Ended.EXITED
+        or result.exit_code != 0
+        or "probe.json" not in result.files
+        or not result.torn_down
+    ):
         raise OcError(R.SANDBOX_ISOLATION_UNAVAILABLE, "the isolation self-test did not finish")
-    return frozenset(json.loads(result.files["probe.json"])) & GUARANTEES
+    try:
+        shown = json.loads(result.files["probe.json"])
+        if not isinstance(shown, list) or any(not isinstance(item, str) for item in shown):
+            raise ValueError
+    except (ValueError, RecursionError):
+        raise OcError(
+            R.SANDBOX_ISOLATION_UNAVAILABLE, "the isolation self-test was invalid"
+        ) from None
+    return frozenset(shown) & GUARANTEES
 
 
 def require_isolation(backend: WorkerBackend) -> frozenset[str]:
