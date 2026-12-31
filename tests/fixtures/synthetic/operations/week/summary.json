@@ -3,7 +3,12 @@
   "events_digest": "sha256:c8a0f807905912f1c00f03d406f3237ee7f5493f9a3b8d75421c8f1eaa6fa905",
   "families": {
     "defensive_cryptography": {
+      "attempt_outcomes": {
+        "ABSTAINED": 1,
+        "VERIFIED": 4
+      },
       "attempts": 5,
+      "calls": 5,
       "cost_per_accepted_change": {
         "per_unit_microusd": null,
         "reason_code": "OPERATIONS_NO_UNITS",
@@ -30,6 +35,7 @@
         "FABRICATED_EVIDENCE": 1
       },
       "max_memory_bytes": 4000000000,
+      "memory_measurements_missing": 0,
       "not_checked": {
         "build": 0,
         "change_decision": 0,
@@ -127,7 +133,13 @@
       }
     },
     "distributed_systems": {
+      "attempt_outcomes": {
+        "ABSTAINED": 1,
+        "REJECTED": 1,
+        "VERIFIED": 3
+      },
       "attempts": 5,
+      "calls": 5,
       "cost_per_accepted_change": {
         "per_unit_microusd": null,
         "reason_code": "OPERATIONS_NO_UNITS",
@@ -152,6 +164,7 @@
       "failed_attempts": 0,
       "incidents": {},
       "max_memory_bytes": 4000000000,
+      "memory_measurements_missing": 0,
       "not_checked": {
         "build": 0,
         "change_decision": 0,
@@ -250,7 +263,14 @@
       }
     },
     "editorial_decisions": {
+      "attempt_outcomes": {
+        "ABSTAINED": 1,
+        "FAILED": 1,
+        "REJECTED": 1,
+        "VERIFIED": 3
+      },
       "attempts": 6,
+      "calls": 6,
       "cost_per_accepted_change": {
         "per_unit_microusd": null,
         "reason_code": "OPERATIONS_NO_UNITS",
@@ -275,6 +295,7 @@
       "failed_attempts": 1,
       "incidents": {},
       "max_memory_bytes": 4000000000,
+      "memory_measurements_missing": 0,
       "not_checked": {
         "build": 0,
         "change_decision": 0,
@@ -373,7 +394,13 @@
       }
     },
     "engineering": {
+      "attempt_outcomes": {
+        "ABSTAINED": 1,
+        "FAILED": 1,
+        "VERIFIED": 4
+      },
       "attempts": 6,
+      "calls": 6,
       "cost_per_accepted_change": {
         "per_unit_microusd": 1650,
         "reason_code": null,
@@ -398,6 +425,7 @@
       "failed_attempts": 1,
       "incidents": {},
       "max_memory_bytes": 4000000000,
+      "memory_measurements_missing": 0,
       "not_checked": {
         "build": 0,
         "change_decision": 0,
@@ -495,7 +523,14 @@
       }
     },
     "governance": {
+      "attempt_outcomes": {
+        "ABSTAINED": 1,
+        "FAILED": 1,
+        "REJECTED": 1,
+        "VERIFIED": 3
+      },
       "attempts": 6,
+      "calls": 6,
       "cost_per_accepted_change": {
         "per_unit_microusd": null,
         "reason_code": "OPERATIONS_NO_UNITS",
@@ -520,6 +555,7 @@
       "failed_attempts": 1,
       "incidents": {},
       "max_memory_bytes": 4000000000,
+      "memory_measurements_missing": 0,
       "not_checked": {
         "build": 0,
         "change_decision": 0,
@@ -618,7 +654,13 @@
       }
     },
     "scientific_research": {
+      "attempt_outcomes": {
+        "ABSTAINED": 1,
+        "FAILED": 1,
+        "VERIFIED": 4
+      },
       "attempts": 6,
+      "calls": 6,
       "cost_per_accepted_change": {
         "per_unit_microusd": null,
         "reason_code": "OPERATIONS_NO_UNITS",
@@ -643,6 +685,7 @@
       "failed_attempts": 1,
       "incidents": {},
       "max_memory_bytes": 4000000000,
+      "memory_measurements_missing": 0,
       "not_checked": {
         "build": 0,
         "change_decision": 0,
@@ -744,7 +787,14 @@
   "last_day": "2026-01-16T00:00:00Z",
   "missing_attempts": 0,
   "overall": {
+    "attempt_outcomes": {
+      "ABSTAINED": 6,
+      "FAILED": 4,
+      "REJECTED": 3,
+      "VERIFIED": 21
+    },
     "attempts": 34,
+    "calls": 34,
     "cost_per_accepted_change": {
       "per_unit_microusd": 1650,
       "reason_code": null,
@@ -771,6 +821,7 @@
       "FABRICATED_EVIDENCE": 1
     },
     "max_memory_bytes": 4000000000,
+    "memory_measurements_missing": 0,
     "not_checked": {
       "build": 0,
       "change_decision": 0,
@@ -884,5 +935,5 @@
     ]
   },
   "schema_version": "1.0",
-  "summary_digest": "sha256:0131005b71f61d12ad71bd84ceb8956483af0bbc4a4f1385b82e23b10fc02f62"
+  "summary_digest": "sha256:45bb96af0ef8b50038a52a9e11a018c4966fc474f31141b5e6adca8682c891e0"
 }

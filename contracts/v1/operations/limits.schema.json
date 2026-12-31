@@ -31,6 +31,14 @@
       "type": "integer",
       "minimum": 0
     },
+    "max_duration_ms_per_attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_peak_memory_bytes_per_attempt": {
+      "type": "integer",
+      "minimum": 0
+    },
     "max_attempts_per_task": {
       "type": "integer",
       "minimum": 1

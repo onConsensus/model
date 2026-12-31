@@ -156,6 +156,14 @@
             "minimum": 0
           }
         },
+        "attempt_outcomes": {
+          "description": "Outcome counts over every observed attempt, including cancellations and retries.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
         "failed_attempts": {
           "type": "integer",
           "minimum": 0
@@ -281,6 +289,10 @@
             }
           }
         },
+        "calls": {
+          "type": "integer",
+          "minimum": 0
+        },
         "tokens": {
           "type": "object",
           "additionalProperties": false,
@@ -307,6 +319,10 @@
             "integer",
             "null"
           ],
+          "minimum": 0
+        },
+        "memory_measurements_missing": {
+          "type": "integer",
           "minimum": 0
         },
         "energy_millijoules": {

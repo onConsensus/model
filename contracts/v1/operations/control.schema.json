@@ -203,6 +203,14 @@
                 "type": "integer",
                 "minimum": 0
               },
+              "duration_ms": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "peak_memory_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
               "tokens": {
                 "type": "integer",
                 "minimum": 0

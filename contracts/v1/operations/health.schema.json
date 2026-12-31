@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/health.schema.json",
+  "title": "Operations health",
+  "description": "Read-only status of a local control snapshot for expected revisions.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "status", "reason_codes", "state_digest", "active",
+    "policy_revision", "restart_subjects", "open_reservations", "consecutive_failures",
+    "health_digest"
+  ],
+  "properties": {
+    "schema_version": {"$ref": "../core/common.schema.json#/$defs/version"},
+    "status": {"enum": ["READY", "NO_DECISION"]},
+    "reason_codes": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "../core/common.schema.json#/$defs/reason_code"}
+    },
+    "state_digest": {"$ref": "#/$defs/nullable_digest"},
+    "active": {"$ref": "control.schema.json#/properties/active"},
+    "policy_revision": {"$ref": "#/$defs/nullable_digest"},
+    "restart_subjects": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {"$ref": "../core/common.schema.json#/$defs/digest"}
+    },
+    "open_reservations": {"$ref": "#/$defs/nullable_count"},
+    "consecutive_failures": {"$ref": "#/$defs/nullable_count"},
+    "health_digest": {"$ref": "../core/common.schema.json#/$defs/digest"}
+  },
+  "$defs": {
+    "nullable_digest": {
+      "type": ["string", "null"],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "nullable_count": {
+      "type": ["integer", "null"],
+      "minimum": 0
+    }
+  }
+}

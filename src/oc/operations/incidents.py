@@ -53,7 +53,10 @@ FROM_VIOLATION = {
 
 def classify(violations: Iterable[str]) -> str | None:
     """The gravest class among the violations. A tie takes the one that stops more."""
-    found = {FROM_VIOLATION[violation] for violation in violations}
+    try:
+        found = {FROM_VIOLATION[violation] for violation in violations}
+    except KeyError:
+        raise OcError(R.OPERATIONS_EVENT_REFUSED, "unknown evaluation violation") from None
     return max(
         sorted(found),
         key=lambda name: (
