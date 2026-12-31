@@ -1,0 +1,5 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/recovery/coverage.schema.json",
+  "$ref": "lifecycle.schema.json#/$defs/coverage"
+}

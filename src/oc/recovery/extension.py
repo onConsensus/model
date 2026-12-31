@@ -11,6 +11,7 @@ from oc.core.cli import NO_DECISION, OK, REFUSED, emit
 from oc.core.errors import OcError
 from oc.core.extensions import Command, Extension, Tool
 from oc.core.paths import read_below
+from oc.recovery.assessment import coverage
 from oc.recovery.reasons import RecoveryReason
 from oc.recovery.reconcile import dry_run, receipt, verify_sheets
 from oc.recovery.register import (
@@ -43,6 +44,15 @@ def _configure_recover(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--state", type=Path, help="private directory for full reports, outside any checkout"
     )
+    parser.add_argument(
+        "--previous-profile", type=Path, help="confirmed prior schema for a field-mapped comparison"
+    )
+    parser.add_argument(
+        "--plan", action="store_true", help="plan changes against the last eligible export"
+    )
+    parser.add_argument(
+        "--coverage", action="store_true", help="include aggregate coverage and quarantine counts"
+    )
     _shared(parser)
 
 
@@ -65,14 +75,39 @@ def _run_recover(args: argparse.Namespace) -> int:
     profile, reviews = _context(args)
     batch = _load_batch(args.export / "batch.json")
     tables = _load_tables(args.export, batch)
+    previous_profile = (
+        check_profile(load_file(args.previous_profile)) if args.previous_profile else None
+    )
     if args.state is None:
-        report = dry_run(batch, tables, profile, reviews, args.as_of)
+        report = dry_run(
+            batch,
+            tables,
+            profile,
+            reviews,
+            args.as_of,
+            previous_profile=previous_profile,
+            include_plan=args.plan,
+        )
     else:
         state = PrivateState(args.state)
         with state.lock():
-            report = dry_run(batch, tables, profile, reviews, args.as_of, state.reports())
+            report = dry_run(
+                batch,
+                tables,
+                profile,
+                reviews,
+                args.as_of,
+                state.reports(),
+                previous_profile=previous_profile,
+                include_plan=args.plan,
+            )
             state.save(report)
-    emit(receipt(report))  # only the part that names no record reaches the terminal
+    output = receipt(report)
+    if args.coverage:
+        output["coverage"] = coverage(report)
+    if args.plan:
+        output["sync_plan"] = {key: report["sync_plan"][key] for key in ("status", "counts")}
+    emit(output)  # only the part that names no record reaches the terminal
     return _EXIT[report["status"]]
 
 

@@ -1,0 +1,3 @@
+Fixture ID,Other names,Programme,Type,Title,Link,Revision,SHA-256,Statement,Entered by,Entered (UTC),State,Corrects,Supersedes,Result,Topic,Priority,Next step,Notes
+FIX-ML,,onConsensus,study,Artificial intelligence evaluation,https://example.invalid/FIX-ML,r1,,Synthetic statement FIX-ML,fixture-person,2025-11-01T09:00:00Z,,,,,AI,,,Invented historical notes
+FIX-ARCHIVE,,onConsensus,study,Synthetic title FIX-ARCHIVE,https://example.invalid/FIX-ARCHIVE,r1,,Synthetic statement FIX-ARCHIVE,fixture-person,2025-11-01T09:00:00Z,,,,,,,,

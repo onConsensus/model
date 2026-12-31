@@ -44,6 +44,7 @@ class Row:
     url_key: str | None = None
     source_key: str | None = None
     claim_key: str | None = None
+    mapped_digest: str | None = None
     disposition: str = "candidate"
     codes: set[R] = field(default_factory=set)
     related: set[tuple[str, str]] = field(default_factory=set)
@@ -90,18 +91,28 @@ class Row:
             row["historical_study"] = self.study
         if self.evidence is not None:
             row["scientific_evidence"] = self.evidence
+        if self.mapped_digest is not None:
+            row["mapped_digest"] = self.mapped_digest
         return row
 
 
 def read_table(data: bytes) -> tuple[list[str], list[tuple[int, list[str]]]]:
     """The header and every non-empty row with its number in the sheet."""
     try:
-        rows = list(csv.reader(io.StringIO(data.decode("utf-8-sig"), newline=""), strict=True))
+        decoded = data.decode("utf-8-sig")
+        if "\x00" in decoded:
+            raise csv.Error("NUL in export")
+        reader = csv.reader(io.StringIO(decoded, newline=""), strict=True)
+        header = next(reader, [])
+        rows = []
+        for number, row in enumerate(reader, start=2):
+            if number > 50_001:
+                raise OcError(Reason.SOURCE_TOO_LARGE, "the tab exceeds the row limit")
+            if any(row):
+                rows.append((number, row))
     except (UnicodeDecodeError, csv.Error):
         raise OcError(Reason.SCHEMA_INVALID, "the export is not valid UTF-8 CSV") from None
-    if not rows:
-        return [], []
-    return rows[0], [(n, row) for n, row in enumerate(rows[1:], start=2) if any(row)]
+    return header, rows
 
 
 def near_key(text: str) -> str:
@@ -109,17 +120,21 @@ def near_key(text: str) -> str:
     return re.sub(r"[\s_-]+", "-", unicodedata.normalize("NFKC", text).strip().casefold())
 
 
-def _url(text: str) -> str:
+def _url(text: str) -> str | None:
     """Normalise only what cannot change the target: scheme, host, port, fragment."""
     try:
         parts = urlsplit(text.strip())
         host, port = (parts.hostname or "").lower(), parts.port
         if parts.username is not None or parts.password is not None:
-            return text.strip()
+            return None
     except ValueError:
-        return text.strip()
-    if not parts.scheme or not host:
-        return text.strip()
+        return None
+    if (
+        parts.scheme not in {"http", "https"}
+        or not host
+        or any(c.isspace() or ord(c) < 32 for c in text.strip())
+    ):
+        return None
     if ":" in host:
         host = f"[{host}]"
     if port in (None, {"http": 80, "https": 443}.get(parts.scheme.lower())):
@@ -163,6 +178,16 @@ def read_row(
     elif project not in names:
         row.reject(R.RECOVERY_CROSS_PROJECT)
         return row
+    mapped = {role: by_column[column] for role, column in roles.items() if column is not None}
+    consumed = set(roles.values())
+    row.mapped_digest = digest_object(
+        "recovery.mapped_row",
+        {
+            "tab": tab,
+            "roles": mapped,
+            "unmapped": {name: value for name, value in by_column.items() if name not in consumed},
+        },
+    )
 
     row.record_id = cell("evidence_id" if tab == "evidence" else "resource_id")
     row.author, row.recorded_at = cell("author"), cell("recorded_at")
@@ -198,7 +223,7 @@ def read_row(
     )
     _identify_source(row, source)
     title, statement = cell("title"), cell("claim")
-    domains = classify(cell("topics"), title, statement, result)
+    domains = classify(title, statement, result, topics=cell("topics"))
     if tab == "resources":
         kinds = {item["value"].casefold(): item["destination"] for item in profile["kinds"]}
         row.destination = kinds.get(cell("kind").strip().casefold())
@@ -251,6 +276,9 @@ def _identify_source(row: Row, source: SourceProvenance) -> None:
     if not url:
         return
     normal_url = _url(url)
+    if normal_url is None:
+        row.hold(R.RECOVERY_SOURCE_URL_INVALID)
+        return
     row.url_key = digest_object("recovery.url", normal_url)
     if revision or digest:
         row.source_key = digest_object(

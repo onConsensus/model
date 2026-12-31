@@ -117,6 +117,8 @@ def is_confirmed(profile: Mapping[str, Any], reviews: ReviewRegistry | None, as_
         and decision.subject_digest == subject
         and decision.identity_ref == profile["custodian_ref"]
         and decision.role == "release_owner"
+        and decision.decided_at <= as_of
+        and (decision.expires is None or decision.expires > as_of)
         for decision in reviews.decisions(subject, as_of)
     )
 
@@ -165,6 +167,11 @@ def discover(
         tuple(sorted(set(a) | set(b))) for a, b in zip(manifests, observations, strict=True)
     )
     matching = {batch_key(b): i for i, b in reversed(list(enumerate(checked))) if not faults[i]}
+    versions: dict[str, set[tuple[str, str]]] = {}
+    for batch, fault in zip(checked, faults, strict=True):
+        if not fault:
+            file = batch["file"]
+            versions.setdefault(file["revision"], set()).add((batch_key(batch), file["digest"]))
     codes: set[R] = set()
     if not is_confirmed(described, reviews, as_of):
         codes.add(R.RECOVERY_REGISTER_UNCONFIRMED)
@@ -172,5 +179,7 @@ def discover(
         codes.add(R.RECOVERY_REGISTER_MISMATCH)
     if len(matching) > 1:
         codes.add(R.RECOVERY_REGISTER_AMBIGUOUS)
+    if any(len(identities) > 1 for identities in versions.values()):
+        codes.add(R.RECOVERY_REVISION_CONFLICT)
     found = None if codes else next(iter(matching.values()))
     return Discovery(found, tuple(sorted(codes)), faults)

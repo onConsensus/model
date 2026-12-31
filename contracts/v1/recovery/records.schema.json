@@ -209,7 +209,7 @@
     },
     "domains": {
       "type": "array",
-      "maxItems": 5,
+      "maxItems": 6,
       "uniqueItems": true,
       "items": {
         "enum": [
@@ -217,7 +217,8 @@
           "governance",
           "mathematics",
           "consensus",
-          "distributed_systems"
+          "distributed_systems",
+          "ai"
         ]
       }
     }
