@@ -220,6 +220,13 @@ class Dossier(Case):
             0,
         )
 
+    def test_invalid_output_keeps_readable_row_for_downstream_diagnostics(self) -> None:
+        row = archive.ledger_rows()[0] | {"output_sha256": "aa", "attempt": None}
+        ledger = read_ledger(archive.jsonl([row]), "synthetic ledger")
+        self.assertEqual(ledger.rows, (row,))
+        self.assertIn("MANIFEST_LEDGER_INVALID", ledger.findings.codes)
+        self.assertEqual(ledger.findings.verdict, "FAIL")
+
     def test_strict_manifest_requires_exact_selection_of_protocol_copy(self) -> None:
         site, _ = synthetic()
         site.extra_inputs[f"methodology/{archive.STUDY}/protocol/v2.json"] = archive.pretty(
