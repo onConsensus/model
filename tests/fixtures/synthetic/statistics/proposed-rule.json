@@ -1,0 +1,37 @@
+{
+  "allocation": "randomized",
+  "arm_order": [],
+  "block_bounds": null,
+  "claim": {
+    "horizon": null,
+    "kind": "causal",
+    "population": "simulated days of the invented arrival model"
+  },
+  "confidence": "0.95",
+  "data_kind": "mean",
+  "decision": {
+    "id": "H1",
+    "refuted_if": {
+      "relation": "lt",
+      "threshold": "1"
+    },
+    "supported_if": {
+      "relation": "gt",
+      "threshold": "1"
+    }
+  },
+  "error_source": "monte_carlo",
+  "family": {
+    "correction": "none",
+    "size": 1
+  },
+  "metric": "difference in block means",
+  "schema_version": "1.0",
+  "study": "synthetic-queue",
+  "target_half_width": null,
+  "unit": "minutes",
+  "unit_of_analysis": {
+    "clustered_by": "day",
+    "observation": "customer"
+  }
+}

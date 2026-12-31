@@ -54,6 +54,12 @@ A plan does not contain the time of its registration or first result, because it
 must not change once registered. Those facts are in separate registration
 records that name the plan's digest.
 
+For preregistration templates, see the synthetic [sampled plan](../tests/fixtures/synthetic/design/sampled.json)
+and [enumeration plan](../tests/fixtures/synthetic/design/sweep.json). The optional
+`analysis_rules` mapping pins statistical decisions by rule ID before results
+exist. The [statistics guide](statistics.md#bind-an-assessment-to-a-registration)
+shows how to calculate a commitment and check it later.
+
 ## Cases
 
 A grid lists factors, levels and the constraints that rule combinations out. The
@@ -66,14 +72,20 @@ if it has no row. A sweep is complete only if every planned case has an output.
 Censored, empty and undecided cases have one: they are results. Failed and
 skipped cases stay in the planned denominator.
 
-The last attempt decides, and earlier ones are listed. Two outputs for one case
-are refused, because someone could then choose between them.
+The last attempt supplies the final state. If some rows fall outside that
+final accounting, the report also counts all attempts by state. Two outputs for one
+case, malformed recorded attempts and damaged ledgers block sweep completion.
 
 ## Amendments
 
 A registered plan changes only through a new version that names its predecessor's
 digest and every changed member. If results were seen first, the new version can
 no longer be confirmatory.
+
+`review` and `checklist` both check recorded results in earlier versions. An
+amendment needs its exact predecessor registration, including the predecessor's
+digest. An incomplete history leaves confirmation open. A result recorded at
+or before the amendment blocks confirmation even when the study has no holdout.
 
 ## Registered website protocols
 
@@ -88,3 +100,5 @@ That grid is refused unless it gives the registered count.
   and describes the opposite in prose passes.
 - Whether 20 days are enough is not calculated here. See `oc.statistics` (#15).
 - Registration times come from the record. Nothing here verifies the commit.
+- The private P01, A07 and E03 design briefs were unavailable. The replay fixtures
+  contain invented studies and use no registered website protocol for execution.

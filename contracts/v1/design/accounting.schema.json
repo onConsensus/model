@@ -114,6 +114,14 @@
     },
     "accounting_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "attempt_counts": {
+      "description": "Count of every recorded attempt by state, including superseded attempts.",
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
     }
   }
 }

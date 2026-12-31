@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/rule_commitment.schema.json",
+  "title": "Proposed statistical decision rule",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "study",
+    "metric",
+    "unit",
+    "claim",
+    "allocation",
+    "unit_of_analysis",
+    "error_source",
+    "confidence",
+    "family",
+    "target_half_width",
+    "schema_version",
+    "data_kind",
+    "arm_order",
+    "block_bounds",
+    "decision"
+  ],
+  "properties": {
+    "study": {
+      "$ref": "analysis.schema.json#/properties/study"
+    },
+    "metric": {
+      "$ref": "analysis.schema.json#/properties/metric"
+    },
+    "unit": {
+      "$ref": "analysis.schema.json#/properties/unit"
+    },
+    "claim": {
+      "$ref": "analysis.schema.json#/properties/claim"
+    },
+    "allocation": {
+      "$ref": "analysis.schema.json#/properties/allocation"
+    },
+    "unit_of_analysis": {
+      "$ref": "analysis.schema.json#/properties/unit_of_analysis"
+    },
+    "error_source": {
+      "$ref": "analysis.schema.json#/properties/error_source"
+    },
+    "confidence": {
+      "$ref": "analysis.schema.json#/properties/confidence"
+    },
+    "family": {
+      "$ref": "analysis.schema.json#/properties/family"
+    },
+    "target_half_width": {
+      "$ref": "analysis.schema.json#/properties/target_half_width"
+    },
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "data_kind": {
+      "$ref": "analysis.schema.json#/properties/data/properties/kind"
+    },
+    "arm_order": {
+      "description": "The ordered arm names. An unpaired difference subtracts the first arm from the second.",
+      "type": "array",
+      "maxItems": 2,
+      "items": {
+        "$ref": "analysis.schema.json#/properties/data/properties/arms/items/properties/name"
+      }
+    },
+    "block_bounds": {
+      "$ref": "analysis.schema.json#/properties/data/properties/bounds"
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "supported_if",
+        "refuted_if"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "analysis.schema.json#/properties/rule/properties/id"
+        },
+        "supported_if": {
+          "$ref": "analysis.schema.json#/properties/rule/properties/supported_if"
+        },
+        "refuted_if": {
+          "$ref": "analysis.schema.json#/properties/rule/properties/refuted_if"
+        }
+      }
+    }
+  }
+}

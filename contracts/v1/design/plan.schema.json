@@ -815,6 +815,13 @@
         "null"
       ],
       "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "analysis_rules": {
+      "description": "Optional commitments to structured statistical decision rules, keyed by rule ID.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
     }
   }
 }

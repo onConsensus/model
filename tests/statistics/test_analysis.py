@@ -9,6 +9,7 @@ from typing import Any
 import oc_testing
 from oc.statistics.analysis import assess, family_report
 from oc.statistics.leakage import leakage
+from oc.statistics.registration import rule_commitment, rule_specification
 
 type Request = dict[str, Any]
 
@@ -141,12 +142,103 @@ class AssessmentTest(oc_testing.Case):
 
     def test_missing_rows_in_unknown_clusters(self) -> None:
         request = analyses.clustered()
-        clusters = [{"events": 9, "total": 10}] * 12
+        clusters = [{"events": events, "total": 10} for events in [8, 10] + [9] * 10]
         request["data"]["arms"][0] |= {"events": 108, "total": 120, "clusters": clusters}
         request["accounting"]["planned"] = 120
         self.assertOutcome(request, "SUPPORTED")
         request["accounting"] |= {"planned": 121, "missing": 1}
         self.assertOutcome(request, "INCONCLUSIVE", "STATISTICS_MISSING_UNBOUNDED")
+
+    def test_missing_block_mixture_widens_the_interval(self) -> None:
+        result = self.assertOutcome(
+            analyses.missing_blocks(),
+            "INCONCLUSIVE",
+            "STATISTICS_FEW_CLUSTERS",
+            "STATISTICS_MISSING_DECIDES",
+        )
+        self.assertWorstCase(result, "3.714286", "46.571429")
+        # With one missing block at 100 the mean is 18 and SE is sqrt(7904 / 42).
+        self.assertEqual(result["missingness"]["block_interval_envelope"]["low"], "-15.567357")
+        self.assertGreater(float(result["uncertainty"]["interval"]["low"]), 0)
+
+    def test_observed_blocks_must_satisfy_the_sensitivity_bounds(self) -> None:
+        request = analyses.missing_blocks()
+        request["data"]["bounds"]["high"] = "7"
+        self.assertIsNone(self.assertRefused(request, "STATISTICS_BOUNDS_INVALID")["estimate"])
+
+    def test_identical_clusters_and_blocks_do_not_establish_a_zero_width_interval(self) -> None:
+        block = analyses.simulated()
+        block["data"]["blocks"] = ["3"] * 5
+        for request in (analyses.constant_clusters(), block):
+            report = self.assertOutcome(
+                request,
+                "INCONCLUSIVE",
+                "STATISTICS_FEW_CLUSTERS",
+                "STATISTICS_VARIANCE_UNRESOLVED",
+            )
+            self.assertIsNotNone(report["estimate"])
+            self.assertIsNone(report["uncertainty"]["interval"])
+
+    def test_listed_clusters_require_a_declared_cluster_unit(self) -> None:
+        request = analyses.clustered()
+        request["data"]["arms"][0] |= {
+            "events": 26,
+            "clusters": [{"events": e, "total": 10} for e in (10, 10, 6, 0)],
+        }
+        request["rule"] = analyses.rule(("gt", "0.49"), ("le", "0.49"))
+        self.assertOutcome(request, "INCONCLUSIVE", "STATISTICS_FEW_CLUSTERS")
+        request["unit_of_analysis"]["clustered_by"] = None
+        self.assertIsNone(self.assertRefused(request, "STATISTICS_DEPENDENCE_IGNORED")["estimate"])
+
+    def test_analysis_rule_and_scope_match_the_exact_registered_plan(self) -> None:
+        request, plan, history = analyses.registered_analysis()
+        report = assess(request, plan=plan, registrations=history["records"])
+        self.assertEqual((report["verdict"], report["outcome"]), ("PASS", "SUPPORTED"))
+        self.assertEqual(report["rule_commitment"], plan["analysis_rules"]["H1"])
+        self.assertEqual(
+            rule_commitment(rule_specification(request)),
+            plan["analysis_rules"]["H1"],
+        )
+        request["rule"]["supported_if"]["threshold"] = "0.5"
+        report = assess(request, plan=plan, registrations=history["records"])
+        self.assertEqual((report["verdict"], report["outcome"]), ("FAIL", "NOT_EVALUABLE"))
+        self.assertIn("STATISTICS_RULE_CHANGED", codes(report))
+
+    def test_stale_plan_or_missing_registration_cannot_confirm(self) -> None:
+        request, plan, history = analyses.registered_analysis()
+        report = assess(
+            request, plan=plan | {"question": "Another question?"}, registrations=history["records"]
+        )
+        self.assertEqual(codes(report), {"STATISTICS_PLAN_MISMATCH"})
+        unknown = assess(request, plan=plan)
+        self.assertEqual((unknown["verdict"], unknown["outcome"]), ("UNKNOWN", "NOT_EVALUABLE"))
+        self.assertEqual(codes(unknown), {"STATISTICS_PLAN_UNVERIFIED"})
+        report = assess(
+            request, plan=plan, registrations=[history["records"][0] | {"first_result_at": None}]
+        )
+        self.assertEqual(codes(report), {"STATISTICS_PLAN_UNVERIFIED"})
+        self.assertEqual(report["outcome"], "NOT_EVALUABLE")
+
+    def test_rule_digest_does_not_depend_on_the_observations(self) -> None:
+        request, _, _ = analyses.registered_analysis()
+        expected = rule_commitment(rule_specification(request))
+        request["data"]["blocks"][0] = "-5"
+        request["rule"]["observed_at"] = "2026-03-01T00:00:00Z"
+        self.assertEqual(rule_commitment(rule_specification(request)), expected)
+        request["confidence"] = "0.9"
+        self.assertNotEqual(rule_commitment(rule_specification(request)), expected)
+
+    def test_rule_digest_pins_arm_direction_and_missing_block_bounds(self) -> None:
+        comparison = analyses.base()
+        expected = rule_commitment(rule_specification(comparison))
+        comparison["data"]["arms"].reverse()
+        self.assertNotEqual(rule_commitment(rule_specification(comparison)), expected)
+
+        request, plan, history = analyses.registered_analysis()
+        request["data"]["bounds"] = {"low": "-100", "high": "100"}
+        report = assess(request, plan=plan, registrations=history["records"])
+        self.assertEqual((report["verdict"], report["outcome"]), ("FAIL", "NOT_EVALUABLE"))
+        self.assertEqual(codes(report), {"STATISTICS_RULE_CHANGED"})
 
     def test_precision(self) -> None:
         request = analyses.base() | {"target_half_width": "0.1"}

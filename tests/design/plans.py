@@ -202,9 +202,9 @@ def outcomes(plan: dict[str, Any]) -> list[dict[str, Any]]:
     ]
 
 
-def successor() -> dict[str, Any]:
+def successor(before: dict[str, Any] | None = None) -> dict[str, Any]:
     """Version 2 of the sampled plan, with its one change declared."""
-    before = sampled()
+    before = sampled() if before is None else before
     changed = before["stopping"] | {"rule": "all planned days run once, in order"}
     return before | {
         "version": 2,
@@ -218,8 +218,21 @@ def successor() -> dict[str, Any]:
     }
 
 
+def scored_lineage() -> tuple[dict[str, Any], dict[str, Any], list[dict[str, Any]]]:
+    """The predecessor was scored before its amendment and neither names a holdout."""
+    earlier = sampled()
+    earlier["exposure"]["holdouts"] = []
+    later = successor(earlier)
+    records = [
+        record(earlier, SCORED),
+        record(later) | {"registered_at": "2026-01-20T00:00:00Z"},
+    ]
+    return earlier, later, records
+
+
 def fixture() -> dict[str, bytes]:
     rows = outcomes(sweep())
+    earlier, later, history = scored_lineage()
     documents = {
         "sampled.json": sampled(),
         "sampled-v2.json": successor(),
@@ -231,6 +244,9 @@ def fixture() -> dict[str, bytes]:
         "outcomes-complete.json": {"schema_version": "1.0", "rows": rows},
         # Only the first cell ran: 30 of 122 blocks.
         "outcomes-subgrid.json": {"schema_version": "1.0", "rows": rows[:30]},
+        "scored-plan.json": earlier,
+        "scored-amendment.json": later,
+        "scored-registrations.json": {"schema_version": "1.0", "records": history},
     }
     return {name: pretty(document).encode() for name, document in documents.items()}
 

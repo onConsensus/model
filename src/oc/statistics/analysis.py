@@ -8,7 +8,7 @@ much a finding as SUPPORTED. An analysis that is not sound has no outcome.
 from __future__ import annotations
 
 import operator
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from decimal import ROUND_HALF_EVEN, Decimal, localcontext
 from fractions import Fraction
@@ -21,6 +21,7 @@ from oc.core.schema import validate
 from oc.manifest.findings import Findings
 from oc.statistics import reference as ref
 from oc.statistics.reasons import StatisticsReason as R
+from oc.statistics.registration import check_registration, rule_commitment, rule_specification
 
 ANALYSIS = "v1/statistics/analysis.schema.json"
 ASSESSMENT = "v1/statistics/assessment.schema.json"
@@ -98,6 +99,14 @@ def _counts(request: Mapping[str, Any], f: Findings) -> int:
             f.fail("denominators", R.STATISTICS_DENOMINATOR_MISMATCH, arm["name"])
         if arm["total"] == 0:
             f.fail("responses", R.STATISTICS_ZERO_RESPONSES, arm["name"])
+    if request["unit_of_analysis"]["clustered_by"] is None and any(
+        arm["clusters"] is not None for arm in data["arms"]
+    ):
+        f.fail("dependence", R.STATISTICS_DEPENDENCE_IGNORED, "clustered_by")
+    if data["kind"] == "mean" and data["bounds"] is not None:
+        low, high = (Fraction(data["bounds"][side]) for side in ("low", "high"))
+        if low > high or any(not low <= Fraction(value) <= high for value in data["blocks"]):
+            f.fail("bounds", R.STATISTICS_BOUNDS_INVALID, "blocks")
     if analysed == 0:
         f.fail("responses", R.STATISTICS_ZERO_RESPONSES, "all")
     by_arm = request["missing_arms"]
@@ -221,10 +230,25 @@ def _completions(request: Mapping[str, Any]) -> list[dict[str, Any]] | None:
         return [data | {"blocks": data["blocks"] + [end] * missing} for end in ends]
     if data["kind"] == "paired_difference":
         pairs = data["pairs"]
-        return [
-            data | {"pairs": pairs | {side: pairs[side] + missing}}
-            for side in ("only_first", "only_second")
-        ]
+        completions = []
+        # At a fixed difference of discordant counts, the adjusted Wald
+        # half-width is largest at the greatest possible discordance.
+        for change in range(-missing, missing + 1):
+            discordant = missing - (missing - change) % 2
+            first = (discordant - change) // 2
+            second = (discordant + change) // 2
+            completions.append(
+                data
+                | {
+                    "pairs": pairs
+                    | {
+                        "only_first": pairs["only_first"] + first,
+                        "only_second": pairs["only_second"] + second,
+                        "neither": pairs["neither"] + missing - discordant,
+                    }
+                }
+            )
+        return completions
     if request["unit_of_analysis"]["clustered_by"] is not None:
         return None  # which cluster a missing unit belongs to is not known
 
@@ -276,7 +300,7 @@ def _overlap(one: Mapping[str, Any], other: Mapping[str, Any]) -> bool:
 
 def _supports(side: Mapping[str, Any], found: Estimate) -> bool:
     if found.interval is None:
-        return _holds(side, found.value, found.value)
+        return found.method is None and _holds(side, found.value, found.value)
     return _holds(side, found.interval.low, found.interval.high)
 
 
@@ -285,6 +309,7 @@ def _decide(
     found: Estimate,
     completions: list[dict[str, Any]] | None,
     level: Decimal | None,
+    block_sensitivity: ref.Interval | None,
     f: Findings,
 ) -> str:
     rule = request["rule"]
@@ -297,14 +322,29 @@ def _decide(
             )
             return "INCONCLUSIVE"
         # The outcome must survive every way the missing units could have turned out.
-        if all(_supports(side, _estimate(request, data, level)) for data in completions):
+        if (
+            request["data"]["kind"] == "mean"
+            and level is not None
+            and request["accounting"]["missing"]
+        ):
+            survives = block_sensitivity is not None and _holds(
+                side, block_sensitivity.low, block_sensitivity.high
+            )
+        else:
+            survives = all(_supports(side, _estimate(request, data, level)) for data in completions)
+        if survives:
             return outcome
         f.unknown("missingness", R.STATISTICS_MISSING_DECIDES, outcome.lower(), required=False)
         return "INCONCLUSIVE"
     return "INCONCLUSIVE"
 
 
-def assess(request: Any) -> dict[str, Any]:
+def assess(
+    request: Any,
+    *,
+    plan: Mapping[str, Any] | None = None,
+    registrations: Sequence[Mapping[str, Any]] = (),
+) -> dict[str, Any]:
     """Check an analysis, estimate its effect and apply the registered rule."""
     validate(request, ANALYSIS)
     data, family, source = request["data"], request["family"], request["error_source"]
@@ -313,8 +353,15 @@ def assess(request: Any) -> dict[str, Any]:
     excluded = _counts(request, f)
     generalizes = _domain(request, f)
     _rule(request, f)
+    commitment = None
+    if plan is not None:
+        if request["rule"] is not None:
+            commitment = rule_commitment(rule_specification(request))
+        check_registration(request, plan, registrations, commitment, f)
     countable = not any(
-        i.check in ("denominators", "responses") and i.outcome is Outcome.FAIL for i in f.items
+        i.check in ("denominators", "responses", "dependence", "bounds")
+        and i.outcome is Outcome.FAIL
+        for i in f.items
     )
 
     confidence = None if source == "enumeration" else request["confidence"]
@@ -327,7 +374,7 @@ def assess(request: Any) -> dict[str, Any]:
                 level = 1 - (1 - level) / family["size"]
     f.settle("multiplicity")
 
-    found, completions, worst = None, None, None
+    found, completions, worst, block_sensitivity = None, None, None, None
     if countable:
         completions = _completions(request)
         if completions is not None:
@@ -338,7 +385,16 @@ def assess(request: Any) -> dict[str, Any]:
         except OcError as error:
             f.refused("method", error, data["kind"])
         else:
-            f.ok("method")
+            if found.method is not None and found.interval is None:
+                f.unknown("method", R.STATISTICS_VARIANCE_UNRESOLVED, data["kind"], required=False)
+            else:
+                f.ok("method")
+            missing = request["accounting"]["missing"]
+            if data["kind"] == "mean" and level is not None and missing and completions is not None:
+                low, high = (Fraction(data["bounds"][side]) for side in ("low", "high"))
+                block_sensitivity = ref.block_completion_interval(
+                    [Fraction(value) for value in data["blocks"]], missing, low, high, level
+                )
             few = found.independent < FEW_CLUSTERS
             if few and (data["kind"] == "mean" or found.independent < found.analysed):
                 count = str(found.independent)
@@ -354,7 +410,7 @@ def assess(request: Any) -> dict[str, Any]:
     rule = request["rule"]
     outcome = "NOT_EVALUABLE"
     if found is not None and rule is not None and f.verdict is Outcome.PASS:
-        outcome = _decide(request, found, completions, level, f)
+        outcome = _decide(request, found, completions, level, block_sensitivity, f)
     interval = found.interval if found else None
     body = {
         "schema_version": "1.0",
@@ -402,6 +458,13 @@ def assess(request: Any) -> dict[str, Any]:
         "findings": f.to_list(),
         "verdict": f.verdict.value,
     }
+    if block_sensitivity is not None:
+        body["missingness"]["block_interval_envelope"] = {
+            "low": rounded(block_sensitivity.low),
+            "high": rounded(block_sensitivity.high),
+        }
+    if commitment is not None:
+        body["rule_commitment"] = commitment
     result = body | {"assessment_digest": digest_object("statistics.assessment", body)}
     validate(result, ASSESSMENT)
     return result

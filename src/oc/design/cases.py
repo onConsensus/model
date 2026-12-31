@@ -152,20 +152,32 @@ def check_ledger(ledger: Any) -> dict[str, Any]:
     body = {key: value for key, value in ledger.items() if key != "ledger_digest"}
     if digest_object("design.case_ledger", body) != ledger["ledger_digest"]:
         raise OcError(R.DESIGN_LEDGER_MISMATCH, "the ledger changed after it was frozen")
+    names = {case["case_id"] for case in ledger["cases"]}
+    if len(names) != len(ledger["cases"]):
+        raise OcError(R.DESIGN_CASE_DUPLICATE, "the ledger repeats a planned case ID")
     return dict(ledger)
 
 
 def recorded_outcomes(ledger: RecordedLedger) -> list[dict[str, Any]]:
     """Rows of a website case ledger as outcomes."""
-    return [
-        {
-            "case_id": row["case_id"],
-            "attempt": row["attempt"],
-            "state": row["status"],
-            "reason": str(row["failure"].get("kind")) if row.get("failure") else None,
-        }
-        for row in ledger.rows
-    ]
+    found = []
+    for index, row in enumerate(ledger.rows):
+        attempt = row.get("attempt")
+        if type(attempt) is not int or attempt < 1:
+            raise OcError(
+                R.DESIGN_OUTCOME_INVALID,
+                "a recorded outcome needs a positive integer attempt",
+                where=f"/rows/{index}/attempt",
+            )
+        found.append(
+            {
+                "case_id": row["case_id"],
+                "attempt": attempt,
+                "state": row["status"],
+                "reason": str(row["failure"].get("kind")) if row.get("failure") else None,
+            }
+        )
+    return found
 
 
 def account(
@@ -178,6 +190,8 @@ def account(
     `problems` are findings from reading the outcomes, such as a cut-off file.
     """
     findings = Findings(list(problems))
+    ledger = check_ledger(ledger)
+    validate({"schema_version": "1.0", "rows": list(rows)}, "v1/design/outcomes.schema.json")
     planned = [case["case_id"] for case in ledger["cases"]]
     known = set(planned)
     attempts: dict[str, dict[int, Mapping[str, Any]]] = {}
@@ -232,7 +246,7 @@ def account(
         "unplanned": unplanned,
         "duplicates": sorted(duplicates),
         "retried": retried,
-        "sweep_complete": with_output == len(planned),
+        "sweep_complete": with_output == len(planned) and findings.verdict.value == "PASS",
         "denominators": {
             "planned": len(planned),
             "attempted": len(planned) - len(unrecorded) - counts["skipped"] - counts["missing"],
@@ -241,6 +255,8 @@ def account(
         "findings": findings.to_list(),
         "verdict": findings.verdict.value,
     }
+    if len(rows) != len(final):
+        body["attempt_counts"] = dict(sorted(Counter(row["state"] for row in rows).items()))
     report = body | {"accounting_digest": digest_object("design.accounting", body)}
     validate(report, ACCOUNTING)
     return report
