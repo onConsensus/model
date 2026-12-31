@@ -8,9 +8,12 @@ from pathlib import Path
 from oc.core.canonical import load_file
 from oc.core.cli import NO_DECISION, OK, REFUSED, emit
 from oc.core.extensions import Command
+from oc.core.interfaces import ReviewRegistry
 from oc.editions.decisions import SnapshotRegistry
 from oc.replication.compare import compare
 from oc.replication.history import history
+from oc.replication.lineage import lineage
+from oc.review.ledger import ReviewLedger
 
 
 def _configure(parser: argparse.ArgumentParser) -> None:
@@ -24,8 +27,13 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     every.add_argument("source", type=Path)
     every.add_argument("reports", type=Path, nargs="*")
     every.add_argument("--request", type=Path, action="append", default=[])
-    every.add_argument("--decisions", type=Path, help="recorded human decisions")
+    decisions = every.add_mutually_exclusive_group()
+    decisions.add_argument("--decisions", type=Path, help="trusted snapshot of reviewed decisions")
+    decisions.add_argument("--review-ledger", type=Path, help="review ledger with exact decisions")
     every.add_argument("--as-of", required=True, help="UTC time, such as 2026-01-31T00:00:00Z")
+    graph = actions.add_parser("lineage", help="trace comparisons to their receipts and evidence")
+    graph.add_argument("source", type=Path)
+    graph.add_argument("reports", type=Path, nargs="*")
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -34,13 +42,20 @@ def _run(args: argparse.Namespace) -> int:
         report = compare(
             load_file(args.source), load_file(args.request), load_file(args.attempt), allowed
         )
+    elif args.action == "lineage":
+        report = lineage(load_file(args.source), [load_file(path) for path in args.reports])
     else:
+        registry: ReviewRegistry | None = None
+        if args.review_ledger:
+            registry = ReviewLedger(load_file(args.review_ledger))
+        elif args.decisions:
+            registry = SnapshotRegistry.load(args.decisions)
         report = history(
             load_file(args.source),
             [load_file(path) for path in args.reports],
             as_of=args.as_of,
             requests=[load_file(path) for path in args.request],
-            registry=SnapshotRegistry.load(args.decisions) if args.decisions else None,
+            registry=registry,
         )
     emit(report)
     return {"PASS": OK, "FAIL": REFUSED}.get(report["verdict"], NO_DECISION)

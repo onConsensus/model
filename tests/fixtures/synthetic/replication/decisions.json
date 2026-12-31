@@ -7,7 +7,7 @@
       "identity_ref": "synthetic-reviewer",
       "receipt_digest": "sha256:1aae32efb6c80213445cdef17d6481b9fe6174c356abd7b2f2786fcebbcbb612",
       "role": "verifier",
-      "subject_digest": "sha256:2e43a222f42953ef29323f62c8c38724e8e95d3fbd267807d2ef1c21864e8745"
+      "subject_digest": "sha256:003ab11eacb99ac756f8c0056a2eb6cdfdb64fe699f05ae812934df2be8c15ee"
     }
   ],
   "schema_version": "1.0"

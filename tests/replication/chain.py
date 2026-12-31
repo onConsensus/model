@@ -31,6 +31,7 @@ from oc.manifest.records import DirectoryFiles
 from oc.manifest.runs import read_ledger, read_run
 from oc.replication.compare import compare, record_digest
 from oc.replication.history import history
+from oc.replication.lineage import lineage
 from oc.statistics.analysis import assess
 from replication import attempts
 
@@ -136,6 +137,7 @@ class Chain:
             "9-history": history(
                 source, reports, as_of=AS_OF, requests=requests, registry=registry
             ),
+            "10-lineage": lineage(source, reports),
         }
 
     @staticmethod
@@ -190,7 +192,10 @@ class Chain:
             "result_digest": manifest["observation"]["digest"],
             "metrics": [self.metric(5)],
             "conclusion": self.conclusion(documents["5-assessment"]),
-            "evidence": [manifest["manifest_digest"]],
+            "evidence": [
+                manifest["manifest_digest"],
+                documents["5-assessment"]["assessment_digest"],
+            ],
         }
 
     @staticmethod
@@ -218,7 +223,9 @@ class Chain:
         ]
         pair.attempt["metrics"] = [self.metric(heads)]
         plan = attempts.digest("unused")
-        pair.attempt["conclusion"] = self.conclusion(assess(self.analysis(heads, plan)))
+        assessment = assess(self.analysis(heads, plan))
+        pair.attempt["conclusion"] = self.conclusion(assessment)
+        pair.attempt["evidence"].append(assessment["assessment_digest"])
         pair.seal()
         assert pair.authorization is not None
         assert record_digest("request", pair.request) == pair.attempt["request_digest"]

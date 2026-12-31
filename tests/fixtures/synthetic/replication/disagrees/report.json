@@ -86,6 +86,44 @@
   "limitations": [
     "shared inputs"
   ],
+  "lineage": {
+    "attempt": {
+      "completed_at": "2026-02-03T01:00:00Z",
+      "environment": {
+        "controller": "synthetic-other",
+        "digest": "sha256:eb23d6c3cff34feb45f8ebcdca9fe94ac1f8b2671032ba8b9220a5d698d8b8a0",
+        "run_id": "other-replication-2"
+      },
+      "evidence": [
+        "sha256:b478f873efd1c1f33e766b4061317d84e7c2fb3b70356159bb7879750a46a15e"
+      ],
+      "operator": {
+        "controller": "synthetic-other",
+        "identity_ref": "synthetic-other",
+        "kind": "human"
+      },
+      "output_digest": "sha256:92962b2c13323de357b7ea2ffb94ffe2397b9c53c9b47dccee083d592102e446",
+      "result_digest": "sha256:b6acc69e9d561e931486dde9e6f4222061c5ce9edef0f9cd1ab6bb66b7b870c5"
+    },
+    "source": {
+      "completed_at": "2026-01-10T11:00:00Z",
+      "environment": {
+        "controller": "synthetic-author",
+        "digest": "sha256:0f68967e2ef60a9180ca203881bb5b800edd5002d698e97e2f47ee0fd06ba11c",
+        "run_id": "9000000001"
+      },
+      "evidence": [
+        "sha256:28292ef7a389b6f9bbb619f7285ce8802b382cb94c898d0f947e2e378cbbae7b"
+      ],
+      "operator": {
+        "controller": "synthetic-author",
+        "identity_ref": "synthetic-author",
+        "kind": "human"
+      },
+      "output_digest": "sha256:05e965184c64448a3435866d00a7a0e82c82bdfc0a4295d071957e4c6ffdf369",
+      "result_digest": "sha256:3ec57737edf333eea29ba2f514316aeb211ff4643c819483b8a276801039c45f"
+    }
+  },
   "metrics": [
     {
       "attempt": "0.10",
@@ -122,7 +160,7 @@
   },
   "outcome": "DISAGREES",
   "planned_label": "INDEPENDENT_REPLICATION",
-  "report_digest": "sha256:d9acbbe2cec14839558b92bcb17c09c5c830317568114b7e31e9565800694eec",
+  "report_digest": "sha256:913b8d651b80fbe84f1aa0e0760ed3cbeeb7e43563c1036597c174a0929887df",
   "request_digest": "sha256:463d99d84efa6dbcb10064c35aed3f8dfed0d22ec6c608501af5377bd6d963eb",
   "schema_version": "1.0",
   "source_digest": "sha256:6ca2d753cc91a10392886a40608fc34d4a7ff0402d590f66ce69cd821f003cad",

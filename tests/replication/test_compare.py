@@ -136,6 +136,26 @@ class LabelTest(CompareCase):
 
 
 class RefusalTest(CompareCase):
+    def test_source_controls_attempt_host(self) -> None:
+        pair = attempts.source_controlled_host()
+        report = pair.report()
+        self.assertEqual((report["label"], report["verdict"]), ("FRESH_REPEAT", "FAIL"))
+        self.assertFalse(report["independence"]["environment"])
+        self.assertEqual(
+            codes(report), {"REPLICATION_PLAN_CHANGED", "REPLICATION_LABEL_NOT_EARNED"}
+        )
+
+        pair.source["operator"] = attempts.AGENT
+        pair.attempt["environment"]["controller"] = attempts.AGENT["identity_ref"]
+        self.assertFalse(pair.seal().report()["independence"]["environment"])
+
+    def test_account_reused_under_new_controller(self) -> None:
+        pair = attempts.pair()
+        pair.source["operator"] = attempts.AGENT | {"identity_ref": attempts.OTHER}
+        report = pair.seal().report()
+        self.assertFalse(report["independence"]["operator"])
+        self.assertIn("REPLICATION_SELF", codes(report))
+
     def test_self_replication(self) -> None:
         def change(pair: attempts.Pair) -> None:
             pair.request["operator"] = attempts.AUTHOR
@@ -180,6 +200,14 @@ class RefusalTest(CompareCase):
         report = self.changed(lambda p: p.attempt.update(result_digest=same), "SAME_SOURCE_REPLAY")
         self.assertEqual(report["verdict"], "PASS", "a replay should give the same bytes")
 
+    def test_repackaging_a_shared_raw_output_requires_review(self) -> None:
+        pair = attempts.pair()
+        pair.attempt["data"]["output_digest"] = pair.source["data"]["output_digest"]
+        report = pair.report()
+        self.assertEqual((report["verdict"], report["outcome"]), ("UNKNOWN", "NOT_EVALUABLE"))
+        self.assertEqual(codes(report), {"REPLICATION_RESULT_IDENTICAL"})
+        self.assertIn("output_digest", subjects(report))
+
     def test_recount_of_something_else(self) -> None:
         code, label = "REPLICATION_TARGET_MISMATCH", "INDEPENDENT_RECOUNT"
         other = {"output_digest": attempts.digest("other")}
@@ -201,6 +229,8 @@ class RefusalTest(CompareCase):
         self.assertEqual(
             codes(report), {"REPLICATION_REQUEST_CHANGED", "REPLICATION_NOT_AUTHORIZED"}
         )
+        self.assertEqual(report["metrics"][0]["delta"], "0.10")
+        self.assertIsNone(report["metrics"][0]["within"])
 
         def cover_up(pair: attempts.Pair) -> None:
             widen(pair)
@@ -298,6 +328,7 @@ class RefusalTest(CompareCase):
         report = self.changed(lambda p: setattr(p, "authorization", None))
         self.assertEqual((report["verdict"], codes(report)), ("UNKNOWN", {code}))
         self.assertIsNone(report["authorization_digest"])
+        self.assertTrue(all(item["within"] is None for item in report["metrics"]))
 
 
 class CoverageTest(CompareCase):
@@ -425,7 +456,12 @@ class DifferenceTest(CompareCase):
 class CommandTest(oc_testing.Case):
     def run_compare(self, name: str, authorized: bool = True) -> tuple[int, dict[str, Any]]:
         folder = attempts.FIXTURE / name
-        paths = [attempts.FIXTURE / "source.json", folder / "request.json", folder / "attempt.json"]
+        source = (
+            folder / "source.json"
+            if name == "source-controlled-host"
+            else attempts.FIXTURE / "source.json"
+        )
+        paths = [source, folder / "request.json", folder / "attempt.json"]
         options = ["--authorization", str(folder / "authorization.json")] if authorized else []
         return oc_testing.run_cli("replication", "compare", *map(str, paths), *options)
 
@@ -433,7 +469,12 @@ class CommandTest(oc_testing.Case):
         self.assertEqual(oc_testing.read_tree(attempts.FIXTURE), attempts.fixture())
 
     def test_compare(self) -> None:
-        for name, expected in (("agrees", 0), ("disagrees", 0), ("incomplete", 3)):
+        for name, expected in (
+            ("agrees", 0),
+            ("disagrees", 0),
+            ("incomplete", 3),
+            ("source-controlled-host", 3),
+        ):
             code, report = self.run_compare(name)
             stored = json.loads((attempts.FIXTURE / name / "report.json").read_text())
             self.assertEqual((code, report), (expected, stored))

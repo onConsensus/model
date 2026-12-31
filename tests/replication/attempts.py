@@ -189,6 +189,13 @@ def incomplete() -> Pair:
     return found.seal()
 
 
+def source_controlled_host() -> Pair:
+    found = Pair("replication-shared-controller")
+    found.source["environment"]["controller"] = "synthetic-cluster"
+    found.attempt["environment"]["controller"] = AUTHOR
+    return found.seal()
+
+
 def confirmation(report: dict[str, Any], identity: str = REVIEWER) -> dict[str, Any]:
     return {
         "receipt_digest": digest("confirmation"),
@@ -203,13 +210,20 @@ def confirmation(report: dict[str, Any], identity: str = REVIEWER) -> dict[str, 
 
 def fixture() -> dict[str, bytes]:
     files: dict[str, Any] = {"source.json": source()}
-    for folder, item in (("agrees", pair()), ("disagrees", failed()), ("incomplete", incomplete())):
+    for folder, item in (
+        ("agrees", pair()),
+        ("disagrees", failed()),
+        ("incomplete", incomplete()),
+        ("source-controlled-host", source_controlled_host()),
+    ):
         files |= {
             f"{folder}/request.json": item.request,
             f"{folder}/authorization.json": item.authorization,
             f"{folder}/attempt.json": item.attempt,
             f"{folder}/report.json": item.report(),
         }
+        if folder == "source-controlled-host":
+            files[f"{folder}/source.json"] = item.source
     decision = confirmation(files["agrees/report.json"])
     files["decisions.json"] = {"schema_version": "1.0", "decisions": [decision]}
     return {name: pretty(value).encode() for name, value in files.items()}
