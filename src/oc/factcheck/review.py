@@ -10,6 +10,7 @@ from oc.citations.article import plain
 from oc.core.canonical import digest_bytes
 from oc.core.contracts import Outcome, SourceRef, check_version
 from oc.core.errors import OcError, Reason
+from oc.core.paths import line_span
 from oc.core.schema import validate
 from oc.factcheck.compare import Finding, StatisticalValidator, compare
 from oc.factcheck.facts import Evidence, Fact
@@ -27,8 +28,12 @@ _TECHNICAL = {
 }  # fmt: skip
 
 
-def _entry(item: Item | None, finding: Finding, fact: Fact | None, name: str) -> dict[str, Any]:
+def _entry(
+    item: Item | None, finding: Finding, fact: Fact | None, name: str, article: bytes,
+    source: SourceRef | None,
+) -> dict[str, Any]:  # fmt: skip
     code = finding.code or ""
+    source = fact.source if fact else source
     return {
         "severity": severity(code), "code": code, "question": finding.question,
         "outcome": finding.outcome.value,
@@ -37,11 +42,15 @@ def _entry(item: Item | None, finding: Finding, fact: Fact | None, name: str) ->
             "item_id": item.item_id if item else None, "kind": item.kind if item else None,
             "name": item.name if item else name, "start_line": item.start_line if item else None,
             "end_line": item.end_line if item else None, "digest": item.digest if item else None,
+            "source_span_digest": digest_bytes(line_span(article, item.start_line, item.end_line))
+            if item else None,
             "value": finding.observed,
         },
         "expected": {
             "fact_id": fact.fact_id if fact else None, "where": fact.where if fact else None,
-            "source_digest": fact.source.digest if fact else None, "value": finding.expected,
+            "source_digest": source.digest if source else None, "value": finding.expected,
+            "source_revision": source.revision if source else None,
+            "source_path": source.path if source else None,
         },
     }  # fmt: skip
 
@@ -61,10 +70,13 @@ def review(
     passed: list[dict[str, Any]] = []
     bound: set[str] = set()
 
-    def record(item: Item | None, found: Iterable[Finding], fact: Fact | None, name: str) -> None:
+    def record(
+        item: Item | None, found: Iterable[Finding], fact: Fact | None, name: str,
+        source: SourceRef | None = None,
+    ) -> None:  # fmt: skip
         for finding in found:
             (passed if finding.outcome is Outcome.PASS else queue).append(
-                _entry(item, finding, fact, name)
+                _entry(item, finding, fact, name, data, source)
             )
 
     def lost(code: str, item: Item | None, name: str, expected: str = "") -> None:
@@ -80,6 +92,8 @@ def review(
         bound.add(item.item_id)
         if binding["reviewed_digest"] not in (None, item.digest):
             lost(R.FACTCHECK_TEXT_CHANGED, item, item.name, binding["reviewed_digest"])
+        if not binding["facts"]:
+            lost(R.FACTCHECK_EVIDENCE_MISSING, item, item.name)
         table, _, cell = item.name.rpartition("/")
         head = f"{table.rpartition('/')[0]}/head/{cell}"
         header = next((i.text for i in items if i.kind == "table_cell" and i.name == head), "")
@@ -99,7 +113,8 @@ def review(
         name = figure["name"]
         try:
             item = find(items, {"kind": "figure", "name": name})
-            content = evidence.bytes_of(SourceRef.from_dict(figure["source"]))
+            source = SourceRef.from_dict(figure["source"])
+            content = evidence.bytes_of(source)
         except OcError as error:
             missing = error.code == Reason.LOCATOR_INVALID
             lost(R.FACTCHECK_ANCHOR_LOST if missing else str(error.code), None, name)
@@ -110,13 +125,14 @@ def review(
                  if i.kind == "table_cell" and i.name.startswith(prefix)}  # fmt: skip
         if figure["data_table"] and not cells:
             lost(R.FACTCHECK_ANCHOR_LOST, item, figure["data_table"])
-        record(item, compare_figure(content, figure, cells), None, name)
+        record(item, compare_figure(content, figure, cells), None, name, source)
     for item in items:
-        if item.item_id in bound:
-            continue
         if item.kind == "equation":
             lost(R.FACTCHECK_EQUATION, item, "")
-        elif item.kind == "figure" or factual(item.text):
+            continue
+        if item.item_id in bound:
+            continue
+        if item.kind == "figure" or factual(item.text):
             lost(R.FACTCHECK_UNBOUND, item, item.name)
     queue.sort(
         key=lambda q: (

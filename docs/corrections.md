@@ -1,6 +1,6 @@
 # Corrections
 
-`oc.corrections` follows a correction, retraction, withdrawal or embargo change
+`oc.corrections` follows a correction, supersession, retraction, withdrawal or embargo change
 to everything that depends on it. It says what may no longer be used in a fresh
 answer and what people have to do. It changes no article and publishes no
 notice. Refers to [#29](https://github.com/onConsensus/model/issues/29).
@@ -24,6 +24,8 @@ Exit codes of `impact`: `4` something is left to do or to settle, `0` nothing is
 `record.json` holds versions (`nodes`), what they depend on, and `events`. A
 version is named by its digest. Entries are added and never edited, so the state
 at any earlier time can be worked out again.
+Use `--review-ledger` with `impact` or `public` to check the event's receipt with
+the local human review registry.
 
 An event has a target, affected lines, a private reason, the time it takes effect,
 the time it was recorded, a successor and the receipt that authorizes it.
@@ -47,6 +49,9 @@ embargo. Without one, an embargo can only become longer.
 
 States are worked out from the events. No task has to finish first, and reporting a
 task as done never makes an old version usable.
+An embargo or lost dependency applies to the whole affected version, even if a
+separate correction applies to just a few lines. Supersession replaces the
+whole version. An event that names an unrecorded target stays unresolved.
 
 A successor that was itself replaced leads to the last one. A loop, two different
 successors, or a successor that is not usable give no successor and a code.
@@ -67,6 +72,9 @@ task. For a fresh answer, use the present as `--known-at`.
 
 Task IDs depend only on what has to be done and why, so a replay asks for nothing
 new. The report lists owners with open tasks, and versions without an owner.
+A completion must postdate the effective, recorded action cause. A rebuild,
+reindex or regenerated answer completed before its revocations stays pending.
+Filtering the report with `--since` keeps earlier revocation prerequisites.
 
 ## Two outputs
 
@@ -76,8 +84,10 @@ reason. Neither shows the private reason of an event.
 
 ## For other areas
 
-- `CorrectedClaims` wraps any core `ClaimStore`. A claim whose basis changed is
-  never `active`.
+- `CorrectedClaims` wraps any core `ClaimStore`. Supply its `version_digest`
+  callback when the caller can identify the exact revision being served. With
+  only a claim identifier, a blocked candidate version keeps the claim from
+  being treated as active.
 - `Timeline.require_usable` refuses a version that may not be used.
 - `withdraw_from` hands confirmed withdrawals to a store. The store of
   [#14](https://github.com/onConsensus/model/issues/14) removed the source and the

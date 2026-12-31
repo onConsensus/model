@@ -24,6 +24,9 @@ is open, `0` nothing is open.
 3. **Read again.** The source is read on every run, after the rights area allows
    it and the digest agrees. If the field now holds another value, the fact is
    stale and nothing is compared with it.
+   Numeric values and denominators each need a machine-readable JSON pointer.
+   Prose locators remain leads for human review. Malformed pointers, duplicate
+   JSON keys and deeply nested records leave the check open.
 4. **Compare**, each question on its own.
 
 | Question | Compares |
@@ -37,10 +40,12 @@ is open, `0` nothing is open.
 | `population`, `assumption` | Whether the recorded words appear |
 | `axis`, `legend` | Text in an SVG, and the legend against the data table |
 | `statistics` | An assessment from the statistics area ([#15](https://github.com/onConsensus/model/issues/15)), named by its digest |
+| `uncertainty` | Whether an uncertainty disclosure appears when a reviewer marks it as required |
 
 The queue is ordered by severity. `high` means a reader could be misled. `low`
 means that nobody has bound the statement to evidence yet. Every entry has the
-lines and digest observed and the source, field and value expected. Questions of
+lines, original span digest and rendered digest observed, and the known source
+revision, path, digest, field and value expected. Questions of
 meaning are assigned to a technical reviewer.
 
 If `reviewed_digest` is recorded, any later change of that text reopens it.
@@ -70,6 +75,7 @@ These are places to read. None of them is known to be wrong.
 - Only text inside an SVG is read. Bars, lines and positions are not measured, and
   a bitmap is reported as unreadable.
 - Equations are listed, not checked.
-- One number per statement and fact is compared: the closest. Bind each fact to
-  the sentence that states it.
+- The nearest number is compared mechanically. More than one numeric expression
+  in an anchor leaves a review item open. Bind each fact to the narrowest place
+  that states it. Counts expressed as percentages need an explicit denominator.
 - The evidence file is trusted for scope, effect, population and assumptions.

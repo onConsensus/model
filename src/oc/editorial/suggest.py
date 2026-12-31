@@ -13,6 +13,9 @@ from dataclasses import dataclass
 from typing import Any
 
 from oc.bibliography.library import fold
+from oc.core.canonical import digest_object
+from oc.core.contracts import parse_time
+from oc.core.schema import validate
 from oc.editorial.checks import Draft, data
 from oc.engineering.scan import front_matter
 from oc.engineering.yamlish import strings
@@ -155,4 +158,20 @@ def suggest(draft: Draft, slug: str, as_of: str, limit: int = 8) -> dict[str, An
                     for name, by in ranked[:limit]],
         "reading": _lists(index, related, as_of),
         "glossary": glossary(((m[1], m[2]) for m in _TERM.finditer(draft.text)), index),
+    }  # fmt: skip
+
+
+def literature_leads(matrix: Any, as_of: str) -> dict[str, Any]:
+    """References from a supplied search matrix. No evidence excerpts or authority follow it."""
+    validate(matrix, "v1/literature/matrix.schema.json")
+    current = parse_time(matrix["as_of"]) == parse_time(as_of)
+    return {
+        "matrix_digest": digest_object("editorial.literature", matrix),
+        "status": "recorded" if current else "stale",
+        "works": [
+            {"work": row["work"], "rank": row["rank"],
+             "unread_versions": sorted({v["version"] for v in row["versions"] if not v["read"]}),
+             "gaps": sorted(set(row["gaps"]))}
+            for row in matrix["rows"]
+        ] if current else [],
     }  # fmt: skip

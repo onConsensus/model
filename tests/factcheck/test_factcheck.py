@@ -166,6 +166,11 @@ class Mutations(Base):
 
 
 class Omissions(Base):
+    def test_required_uncertainty_disclosure_is_open_when_omitted(self) -> None:
+        facts = [fact("tide-median", uncertainty_required=True), *FACTS[1:]]
+        report = self.review(document=evidence(facts=facts))
+        self.assertIn(("UNCERTAINTY_UNSTATED", ""), self.found(report))
+
     def test_what_a_reader_needs(self) -> None:
         for old, new, code in (
             ("under partial synchrony", "as usual", "ASSUMPTION_UNSTATED"),
@@ -224,6 +229,113 @@ class Omissions(Base):
 
 
 class Abstention(Base):
+    def test_numeric_suffixes_do_not_hide_incompatible_units_or_magnitudes(self) -> None:
+        for statement, fields, code in (
+            (
+                "It sent 38%.",
+                {"pointer": "/tide/finished", "value": "38", "unit": "runs"},
+                "UNIT_DIFFERS",
+            ),
+            (
+                "It fell by 38%.",
+                {"pointer": "/tide/finished", "value": "38", "unit": "percentage points"},
+                "UNIT_DIFFERS",
+            ),
+            ("Latency was 41.25%.", {}, "UNIT_DIFFERS"),
+            (
+                "It sent 38 million.",
+                {"pointer": "/tide/finished", "value": "38", "unit": None},
+                "SCALE_DIFFERS",
+            ),
+            (
+                "It sent 38 MB/s, or 38 Mb.",
+                {"pointer": "/tide/finished", "value": "38", "unit": "MB"},
+                "UNIT_DIFFERS",
+            ),
+        ):
+            with self.subTest(statement=statement):
+                one = fact("one", population=[], assumptions=[]) | fields
+                bundle = evidence(
+                    facts=[one], bindings=[bind("sentence", statement[:-1], "one")], figures=[]
+                )
+                result = self.review(statement + "\n", bundle)
+                self.assertIn(code, {q for q, _ in self.found(result)})
+                for item in result["queue"]:
+                    self.assertEqual(
+                        item["observed"]["source_span_digest"], digest_bytes(statement.encode())
+                    )
+        self.assertIn(
+            ("UNBOUND", ""),
+            {
+                (q["code"].removeprefix("FACTCHECK_"), q["observed"]["name"])
+                for q in self.review(
+                    "It took 97ms.\n", evidence(bindings=[], facts=[], figures=[])
+                )["queue"]
+            },
+        )
+        column = '| Median (ms) |\n|---|\n| 41.25 days |\n{: data-result-table="synthetic"}\n'
+        as_fact = evidence(
+            facts=[fact("one")], bindings=[bind("table_cell", "synthetic/1/1", "one")], figures=[]
+        )
+        self.assertIn(("UNIT_DIFFERS", "synthetic/1/1"), self.found(self.review(column, as_fact)))
+
+    def test_anchor_without_actual_value_keeps_review_open(self) -> None:
+        sentence = "Tidewheel took 97 ms and always wins"
+        for names, facts in (([], []), (["empty"], [fact("empty", value=None, pointer=None)])):
+            result = self.review(
+                sentence + ".\n",
+                evidence(facts=facts, bindings=[bind("sentence", sentence, *names)], figures=[]),
+            )
+            self.assertIn(("EVIDENCE_MISSING", ""), self.found(result))
+        one = fact("one", population=[], assumptions=[])
+        negated = "It did not take 41.25 ms"
+        result = self.review(
+            negated + ".\n",
+            evidence(facts=[one], bindings=[bind("sentence", negated, "one")], figures=[]),
+        )
+        self.assertEqual(self.found(result), {("NEGATION", "")})
+        self.assertEqual(result["passed"], [])
+
+    def test_invalid_or_unpinned_numbers_never_pass(self) -> None:
+        for fields, code in (
+            ({"pointer": None, "value": "97"}, "EVIDENCE_MISSING"),
+            ({"pointer": "tide/median_ms"}, "EVIDENCE_MISSING"),
+            ({"denominator": "44", "denominator_pointer": None}, "EVIDENCE_MISSING"),
+            (
+                {"pointer": None, "denominator": "44", "denominator_pointer": "/tide/started"},
+                "EVIDENCE_STALE",
+            ),
+        ):
+            result = self.review(
+                document=evidence(facts=[fact("tide-median", **fields), *FACTS[1:]])
+            )
+            self.assertIn((code, ""), self.found(result))
+            self.assertFalse(
+                any(row["expected"]["fact_id"] == "tide-median" for row in result["passed"])
+            )
+
+        for content in (
+            b'{"tide":{"median_ms":41.25,"median_ms":41.25}}',
+            b"[" * 1700 + b"]" * 1700,
+        ):
+            one = fact("tide-median", source=source("result.json", content))
+            result = self.review(
+                document=evidence(facts=[one], bindings=BINDINGS[:1], figures=[]),
+                **{"result.json": content},
+            )
+            self.assertIn(("EVIDENCE_MISSING", ""), self.found(result))
+        self.assertReason("LOCATOR_INVALID", read_plan, b"\xff")
+        sentence = "It waited " + "9" * 36 + "ms"
+        report = self.review(
+            sentence + ".\n",
+            evidence(
+                facts=[fact("one", population=[], assumptions=[])],
+                bindings=[bind("sentence", sentence, "one")],
+                figures=[],
+            ),
+        )
+        self.assertTrue(report["queue"])
+
     def test_missing_or_stale_evidence_compares_nothing(self) -> None:
         nothing = {"schema_version": "1.0", "project": "onconsensus", "rules": []}
         wrong = evidence(facts=[fact("tide-median", pointer="/tide/none"), *FACTS[1:]])

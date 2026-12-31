@@ -99,11 +99,29 @@ class Draft:
 
     def embargo(self, slug: str) -> tuple[str | None, bool]:
         """The latest date known, and whether the two records disagree."""
-        entry = data(self.index, "_data/embargoes.yml").get(slug)
+        path = "_data/embargoes.yml"
+        entry = None
+        if path in self.index.tree.files or path in self.index.tree.problems:
+            try:
+                register = parse(self.index.read(path).decode("utf-8"))
+            except (OcError, UnicodeDecodeError, RecursionError):
+                return None, True
+            if not isinstance(register.value, dict):
+                return None, True
+            entry = register.get(slug)
+            if entry is not None and (not entry.mapping() or not entry.get("embargo_until")):
+                return None, True
         node = entry.get("embargo_until") if entry else None
         own, listed = self.field("embargo_until"), node.text() if node else None
+        if (node and not listed) or (self.front.get("embargo_until") and not own):
+            return None, True
         times = [t for t in (own, listed) if t]
-        if self.field("embargo_block") and not times:
+        block = self.field("embargo_block") or ""
+        if (
+            self.front.get("embargo_block")
+            and block.lower() not in ("false", "no", "0")
+            and not times
+        ):
             return None, True
         try:
             latest = max(times, key=parse_time) if times else None
@@ -128,11 +146,15 @@ def authorship(draft: Draft, piece: Piece) -> Iterator[Problem]:
             if before and before != slug:
                 yield _fail(stage, R.EDITORIAL_AUTHOR_CHANGED, page.path, before)
     text = [c for c in piece.contributions if c["kind"] in ("text", "analysis")]
-    if not any(c["origin"] == "human" and c["kind"] == "text" for c in text):
+    if not any(c["origin"] == "human" and c["kind"] == "text"
+               and piece.person(c["identity_ref"]) for c in text):  # fmt: skip
         yield _open(stage, R.EDITORIAL_ORIGIN_UNRECORDED, draft.path, "who wrote the text?")
     for item in text:
-        if item["origin"] != "human":
+        kind = piece.identity_kind(item["identity_ref"])
+        if item["origin"] != "human" or kind == "machine":
             yield _fail(stage, R.EDITORIAL_GENERATED_TEXT, "contributions", item["kind"])
+        elif kind != "human":
+            yield _open(stage, R.EDITORIAL_ORIGIN_UNRECORDED, "contributions", item["kind"])
     for match in _GENERATED.finditer(draft.text):
         yield _fail(stage, R.EDITORIAL_GENERATED_TEXT, draft.line(match.start()),
                     "the draft says so")  # fmt: skip
@@ -150,7 +172,7 @@ def evidence(draft: Draft, piece: Piece, dossier: Any, queue: Any) -> Iterator[P
     stage = "fact_check"
     if any(c["kind"] == "quotation" and c["origin"] != "human" for c in piece.contributions):
         yield _fail("draft", R.EDITORIAL_QUOTATION_GENERATED, "contributions")
-    if not dossier or dossier.get("article") != draft.digest:
+    if not dossier or dossier.get("article") != draft.digest or not piece.past(dossier["as_of"]):
         detail = "about another version" if dossier else ""
         yield _open(stage, R.EDITORIAL_DOSSIER_MISSING, "citations", detail)
     else:
@@ -166,12 +188,21 @@ def evidence(draft: Draft, piece: Piece, dossier: Any, queue: Any) -> Iterator[P
                 quoted = check["check"] == "quotation"
                 code = R.EDITORIAL_QUOTATION_UNVERIFIED if quoted else R.EDITORIAL_CITATION_PROBLEM
                 found["draft" if quoted else stage, Outcome.FAIL, code] += 1
+            elif check["outcome"] == "UNKNOWN":
+                quoted = check["check"] == "quotation"
+                code = R.EDITORIAL_QUOTATION_UNVERIFIED if quoted else R.EDITORIAL_CITATION_PROBLEM
+                found["draft" if quoted else stage, Outcome.UNKNOWN, code] += 1
         for (where, outcome, code), count in sorted(found.items()):
             yield Problem(where, outcome, code, "citations", count=count)
-    if queue and queue.get("article") == draft.digest:
+    if queue is not None and queue.get("article") != draft.digest:
+        yield _open(stage, R.EDITORIAL_FACT_PROBLEM, "factcheck", "about another version")
+    elif queue is not None:
         failed = [q for q in queue["queue"] if q["outcome"] == "FAIL"]
         if failed:
             yield _fail(stage, R.EDITORIAL_FACT_PROBLEM, "factcheck", count=len(failed))
+        open_items = [q for q in queue["queue"] if q["outcome"] == "UNKNOWN"]
+        if open_items and not failed:
+            yield _open(stage, R.EDITORIAL_FACT_PROBLEM, "factcheck", count=len(open_items))
 
 
 def interests(draft: Draft, piece: Piece) -> Iterator[Problem]:
@@ -223,13 +254,19 @@ def embargo(draft: Draft, piece: Piece) -> Iterator[Problem]:
     until, conflict = draft.embargo(piece.slug)
     if conflict:
         yield _open("release", R.EDITORIAL_EMBARGO_CONFLICT, draft.path)
-    if not conflict and (until is None or parse_time(until) <= parse_time(piece.as_of)):
-        return
-    yield _open("release", R.EDITORIAL_EMBARGO_ACTIVE, draft.path)
+    if until is not None and parse_time(until) > parse_time(piece.as_of):
+        yield _open("release", R.EDITORIAL_EMBARGO_ACTIVE, draft.path)
     for seen in piece.observations:
-        if seen["public"]:
+        if (
+            seen["public"]
+            and seen["subject_digest"] == draft.digest
+            and (conflict or (until is not None and parse_time(seen["at"]) < parse_time(until)))
+        ):
             stage = "publication_pr" if seen["kind"] == "pull_request" else "release"
-            yield _fail(stage, R.EDITORIAL_EMBARGOED_PREVIEW, seen["kind"])
+            if conflict:
+                yield _open(stage, R.EDITORIAL_EMBARGO_CONFLICT, seen["kind"])
+            else:
+                yield _fail(stage, R.EDITORIAL_EMBARGOED_PREVIEW, seen["kind"])
 
 
 def check(draft: Draft, piece: Piece, dossier: Any = None, queue: Any = None) -> list[Problem]:

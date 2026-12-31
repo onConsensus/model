@@ -20,6 +20,7 @@ if __name__ == "__main__":
 import oc_testing
 from oc.core.canonical import digest_bytes, pretty
 from oc.corrections.log import CONFIRMED_BY, event_digest
+from oc.review.policy import DECISIONS
 
 FOLDER = oc_testing.FIXTURES / "corrections"
 BEFORE, NOW, LATER = "2026-02-01T00:00:00Z", "2026-03-10T00:00:00Z", "2026-06-01T00:00:00Z"
@@ -69,9 +70,10 @@ def event(event_id: str, kind: str, target: str, **changes: Any) -> dict[str, An
 def confirm(body: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
     """The event with its receipt, and the decision behind it."""
     receipt = name("receipt " + str(body["event_id"]))
+    kind = CONFIRMED_BY[body["kind"]]
     return body | {"receipt": receipt}, {
         "receipt_digest": receipt, "subject_digest": event_digest(body),
-        "decision_type": CONFIRMED_BY[body["kind"]], "role": "editor",
+        "decision_type": kind, "role": sorted(DECISIONS[kind].roles)[0],
         "identity_ref": "person-ben", "decided_at": body["recorded_at"], "expires": None,
     }  # fmt: skip
 
@@ -95,8 +97,13 @@ CORRECTION = event(
 
 def files() -> dict[str, bytes]:
     gone = event("gone-1", "source_withdrawal", "source")
+    partial = event("partial-1", "correction", "claim", successor=name("claim-2"),
+                    affected=[{"start_line": 11, "end_line": 11}])  # fmt: skip
+    nodes = [n | {"depends_on": [link("claim", 40, 41)]} if n["name"] == "answer" else n
+             for n in NODES]  # fmt: skip
     return {
         "correction.json": pretty(record(CORRECTION)).encode(),
+        "withdrawal-partial.json": pretty(record(gone, partial, nodes=nodes)).encode(),
         "unchanged.json": pretty(record()).encode(),
         "withdrawal-unconfirmed.json": pretty(record(gone, confirmed=False)).encode(),
     }  # fmt: skip

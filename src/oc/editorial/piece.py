@@ -69,5 +69,12 @@ class Piece:
         return frozenset(str(p) for p in people)
 
     def slugs(self, role: str) -> list[str]:
-        return sorted(str(p["author_slug"]) for p in self._people.values()
-                      if p["role"] == role and p["author_slug"])  # fmt: skip
+        return sorted(
+            str(p["author_slug"])
+            for p in self._people.values()
+            if p["role"] == role and p["author_slug"] and p["kind"] == "human"
+        )
+
+    def identity_kind(self, identity_ref: str) -> str | None:
+        value: str | None = self._people.get(identity_ref, {}).get("kind")
+        return value

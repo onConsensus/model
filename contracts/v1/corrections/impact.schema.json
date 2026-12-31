@@ -51,6 +51,7 @@
             "enum": [
               "clarification",
               "correction",
+              "supersession",
               "retraction",
               "source_withdrawal",
               "embargo_change"

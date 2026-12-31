@@ -10,7 +10,7 @@ from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from typing import Any
 
-from oc.core.contracts import Outcome
+from oc.core.contracts import Outcome, parse_time
 from oc.core.interfaces import ReviewRegistry
 from oc.editorial.checks import JUDGED, Problem
 from oc.editorial.piece import Piece
@@ -83,9 +83,18 @@ class Result:
 
 def _record(stage: Stage, piece: Piece, subject: str | None) -> Iterable[Evidence]:
     authors = piece.authors()
-    for record in piece.records:
-        if record["stage"] != stage.name:
-            continue
+    held = [record for record in piece.records if record["stage"] == stage.name]
+    latest: dict[str, dict[str, Any]] = {}
+    other = []
+    for record in sorted(
+        held, key=lambda r: (parse_time(r["at"]), r["outcome"] != "accepted", r["evidence_digest"])
+    ):
+        person = piece.person(record["identity_ref"])
+        if person is not None and record["subject_digest"] == subject:
+            latest[person] = record
+        else:
+            other.append(record)
+    for record in (*other, *latest.values()):
         person = piece.person(record["identity_ref"])
         code: R | None = None
         if person is None:
@@ -121,6 +130,8 @@ def _decision(
             code = R.EDITORIAL_NOT_INDEPENDENT
         elif found.role != role:
             code = R.EDITORIAL_WRONG_ROLE
+        elif found.subject_digest != subject or not piece.past(found.decided_at):
+            code = R.EDITORIAL_EVIDENCE_STALE
         elif not piece.current(found.expires):
             code = R.EDITORIAL_EVIDENCE_EXPIRED
         yield Evidence(found.receipt_digest, found.expires, code)
@@ -162,7 +173,10 @@ def assess(
             found = list(_decision(stage, piece, digest, reviews))
         else:
             found = list(_observation(stage, piece, digest))
-        good = [e for e in found if e.code is None]
+        declined = stage.name in ("author_decision", "fact_check") and any(
+            e.code == R.EDITORIAL_NOT_ACCEPTED for e in found
+        )
+        good = [] if declined else [e for e in found if e.code is None]
         here = [p for p in problems if p.stage == stage.name]
         failed = {p.code.value for p in here if p.outcome is Outcome.FAIL}
         unknown = {p.code.value for p in here if p.outcome is not Outcome.FAIL}
