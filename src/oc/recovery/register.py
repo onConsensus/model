@@ -35,9 +35,12 @@ def check_profile(profile: Any) -> dict[str, Any]:
         used = [column for column in profile[tab]["roles"].values() if column is not None]
         if len(set(used)) != len(used) or set(used) - set(profile[tab]["columns"]):
             raise OcError(R.RECOVERY_PROFILE_INVALID, "a role names no column, or a shared one")
-    values = [item["value"] for item in profile["kinds"]]
+    values = [item["value"].strip().casefold() for item in profile["kinds"]]
     if len(set(values)) != len(values):
         raise OcError(R.RECOVERY_PROFILE_INVALID, "a kind has two destinations")
+    sheet_ids = [profile[tab].get("sheet_id") for tab in TABS]
+    if sheet_ids[0] is not None and sheet_ids[0] == sheet_ids[1]:
+        raise OcError(R.RECOVERY_PROFILE_INVALID, "two roles name the same tab")
     if profile["register_id"] in profile["excluded_registers"]:
         raise OcError(R.RECOVERY_PROFILE_INVALID, "the register is also excluded")
     return dict(profile)
@@ -77,7 +80,11 @@ def contamination(profile: Mapping[str, Any] | None, batch: Mapping[str, Any]) -
     return tuple(sorted(found))
 
 
-def identity_faults(profile: Mapping[str, Any], batch: Mapping[str, Any]) -> tuple[R, ...]:
+def identity_faults(
+    profile: Mapping[str, Any],
+    batch: Mapping[str, Any],
+    as_of: str,
+) -> tuple[R, ...]:
     """Ways the export differs from the described register."""
     found = set(contamination(profile, batch))
     for key, code in (
@@ -87,9 +94,17 @@ def identity_faults(profile: Mapping[str, Any], batch: Mapping[str, Any]) -> tup
     ):
         if batch[key] != profile[key]:
             found.add(code)
+    if parse_time(batch["exported_at"]) > parse_time(as_of):
+        found.add(R.RECOVERY_EXPORT_IN_FUTURE)
     for tab in TABS:
         if batch[tab] is None or batch[tab]["title"] != profile[tab]["title"]:
             found.add(R.RECOVERY_SHEET_MISSING)
+            continue
+        expected, observed = profile[tab].get("sheet_id"), batch[tab].get("sheet_id")
+        if expected is None or observed is None:
+            found.add(R.RECOVERY_SHEET_ID_UNVERIFIED)
+        elif expected != observed:
+            found.add(R.RECOVERY_SHEET_ID_MISMATCH)
     return tuple(sorted(found))
 
 
@@ -98,7 +113,10 @@ def is_confirmed(profile: Mapping[str, Any], reviews: ReviewRegistry | None, as_
         return False
     subject = profile_digest(profile)
     return any(
-        decision.decision_type == "register_confirmation" and decision.subject_digest == subject
+        decision.decision_type == "register_confirmation"
+        and decision.subject_digest == subject
+        and decision.identity_ref == profile["custodian_ref"]
+        and decision.role == "release_owner"
         for decision in reviews.decisions(subject, as_of)
     )
 
@@ -125,6 +143,8 @@ def discover(
     batches: Sequence[Mapping[str, Any]],
     reviews: ReviewRegistry | None,
     as_of: str,
+    *,
+    sheet_faults: Sequence[tuple[R, ...]] | None = None,
 ) -> Discovery:
     """Pick the authoritative register, or say why none can be picked.
 
@@ -139,7 +159,11 @@ def discover(
             tuple(contamination(None, batch) for batch in checked),
         )
     described = check_profile(profile)
-    faults = tuple(identity_faults(described, batch) for batch in checked)
+    manifests = (identity_faults(described, batch, as_of) for batch in checked)
+    observations = sheet_faults if sheet_faults is not None else [()] * len(checked)
+    faults = tuple(
+        tuple(sorted(set(a) | set(b))) for a, b in zip(manifests, observations, strict=True)
+    )
     matching = {batch_key(b): i for i, b in reversed(list(enumerate(checked))) if not faults[i]}
     codes: set[R] = set()
     if not is_confirmed(described, reviews, as_of):

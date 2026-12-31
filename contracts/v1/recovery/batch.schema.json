@@ -85,6 +85,12 @@
         },
         "digest": {
           "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "sheet_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The stable identifier of the tab in the source workbook."
         }
       }
     },
@@ -110,6 +116,12 @@
         },
         "digest": {
           "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "sheet_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The stable identifier of the tab in the source workbook."
         }
       }
     }

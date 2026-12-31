@@ -6,17 +6,21 @@ resolves what is pending, and the custodian alone can accept a candidate.
 
 from __future__ import annotations
 
-from collections import Counter
+import datetime as dt
+from collections import Counter, defaultdict, deque
 from collections.abc import Iterable, Mapping, Sequence
 from dataclasses import dataclass
+from itertools import chain
 from typing import Any
 
 from oc.core.canonical import digest_bytes, digest_object
 from oc.core.contracts import SCHEMA_VERSION, parse_time
 from oc.core.errors import OcError, Reason
 from oc.core.interfaces import ReviewRegistry
+from oc.core.paths import MAX_SOURCE_BYTES
 from oc.core.schema import validate
 from oc.recovery.reasons import RecoveryReason as R
+from oc.recovery.records import readiness
 from oc.recovery.register import (
     TABS,
     batch_key,
@@ -30,6 +34,13 @@ from oc.recovery.register import (
 from oc.recovery.rows import Row, near_key, read_row, read_table
 
 DISPOSITIONS = ("candidate", "duplicate", "pending", "rejected")
+IDENTITY_CODES = frozenset(
+    {
+        R.RECOVERY_ID_COLLISION,
+        R.RECOVERY_ID_NEAR_MATCH,
+        R.RECOVERY_ALIAS_CONFLICT,
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -42,58 +53,112 @@ class Known:
     url_key: str | None
     source_key: str | None
     claim_key: str | None
+    resource_id: str | None
+    identity_codes: frozenset[R] = frozenset()
 
 
 def report_digest(report: Mapping[str, Any]) -> str:
     return digest_object("recovery.report", dict(report))
 
 
-def _known(reports: Iterable[Mapping[str, Any]], tab: str) -> list[Known]:
-    found: dict[tuple[str, str], Known] = {}
+def _history(
+    reports: Iterable[Mapping[str, Any]],
+    profile: str | None,
+    as_of: str,
+) -> dict[str, list[Known]]:
+    found: dict[str, dict[tuple[str, str], Known]] = {tab: {} for tab in TABS}
     for report in reports:
-        validate(report, "v1/recovery/report.schema.json")
+        check_report(report)
+        if (
+            profile is None
+            or report["profile_digest"] != profile
+            or report["status"] != "DRY_RUN"
+            or parse_time(report["as_of"]) > parse_time(as_of)
+            or not report["source"].get("sheets")
+        ):
+            continue
         for row in report["rows"]:
-            if row["tab"] == tab and row["disposition"] == "candidate":
-                found[row["record_id"], row["raw_digest"]] = Known(
-                    row["record_id"],
-                    row["raw_digest"],
-                    frozenset({row["record_id"], *row["aliases"]}),
-                    row["url_key"],
-                    row["source_key"],
-                    row["claim_key"],
-                )
-    return [found[key] for key in sorted(found)]
+            codes = frozenset(code for code in IDENTITY_CODES if code in row["reason_codes"])
+            if row["disposition"] != "candidate" and not codes:
+                continue
+            tab = found[row["tab"]]
+            key = row["record_id"], row["raw_digest"]
+            if key in tab:
+                codes |= tab[key].identity_codes
+            tab[key] = Known(
+                row["record_id"],
+                row["raw_digest"],
+                frozenset({row["record_id"], *row["aliases"]}),
+                row["url_key"],
+                row["source_key"],
+                row["claim_key"],
+                row["resource_id"],
+                codes,
+            )
+    return {name: [tab[key] for key in sorted(tab)] for name, tab in found.items()}
 
 
 def _as_known(row: Row) -> Known:
     names = frozenset({row.record_id, *row.aliases})
-    return Known(row.record_id, row.raw_digest, names, row.url_key, row.source_key, row.claim_key)
+    return Known(
+        row.record_id,
+        row.raw_digest,
+        names,
+        row.url_key,
+        row.source_key,
+        row.claim_key,
+        row.resource_id,
+    )
 
 
 def _match(rows: Sequence[Row], known: Sequence[Known]) -> None:
-    """Compare each row with earlier candidates and with the rows above it."""
-    earlier = list(known)
-    by_id: dict[str, set[str]] = {}
-    for item in (*known, *(_as_known(r) for r in rows if r.disposition != "rejected")):
-        by_id.setdefault(item.record_id, set()).add(item.raw_digest)
-    spellings: dict[str, set[str]] = {}
-    for name in by_id:
-        spellings.setdefault(near_key(name), set()).add(name)
+    """Compare exact IDs, aliases and source locations with relevant earlier rows."""
+    earlier: list[tuple[Known, Row | None]] = []
+    indexed: dict[str, set[int]] = defaultdict(set)
+    locations: dict[str, set[int]] = defaultdict(set)
+    by_id: dict[str, set[str]] = defaultdict(set)
+    spellings: dict[str, set[str]] = defaultdict(set)
+
+    def index(item: Known, row: Row | None) -> None:
+        position = len(earlier)
+        earlier.append((item, row))
+        for name in item.names:
+            indexed[name].add(position)
+        if item.url_key is not None:
+            locations[item.url_key].add(position)
+
+    for item in known:
+        index(item, None)
+    for record_id, raw_digest in chain(
+        ((item.record_id, item.raw_digest) for item in known),
+        ((r.record_id, r.raw_digest) for r in rows if r.disposition != "rejected"),
+    ):
+        by_id[record_id].add(raw_digest)
+        spellings[near_key(record_id)].add(record_id)
 
     for row in rows:
         if row.disposition == "rejected" or not row.record_id.strip():
             continue
         if len(by_id[row.record_id]) > 1:
-            # Every version waits: choosing the first or last would be a guess.
             row.hold(R.RECOVERY_ID_COLLISION)
         if len(spellings[near_key(row.record_id)]) > 1:
             row.hold(R.RECOVERY_ID_NEAR_MATCH)
-        if any((k.record_id, k.raw_digest) == (row.record_id, row.raw_digest) for k in earlier):
-            _duplicate(row, row.record_id)
-            continue
-        for item in earlier:
-            _compare(row, item)
-        earlier.append(_as_known(row))
+        item = _as_known(row)
+        names = {position for name in item.names for position in indexed[name]}
+        related = names | (locations[row.url_key] if row.url_key is not None else set())
+        exact = False
+        for position in sorted(related):
+            other, earlier_row = earlier[position]
+            if position in names:
+                for code in other.identity_codes:
+                    row.hold(code)
+            if (other.record_id, other.raw_digest) == (row.record_id, row.raw_digest):
+                exact = True
+                _duplicate(row, row.record_id)
+            elif other.record_id != row.record_id:
+                _compare(row, other, earlier_row)
+        if not exact:
+            index(item, row)
 
 
 def _duplicate(row: Row, record_id: str) -> None:
@@ -103,15 +168,15 @@ def _duplicate(row: Row, record_id: str) -> None:
         row.codes.add(R.RECOVERY_ALREADY_KNOWN)
 
 
-def _compare(row: Row, item: Known) -> None:
-    if row.record_id == item.record_id:
-        return  # another version under the same identifier: already held as a collision
+def _compare(row: Row, item: Known, earlier_row: Row | None) -> None:
     same_claim = row.claim_key is not None and row.claim_key == item.claim_key
     if item.names & {row.record_id, *row.aliases}:  # one of them lists the other as an alias
         if same_claim:
             _duplicate(row, item.record_id)
         else:
             row.hold(R.RECOVERY_ALIAS_CONFLICT)
+            if earlier_row is not None:
+                earlier_row.hold(R.RECOVERY_ALIAS_CONFLICT)
         return
     if row.url_key is None or row.url_key != item.url_key:
         return
@@ -126,102 +191,172 @@ def _compare(row: Row, item: Known) -> None:
         row.related.add(("SAME_SOURCE_OTHER_CLAIM", item.record_id))
 
 
-def _links(rows: Sequence[Row], known: Sequence[Known]) -> None:
-    """Follow corrections and supersessions, within a tab."""
-    names = {name for item in known for name in item.names}
-    here: dict[str, list[Row]] = {}
+def _names(rows: Sequence[Row]) -> dict[str, list[Row]]:
+    found: dict[str, list[Row]] = defaultdict(list)
     for row in rows:
         if row.disposition != "rejected" and row.record_id.strip():
             for name in {row.record_id, *row.aliases}:
-                here.setdefault(name, []).append(row)
+                found[name].append(row)
+    return found
 
-    def targets(row: Row) -> list[str]:
-        return [name for name in (row.corrects, row.supersedes) if name is not None]
 
-    def reaches_itself(row: Row) -> bool:
-        queue, seen = targets(row), set()
+def _known_names(known: Sequence[Known]) -> dict[str, list[Known]]:
+    found: dict[str, list[Known]] = defaultdict(list)
+    for item in known:
+        for name in item.names:
+            found[name].append(item)
+    return found
+
+
+def _targets(row: Row) -> tuple[str, ...]:
+    return tuple(name for name in (row.corrects, row.supersedes) if name is not None)
+
+
+def _links(
+    rows: Sequence[Row],
+    here: Mapping[str, list[Row]],
+    known: Mapping[str, list[Known]],
+    dependents: dict[int, list[Row]],
+) -> None:
+    """Check correction links and record which pending rows can block others."""
+    for row in rows:
+        if row.disposition == "rejected":
+            continue
+        targets = _targets(row)
+        if any(name not in here and name not in known for name in targets):
+            row.hold(R.RECOVERY_CORRECTION_BROKEN)
+        if any(item.identity_codes for name in targets for item in known.get(name, ())):
+            row.hold(R.RECOVERY_TARGET_PENDING)
+        duplicates = (name for relation, name in row.related if relation == "DUPLICATE_OF")
+        for name in chain(targets, duplicates):
+            for target in here.get(name, ()):
+                if target is not row:
+                    dependents[id(target)].append(row)
+        queue, seen = list(targets), set()
         own = {row.record_id, *row.aliases}
         while queue:
             name = queue.pop()
             if name in own:
-                return True
+                row.hold(R.RECOVERY_CORRECTION_CYCLE)
+                break
             if name not in seen:
                 seen.add(name)
-                queue.extend(t for other in here.get(name, ()) for t in targets(other))
-        return False
+                queue.extend(t for other in here.get(name, ()) for t in _targets(other))
 
-    for row in rows:
+
+def _join(rows: Mapping[str, list[Row] | None], known: Mapping[str, list[Known]]) -> None:
+    """Check ownership and propagate quarantine through evidence and corrections."""
+    resources, evidence = rows["resources"] or [], rows["evidence"] or []
+    owners, evidence_names = _names(resources), _names(evidence)
+    past_owners = _known_names(known["resources"])
+    past_evidence = _known_names(known["evidence"])
+    dependents: dict[int, list[Row]] = defaultdict(list)
+
+    for row in evidence:
         if row.disposition == "rejected":
             continue
-        if any(name not in here and name not in names for name in targets(row)):
-            row.hold(R.RECOVERY_CORRECTION_BROKEN)
-        if reaches_itself(row):
-            row.hold(R.RECOVERY_CORRECTION_CYCLE)
+        owner = row.resource_id or ""
+        current, previous = owners.get(owner, ()), past_owners.get(owner, ())
+        if not current and not previous:
+            row.hold(R.RECOVERY_EVIDENCE_ORPHAN)
+        if any(item.identity_codes for item in previous):
+            row.hold(R.RECOVERY_TARGET_PENDING)
+        for target in current:
+            dependents[id(target)].append(row)
 
-    changed = True
-    while changed:
-        changed = False
-        for row in rows:
-            if row.disposition not in ("candidate", "duplicate"):
-                continue
-            if any(o.disposition == "pending" for n in targets(row) for o in here.get(n, ())):
-                row.hold(R.RECOVERY_TARGET_PENDING)
-                changed = True
-
-
-def _join(
-    resources: Sequence[Row],
-    evidence: Sequence[Row],
-    known_resources: Sequence[Known],
-    known_evidence: Sequence[Known],
-) -> None:
-    """Check both directions between resources and their evidence."""
-    evidence_ids = {item.record_id for item in known_evidence}
-    evidence_ids |= {row.record_id for row in evidence if row.disposition != "rejected"}
     for row in resources:
-        if row.disposition != "rejected" and set(row.evidence_ids) - evidence_ids:
-            row.hold(R.RECOVERY_EVIDENCE_MISSING)
-
-    usable = {name for item in known_resources for name in item.names}
-    waiting: set[str] = set()
-    for row in resources:
-        if row.disposition in ("candidate", "duplicate"):
-            usable |= {row.record_id, *row.aliases}
-        elif row.disposition == "pending":
-            waiting |= {row.record_id, *row.aliases}
-    for row in evidence:
-        if row.disposition == "rejected" or row.resource_id in usable - waiting:
+        if row.disposition == "rejected":
             continue
-        waits = row.resource_id is not None and row.resource_id in waiting
-        row.hold(R.RECOVERY_TARGET_PENDING if waits else R.RECOVERY_EVIDENCE_ORPHAN)
+        owner_names = {row.record_id, *row.aliases}
+        owner_names.update(name for relation, name in row.related if relation == "DUPLICATE_OF")
+        for evidence_id in row.evidence_ids:
+            current = evidence_names.get(evidence_id, ())
+            previous = past_evidence.get(evidence_id, ())
+            if not current and not previous:
+                row.hold(R.RECOVERY_EVIDENCE_MISSING)
+            for item in (*current, *previous):
+                owner = item.resource_id or ""
+                known_owners = {r.record_id for r in owners.get(owner, ())}
+                known_owners.update(r.record_id for r in past_owners.get(owner, ()))
+                if not owner_names.intersection({owner, *known_owners}):
+                    row.hold(R.RECOVERY_EVIDENCE_OWNER_MISMATCH)
+                if isinstance(item, Row):
+                    dependents[id(item)].append(row)
+                elif item.identity_codes:
+                    row.hold(R.RECOVERY_TARGET_PENDING)
+
+    _links(resources, owners, past_owners, dependents)
+    _links(evidence, evidence_names, past_evidence, dependents)
+    pending = deque(row for row in (*resources, *evidence) if row.disposition == "pending")
+    while pending:
+        for row in dependents[id(pending.popleft())]:
+            if row.disposition in ("candidate", "duplicate"):
+                row.hold(R.RECOVERY_TARGET_PENDING)
+                pending.append(row)
 
 
 def _read_tab(
     tab: str,
+    body: Sequence[tuple[int, list[str]]],
     profile: Mapping[str, Any] | None,
-    data: bytes,
     refuse: Sequence[R],
     hold: Sequence[R],
+    exported_at: dt.datetime,
 ) -> list[Row]:
-    header, body = read_table(data)
-    if profile is not None and header == profile[tab]["columns"] and not refuse:
-        rows = [read_row(tab, number, cells, profile) for number, cells in body]
-    else:
-        # The columns have no known meaning here, so no cell is interpreted.
-        rows = [
-            Row(tab, number, digest_object("recovery.row", {"tab": tab, "cells": cells}))
-            for number, cells in body
-        ]
-        for row in rows:
-            row.hold(R.RECOVERY_PROFILE_MISSING if profile is None else R.RECOVERY_SCHEMA_MISMATCH)
+    if profile is not None and not hold:
+        return [read_row(tab, number, cells, profile, exported_at) for number, cells in body]
+
+    # Identity or headers are unresolved. Keep only the row location and digest.
+    rows = [
+        Row(tab, number, digest_object("recovery.row", {"tab": tab, "cells": cells}))
+        for number, cells in body
+    ]
     for row in rows:
-        for code in hold:
-            row.hold(code)
-        if refuse:
-            row.codes.clear()
-            for code in refuse:
+        for code in refuse or hold:
+            if refuse:
                 row.reject(code)
+            else:
+                row.hold(code)
     return rows
+
+
+def _tables(
+    batch: Mapping[str, Any],
+    tables: Mapping[str, bytes],
+) -> dict[str, tuple[list[str], list[tuple[int, list[str]]]]]:
+    parsed = {}
+    for tab in TABS:
+        if batch[tab] is None:
+            continue
+        if tab not in tables:
+            raise OcError(Reason.SOURCE_MISSING, "missing sheet declared in manifest", where=tab)
+        data = tables[tab]
+        if len(data) > MAX_SOURCE_BYTES:
+            raise OcError(Reason.SOURCE_TOO_LARGE, "the sheet exceeds the size limit", where=tab)
+        if digest_bytes(data) != batch[tab]["digest"]:
+            raise OcError(Reason.DIGEST_MISMATCH, "a sheet differs from the manifest", where=tab)
+        parsed[tab] = read_table(data)
+    return parsed
+
+
+def _header_faults(
+    profile: Mapping[str, Any] | None,
+    headers: Mapping[str, list[str]],
+) -> tuple[R, ...]:
+    if profile is not None and any(
+        header != profile[tab]["columns"] for tab, header in headers.items()
+    ):
+        return (R.RECOVERY_SCHEMA_MISMATCH,)
+    return ()
+
+
+def verify_sheets(
+    batch: Mapping[str, Any],
+    tables: Mapping[str, bytes],
+    profile: Mapping[str, Any] | None,
+) -> tuple[R, ...]:
+    """The CLI can check actual sheet digests and header order during discovery."""
+    return _header_faults(profile, {tab: pair[0] for tab, pair in _tables(batch, tables).items()})
 
 
 def _counts(rows: Sequence[Row] | None) -> dict[str, int] | None:
@@ -252,38 +387,32 @@ def dry_run(
     if profile is None:
         faults.add(R.RECOVERY_PROFILE_MISSING)
     else:
-        faults |= set(identity_faults(profile, batch))
+        faults.update(identity_faults(profile, batch, as_of))
         if not is_confirmed(profile, reviews, as_of):
             faults.add(R.RECOVERY_REGISTER_UNCONFIRMED)
 
-    # An export that differs from the description may be a different register
-    # with the same layout, so none of its rows can be a candidate yet.
-    hold = sorted(faults - {R.RECOVERY_REGISTER_UNCONFIRMED, R.RECOVERY_PROFILE_MISSING})
-    rows: dict[str, list[Row] | None] = {}
-    for tab in TABS:
-        if batch[tab] is None:
-            rows[tab] = None
-            continue
-        data = tables[tab]
-        if digest_bytes(data) != batch[tab]["digest"]:
-            raise OcError(Reason.DIGEST_MISMATCH, "a sheet differs from the manifest", where=tab)
-        rows[tab] = _read_tab(tab, profile, data, refuse, hold)
-        header, _ = read_table(data)
-        if profile is not None and header != profile[tab]["columns"]:
-            faults.add(R.RECOVERY_SCHEMA_MISMATCH)
-
-    known = {tab: _known(previous, tab) for tab in TABS}
-    for tab in TABS:
-        _match(rows[tab] or (), known[tab])
-        _links(rows[tab] or (), known[tab])
-    _join(rows["resources"] or (), rows["evidence"] or (), known["resources"], known["evidence"])
-    _links(rows["resources"] or (), known["resources"])  # a join can make a target pending
+    parsed = _tables(batch, tables)
+    faults.update(_header_faults(profile, {tab: pair[0] for tab, pair in parsed.items()}))
+    exported_at = parse_time(batch["exported_at"])
+    holds = sorted(faults)
+    rows = {
+        tab: _read_tab(tab, parsed[tab][1], profile, refuse, holds, exported_at)
+        if tab in parsed
+        else None
+        for tab in TABS
+    }
+    described = profile_digest(profile) if profile is not None else None
+    if not faults:
+        known = _history(previous, described, as_of)
+        for tab in TABS:
+            _match(rows[tab] or (), known[tab])
+        _join(rows, known)
 
     report = {
         "schema_version": SCHEMA_VERSION,
         "project": batch["project"],
         "batch_key": batch_key(batch),
-        "profile_digest": profile_digest(profile) if profile is not None else None,
+        "profile_digest": described,
         "as_of": as_of,
         "status": "REJECTED" if refuse else "PENDING_REGISTER_LOOKUP" if faults else "DRY_RUN",
         "register_codes": sorted(code.value for code in faults),
@@ -291,6 +420,18 @@ def dry_run(
             "register_id": batch["register_id"],
             "register_version": batch["register_version"],
             "file_revision": batch["file"]["revision"],
+            "file_name": batch["file"]["name"],
+            "custodian_ref": batch["custodian_ref"],
+            "sheets": {
+                tab: {
+                    "id": batch[tab].get("sheet_id"),
+                    "digest": batch[tab]["digest"],
+                    "header_digest": digest_object("recovery.header", parsed[tab][0]),
+                }
+                if tab in parsed
+                else None
+                for tab in TABS
+            },
             "file_digest": batch["file"]["digest"],
             "exported_at": batch["exported_at"],
         },
@@ -298,7 +439,11 @@ def dry_run(
         "evidence": _counts(rows["evidence"]),
         "accepted": None,
         "last_readback": None,
-        "rows": [row.to_dict() for tab in TABS for row in rows[tab] or ()],
+        "rows": [
+            row.to_dict() | {"readiness": readiness(not faults, row.disposition)}
+            for tab in TABS
+            for row in rows[tab] or ()
+        ],
     }
     check_report(report)
     return report

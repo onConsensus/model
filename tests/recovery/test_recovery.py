@@ -143,7 +143,7 @@ class Rows(Recovery):
         self.assertEqual(row["row"], 2)
         self.assertEqual(row["evidence_ids"], ["FIX-EV-1", "FIX-EV-2"])
         self.assertEqual(row["recorded_at"], "2025-11-01T09:00:00Z")
-        self.assertEqual(self.run_rows(*CLEAN)["rows"][1]["aliases"], ["FIX-OLD-2"])
+        self.assertEqual(self.run_rows(*CLEAN)["rows"][1]["aliases"], ["FIX-OLD-2", "FIX-LEGACY-2"])
 
     def test_faults_of_one_row(self) -> None:
         for cells, disposition, code in (

@@ -225,9 +225,23 @@
               ],
               "minLength": 1,
               "maxLength": 200
+            },
+            "topics": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
             }
           },
           "description": "Which column carries each meaning. null means the register has no such column."
+        },
+        "sheet_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The stable identifier of the tab in the source workbook."
         }
       }
     },
@@ -346,9 +360,47 @@
               ],
               "minLength": 1,
               "maxLength": 200
+            },
+            "aliases": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "source_revision": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "supersedes": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "topics": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1,
+              "maxLength": 200
             }
           },
           "description": "Which column carries each meaning. null means the register has no such column."
+        },
+        "sheet_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "The stable identifier of the tab in the source workbook."
         }
       }
     },
