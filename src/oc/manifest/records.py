@@ -94,6 +94,7 @@ class IndexFiles:
 
     def __init__(self, index: RepositoryIndex) -> None:
         self._index = index
+        self.revision = index.revision
         self._paths = sorted(file.path for file in index.files())
 
     def below(self, prefix: str) -> Sequence[str]:
@@ -108,6 +109,14 @@ class GitFiles:
 
     def __init__(self, repository: Path, commit: str) -> None:
         self._tree = Tree(repository, commit)
+        self.revision = self._tree.revision
+        self._repository = repository
+
+    def read_at(self, commit: str, path: str) -> bytes:
+        if self.revision == f"git:{commit}":
+            return self.read(path)
+        # Reuse the read-only local Git backend. An absent revision or object is unknown.
+        return Tree(self._repository, commit).read(safe_relpath(path).as_posix())
 
     def below(self, prefix: str) -> Sequence[str]:
         prefix = safe_relpath(prefix).as_posix()

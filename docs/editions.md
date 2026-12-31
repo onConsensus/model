@@ -88,3 +88,34 @@ independent. Traces name roles and no people.
 - The newest lineage is based on dated archive receipts. It is not approval for
   automatic substitution of that package or independent reproduction.
 - Of the workflow files, only job names and `needs` are compared.
+
+## Revision-bound lineage
+
+Add `--provenance` to an edition trace to emit typed links from the edition
+digest to its registered protocol, article, selected package, receipt, run,
+result, release tag and served revision. A correction or withdrawal adds a
+predecessor edge when it is effective at the requested time. The edition's
+selected experiment is kept separate from newer archived packages. Equal
+completion times leave the newest package unsettled instead of using a path
+as a tie-break.
+
+A release tag that moves between commits, or conflicting publication times
+for an edition, fails verification. A released correction or withdrawal must
+point to a matching, earlier released predecessor and agree with its backlink.
+A superseded or withdrawn edition can retain its historical article and
+claims evidence using the exact bytes in its selected package.
+
+The `live` label requires a served observation with the same explicit Git
+commit as a successful deployment with successful postverify. Contradictory
+records for the same deployment attempt prevent that label. With
+`--revision`, the trace reads the edition from the observed release-tag
+commit and checks the served bytes at the observed deployment commit. These
+commits can precede the selected snapshot. An unavailable revision leaves a
+gap. Directory fixtures can demonstrate observation agreement with their
+supplied bytes, without independent Git verification.
+
+A defensible follow-up to #22 is a provenance format for independently
+collected, authenticated release and postverify observations. It would
+require the release owner and an independent reviewer to agree on custody
+and the authoritative source of those observations. Current traces compare
+supplied evidence; they issue no release or scientific decision.

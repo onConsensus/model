@@ -218,6 +218,22 @@ def settle_attempt(
     ):
         findings.fail("run-record", R.MANIFEST_RUN_MISMATCH, run_id)
         return None, record.attempts
+    for date_field in ("started_at", "completed_at"):
+        recorded = receipt.get(date_field)
+        if recorded is None:
+            continue
+        try:
+            moment = parse_time(recorded, date_field)
+        except (OcError, TypeError):
+            findings.fail("run-record", R.MANIFEST_RUN_MISMATCH, date_field)
+            continue
+        if (
+            chosen.started_at
+            and moment < parse_time(chosen.started_at)
+            or chosen.completed_at
+            and moment > parse_time(chosen.completed_at)
+        ):
+            findings.fail("run-record", R.MANIFEST_RUN_MISMATCH, date_field)
     if chosen.conclusion != "success":
         findings.fail("run-attempt", R.MANIFEST_RUN_UNSUCCESSFUL, run_id)
     findings.settle("run-record")

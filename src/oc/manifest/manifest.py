@@ -23,6 +23,7 @@ from oc.core.paths import safe_relpath
 from oc.core.schema import validate
 from oc.manifest.findings import Findings
 from oc.manifest.package import Package
+from oc.manifest.provenance import audit_provenance
 from oc.manifest.reasons import ManifestReason as R
 from oc.manifest.records import (
     HEX64,
@@ -49,6 +50,7 @@ class RunState(StrEnum):
     PARTIAL = "partial"
     FAILED = "failed"
     UNKNOWN = "unknown"
+    INCONCLUSIVE = "inconclusive"
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,25 +82,60 @@ def input_reference(path: str, digest: str, commit: str) -> SourceRef:
 
 
 def _protocol(
-    files: EvidenceFiles, package: Package, study: str, findings: Findings
+    files: EvidenceFiles,
+    package: Package,
+    study: str,
+    findings: Findings,
+    *,
+    strict: bool,
 ) -> tuple[dict[str, Any] | None, dict[str, Any]]:
-    """The newest protocol inside the package: the one in force when it ran."""
-    pattern = re.compile(rf"inputs/methodology/{re.escape(study)}/protocol/v([1-9][0-9]*)\.json")
-    versions = {int(m.group(1)): m.string for n in package.files if (m := pattern.fullmatch(n))}
+    """Use a receipt's protocol binding or the archive's single candidate."""
+    root = f"methodology/{study}/protocol/"
+    pattern = re.compile(rf"inputs/{re.escape(root)}v([1-9][0-9]{{0,8}})\.json")
+    versions = {m.string: int(m.group(1)) for n in package.files if (m := pattern.fullmatch(n))}
     if not versions:
         findings.unknown("protocol", R.MANIFEST_PROTOCOL_MISSING, study)
         return None, {}
-    version = max(versions)
-    name = versions[version]
+    protocols = package.receipt.get("protocols")
+    named = protocols.get(study) if isinstance(protocols, dict) else None
+    if protocols is not None and not isinstance(protocols, dict):
+        findings.fail("protocol", R.MANIFEST_RECORD_INVALID, "receipt protocols")
+        return None, {}
+    if named is not None:
+        if not isinstance(named, dict) or not isinstance(named.get("path"), str):
+            findings.fail("protocol", R.MANIFEST_RECORD_INVALID, "receipt protocol")
+            return None, {}
+        name = f"inputs/{named['path']}"
+        if name not in versions:
+            findings.fail("protocol", R.MANIFEST_PROTOCOL_CHANGED, "receipt protocol")
+            return None, {}
+        if _bare(named.get("sha256")) != package.files[name].digest:
+            findings.fail("protocol", R.MANIFEST_DIGEST_MISMATCH, "receipt protocol")
+    elif strict and len(versions) != 1:
+        findings.unknown("protocol", R.MANIFEST_PROTOCOL_AMBIGUOUS, study)
+        return None, {}
+    else:
+        name = max(versions, key=versions.__getitem__)
+    version = versions[name]
     path = name.removeprefix("inputs/")
     try:
-        document = parse_object(files.read(f"{package.path}/{name}"), path)
+        raw = files.read(f"{package.path}/{name}")
+        document = parse_object(raw, path)
     except OcError as error:
         findings.refused("protocol", error, path)
         return None, {}
     digest = package.files[name].digest
+    if digest_bytes(raw) != digest:
+        findings.fail("protocol", R.MANIFEST_DIGEST_MISMATCH, name)
     valid = _valid_protocol(document)
-    if document.get("study") != study or document.get("version") != version or not valid:
+    if (
+        document.get("study") != study
+        or type(document.get("version")) is not int
+        or document["version"] != version
+        or not valid
+        or strict
+        and document.get("status") != "registered"
+    ):
         findings.fail("protocol", R.MANIFEST_RECORD_INVALID, path)
     # A registered protocol never changes, so today's copy must be the same file.
     try:
@@ -414,6 +451,7 @@ def build_manifest(
     ledger: Ledger | None = None,
     rights: RightsContext | None = None,
     include_record_digests: bool = False,
+    include_provenance: bool = False,
 ) -> dict[str, Any]:
     """Describe one study of one package.
 
@@ -427,14 +465,20 @@ def build_manifest(
     findings.extend(package.findings.items)
     if ledger is not None:
         findings.extend(ledger.findings.items)
-    protocol, document = _protocol(files, package, study, findings)
+    protocol, document = _protocol(files, package, study, findings, strict=include_provenance)
     article = _article(files, package, study, findings)
     inputs = _declared_inputs(files, package, study, document, rights, findings)
     toolchain = _toolchain(package, document, study, findings)
 
     result_name = f"results/{study}.json"
     try:
-        result = parse_object(files.read(f"{package.path}/{result_name}"), result_name)
+        raw = files.read(f"{package.path}/{result_name}")
+        result = parse_object(raw, result_name)
+        if (
+            result_name not in package.files
+            or digest_bytes(raw) != package.files[result_name].digest
+        ):
+            findings.fail("package-results", R.MANIFEST_RESULT_MISMATCH, result_name)
     except OcError as error:
         findings.refused("package-results", error, result_name)
         result = {}
@@ -454,14 +498,25 @@ def build_manifest(
     planned = inclusion.get("planned_cases")
     ledger_bound = ledger is not None and bind_ledger(ledger, receipt, planned, findings)
     seeds = _seeds(document, result, ledger if ledger_bound else None, findings)
+    provenance = (
+        audit_provenance(package, document, result, ledger, ledger_bound, findings)
+        if include_provenance
+        else None
+    )
+    state = _state(findings, attempt.conclusion if attempt else None, ledger, ledger_bound)
+    if include_provenance and state is RunState.COMPLETED:
+        if ledger is None:
+            state = RunState.UNKNOWN
+        elif R.MANIFEST_CASE_INCONCLUSIVE in findings.codes:
+            state = RunState.INCONCLUSIVE
+        elif R.MANIFEST_LEDGER_INCOMPLETE in findings.codes:
+            state = RunState.PARTIAL
     ceiling = document.get("compute_ceiling")
     body: dict[str, Any] = {
         "schema_version": "1.0",
         "study": study,
         "evidence_class": (protocol or {}).get("class") or "unregistered",
-        "run_state": _state(
-            findings, attempt.conclusion if attempt else None, ledger, ledger_bound
-        ).value,
+        "run_state": state.value,
         "protocol": protocol,
         "article": article,
         "implementation": {
@@ -514,7 +569,9 @@ def build_manifest(
         "verdict": findings.verdict.value,
         "establishes_reproduction": False,
     }
-    if include_record_digests:
+    if provenance is not None:
+        body["provenance"] = provenance
+    if include_record_digests or include_provenance:
         body["execution"]["run_record_digest"] = run.digest if run else None
         body["observation"]["ledger_digest"] = ledger.digest if ledger else None
     manifest = body | {"manifest_digest": digest_object(KIND, body)}

@@ -502,6 +502,75 @@
     },
     "trace_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "snapshot_revision",
+        "exact_snapshot",
+        "package_source_revision",
+        "package_receipt_digest",
+        "edges"
+      ],
+      "properties": {
+        "snapshot_revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "package_source_revision": {
+          "$ref": "../core/common.schema.json#/$defs/revision"
+        },
+        "package_receipt_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[a-f0-9]{64}$"
+        },
+        "edges": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "relation",
+              "from",
+              "to",
+              "outcome"
+            ],
+            "properties": {
+              "relation": {
+                "type": "string"
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "outcome": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        },
+        "exact_snapshot": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }

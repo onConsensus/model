@@ -98,7 +98,10 @@
               "input",
               "permission",
               "space",
-              "isolation"
+              "isolation",
+              "compiler",
+              "lockfile",
+              "condition"
             ]
           },
           "name": {
@@ -229,6 +232,13 @@
     },
     "plan_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "workflow": {
+      "enum": [
+        "deterministic",
+        "stochastic",
+        null
+      ]
     }
   }
 }

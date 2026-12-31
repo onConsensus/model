@@ -242,6 +242,7 @@ def observed(files: dict[str, bytes]) -> dict[str, Any]:
         "served": [
             {
                 "path": path,
+                "commit": DEPLOYED,
                 "digest": "sha256:" + archive.sha(files[path]),
                 "observed_at": "2026-02-02T00:00:00Z",
             }
