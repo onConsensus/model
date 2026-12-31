@@ -58,6 +58,25 @@
         "null"
       ],
       "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "require_route_binding": {
+      "type": "boolean"
+    },
+    "max_open_attempts": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_reserved_memory_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_report_bytes": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "max_p95_duration_ms": {
+      "type": "integer",
+      "minimum": 0
     }
   }
 }

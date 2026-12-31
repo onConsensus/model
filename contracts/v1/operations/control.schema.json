@@ -214,6 +214,10 @@
               "tokens": {
                 "type": "integer",
                 "minimum": 0
+              },
+              "route_binding": {
+                "$ref": "../core/common.schema.json#/$defs/digest",
+                "description": "Digest of the exact route revisions and source set authorized for this attempt."
               }
             }
           }

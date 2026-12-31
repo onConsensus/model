@@ -112,6 +112,45 @@
     },
     "summary_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "latency_check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "limit_ms",
+        "observed_p95_ms",
+        "measured_attempts",
+        "attempts"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "UNKNOWN",
+            "DEGRADED",
+            "WITHIN_LIMIT"
+          ]
+        },
+        "limit_ms": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "observed_p95_ms": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "measured_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "attempts": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
     }
   },
   "$defs": {

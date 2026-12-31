@@ -7,12 +7,13 @@ from collections.abc import Mapping, Sequence
 from typing import Any
 
 from oc.core.canonical import digest_object
-from oc.core.contracts import SCHEMA_VERSION, check_version
+from oc.core.contracts import SCHEMA_VERSION
 from oc.core.schema import validate
 from oc.evaluation.stats import percentile, rate
 from oc.evaluation.taxonomy import FAMILIES
+from oc.operations.control import check_limits
 from oc.operations.reasons import OperationsReason as R
-from oc.operations.telemetry import event_digest, merge
+from oc.operations.telemetry import EventLog, event_digest, merge
 
 Event = Mapping[str, Any]
 
@@ -114,9 +115,18 @@ def _block(events: Sequence[Event]) -> dict[str, Any]:
 
 def summarize(events: Sequence[Any], limits: Any, *, log_complete: bool = True) -> dict[str, Any]:
     """One summary for a set of events. The same events give the same bytes."""
-    check_version(limits)
-    validate(limits, "v1/operations/limits.schema.json")
-    held = merge(events)
+    checked = check_limits(limits)
+    return _summarize(merge(events), checked, log_complete)
+
+
+def summarize_log(log: EventLog, limits: Any) -> dict[str, Any]:
+    """Summarize already validated, deduplicated local events."""
+    checked = check_limits(limits)
+    events, complete = log.read(required=True, max_bytes=checked.get("max_report_bytes"))
+    return _summarize(events, checked, complete)
+
+
+def _summarize(held: Sequence[Event], limits: Any, log_complete: bool) -> dict[str, Any]:
     highest: dict[str, int] = {}
     for event in held:
         highest[event["task_digest"]] = max(highest.get(event["task_digest"], 0), event["attempt"])
@@ -126,6 +136,9 @@ def summarize(events: Sequence[Any], limits: Any, *, log_complete: bool = True) 
         name: sorted({e["revisions"][name] for e in held if e["revisions"][name] is not None})
         for name in ("model", "index", "policy")
     }
+    families: dict[str, list[Event]] = {name: [] for name in FAMILIES}
+    for event in held:
+        families[event["family"]].append(event)
     body: dict[str, Any] = {
         "schema_version": SCHEMA_VERSION,
         "events_digest": digest_object("operations_events", [event_digest(e) for e in held]),
@@ -139,7 +152,7 @@ def summarize(events: Sequence[Any], limits: Any, *, log_complete: bool = True) 
         },
         "revisions": revisions,
         "overall": _block(held),
-        "families": {name: _block([e for e in held if e["family"] == name]) for name in FAMILIES},
+        "families": {name: _block(events) for name, events in families.items()},
     }
     if not body["complete"]:
         # A lost attempt had a cost, so no total can be trusted.
@@ -150,6 +163,16 @@ def summarize(events: Sequence[Any], limits: Any, *, log_complete: bool = True) 
                     "per_unit_microusd": None,
                     "reason_code": R.OPERATIONS_LOG_INCOMPLETE.value,
                 }
+    if "max_p95_duration_ms" in limits:
+        observed = body["overall"]["duration_ms"]
+        threshold = limits["max_p95_duration_ms"]
+        status = "UNKNOWN"
+        if body["complete"] and observed["missing"] == 0 and observed["p95"] is not None:
+            status = "DEGRADED" if observed["p95"] > threshold else "WITHIN_LIMIT"
+        body["latency_check"] = {
+            "status": status, "limit_ms": threshold, "observed_p95_ms": observed["p95"],
+            "measured_attempts": len(held) - observed["missing"], "attempts": len(held),
+        }  # fmt: skip
     summary = body | {"summary_digest": digest_object("operations_summary", body)}
     validate(summary, "v1/operations/summary.schema.json")
     return summary

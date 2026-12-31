@@ -7,7 +7,7 @@ from time import perf_counter_ns
 
 from oc.core.canonical import load_file, pretty
 from oc.evaluation.stats import percentile
-from oc.operations.metrics import summarize
+from oc.operations.metrics import summarize_log
 from oc.operations.telemetry import EventLog
 from operations.bundles import ROOT
 
@@ -24,8 +24,7 @@ def main() -> None:
     samples = []
     for _ in range(args.repeats):
         started = perf_counter_ns()
-        events, complete = log.read()
-        report = summarize(events, limits, log_complete=complete)
+        report = summarize_log(log, limits)
         samples.append(perf_counter_ns() - started)
         if report != expected:
             raise RuntimeError("synthetic summary changed")
