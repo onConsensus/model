@@ -134,8 +134,10 @@ Scientific mode recognizes mechanism, assumption, method, result and
 limitation clauses. It removes common question scaffolding and searches
 literal terms and a small auditable vocabulary. Complete alternative phrases
 are matched against the permitted text. Domain restrictions limit the meanings
-assigned to abbreviations. Exact identities stay ahead of titles, which may
-be misleading. Optional local embedding and reranking reuse the same
+assigned to abbreviations. A standalone bibliographic identifier only matches
+held identities. In scientific mode, a title can supply a candidate after
+content matches, and a complete short phrase contributes to the content order.
+Optional local embedding and reranking reuse the same
 rights-gated pipeline. The public development reranker is a deterministic
 phrase-ordering fixture.
 
@@ -155,7 +157,7 @@ stops at missing or ineligible intermediate sources. Scientific metadata
 filters constrain the initial ranking. Related and adverse hits may span
 other topics within the permitted task sources, while an explicit revision
 filter applies to the whole request. At most `--limit` related documents are
-considered for return beyond the ranked results. Counter-evidence is kept
+returned beyond the ranked results. Counter-evidence is kept
 outside that limit. The coverage report lists authorized candidate ranks by
 requested facet, version stages and traversed routes. An empty facet means
 evidence is missing from this report. `reference_gaps` means a traversed

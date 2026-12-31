@@ -68,7 +68,9 @@
                 "claims",
                 "terminology",
                 "reranked",
-                "reference"
+                "reference",
+                "phrase",
+                "title"
               ]
             },
             "uniqueItems": true,

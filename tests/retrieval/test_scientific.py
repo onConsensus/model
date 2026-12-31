@@ -70,6 +70,10 @@ class Discovery(Case):
             with self.subTest(scientific=scientific):
                 found = made.retriever().find(made.task(), name, 1, scientific=scientific)
                 self.assertEqual(ids(found), ["z-held"])
+        scoped = made.retriever().find(made.task(), name, 5, scientific=True)
+        self.assertEqual(ids(scoped), ["z-held"])
+        missing = made.retriever().find(made.task("a-misleading"), name, 5, scientific=True)
+        self.assertEqual(ids(missing), [])
 
     def test_version_links_and_cross_reference_exact_spans(self):
         made = Library()

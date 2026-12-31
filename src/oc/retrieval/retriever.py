@@ -480,10 +480,20 @@ class LocalRetriever:
         codes: set[str],
         question: Question | None,
     ) -> Ranked:
-        exact = self._exact(query, scope)
+        exact = self._exact(query, scope, include_titles=question is None)
+        if question is not None and identifier(query.strip()) is not None:
+            # A standalone bibliographic identifier is a request for a held
+            # revision. A title that repeats the identifier is not an alias.
+            identities = set(exact)
+            scope = replace(
+                scope,
+                items={
+                    place: item for place, item in scope.items.items() if place[:4] in identities
+                },
+            )
         cacheable = self.embedder is None and self.reranker is None
         key = digest_object(
-            "retrieval.ranking.v3",
+            "retrieval.ranking.v4",
             {
                 "query": query,
                 "project": task.project,
@@ -556,8 +566,14 @@ class LocalRetriever:
             },
             lengths,
         )
+        phrases_ranked = []
+        if question is not None and len(question.clauses) == 1 and 2 <= len(terms) <= 8:
+            phrase = tuple(terms)
+            phrases_ranked = [
+                place for place in lexical if phrase_in(phrase, tokens(matching[place]))
+            ]
         vector = self._vector(query, scope, failures)
-        fused = fuse([lexical, expanded, vector])
+        fused = fuse([lexical, expanded, phrases_ranked, vector])
         order = self._rerank(query, scope, fused, failures)
 
         # What was asked for by name comes first, at its best matching lines.
@@ -567,16 +583,32 @@ class LocalRetriever:
             first.append(lines[0] if lines else min(p for p in items if p[:4] == document))
         by_method = {"exact": set(first), "lexical": set(lexical), "vector": set(vector)}
         if question is not None:
+            titles: dict[tuple[str, str, str, str], Place] = {}
+            for place, item in sorted(items.items()):
+                if item.metadata.title and normalized(query) == normalized(item.metadata.title):
+                    titles.setdefault(place[:4], place)
+            # A title is a discovery hint. It can supply a candidate missing
+            # from the content routes, but does not outrank them.
+            by_method["title"] = set(titles.values())
+            by_method["phrase"] = set(phrases_ranked)
             by_method["terminology"] = set(expanded)
             by_method["reranked"] = {
                 new for old, new in zip(fused, order, strict=True) if old != new
             }
+            seen = {place[:4] for place in (*first, *order)}
+            order += [place for document, place in titles.items() if document not in seen]
         return [
             (place, tuple(name for name, members in by_method.items() if place in members))
             for place in dict.fromkeys(first + order)
         ]
 
-    def _exact(self, query: str, scope: _Scope) -> list[tuple[str, str, str, str]]:
+    def _exact(
+        self,
+        query: str,
+        scope: _Scope,
+        *,
+        include_titles: bool,
+    ) -> list[tuple[str, str, str, str]]:
         """Match exact document identities, without expanding to same-byte copies."""
         named = list(dict.fromkeys([query.strip(), *query.split()]))
         identifiers = [identifier(part) for part in named]
@@ -601,7 +633,11 @@ class LocalRetriever:
             ]
             if 0 in positions:
                 found[place] = (0, 0)
-            elif item.metadata.title and normalized(query) == normalized(item.metadata.title):
+            elif (
+                include_titles
+                and item.metadata.title
+                and normalized(query) == normalized(item.metadata.title)
+            ):
                 found[place] = (1, 0)
             elif positions:
                 found[place] = (2, min(positions))
