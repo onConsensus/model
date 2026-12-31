@@ -1,0 +1,36 @@
+{
+  "case_id": "invented-transition",
+  "edges": [
+    [
+      "idle",
+      "wait"
+    ],
+    [
+      "wait",
+      "ready"
+    ],
+    [
+      "wait",
+      "retry"
+    ],
+    [
+      "retry",
+      "wait"
+    ]
+  ],
+  "holds_at": [
+    "ready"
+  ],
+  "initial": [
+    "idle"
+  ],
+  "property": "INEVITABLY",
+  "schema_version": "1.0",
+  "states": [
+    "idle",
+    "wait",
+    "ready",
+    "retry"
+  ],
+  "synthetic": true
+}

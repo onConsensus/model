@@ -1,0 +1,46 @@
+{
+  "artifact": {
+    "digest": "sha256:4c72c4cf74d1633f1324a23c95d6e8a0368ece64cf61b9b838dd05d03b4807b6",
+    "kind": "evidence_package",
+    "path": "artifact.txt",
+    "project": "onconsensus",
+    "repository": "onConsensus/synthetic",
+    "revision": "fixture:formal-v1",
+    "sensitivity": "public",
+    "source_id": "src.wave-artifact"
+  },
+  "bounds": [
+    {
+      "name": "members",
+      "value": "3"
+    }
+  ],
+  "cases": 9,
+  "checker_version": "invented-TLC",
+  "exhaustive": false,
+  "outcome": "VIOLATED",
+  "property": "Invented assertion",
+  "schema_version": "1.0",
+  "scope": {
+    "artifact_digest": "sha256:4c72c4cf74d1633f1324a23c95d6e8a0368ece64cf61b9b838dd05d03b4807b6",
+    "bounds_digest": "sha256:dcd5a7f49e0035440561c4713529616547b800ceb91ecda79f2dd294c17f3a2e",
+    "covers": [
+      "three"
+    ],
+    "mode": "EXHAUSTIVE",
+    "statement_digest": "sha256:af97dda51e7b124b482ff7425a5a47a9828b87aabebc330d643875f729bc8a38"
+  },
+  "witness": {
+    "items": [
+      "Invented lasso"
+    ],
+    "loop_from": 1,
+    "size": 3,
+    "smallest": null,
+    "states": [
+      "idle",
+      "wait",
+      "retry"
+    ]
+  }
+}

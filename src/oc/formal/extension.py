@@ -9,6 +9,9 @@ EXTENSION = Extension(
     tools=(
         Tool("formal.review", "read", "Say what the recorded evidence of a claim supports"),
         Tool("formal.overlap", "read", "Compare the majorities of two small member sets"),
+        Tool("formal.evaluate", "read", "Evaluate a bounded exact expression"),
+        Tool("formal.temporal", "read", "Check an explicit finite transition system"),
+        Tool("formal.vote-model", "read", "Calculate an exact independent voting distribution"),
     ),
     commands=COMMANDS,
     reasons=FormalReason,

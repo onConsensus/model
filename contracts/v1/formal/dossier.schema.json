@@ -184,6 +184,17 @@
             "$ref": "../core/common.schema.json#/$defs/id"
           },
           "uniqueItems": true
+        },
+        "incompatible_with": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "description": "Other stated assumptions declared incompatible with this assumption."
+        },
+        "expression": {
+          "$ref": "expression.schema.json"
         }
       }
     },
@@ -227,6 +238,14 @@
             "$ref": "../core/common.schema.json#/$defs/id"
           },
           "uniqueItems": true
+        },
+        "inference": {
+          "enum": [
+            "COPY",
+            "AND_INTRO",
+            "AND_ELIM",
+            "MODUS_PONENS"
+          ]
         }
       },
       "description": "One inference. Without a citation or evidence it is an open obligation."
@@ -368,6 +387,9 @@
       "items": {
         "$ref": "dossier.schema.json#/$defs/obligation"
       }
+    },
+    "math_context": {
+      "$ref": "math_context.schema.json"
     }
   }
 }

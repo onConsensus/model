@@ -15,11 +15,14 @@ from formal.cases import (
 )
 from oc.claims.graph import ClaimLog, new_graph
 from oc.claims.trace import ClaimGraph, Terms
+from oc.core.canonical import digest_bytes
 from oc.core.contracts import SourceRef
+from oc.core.paths import line_span
 from oc.core.schema import validate
 from oc.formal.claims import dossier_export
 from oc.formal.commands import library
 from oc.formal.dossier import Dossier, with_pins
+from oc.formal.probability import threshold_probability
 from oc.formal.records import describe, enumerate_majorities, read
 from oc.formal.review import review
 from oc.systems.evidence import Register
@@ -252,6 +255,18 @@ class Assumptions(Base):
         self.expect(row, "REJECTED", "FORMAL_PREMISE_MISSING")
         self.assertEqual(row["caused_by"], ["reliable"])
 
+    def test_explicitly_incompatible_assumptions_cannot_support_a_conclusion(self):
+        on = assumption("on") | {"incompatible_with": ["off"]}
+        off = assumption("off")
+        one = statement("one", "CITED_THEOREM", citations=LINE_1, given=["on"])
+        both = statement("both", "CITED_THEOREM", citations=LINE_1, given=["one", "off"])
+        document = dossier([on, off, one, both])
+        self.expect(rows(document)["one"], "SUPPORTED")
+        result = rows(document)["both"]
+        self.expect(result, "REJECTED", "FORMAL_ASSUMPTIONS_CONFLICT")
+        self.assertEqual(result["caused_by"], ["off", "on"])
+        self.assertEqual(rows(document, ["off"])["both"]["state"], "INVALIDATED")
+
 
 class Steps(Base):
     def derive(self, before, after, standing="CITED_THEOREM", **changes):
@@ -344,6 +359,67 @@ class Evidence(Base):
             self.assertEqual(row["state"], "REJECTED")
             self.assertIn("FORMAL_BOUNDED_PROMOTION", row["reason_codes"])
             self.assertEqual(row["supported_standing"], "BOUNDED_OBSERVATION")
+
+    def test_bounded_proof_checks_do_not_support_universal_claims(self):
+        result = rows(cases.bounded_proof())["claim"]
+        self.expect(result, "REJECTED", "FORMAL_BOUNDED_PROMOTION")
+        self.assertEqual(result["supported_standing"], "BOUNDED_OBSERVATION")
+        finite = record(kind="PROOF_CHECK", exhaustive=True)
+        accepted = self.one("CHECKED_INSTANCE", over=self.every, run=finite, covers=["three"])
+        self.expect(accepted, "SUPPORTED")
+
+    def test_an_unbounded_proof_record_requires_provenance_and_a_primary_citation(self):
+        proof = record(kind="PROOF_CHECK", bounds=[], cases=None)
+        good = self.one("CITED_THEOREM", run=proof)
+        self.expect(good, "OPEN", "FORMAL_PROOF_CITATION_REQUIRED")
+        unknown = proof["source"] | {"source_id": "unregistered"}
+        mismatched = (
+            proof["source"] | {"revision": "fixture:other"},
+            proof["source"] | {"digest": "sha256:" + "0" * 64},
+            proof["source"] | {"path": "different.txt"},
+        )
+        for origin in (None, unknown, *mismatched):
+            with self.subTest(origin=origin):
+                result = self.one("CITED_THEOREM", run=proof | {"source": origin})
+                code = (
+                    "FORMAL_RECORD_SOURCE_MISMATCH"
+                    if origin in mismatched
+                    else "FORMAL_SOURCE_MISSING"
+                )
+                self.assertEqual(result["state"], "REJECTED" if origin in mismatched else "OPEN")
+                self.assertIn(code, result["reason_codes"])
+                self.assertEqual(result["supported_standing"], "UNKNOWN")
+
+    def test_a_citation_cannot_hide_a_contradictory_record(self):
+        document = cases.conflicting_record()
+        self.expect(rows(document)["claim"], "REJECTED", "FORMAL_RECORD_CONFLICT")
+        report = sheet(document)
+        self.assertEqual(report["exceptions"][0]["recorded_outcome"], "PASSED")
+        self.assertEqual(report["exceptions"][0]["witness"]["items"], ["synthetic exception"])
+        self.assertEqual(
+            report["verification_records"][0]["registered_source"]["revision"], "fixture:formal-v1"
+        )
+
+    def test_step_and_obligation_bounds_are_reported_without_duplicates(self):
+        target = statement("s", "CHECKED_INSTANCE", given=["a"], over=self.every)
+        related = evidence("e", record(), "three")
+        closed = obligation("s", state="DISCHARGED", evidence=["e"])
+        document = dossier(
+            [assumption("a"), target],
+            steps=[step("s", "a", evidence=["e"], citations=[])],
+            evidence=[related],
+            obligations=[closed],
+        )
+        result = rows(document)["s"]
+        self.expect(result, "SUPPORTED")
+        self.assertEqual(result["bounds"], [{"evidence_id": "e", "name": "members", "value": "3"}])
+        self.assertEqual(sheet(document)["verification_records"][0]["statements"], ["s"])
+
+    def test_a_bare_claim_of_local_enumeration_is_checked_again(self):
+        positive = enumerate_majorities("abc", "abcd")
+        forged = positive | {"cases": positive["cases"] + 1}
+        result = self.one("CHECKED_INSTANCE", over=self.every, run=forged, covers=["three"])
+        self.expect(result, "REJECTED", "FORMAL_RECORD_CONFLICT")
 
     def test_an_incomplete_run_is_only_an_observation(self):
         for run, covers in (
@@ -490,6 +566,37 @@ class Records(Base):
         self.assertEqual(found["witness"]["size"], 2)
         self.assertIsNone(found["witness"]["smallest"])
 
+    def test_positional_action_and_temporal_violations_retain_exact_source_spans(self):
+        for name in ("action-violation", "temporal-violation"):
+            result = self.log(name)
+            self.assertEqual(result["outcome"], "VIOLATED")
+            witness = result["witness"]
+            self.assertEqual(witness["size"], 2)
+            loc = witness["locator"]
+            original = line_span(cases.logs()[name], loc["start_line"], loc["end_line"])
+            self.assertEqual(loc["span_digest"], digest_bytes(original))
+            self.assertIn(b"/\\ x = 1", original)
+            if name == "temporal-violation":
+                self.assertEqual(witness["loop"], "Back to state 1: <Initial predicate>")
+            else:
+                self.assertEqual(
+                    result["property"], "line 12, col 9 to line 12, col 30 of module M"
+                )
+        self.assertEqual(self.log("timeout")["outcome"], "TIMEOUT")
+
+    def test_normalized_lean_report_names_the_output_and_artifact_revisions(self):
+        folder = FIXTURE / "lean"
+        args = (
+            "formal", "record", "lean-report", str(folder),
+            "--source", str(folder / "source.json"), "--case", "invented",
+        )  # fmt: skip
+        code, result = oc_testing.run_cli(*args)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["kind"], "PROOF_CHECK")
+        self.assertEqual(result["source"]["revision"], "fixture:formal-v1")
+        self.assertEqual(result["artifact"]["digest"], digest_bytes(cases.PROOF_ARTIFACT))
+        self.assertEqual((code, result), oc_testing.run_cli(*args))
+
     def test_a_person_can_fill_gaps_but_not_overwrite(self):
         bounds = [{"name": "members", "value": "3"}]
         filled = describe(self.log("passed"), "Agreement", bounds)
@@ -578,3 +685,27 @@ class Cli(Base):
             "--source", str(folder / "passed.source.json"), "--case", "passed",
         )  # fmt: skip
         self.assertEqual((code, found["checker_version"]), (0, "9.99 of 1 January 2000"))
+
+
+class Probability(Base):
+    def test_exact_voting_threshold_probability(self):
+        for voters, threshold, chance, expected in (
+            (3, 2, "1/2", (1, 2)),
+            (2, 1, "1/3", (5, 9)),
+            (4, 4, "1", (1, 1)),
+            (4, 1, "0", (0, 1)),
+            (64, 64, "1/3", (1, 3**64)),
+        ):
+            with self.subTest(chance=chance):
+                args = ("formal", "probability", str(voters), str(threshold), "--chance", chance)
+                code, report = oc_testing.run_cli(*args)
+                self.assertEqual(code, 0)
+                self.assertEqual((code, report), oc_testing.run_cli(*args))
+                self.assertEqual(
+                    report["probability"],
+                    {"numerator": str(expected[0]), "denominator": str(expected[1])},
+                )
+
+    def test_probability_requires_a_bounded_electorate_and_rational_chance(self):
+        for args in ((65, 1, "1/2"), (0, 1, "1/2"), (2, 3, "1/2"), (2, 1, "9/8"), (2, 1, "1/0")):
+            self.assertReason("FORMAL_PROBABILITY_INPUT_INVALID", threshold_probability, *args)

@@ -45,6 +45,13 @@ def _content(dossier: Dossier, name: str, rows: dict[str, Row]) -> dict[str, Any
         )
         notes.append(f"Quantifiers: {bound}.")
     domains = [q["domain_id"] for q in item["quantifiers"]]
+    population = ".".join([dossier_id, *domains]) if domains else None
+    if scope := row.get("typed_scope"):
+        # A typed expression's binders are internal to the term. The graph
+        # compares populations, so pin the entire interpretation of the term.
+        context = scope["context_digest"]
+        population = f"formal.context.{context.removeprefix('sha256:')}"
+        notes.append(f"Typed context {context}, expression {scope['expression_digest']}.")
     return {
         "nature": NATURE.get(item["standing"], "hypothesis") if supported else "hypothesis",
         "statement": item["text"],
@@ -52,7 +59,7 @@ def _content(dossier: Dossier, name: str, rows: dict[str, Row]) -> dict[str, Any
         "predicate": item["predicate"] or name,
         "object": {"type": "boolean", "value": "true", "unit": None},
         "qualifier": " ".join(notes),
-        "population_id": ".".join([dossier_id, *domains]) if domains else None,
+        "population_id": population,
         "setting": "formal",
         "denominator": None,
         "assumptions": [

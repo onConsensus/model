@@ -1,0 +1,287 @@
+{
+  "domains": [
+    {
+      "description": "Invented domain all",
+      "domain_id": "all",
+      "extent": "INFINITE",
+      "size": null,
+      "subset_of": null
+    },
+    {
+      "description": "Invented domain three",
+      "domain_id": "three",
+      "extent": "FINITE",
+      "size": 3,
+      "subset_of": "all"
+    },
+    {
+      "description": "Invented domain two",
+      "domain_id": "two",
+      "extent": "FINITE",
+      "size": 2,
+      "subset_of": "three"
+    },
+    {
+      "description": "Invented domain none",
+      "domain_id": "none",
+      "extent": "FINITE",
+      "size": 0,
+      "subset_of": "all"
+    },
+    {
+      "description": "Invented domain vague",
+      "domain_id": "vague",
+      "extent": "UNKNOWN",
+      "size": null,
+      "subset_of": "all"
+    }
+  ],
+  "dossier_id": "case",
+  "dossier_version": 1,
+  "evidence": [],
+  "math_context": {
+    "domains": [
+      {
+        "domain": "people",
+        "members": [
+          "a",
+          "b",
+          "c"
+        ],
+        "sort": "ATOM"
+      },
+      {
+        "domain": "small-integers",
+        "members": [
+          "-3",
+          "-1",
+          "0",
+          "2"
+        ],
+        "sort": "INT"
+      },
+      {
+        "domain": "first-quorums",
+        "members": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "sort": "SET"
+      },
+      {
+        "domain": "second-quorums",
+        "members": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "d"
+          ],
+          [
+            "b",
+            "d"
+          ]
+        ],
+        "sort": "SET"
+      }
+    ],
+    "graphs": [
+      {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "a"
+          ]
+        ],
+        "graph": "members",
+        "nodes": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    ]
+  },
+  "obligations": [],
+  "schema_version": "1.0",
+  "statements": [
+    {
+      "citations": [],
+      "evidence": [],
+      "expression": {
+        "args": [
+          {
+            "op": "integer",
+            "value": "1"
+          },
+          {
+            "op": "integer",
+            "value": "2"
+          }
+        ],
+        "op": "lt"
+      },
+      "predicate": null,
+      "premises": [],
+      "quantifiers": [],
+      "role": "ASSUMPTION",
+      "standing": "STIPULATED",
+      "statement_id": "given",
+      "text": "Invented statement given"
+    },
+    {
+      "citations": [],
+      "evidence": [],
+      "expression": {
+        "args": [
+          {
+            "args": [
+              {
+                "op": "integer",
+                "value": "1"
+              },
+              {
+                "op": "integer",
+                "value": "2"
+              }
+            ],
+            "op": "lt"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "integer",
+                    "value": "1"
+                  },
+                  {
+                    "op": "integer",
+                    "value": "2"
+                  }
+                ],
+                "op": "add"
+              },
+              {
+                "op": "integer",
+                "value": "3"
+              }
+            ],
+            "op": "eq"
+          }
+        ],
+        "op": "implies"
+      },
+      "predicate": null,
+      "premises": [],
+      "quantifiers": [],
+      "role": "ASSUMPTION",
+      "standing": "STIPULATED",
+      "statement_id": "implication",
+      "text": "Invented statement implication"
+    },
+    {
+      "citations": [],
+      "evidence": [],
+      "expression": {
+        "args": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "integer",
+                    "value": "1"
+                  },
+                  {
+                    "op": "integer",
+                    "value": "2"
+                  }
+                ],
+                "op": "add"
+              },
+              {
+                "op": "integer",
+                "value": "3"
+              }
+            ],
+            "op": "eq"
+          }
+        ],
+        "op": "not"
+      },
+      "predicate": null,
+      "premises": [
+        {
+          "pinned": "sha256:17e0e00675d105dd9f5368f47bd5e0b71d4861b15a6761c5c084cbae9458e95d",
+          "statement_id": "given"
+        },
+        {
+          "pinned": "sha256:2c1fe2158659fcb9a1c44429f5203ca6415da0e19e8eff9120b5674356a0bc5d",
+          "statement_id": "implication"
+        }
+      ],
+      "quantifiers": [],
+      "role": "CONCLUSION",
+      "standing": "CHECKED_INSTANCE",
+      "statement_id": "result",
+      "text": "Invented statement result"
+    }
+  ],
+  "steps": [
+    {
+      "citations": [],
+      "evidence": [],
+      "inference": "MODUS_PONENS",
+      "inputs": [
+        {
+          "pinned": "sha256:17e0e00675d105dd9f5368f47bd5e0b71d4861b15a6761c5c084cbae9458e95d",
+          "statement_id": "given"
+        },
+        {
+          "pinned": "sha256:2c1fe2158659fcb9a1c44429f5203ca6415da0e19e8eff9120b5674356a0bc5d",
+          "statement_id": "implication"
+        }
+      ],
+      "justification": "Invented reason",
+      "output": "result",
+      "step_id": "to-result"
+    }
+  ],
+  "symbols": [
+    {
+      "domain_id": "all",
+      "meaning": "An element",
+      "notation": "x",
+      "symbol_id": "x"
+    },
+    {
+      "domain_id": "all",
+      "meaning": "An element",
+      "notation": "y",
+      "symbol_id": "y"
+    }
+  ],
+  "synthetic": true,
+  "title": "Invented dossier"
+}

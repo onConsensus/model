@@ -148,6 +148,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -257,6 +260,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -366,6 +372,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -475,6 +484,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -584,6 +596,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -693,6 +708,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -736,6 +754,15 @@
             "items": {
               "$ref": "../core/common.schema.json#/$defs/id"
             }
+          },
+          "recorded_outcome": {
+            "enum": [
+              "PASSED",
+              "VIOLATED",
+              "TIMEOUT",
+              "ERROR",
+              "UNKNOWN"
+            ]
           }
         }
       },
@@ -776,6 +803,103 @@
         "NOT_ESTABLISHED"
       ],
       "description": "A review reads records. It proves nothing."
+    },
+    "evidence_register_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "verification_records": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "evidence_id",
+          "statements",
+          "record_digest",
+          "record",
+          "covers",
+          "provenance_reason_codes"
+        ],
+        "properties": {
+          "evidence_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "statements": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "record_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "record": {
+            "$ref": "record.schema.json"
+          },
+          "covers": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true
+          },
+          "registered_source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "provenance_reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "typed_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context_digest",
+        "expression_digest",
+        "inferences"
+      ],
+      "properties": {
+        "context_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "expression_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "inferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step_id",
+              "rule"
+            ],
+            "properties": {
+              "step_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "rule": {
+                "enum": [
+                  null,
+                  "COPY",
+                  "AND_INTRO",
+                  "AND_ELIM",
+                  "MODUS_PONENS"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

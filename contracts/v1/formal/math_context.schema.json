@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/formal/math_context.schema.json",
+  "title": "Declared finite mathematical context",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "domains",
+    "graphs"
+  ],
+  "properties": {
+    "domains": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "domain",
+          "sort",
+          "members"
+        ],
+        "properties": {
+          "domain": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "sort": {
+            "enum": [
+              "INT",
+              "RAT",
+              "ATOM",
+              "BOOL",
+              "SET"
+            ]
+          },
+          "members": {
+            "type": "array",
+            "items": {},
+            "minItems": 0,
+            "maxItems": 64,
+            "uniqueItems": false
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 32,
+      "uniqueItems": false
+    },
+    "graphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "graph",
+          "nodes",
+          "edges"
+        ],
+        "properties": {
+          "graph": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "nodes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 1,
+            "maxItems": 128,
+            "uniqueItems": true
+          },
+          "edges": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "minItems": 2,
+              "maxItems": 2,
+              "uniqueItems": false
+            },
+            "minItems": 0,
+            "maxItems": 512,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 16,
+      "uniqueItems": false
+    }
+  }
+}

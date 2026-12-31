@@ -1,0 +1,127 @@
+{
+  "assumptions": [],
+  "case_id": "invented-math",
+  "context": {
+    "domains": [
+      {
+        "domain": "people",
+        "members": [
+          "a",
+          "b",
+          "c"
+        ],
+        "sort": "ATOM"
+      },
+      {
+        "domain": "small-integers",
+        "members": [
+          "-3",
+          "-1",
+          "0",
+          "2"
+        ],
+        "sort": "INT"
+      },
+      {
+        "domain": "first-quorums",
+        "members": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "sort": "SET"
+      },
+      {
+        "domain": "second-quorums",
+        "members": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "d"
+          ],
+          [
+            "b",
+            "d"
+          ]
+        ],
+        "sort": "SET"
+      }
+    ],
+    "graphs": [
+      {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "a"
+          ]
+        ],
+        "graph": "members",
+        "nodes": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    ]
+  },
+  "expression": {
+    "bind": "q",
+    "body": {
+      "bind": "r",
+      "body": {
+        "args": [
+          {
+            "op": "integer",
+            "value": "0"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "q",
+                    "op": "variable"
+                  },
+                  {
+                    "name": "r",
+                    "op": "variable"
+                  }
+                ],
+                "op": "intersect"
+              }
+            ],
+            "op": "size"
+          }
+        ],
+        "op": "lt"
+      },
+      "domain": "second-quorums",
+      "op": "forall"
+    },
+    "domain": "first-quorums",
+    "op": "forall"
+  },
+  "max_operations": 10000,
+  "schema_version": "1.0",
+  "synthetic": true
+}

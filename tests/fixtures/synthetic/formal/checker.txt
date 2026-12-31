@@ -1,0 +1,1 @@
+Invented checker 1.2: synthetic test output for formal review.

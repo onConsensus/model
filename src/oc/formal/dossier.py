@@ -7,9 +7,10 @@ from collections.abc import Iterable, Mapping
 from typing import Any
 
 from oc.core.canonical import digest_object
-from oc.core.contracts import check_version
+from oc.core.contracts import SourceRef, check_version
 from oc.core.errors import OcError, Reason
 from oc.core.schema import validate
+from oc.formal.expressions import Context, Sort, Term
 from oc.formal.reasons import FormalReason
 from oc.systems.evidence import Register
 
@@ -42,6 +43,21 @@ class Dossier:
         self.obligations = _index(document["obligations"], "obligation_id", "/obligations")
         self._check_domains()
         self._check_references()
+        self.terms: dict[str, Term] = {}
+        context = Context(document["math_context"]) if "math_context" in document else None
+        self.context_digest = None if context is None else context.digest
+        for name, item in self.statements.items():
+            if "expression" not in item:
+                continue
+            if context is None or item["quantifiers"]:
+                raise OcError(
+                    FormalReason.FORMAL_EXPRESSION_INVALID,
+                    "typed statements need a math context and bind quantifiers in their expression",
+                )
+            term = context.term(item["expression"])
+            if term.sort is not Sort.BOOL:
+                raise OcError(FormalReason.FORMAL_EXPRESSION_INVALID, "a statement must be Boolean")
+            self.terms[name] = term
         self.order = self._ordered()
 
     def _known(self, name: str | None, table: Mapping[str, Row], where: str) -> None:
@@ -72,7 +88,21 @@ class Dossier:
                     )
                 seen.add(above)
                 self._known(above, self.domains, "/domains")
-                above = self.domains[above]["subset_of"]
+                parent = self.domains[above]
+                if parent["extent"] == "FINITE" and (
+                    domain["extent"] == "INFINITE"
+                    or (
+                        parent["size"] is not None
+                        and domain["size"] is not None
+                        and domain["size"] > parent["size"]
+                    )
+                ):
+                    raise OcError(
+                        FormalReason.FORMAL_DOMAIN_INVALID,
+                        "a subset exceeds its containing domain",
+                        where="/domains",
+                    )
+                above = parent["subset_of"]
 
     def _check_references(self) -> None:
         for symbol in self.symbols.values():
@@ -84,6 +114,18 @@ class Dossier:
                 self._known(bound["domain_id"], self.domains, where)
             for evidence in item["evidence"]:
                 self._known(evidence, self.evidence, where)
+            for other in item.get("incompatible_with", ()):
+                self._known(other, self.statements, where)
+                if (
+                    name == other
+                    or item["role"] != "ASSUMPTION"
+                    or self.statements[other]["role"] != "ASSUMPTION"
+                ):
+                    raise OcError(
+                        FormalReason.FORMAL_ASSUMPTIONS_CONFLICT,
+                        "an incompatibility needs two distinct assumptions",
+                        where=where,
+                    )
             self.sources.check(item["citations"], where)
         for name, step in self.steps.items():
             where = f"/steps/{name}"
@@ -116,6 +158,34 @@ class Dossier:
         named = {i["statement_id"] for s in self.steps_to(statement_id) for i in s["inputs"]}
         premises = {p["statement_id"] for p in self.statements[statement_id]["premises"]}
         return named | (premises & self.statements.keys())
+
+    def evidence_for(self, statement_id: str) -> list[str]:
+        """Return each direct, step or obligation record once."""
+        named = set(self.statements[statement_id]["evidence"])
+        for step in self.steps_to(statement_id):
+            named.update(step["evidence"])
+        for obligation in self.obligations.values():
+            if obligation["statement_id"] == statement_id:
+                named.update(obligation["evidence"])
+        return sorted(named)
+
+    def record_source(self, record: Row) -> tuple[SourceRef | None, FormalReason | None]:
+        """Resolve the source identity; an ID alone is insufficient."""
+        origin = record["source"]
+        entry = self.sources.entries.get(origin["source_id"]) if origin is not None else None
+        if entry is None:
+            return None, FormalReason.FORMAL_SOURCE_MISSING
+        expected = entry.source.to_dict()
+        if any(expected[field] != value for field, value in origin.items()):
+            return None, FormalReason.FORMAL_RECORD_SOURCE_MISMATCH
+        artifact = record.get("artifact")
+        if artifact is not None:
+            registered = self.sources.entries.get(artifact["source_id"])
+            if registered is None:
+                return None, FormalReason.FORMAL_SOURCE_MISSING
+            if artifact != registered.source.to_dict():
+                return None, FormalReason.FORMAL_RECORD_SOURCE_MISMATCH
+        return entry.source, None
 
     def _ordered(self) -> list[str]:
         """Inputs before outputs. A claim that supports itself has no order."""
@@ -165,6 +235,24 @@ def statement_digest(document: Row, statement_id: str) -> str:
     item = next(s for s in document["statements"] if s["statement_id"] == statement_id)
     names = {bound["domain_id"] for bound in item["quantifiers"]}
     symbols = {bound["symbol_id"] for bound in item["quantifiers"]}
+    domains = {domain["domain_id"]: domain for domain in document["domains"]}
+    names.update(s["domain_id"] for s in document["symbols"] if s["symbol_id"] in symbols)
+    pending = list(names)
+    while pending:
+        parent = domains.get(pending.pop(), {}).get("subset_of")
+        if parent is not None and parent not in names:
+            names.add(parent)
+            pending.append(parent)
+    expression = (
+        {"expression": item["expression"], "math_context": document.get("math_context")}
+        if "expression" in item
+        else {}
+    )
+    constraints = (
+        {"incompatible_with": sorted(item["incompatible_with"])}
+        if item.get("incompatible_with")
+        else {}
+    )
     return digest_object(
         "formal.statement",
         {
@@ -180,7 +268,9 @@ def statement_digest(document: Row, statement_id: str) -> str:
                 (s for s in document["symbols"] if s["symbol_id"] in symbols),
                 key=lambda s: str(s["symbol_id"]),
             ),
-        },
+        }
+        | constraints
+        | expression,
     )
 
 

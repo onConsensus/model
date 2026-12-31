@@ -31,6 +31,21 @@
         "source_id": "src.notes"
       },
       "title": "Invented lemma"
+    },
+    {
+      "edition": "Fixture 1",
+      "role": "EVIDENCE",
+      "source": {
+        "digest": "sha256:7dda9be3f78f72d245c5ccdce0a78c0dfc641e06421dff3dae6d9edca9acf2a7",
+        "kind": "evidence_package",
+        "path": "checker.txt",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:formal-v1",
+        "sensitivity": "public",
+        "source_id": "src.checker-result"
+      },
+      "title": "Synthetic checker output"
     }
   ],
   "works": []

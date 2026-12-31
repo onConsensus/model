@@ -1,0 +1,114 @@
+{
+  "assumptions": [],
+  "case_id": "invented-math",
+  "context": {
+    "domains": [
+      {
+        "domain": "people",
+        "members": [
+          "a",
+          "b",
+          "c"
+        ],
+        "sort": "ATOM"
+      },
+      {
+        "domain": "small-integers",
+        "members": [
+          "-3",
+          "-1",
+          "0",
+          "2"
+        ],
+        "sort": "INT"
+      },
+      {
+        "domain": "first-quorums",
+        "members": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "c"
+          ],
+          [
+            "b",
+            "c"
+          ]
+        ],
+        "sort": "SET"
+      },
+      {
+        "domain": "second-quorums",
+        "members": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "a",
+            "d"
+          ],
+          [
+            "b",
+            "d"
+          ]
+        ],
+        "sort": "SET"
+      }
+    ],
+    "graphs": [
+      {
+        "edges": [
+          [
+            "a",
+            "b"
+          ],
+          [
+            "b",
+            "c"
+          ],
+          [
+            "c",
+            "a"
+          ]
+        ],
+        "graph": "members",
+        "nodes": [
+          "a",
+          "b",
+          "c"
+        ]
+      }
+    ]
+  },
+  "expression": {
+    "bind": "x",
+    "body": {
+      "bind": "y",
+      "body": {
+        "args": [
+          {
+            "name": "x",
+            "op": "variable"
+          },
+          {
+            "name": "y",
+            "op": "variable"
+          }
+        ],
+        "graph": "members",
+        "op": "edge"
+      },
+      "domain": "people",
+      "op": "exists"
+    },
+    "domain": "people",
+    "op": "forall"
+  },
+  "max_operations": 10000,
+  "schema_version": "1.0",
+  "synthetic": true
+}
