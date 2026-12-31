@@ -8,17 +8,20 @@ from pathlib import Path
 
 from oc.core.canonical import load_file
 from oc.core.cli import DENIED, NO_DECISION, OK, REFUSED, USAGE, emit
-from oc.core.contracts import Outcome
+from oc.core.contracts import Outcome, parse_time
 from oc.core.extensions import Command
+from oc.core.interfaces import RightsEvaluator
 from oc.core.offline import SnapshotPolicy
 from oc.core.schema import validate
 from oc.manifest.catalog import build_catalog, latest_package
 from oc.manifest.manifest import RightsContext, build_manifest
 from oc.manifest.package import read_package
 from oc.manifest.reasons import ManifestReason
-from oc.manifest.records import DirectoryFiles
+from oc.manifest.records import DirectoryFiles, EvidenceFiles, GitFiles
 from oc.manifest.replay import replay_plan
 from oc.manifest.runs import read_ledger, read_run
+from oc.review.ledger import ReviewLedger
+from oc.rights.policy import RightsPolicy
 
 EXIT = {Outcome.PASS: OK, Outcome.UNKNOWN: NO_DECISION, Outcome.FAIL: REFUSED}
 
@@ -38,13 +41,18 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     manifest.add_argument("--ledger", help="case ledger, below the root")
     manifest.add_argument("--policy", type=Path, help="policy snapshot that settles rights")
     manifest.add_argument("--as-of", help="UTC time at which rights are evaluated")
+    manifest.add_argument("--reviews", type=Path, help="review ledger for a source-rights policy")
     latest = actions.add_parser("latest", help="show the package the archive calls newest")
     latest.add_argument("root", type=Path)
     latest.add_argument("--study", required=True)
+    for command in (catalog, verify, manifest, latest):
+        command.add_argument("--revision", help="exact commit from a local Git repository")
 
 
 def _run(args: argparse.Namespace) -> int:
-    files = DirectoryFiles(args.root)
+    files: EvidenceFiles = (
+        GitFiles(args.root, args.revision) if args.revision else DirectoryFiles(args.root)
+    )
     if args.action == "catalog":
         catalog = build_catalog(files)
         validate(catalog, "v1/manifest/catalog.schema.json")
@@ -69,13 +77,23 @@ def _run(args: argparse.Namespace) -> int:
             }
         )
         return EXIT[package.findings.verdict]
-    if (args.policy is None) != (args.as_of is None):
+    if (args.policy is None) != (args.as_of is None) or (args.reviews and not args.policy):
         print("oc evidence manifest: --policy and --as-of go together", file=sys.stderr)
         return USAGE
     rights = None
     if args.policy is not None:
-        policy = SnapshotPolicy.load(args.policy)
-        rights = RightsContext(policy, policy.revision, args.as_of)
+        parse_time(args.as_of, "as_of")
+        document = load_file(args.policy)
+        evaluator: RightsEvaluator
+        if isinstance(document, dict) and ("scopes" in document or args.reviews):
+            policy = RightsPolicy(
+                document, ReviewLedger(load_file(args.reviews)) if args.reviews else None
+            )
+            evaluator, revision = policy, policy.revision
+        else:
+            snapshot = SnapshotPolicy(document)
+            evaluator, revision = snapshot, snapshot.revision
+        rights = RightsContext(evaluator, revision, args.as_of)
     manifest = build_manifest(
         files,
         package,
@@ -83,6 +101,7 @@ def _run(args: argparse.Namespace) -> int:
         run=read_run(files.read(args.run_record), args.run_record) if args.run_record else None,
         ledger=read_ledger(files.read(args.ledger), args.ledger) if args.ledger else None,
         rights=rights,
+        include_record_digests=True,
     )
     emit(manifest)
     if any(item["code"] == ManifestReason.MANIFEST_RIGHTS_DENIED for item in manifest["findings"]):

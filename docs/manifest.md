@@ -22,7 +22,10 @@ PYTHONPATH=src python -m oc replay-plan <manifest.json> --environment <environme
 
 `oc evidence catalog` indexes protocols, packages, result digests and editions.
 `oc evidence latest` shows what the archive's index calls newest. That is a
-separate question from which package an edition selected.
+separate question from which package an edition selected. Pass `--revision`
+with a full commit SHA to read the archive directly from an authorized local Git
+snapshot. A pinned read uses local Git objects and refuses missing objects or
+non-regular entries.
 
 `0` means every required check passed, `3` that a check failed or the input was
 refused, `4` that something is unknown, `5` that a policy denies an input.
@@ -47,7 +50,12 @@ attempt, result, controls and ledger counts. Its digest covers all of it.
 
 - **Run state**: `completed`, `failed`, `partial` or `unknown`. Without the run
   record the state is unknown, even if the package is intact. All attempts are
-  listed, so a later success does not hide an earlier failure.
+  listed, so a later success does not hide an earlier failure. If a case ledger
+  is supplied, its rows must belong to the receipt's run and attempt, and its
+  distinct case count must match the protocol's declared count. A foreign, cut,
+  overfull or malformed ledger cannot establish a completed run. The CLI
+  includes the SHA-256 digests of the original run record and ledger. Python
+  callers can request these fields with `include_record_digests=True`.
 - **Evidence class** comes from the protocol copy inside the package. A study
   without a protocol is `unregistered`.
 - **Same result, different run**: equal result digests do not merge packages.
@@ -56,16 +64,23 @@ attempt, result, controls and ledger counts. Its digest covers all of it.
   as strings with every digit.
 - **Rights**: retrieval and reproduction are not granted by a licence field.
   Without a policy snapshot every input's permission is unknown. A dataset that
-  the protocol does not declare is unknown as well.
+  the protocol does not declare is unknown as well and is listed in the plan.
+  A fallback input in the repository is opened only after the rights evaluator
+  allows retrieval of its exact reference. Package integrity checks assume the
+  operator is authorized to read the supplied, already-held archive.
 
-Two gaps are always shown but do not fail a manifest: receipts name a runner
-image without a content digest, and a module licence may lack a confirming person.
+Historical receipts can name a runner image without its content digest. A
+module licence can lack a confirming person. These gaps are reported. Where an
+image digest is recorded, the replay environment must independently name the
+same digest before a plan can be ready.
 
 ## What a replay plan says
 
 The website's existing replay command, the state of each prerequisite (`MET`,
 `UNMET`, `UNKNOWN`), the declared resource ceiling and the expected output.
-`READY` needs every prerequisite `MET`; a machine nobody described is `BLOCKED`.
+`READY` needs a passing manifest and every prerequisite `MET`. An unknown
+manifest check blocks the plan even if the machine meets every other requirement.
+The plan carries forward the required findings that blocked verification.
 
 Two comparisons are listed. The exact one is the result's digest. The declared
 one is the verdict of each control, which must agree too but never replaces the
@@ -77,5 +92,9 @@ neither a plan nor a match is an independent reproduction.
 - Receipts are not signed. The checks show that records agree with each other,
   not who wrote them.
 - The replay command itself was not run here.
-- Rights use the snapshot policy of `oc.core.offline` until #5 provides an
-  evaluator; `RightsContext` accepts any `RightsEvaluator`.
+- `--policy` accepts the #5 source-rights policy or the existing snapshot format.
+  Use `--reviews` with a #5 policy when a grant requires the #6 ledger.
+  `RightsContext` also accepts an injected `RightsEvaluator`.
+- A plan uses staged environment claims and recorded comparison rules. It does
+  not verify that a local runtime will honor the resource envelope or preserve
+  isolation when a separately authorized replay eventually runs.

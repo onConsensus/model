@@ -262,7 +262,8 @@
             "enum": [
               "package",
               "repository",
-              "missing"
+              "missing",
+              "unverified"
             ]
           },
           "stated_licence": {
@@ -531,6 +532,10 @@
           ],
           "maxLength": 4000
         },
+        "run_record_digest": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
         "attempts": {
           "description": "Every recorded attempt, failed ones included.",
           "type": "array",
@@ -623,6 +628,10 @@
           "additionalProperties": {
             "type": "boolean"
           }
+        },
+        "ledger_digest": {
+          "type": ["string", "null"],
+          "pattern": "^sha256:[0-9a-f]{64}$"
         },
         "ledger": {
           "type": [
