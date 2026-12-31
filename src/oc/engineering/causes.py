@@ -7,14 +7,19 @@ reads the repository only, so the text of a log can point but never instruct.
 
 from __future__ import annotations
 
+import ast
 import json
 import re
 from collections.abc import Callable, Iterator, Mapping
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 
+from oc.core.canonical import digest_bytes
+from oc.core.errors import OcError
 from oc.engineering.impact import Graph
+from oc.engineering.languages import strict_json
 from oc.engineering.scan import front_matter, line_at
+from oc.engineering.yamlish import parse
 
 Changed = Mapping[str, tuple[int, int] | None]
 
@@ -101,17 +106,20 @@ def _join(context: Context, match: re.Match[str]) -> Iterator[Place]:
                 if item.text() != value:
                     continue
                 for data in (f"_data/{key}.yml", f"_data/{key}s.yml"):
-                    pattern = rf"^{re.escape(value)}\s*:"
-                    if data not in context.graph.kinds or re.search(
-                        pattern, context.text(data), re.M
-                    ):
+                    if data not in context.graph.kinds:
+                        continue
+                    try:
+                        entries = parse(context.text(data)).mapping()
+                    except OcError:
+                        continue
+                    if value in entries:
                         continue
                     test = _test(
                         "value_has_an_entry",
                         r"""
 page, data = (Path(p).read_text(encoding="utf-8") for p in (PAGE, DATA))
 used = re.search(rf"^{KEY}\s*:\s*['\"]?([\w.-]+)", page, re.M)[1]
-self.assertRegex(data, rf"(?m)^{re.escape(used)}\s*:")
+self.assertRegex(data, rf"(?m)^(?:{re.escape(used)}|'{re.escape(used)}'|\"{re.escape(used)}\")\s*:")
 """,
                         page=page, data=data, key=key,
                     )  # fmt: skip
@@ -124,41 +132,59 @@ self.assertRegex(data, rf"(?m)^{re.escape(used)}\s*:")
 def _study(context: Context, match: re.Match[str]) -> Iterator[Place]:
     folder = f"methodology/{match['study']}/"
     result = folder + "result.json"
+    try:
+        if context.graph.kinds.get(result) != "experiment":
+            return
+        document = strict_json(context.text(result))
+    except (ValueError, RecursionError):
+        return
+    inputs = document.get("inputs") if isinstance(document, dict) else None
+    if not isinstance(inputs, dict):
+        return
     for path in context.changed:
-        if not path.startswith(folder) or path == result or path not in context.graph.kinds:
+        if (
+            not path.startswith(folder)
+            or path == result
+            or context.graph.kinds.get(path) != "experiment"
+        ):
             continue
-        name, test = path.removeprefix(folder), None
-        if f'"{name}"' in context.text(result):
-            test = _test(
-                "result_names_its_inputs",
-                """
+        name = path.removeprefix(folder)
+        recorded = inputs.get(name)
+        if not isinstance(recorded, str) or not re.fullmatch(r"(?:sha256:)?[0-9a-f]{64}", recorded):
+            continue
+        if recorded.removeprefix("sha256:") == digest_bytes(context.graph.index.read(path))[7:]:
+            continue
+        test = _test(
+            "result_names_its_input",
+            """
 import hashlib
 import json
 
-inputs = json.loads(Path(RESULT).read_text(encoding="utf-8"))["inputs"]
-for name, digest in inputs.items():
-    data = (Path(RESULT).parent / name).read_bytes()
-    self.assertEqual(hashlib.sha256(data).hexdigest(), digest, name)
+recorded = json.loads(Path(RESULT).read_text(encoding="utf-8"))["inputs"][INPUT]
+self.assertEqual(hashlib.sha256(Path(SOURCE).read_bytes()).hexdigest(),
+                 recorded.removeprefix("sha256:"), INPUT)
 """,
-                result=result,
-            )
-        yield Place(path, *context.span(path), f"changed, but {result} records the old run", test)
+            result=result, source=path, input=name,
+        )  # fmt: skip
+        yield Place(path, *context.span(path), f"its digest differs from the one in {result}", test)
 
 
 def _lane(context: Context, match: re.Match[str]) -> Iterator[Place]:
     path = match["path"]
     for script in context.of_kind("script"):
-        text = context.text(script)
-        if "lane" not in text.lower():
+        if not script.endswith(".py"):
             continue
-        for literal in re.finditer(r"""(['"])([^'"\n]*[*/][^'"\n]*)\1""", text):
-            if not fnmatchcase(path, literal[2]):
+        text = context.text(script)
+        if "RULES" not in text:
+            continue
+        candidate = _literal_lane(text, path)
+        if candidate is not None:
+            line, actual = candidate
+            if actual == match["lane"]:
                 continue
-            line, test = line_at(text, literal.start()), None
-            if script.endswith(".py") and re.search(r"^def classify\(", text, re.M):
-                test = _test(
-                    "path_is_in_its_lane",
-                    """
+            test = _test(
+                "path_is_in_its_lane",
+                """
 import importlib.util
 
 spec = importlib.util.spec_from_file_location("router", ROUTER)
@@ -166,30 +192,74 @@ router = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(router)
 self.assertIn(LANE, router.classify(CHANGED)[0])
 """,
-                    router=script, changed=path, lane=match["lane"],
-                )  # fmt: skip
-            yield Place(script, line, line, f"this rule decides the lane of {path}", test)
+                router=script, changed=path, lane=match["lane"],
+            )  # fmt: skip
+            yield Place(
+                script,
+                line,
+                line,
+                f"the first matching rule assigns {actual}, not {match['lane']}",
+                test,
+            )
 
 
-_WIDTH = r"(?:^|[\s;{])(?:min-)?width\s*:\s*(\d+)px\s*[;}]"
+def _literal_lane(text: str, path: str) -> tuple[int, str] | None:
+    """Interpret the small first-match table shape used by the synthetic lane runner."""
+    try:
+        tree = ast.parse(text)
+    except (SyntaxError, ValueError, RecursionError):
+        return None
+    functions = [
+        node for node in tree.body if isinstance(node, ast.FunctionDef) and node.name == "classify"
+    ]
+    tables = [node.value for node in tree.body if isinstance(node, ast.Assign)
+              and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)
+              and node.targets[0].id == "RULES"]  # fmt: skip
+    if len(functions) != 1 or len(tables) != 1 or not isinstance(tables[0], ast.Tuple | ast.List):
+        return None
+    shape = ast.parse(
+        "for pattern, lane in RULES:\n"
+        "    if fnmatchcase(path, pattern):\n"
+        "        return {lane}, [pattern]\n"
+    ).body[0]
+    body = functions[0].body
+    if not body or ast.dump(body[0]) != ast.dump(shape):
+        return None
+    for row in tables[0].elts:
+        if not isinstance(row, ast.Tuple | ast.List) or len(row.elts) != 2:
+            return None
+        pattern, lane = row.elts
+        if not isinstance(pattern, ast.Constant) or not isinstance(pattern.value, str):
+            return None
+        if not isinstance(lane, ast.Constant) or not isinstance(lane.value, str):
+            return None
+        if fnmatchcase(path, pattern.value):
+            return row.lineno, lane.value
+    return None
+
+
+_WIDTH = r"(?:^|[\s;{])(?:min-)?width\s*:\s*(\d{1,9})px\s*[;}]"
+_STYLE_TEXT = r"""(?s)/\*.*?(?:\*/|$)|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'"""
 
 
 def _width(context: Context, match: re.Match[str]) -> Iterator[Place]:
     limit = int(match["limit"])
     for path in context.of_kind("style"):
-        text = context.text(path)
+        pattern = _STYLE_TEXT + (r"|(?<!:)//[^\n]*" if path.endswith((".scss", ".sass")) else "")
+        text = re.sub(pattern, lambda item: re.sub(r"[^\n]", " ", item[0]), context.text(path))
         for found in re.finditer(_WIDTH, text):
             if int(found[1]) <= limit:
                 continue
             line = line_at(text, found.start(1))
             test = _test(
                 "no_fixed_width_beyond_the_viewport",
-                """
+                r"""
 text = Path(STYLE).read_text(encoding="utf-8")
-wide = [int(w) for w in re.findall(WIDTH, text) if int(w) > LIMIT]
+live = re.sub(MASK, lambda part: re.sub(r"[^\n]", " ", part[0]), text)
+wide = [int(w) for w in re.findall(WIDTH, live) if int(w) > LIMIT]
 self.assertEqual(wide, [])
 """,
-                style=path, width=_WIDTH, limit=limit,
+                style=path, width=_WIDTH, limit=limit, mask=pattern,
             )  # fmt: skip
             exact = found[1] == match["actual"]
             why = f"fixed at {found[1]}px, wider than the {limit}px viewport"

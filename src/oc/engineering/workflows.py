@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass
+from graphlib import CycleError, TopologicalSorter
 
 from oc.core.errors import OcError
 from oc.engineering.reasons import EngineeringReason as R
@@ -34,6 +35,7 @@ class Job:
     condition: str | None
     permissions: dict[str, str] | None
     steps: tuple[Step, ...]
+    reusable: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -54,6 +56,16 @@ class Workflow:
 
     def job(self, job_id: str) -> Job | None:
         return next((job for job in self.jobs if job.job_id == job_id), None)
+
+    def dependency_order(self) -> tuple[str, ...]:
+        try:
+            return tuple(
+                TopologicalSorter({job.job_id: job.needs for job in self.jobs}).static_order()
+            )
+        except CycleError:
+            raise OcError(
+                R.ENGINEERING_WORKFLOW_CYCLE, "job dependencies form a cycle", where=self.path
+            ) from None
 
 
 def _permissions(node: Node | None) -> dict[str, str] | None:
@@ -118,13 +130,16 @@ def parse_workflow(path: str, text: str) -> Workflow:
                 condition=_text(node, "if"),
                 permissions=_permissions(node.get("permissions")),
                 steps=tuple(steps),
+                reusable=_text(node, "uses") or "",
             )
         )
     known = {job.job_id for job in found}
     if any(need not in known for job in found for need in job.needs):
         raise OcError(R.ENGINEERING_REFERENCE_MISSING, "a job needs an unknown job", where=path)
     name = _text(root, "name") or path
-    return Workflow(path, name, _permissions(root.get("permissions")), triggers, tuple(found))
+    workflow = Workflow(path, name, _permissions(root.get("permissions")), triggers, tuple(found))
+    workflow.dependency_order()
+    return workflow
 
 
 def _glob(pattern: str) -> re.Pattern[str] | None:

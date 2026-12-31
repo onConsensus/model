@@ -12,8 +12,10 @@ from oc.core.contracts import Receipt
 from oc.core.errors import OcError, Reason
 from oc.core.extensions import Command
 from oc.engineering.checks import check_record
+from oc.engineering.compatibility import assess_changes
 from oc.engineering.diagnosis import diagnose, plan_patch
 from oc.engineering.impact import analyze, explain_lines
+from oc.engineering.ruby_ast import parse_symbols
 from oc.engineering.scan import StaticIndex
 from oc.engineering.sources import DirectorySource, GitSource
 
@@ -41,9 +43,26 @@ def _run_impact(args: argparse.Namespace) -> int:
     return OK
 
 
+def _configure_compatibility(parser: argparse.ArgumentParser) -> None:
+    _common(parser)
+    parser.add_argument("--base", required=True, help="the full earlier commit ID")
+    parser.add_argument("path", nargs="+")
+
+
+def _run_compatibility(args: argparse.Namespace) -> int:
+    base = open_index(args.repository, args.base)
+    head = open_index(args.repository, args.revision)
+    result = assess_changes(base, head, args.path)
+    emit(result)
+    return NO_DECISION if result["verdict"] == "REVIEW_REQUIRED" else OK
+
+
 def _configure_source(parser: argparse.ArgumentParser) -> None:
     _common(parser)
     parser.add_argument("--receipt", type=Path, action="append", default=[])
+    parser.add_argument(
+        "--ruby-ast", action="store_true", help="use local Ruby Ripper for a Ruby source span"
+    )
     parser.add_argument("span", help="<path>:<line> or <path>:<first>-<last>")
 
 
@@ -54,10 +73,15 @@ def _run_source(args: argparse.Namespace) -> int:
     index = open_index(args.repository, args.revision)
     start = int(match[2])
     receipts = [Receipt.from_dict(load_file(path)) for path in args.receipt]
+    symbols = index.symbols()
+    if args.ruby_ast:
+        if not match[1].endswith(".rb"):
+            raise OcError(Reason.LOCATOR_INVALID, "--ruby-ast requires a Ruby source file")
+        symbols = parse_symbols(match[1], index.read(match[1]))
     emit(
         explain_lines(
             index, match[1], start, int(match[3] or start),
-            symbols=index.symbols(), receipts=receipts,
+            symbols=symbols, receipts=receipts,
         )
     )  # fmt: skip
     return OK
@@ -85,5 +109,11 @@ def _run_diagnose(args: argparse.Namespace) -> int:
 COMMANDS = (
     Command("impact", "list what changed paths can affect", _configure_impact, _run_impact),
     Command("source", "explain lines at an exact revision", _configure_source, _run_source),
+    Command(
+        "compatibility",
+        "review static changes to APIs, schemas and dependencies",
+        _configure_compatibility,
+        _run_compatibility,
+    ),
     Command("diagnose", "rank causes of a failed CI run", _configure_diagnose, _run_diagnose),
 )

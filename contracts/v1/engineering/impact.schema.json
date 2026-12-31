@@ -42,7 +42,8 @@
             "tests",
             "documents",
             "runs",
-            "written_by"
+            "written_by",
+            "study_input"
           ]
         },
         "resolved": {

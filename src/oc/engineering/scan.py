@@ -13,6 +13,7 @@ reference.
 from __future__ import annotations
 
 import ast
+import json
 import re
 from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
@@ -21,6 +22,16 @@ from posixpath import dirname, join, normpath
 
 from oc.core.errors import OcError
 from oc.core.interfaces import Edge, IndexedFile
+from oc.core.paths import safe_relpath
+from oc.engineering.languages import (
+    JS_SUFFIXES,
+    NATIVE_SUFFIXES,
+    NATIVE_SYMBOLS,
+    HtmlAssets,
+    native_imports,
+    ruby_code,
+    strict_json,
+)
 from oc.engineering.reasons import EngineeringReason as R
 from oc.engineering.sources import GitSource, Source
 from oc.engineering.workflows import parse_workflow
@@ -29,7 +40,15 @@ from oc.engineering.yamlish import Node, parse, strings
 # Recorded copies and vendored code are listed but are not live source.
 OPAQUE = ("methodology/evidence/", "_third_party/", "node_modules/", "vendor/")
 SITE_SUFFIXES = (".html", ".md", ".markdown", ".xml", ".json", ".txt", ".scss", ".css", ".js")
-SCRIPT_SUFFIXES = (".py", ".rb", ".js", ".mjs", ".go", ".sh")
+SCRIPT_SUFFIXES = (".py", ".rb", ".go", ".sh", *JS_SUFFIXES, *NATIVE_SUFFIXES)
+LANGUAGE_CONFIGS = {
+    ".py": ("pyproject.toml", "setup.cfg"),
+    ".rb": ("Gemfile",),
+    ".go": ("go.mod",),
+    **dict.fromkeys(JS_SUFFIXES, ("tsconfig.json", "package.json")),
+    **dict.fromkeys(NATIVE_SUFFIXES, ("CMakeLists.txt",)),
+    ".rs": ("Cargo.toml",),
+}
 MAX_TEXT = 2 * 1024 * 1024
 
 _FRONT = re.compile(r"\A---[ \t]*\r?\n(.*?)^---[ \t]*\r?$", re.DOTALL | re.MULTILINE)
@@ -59,7 +78,10 @@ _SYMBOLS = {
     ),
     ".go": re.compile(r"^(func|type)\s+(?:\([^)]*\)\s*)?(\w+)", re.M),
 }
-_SYMBOLS[".mjs"] = _SYMBOLS[".js"]
+for _js in JS_SUFFIXES:
+    _SYMBOLS[_js] = _SYMBOLS[".js"]
+for _native in NATIVE_SUFFIXES:
+    _SYMBOLS[_native] = NATIVE_SYMBOLS.get(_native, NATIVE_SYMBOLS["cpp"])
 
 
 @dataclass(frozen=True, slots=True)
@@ -258,18 +280,49 @@ class StaticIndex:
             return
         if kind == "config":
             return
+        if kind == "experiment" and path.endswith("/result.json"):
+            self._study_inputs(path, text)
+        if end in LANGUAGE_CONFIGS:
+            self._language_configs(path, end)
         if path in self._front:
             self._page(path, kind)
         if kind in ("page", "template", "draft") or (kind == "style" and path in self._front):
             self._liquid(path, text)
         if end in (".scss", ".css"):
             self._sass(path, text)
+        elif end == ".html" and kind == "other":
+            assets = HtmlAssets(path)
+            assets.feed(text)
+            for target, line in assets.references:
+                self._add(path, target, "asset", line)
         elif end == ".py":
             self._python(path, text)
         elif end in SCRIPT_SUFFIXES and kind != "page":
             self._script(path, text)
         elif kind == "document":
             self._mentions(path, text, "documents")
+
+    def _language_configs(self, path: str, end: str) -> None:
+        parent = dirname(path)
+        for folder in dict.fromkeys((parent, *_parents(parent), "")):
+            for name in LANGUAGE_CONFIGS[end]:
+                target = join(folder, name)
+                if target in self._names:
+                    self._add(path, target, "config", 1)
+
+    def _study_inputs(self, path: str, text: str) -> None:
+        document = strict_json(text)
+        inputs = document.get("inputs") if isinstance(document, dict) else None
+        if not isinstance(inputs, dict):
+            return
+        for name, digest in inputs.items():
+            if not isinstance(digest, str) or not re.fullmatch(r"(?:sha256:)?[0-9a-f]{64}", digest):
+                continue
+            target = join(dirname(path), safe_relpath(name).as_posix())
+            member = re.search(
+                rf"{re.escape(json.dumps(name))}\s*:\s*{re.escape(json.dumps(digest))}", text
+            )
+            self._add(path, target, "study_input", line_at(text, member.start()) if member else 1)
 
     # Pages, templates and styles.
 
@@ -347,7 +400,10 @@ class StaticIndex:
         for match in _SASS.finditer(live):
             line = line_at(live, match.start())
             for part in re.findall(r"""(?:^|,)\s*['"]([^'"]+)['"]""", match[1]):
-                if part.startswith(("http:", "https:", "//")) or part.endswith(".css"):
+                if part.startswith(("http:", "https:", "//")):
+                    continue
+                if part.endswith(".css"):
+                    self._add(path, normpath(join(dirname(path), part)), "imports", line)
                     continue
                 folder, _, name = part.rpartition("/")
                 places = [
@@ -405,7 +461,7 @@ class StaticIndex:
         base = dirname(path)
         for _ in range(level - 1):
             base = dirname(base)
-        for root in [base] if level else [base, ""]:
+        for root in [base] if level else [base, "", "src"]:
             for target in (join(root, parts) + ".py", join(root, parts, "__init__.py")):
                 if parts and target in self._names:
                     self._add(path, target, "imports", line)
@@ -420,17 +476,26 @@ class StaticIndex:
 
     def _script(self, path: str, text: str) -> None:
         end, here = suffix(path), dirname(path)
-        comment = r"^\s*//[^\n]*|/\*.*?\*/" if end in (".js", ".mjs", ".go") else r"^\s*#[^\n]*"
+        comment = (
+            r"^[ \t]*//[^\n]*|/\*.*?\*/"
+            if end in (*JS_SUFFIXES, *NATIVE_SUFFIXES, ".go")
+            else r"^[ \t]*#[^\n]*"
+        )
         live = _blank(re.compile(comment, re.M | re.S), text)
         if end in _SYMBOLS:
-            for match in _SYMBOLS[end].finditer(live):
-                line = line_at(live, match.start(2))
+            code = ruby_code(text) if end == ".rb" else live
+            for match in _SYMBOLS[end].finditer(code):
+                line = line_at(code, match.start(2))
                 self._symbols.append(Symbol(path, match[2], match[1], line))
-        if end in (".js", ".mjs"):
+        if end in JS_SUFFIXES:
             for match in _JS_IMPORT.finditer(live):
                 if match[2].startswith("."):
-                    self._import(path, match[2], (".js", ".mjs", ".json", "/index.js"),
-                                 line_at(live, match.start()))  # fmt: skip
+                    self._import(
+                        path,
+                        match[2],
+                        (".js", ".mjs", ".ts", ".tsx", ".json", "/index.js", "/index.ts"),
+                        line_at(live, match.start()),
+                    )
             for match in _JS_DYNAMIC.finditer(live):
                 line = line_at(live, match.start())
                 self._add(path, (here or ".") + "/", "imports", line, False)
@@ -440,6 +505,9 @@ class StaticIndex:
             for match in _RUBY_DYNAMIC.finditer(live):
                 line = line_at(live, match.end())
                 self._add(path, (here or ".") + "/", "imports", line, False)
+        elif end in NATIVE_SUFFIXES:
+            for name, candidates, line in native_imports(path, live):
+                self._import(path, name, candidates, line)
         elif end == ".go":
             for match in _GO_IMPORT.finditer(live):
                 for folder, module in self._modules:
@@ -498,6 +566,8 @@ class StaticIndex:
     def _workflow(self, path: str, text: str) -> None:
         workflow = parse_workflow(path, text)
         for job in workflow.jobs:
+            if job.reusable.startswith("./"):
+                self._add(path, normpath(job.reusable), "runs", job.line)
             for step in job.steps:
                 if step.uses.startswith("./"):
                     self._add(path, normpath(step.uses) + "/", "runs", step.line)
