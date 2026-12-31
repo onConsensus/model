@@ -48,6 +48,39 @@
         "INFERRED",
         "MEASURED"
       ],
+      "calculation": {
+        "operands": [
+          {
+            "evidence": {
+              "end_line": 2,
+              "source_id": "sci-seed-overlap.split",
+              "start_line": 2
+            },
+            "value": [
+              101,
+              102,
+              103,
+              104,
+              105,
+              106
+            ]
+          },
+          {
+            "evidence": {
+              "end_line": 3,
+              "source_id": "sci-seed-overlap.split",
+              "start_line": 3
+            },
+            "value": [
+              105,
+              106,
+              107,
+              108
+            ]
+          }
+        ],
+        "operation": "intersection_count"
+      },
       "evidence": [
         {
           "end_line": 2,

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/qualification_plan.schema.json",
+  "title": "Public specification for independent qualification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "plan_id", "status", "total_cases", "scorer", "families", "custody",
+    "split_requirements", "review_requirements", "contains_private_cases", "contains_answer_keys"
+  ],
+  "properties": {
+    "schema_version": {"$ref": "../core/common.schema.json#/$defs/version"},
+    "plan_id": {"$ref": "../core/common.schema.json#/$defs/id"},
+    "status": {"const": "PROPOSED"},
+    "total_cases": {"const": 120},
+    "scorer": {"const": "freeze-before-case-authoring"},
+    "families": {
+      "type": "array", "minItems": 6, "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["family", "cases", "refusals", "scope"],
+        "properties": {
+          "family": {"$ref": "common.schema.json#/$defs/family"},
+          "cases": {"const": 20},
+          "refusals": {"const": 6},
+          "scope": {"$ref": "../core/common.schema.json#/$defs/text"}
+        }
+      }
+    },
+    "custody": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["custodian", "evaluator", "implementer"],
+      "properties": {
+        "custodian": {"$ref": "../core/common.schema.json#/$defs/text"},
+        "evaluator": {"$ref": "../core/common.schema.json#/$defs/text"},
+        "implementer": {"$ref": "../core/common.schema.json#/$defs/text"}
+      }
+    },
+    "split_requirements": {"$ref": "#/$defs/requirements"},
+    "review_requirements": {"$ref": "#/$defs/requirements"},
+    "contains_private_cases": {"const": false},
+    "contains_answer_keys": {"const": false}
+  },
+  "$defs": {
+    "requirements": {
+      "type": "array", "minItems": 1,
+      "items": {"$ref": "../core/common.schema.json#/$defs/text"}
+    }
+  }
+}

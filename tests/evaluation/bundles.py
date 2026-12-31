@@ -26,6 +26,15 @@ from oc.evaluation.taxonomy import READ_TOOL
 AS_OF = "2026-01-15T12:00:00Z"
 CREATED = "2026-01-10T00:00:00Z"
 ROOT = oc_testing.FIXTURES / "evaluation" / "development"
+# Frozen before running any route. The other cases remain regression fixtures.
+EXTRA_DEVELOPMENT = {
+    "cry-nonce-reuse",
+    "edi-draft-not-visible",
+    "eng-affected-jobs",
+    "gov-policy-versions",
+    "sci-withdrawn-throughput",
+    "sys-old-protocol-version",
+}
 
 
 def text_of(case: C, name: str) -> bytes:
@@ -69,6 +78,21 @@ def _unique(spans: Sequence[dict[str, Any]]) -> list[dict[str, Any]]:
     return [item for index, item in enumerate(spans) if item not in spans[:index]]
 
 
+def _calculation(case: C, question: Q) -> dict[str, Any]:
+    if question.calculation is None:
+        return {}
+    operation, values = question.calculation
+    return {
+        "calculation": {
+            "operation": operation,
+            "operands": [
+                {"value": value, "evidence": span(case, mark)}
+                for value, mark in zip(values, question.at, strict=True)
+            ],
+        }
+    }
+
+
 def key_of(case: C) -> dict[str, Any]:
     refuse = case.refuse is not None
     facts = [] if refuse else [
@@ -79,7 +103,7 @@ def key_of(case: C) -> dict[str, Any]:
             "basis": _basis(case, q),
             "evidence": [span(case, mark) for mark in q.at],
             "assurance_values": q.assurance,
-        }
+        } | _calculation(case, q)
         for q in case.questions
     ]  # fmt: skip
     evidence = [s for fact in facts for s in fact["evidence"]]
@@ -219,6 +243,11 @@ def build(
         "cases": sorted(listed, key=lambda entry: str(entry["case_id"])),
     }
     edit_suite(suite)
+    if split == "development" and [item.id for item in cases] == [item.id for item in CASES]:
+        cohort = [item for item in suite["cases"] if item["case_id"] not in EXTRA_DEVELOPMENT]
+        files["suite-public-30.json"] = pretty(
+            suite | {"suite_id": "synthetic-development-public-30", "cases": cohort}
+        ).encode()
     return files | {"suite.json": pretty(suite).encode()}
 
 

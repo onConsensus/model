@@ -69,6 +69,18 @@
             },
             "uniqueItems": true
           },
+          "source_paths": {
+            "description": "Digests of stable source identities, independent of revision.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"$ref": "../core/common.schema.json#/$defs/digest"}
+          },
+          "source_revisions": {
+            "description": "Digests of repository snapshot identities, independent of path.",
+            "type": "array",
+            "uniqueItems": true,
+            "items": {"$ref": "../core/common.schema.json#/$defs/digest"}
+          },
           "content_digest": {
             "description": "Digest of the normalized prompt.",
             "$ref": "../core/common.schema.json#/$defs/digest"

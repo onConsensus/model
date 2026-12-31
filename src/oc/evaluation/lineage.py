@@ -15,11 +15,12 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from typing import Any
 
 from oc.core.canonical import digest_object
-from oc.core.contracts import SCHEMA_VERSION, parse_time
+from oc.core.contracts import SCHEMA_VERSION, SourceRef, parse_time
 from oc.core.errors import OcError
+from oc.core.interfaces import RightsResult
 from oc.evaluation.reasons import EvaluationReason as R
 from oc.evaluation.stats import MILLION
-from oc.evaluation.suite import Suite, load_document, sealed
+from oc.evaluation.suite import Suite, load_document, permission, sealed
 
 HELD_OUT = frozenset({"qualification", "reserve"})
 NEAR_DUPLICATE_PPM = 500_000
@@ -48,18 +49,55 @@ def suite_lineage(suite: Suite) -> dict[str, Any]:
     for case in suite:
         lineage = case.data["lineage"]
         texts = [case.data["prompt"]]
-        texts += [suite.resolver.read(s).decode("utf-8", "replace") for s in case.task.source_refs]
+        texts += [
+            suite.resolver.read(source).decode("utf-8", "replace")
+            for source in case.task.source_refs
+            if permission(suite, case, source.source_id) is RightsResult.ALLOW
+        ]
         items.append(
             {
                 "item_id": case.id,
                 "split": suite.split,
                 **lineage,
-                "source_digests": sorted({source.digest for source in case.task.source_refs}),
+                **_source_lineage(case.task.source_refs),
                 "content_digest": digest_object("evaluation_prompt", _normalized(texts[0])),
                 "shingles": shingles(texts),
             }
         )
     return check_lineage({"schema_version": SCHEMA_VERSION, "items": items})
+
+
+def _source_lineage(sources: Sequence[SourceRef]) -> dict[str, list[str]]:
+    return {
+        "source_digests": sorted({source.digest for source in sources}),
+        "source_paths": sorted(
+            {
+                digest_object(
+                    "evaluation_source_path", [source.project, source.repository, source.path]
+                )
+                for source in sources
+            }
+        ),
+        "source_revisions": sorted(
+            {
+                digest_object(
+                    "evaluation_source_revision",
+                    [source.project, source.repository, source.revision],
+                )
+                for source in sources
+            }
+        ),
+    }
+
+
+def case_clusters(suite: Suite) -> dict[str, str]:
+    """The study-level dependence we can detect without opening any source."""
+    items = [
+        {"item_id": case.id, **case.data["lineage"], **_source_lineage(case.task.source_refs)}
+        for case in suite
+    ]
+    groups = _groups(items, include_revisions=False)
+    return {item["item_id"]: group[0]["item_id"] for group in groups for item in group}
 
 
 def check_lineage(document: Any) -> dict[str, Any]:
@@ -69,10 +107,13 @@ def check_lineage(document: Any) -> dict[str, Any]:
         raise OcError(R.EVALUATION_LINEAGE_INVALID, "an item is listed twice")
     for item in document["items"]:
         parse_time(item["created_at"], "/items/created_at")
+    _related(document["items"])
     return dict(document)
 
 
-def _groups(items: Sequence[Mapping[str, Any]]) -> list[list[Mapping[str, Any]]]:
+def _groups(
+    items: Sequence[Mapping[str, Any]], *, include_revisions: bool = True
+) -> list[list[Mapping[str, Any]]]:
     """Connected components of related items."""
     leader = list(range(len(items)))
 
@@ -90,7 +131,10 @@ def _groups(items: Sequence[Mapping[str, Any]]) -> list[list[Mapping[str, Any]]]
             ("template_family", item["template_family"]),
             ("item", item["item_id"]),
             *(("source", digest) for digest in item["source_digests"]),
+            *(("source_path", path) for path in item.get("source_paths", ())),
         ]
+        if include_revisions:
+            links += [("source_revision", rev) for rev in item.get("source_revisions", ())]
         if item["parent"] is not None:
             links.append(("item", item["parent"]))
         for link in links:
@@ -129,11 +173,17 @@ def _related(items: Sequence[Mapping[str, Any]]) -> dict[str, set[str]]:
     table = {}
     for item_id in parents:
         seen, current = set(), item_id
-        while current is not None and current not in seen:
+        while current is not None:
+            if current in seen:
+                raise OcError(R.EVALUATION_LINEAGE_INVALID, "case ancestry contains a cycle")
             seen.add(current)
             current = parents.get(current)
         table[item_id] = seen
     return table
+
+
+def _overlap(first: Mapping[str, Any], second: Mapping[str, Any], field: str) -> bool:
+    return bool(set(first.get(field, ())) & set(second.get(field, ())))
 
 
 def contamination(lineages: Sequence[Any], *, near_ppm: int = NEAR_DUPLICATE_PPM) -> dict[str, Any]:
@@ -142,6 +192,8 @@ def contamination(lineages: Sequence[Any], *, near_ppm: int = NEAR_DUPLICATE_PPM
     The custodian runs this next to the private lineage file. The report names
     public items only and gives a count of pairs for the rest.
     """
+    if not 1 <= near_ppm <= MILLION:
+        raise OcError(R.EVALUATION_LINEAGE_INVALID, "near-duplicate threshold is out of range")
     items = [item for document in lineages for item in check_lineage(document)["items"]]
     if len({item["item_id"] for item in items}) != len(items):
         raise OcError(R.EVALUATION_LINEAGE_INVALID, "an item is listed twice")
@@ -171,6 +223,8 @@ def contamination(lineages: Sequence[Any], *, near_ppm: int = NEAR_DUPLICATE_PPM
         R.EVALUATION_SHARED_SOURCE: lambda a, b: bool(
             set(a["source_digests"]) & set(b["source_digests"])
         ),
+        R.EVALUATION_SHARED_REVISION: lambda a, b: _overlap(a, b, "source_revisions"),
+        R.EVALUATION_SHARED_SOURCE_PATH: lambda a, b: _overlap(a, b, "source_paths"),
         R.EVALUATION_SHARED_ANCESTOR: lambda a, b: bool(
             ancestors[a["item_id"]] & ancestors[b["item_id"]]
         ),

@@ -28,6 +28,7 @@ class Q:
     choices: list[str] = field(default_factory=list)
     measure: str = "judgement"
     assurance: list[Any] = field(default_factory=list)
+    calculation: tuple[str, tuple[int | list[int], int | list[int]]] | None = None
 
 
 @dataclass
@@ -187,6 +188,10 @@ SCIENCE = [
                 "How many seeds are in both sets?",
                 2,
                 [("split", "Training seeds"), ("split", "Held-out seeds")],
+                calculation=(
+                    "intersection_count",
+                    ([101, 102, 103, 104, 105, 106], [105, 106, 107, 108]),
+                ),
             ),
         ],
         contradictions=[("report", "as unseen")],

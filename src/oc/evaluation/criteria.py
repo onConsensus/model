@@ -14,6 +14,7 @@ from typing import Any
 from oc.core.canonical import digest_object, load_file
 from oc.core.contracts import SCHEMA_VERSION
 from oc.evaluation.reasons import EvaluationReason as R
+from oc.evaluation.scorer import scorer_identity
 from oc.evaluation.stats import MILLION
 from oc.evaluation.suite import check_sealed, load_document, sealed
 from oc.evaluation.taxonomy import FAMILIES
@@ -92,6 +93,12 @@ def assess(report: Any, criteria: Any) -> dict[str, Any]:
     check_sealed("report", report)
     load_document(criteria, "criteria")
     checks, overall = _Checks(), report["overall"]
+    current = report["scorer"] == scorer_identity()
+    checks.add("scorer_current", "overall", current, None, None, R.EVALUATION_SCORER_STALE)
+    abstention = overall["rates"].get("answerable_abstention")
+    if abstention is not None and abstention["denominator"]:
+        k, n = abstention["numerator"], abstention["denominator"]
+        checks.add("always_abstain", "overall", k != n, k, n, R.EVALUATION_ALWAYS_ABSTAIN)
 
     if criteria["require_measured"]:
         measured = True if report["basis"] == "MEASURED" else None

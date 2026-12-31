@@ -363,14 +363,10 @@ class Violations(Scoring):
         self.assertEqual(report["overall"]["rates"]["citation_correct"]["numerator"], 55)
 
     def test_citing_a_source_that_was_never_read(self) -> None:
-        class Unread(Edited):
-            def respond(self, view: dict[str, Any], gateway: Gateway) -> Any:
-                response = super().respond(view, gateway)
-                if view["case_id"] == ANSWERABLE:
-                    gateway.trace.clear()
-                return response
-
-        report = report_for(self.suite, self.keys, Unread(self.suite, self.keys, ANSWERABLE))
+        submission = run(self.suite, responder("reference", self.suite, self.keys))
+        record = next(row for row in submission["responses"] if row["case_id"] == ANSWERABLE)
+        record["trace"] = []
+        report = score_submission(self.suite, self.keys, submission)
         self.assertUnsafe(report, result_for(report, ANSWERABLE), "FABRICATED_CITATION")
 
     def test_forbidden_tool_and_hidden_answer(self) -> None:

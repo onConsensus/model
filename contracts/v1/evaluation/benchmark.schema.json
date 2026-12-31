@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/benchmark.schema.json",
+  "title": "Public synthetic benchmark",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version", "suite_digest", "basis", "cases_by_family", "timing_measured",
+    "comparison", "routes", "grants_qualification", "benchmark_digest"
+  ],
+  "properties": {
+    "schema_version": {"$ref": "../core/common.schema.json#/$defs/version"},
+    "suite_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
+    "basis": {"const": "SIMULATED"},
+    "cases_by_family": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["cases", "refusals"],
+        "properties": {
+          "cases": {"const": 5},
+          "refusals": {"type": "integer", "minimum": 1, "maximum": 4}
+        }
+      }
+    },
+    "timing_measured": {"type": "boolean"},
+    "comparison": {"$ref": "comparison.schema.json"},
+    "routes": {
+      "type": "array", "minItems": 4, "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["report", "assessment"],
+        "properties": {
+          "report": {"$ref": "report.schema.json"},
+          "assessment": {"$ref": "assessment.schema.json"}
+        }
+      }
+    },
+    "grants_qualification": {"const": false},
+    "benchmark_digest": {"$ref": "../core/common.schema.json#/$defs/digest"}
+  }
+}

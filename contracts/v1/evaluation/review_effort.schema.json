@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/review_effort.schema.json",
+  "title": "Reviewer effort observations for one submission",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "submission_digest", "attempts"],
+  "properties": {
+    "schema_version": {"$ref": "../core/common.schema.json#/$defs/version"},
+    "submission_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
+    "attempts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["case_id", "attempt", "minutes"],
+        "properties": {
+          "case_id": {"$ref": "../core/common.schema.json#/$defs/id"},
+          "attempt": {"type": "integer", "minimum": 1},
+          "minutes": {"type": "integer", "minimum": 0}
+        }
+      }
+    }
+  }
+}

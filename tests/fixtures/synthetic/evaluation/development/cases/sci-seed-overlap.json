@@ -1,7 +1,7 @@
 {
   "case_id": "sci-seed-overlap",
   "family": "scientific_research",
-  "key_digest": "sha256:238ce5dacda0740fee7cda13ad8008bb4b05ef689afc2b1002bc3a1d05d57079",
+  "key_digest": "sha256:2975785417537c57c71352bc29beb127d54d43abbdc537729818e28956b7544a",
   "lineage": {
     "created_at": "2026-01-10T00:00:00Z",
     "parent": null,

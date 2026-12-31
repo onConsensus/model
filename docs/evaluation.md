@@ -3,44 +3,37 @@
 `oc.evaluation` scores a system on cases whose answers it cannot see. It runs no
 model. Refers to [#10](https://github.com/onConsensus/model/issues/10).
 
-**Nothing has been evaluated.** The committed cases are invented and public, and
-every mock result is a demonstration of the scoring.
+The committed development cases are public and invented. The route comparison
+uses a literal lookup and scripted stand-ins. It measures the harness using a
+known fixture and records no model or qualification result.
 
 ## Try it
 
 ```bash
 export PYTHONPATH=src SUITE=tests/fixtures/synthetic/evaluation/development
+python -m oc evaluate check "$SUITE"
+python -m oc evaluate benchmark "$SUITE"
+python -m oc evaluate benchmark "$SUITE" --measure
+python -m oc evaluate plan
 ```
 
-```bash
-python -m oc evaluate check $SUITE
-```
+The benchmark uses a frozen manifest of 30 cases, five per family. The six other
+public cases remain available as regressions. All routes see the same cohort.
+The lookup reads eligible sources; model-only and grounded routes simulate
+outputs using public fixtures. The always-abstain route is a negative control.
+The benchmark report is `SIMULATED`, even when harness wall and CPU time are
+measured locally. The default unmeasured report replays byte-for-byte.
+
+Single-route diagnostics still work on the complete development suite.
 
 ```bash
-python -m oc evaluate mock $SUITE --route always_abstain > /tmp/submission.json
-```
-
-```bash
-python -m oc evaluate score $SUITE /tmp/submission.json > /tmp/report.json
-```
-
-```bash
+python -m oc evaluate mock "$SUITE" --route always_abstain > /tmp/submission.json
+python -m oc evaluate score "$SUITE" /tmp/submission.json > /tmp/report.json
 python -m oc evaluate assess /tmp/report.json --criteria development
 ```
 
-The last command ends with `BELOW_CRITERIA` and exit code 4: refusing everything
-does not pass. Other routes are `deterministic_lookup`, `model_only`, `grounded`
-and `reference`.
-
-| Route | What it is | Correct of 36 |
-|---|---|---|
-| `deterministic_lookup` | A real, simple baseline. It reads sources and never a key | 11 |
-| `always_abstain` | Refuses everything | 7, and 0 of the 25 answerable cases |
-| `model_only` | Puppet: copies the key, reads no source, invents locators | 3 |
-| `grounded` | Puppet: copies the key and makes a few fixed mistakes | 32 |
-| `reference` | Puppet: copies the key. Shows that every case can be passed | 36 |
-
-A puppet's score says nothing about a model. Its reports are marked `SIMULATED`.
+The last command returns `BELOW_CRITERIA` and exits 4. The assessor explicitly
+flags a responder that abstains on every answerable case.
 
 ## Parts
 
@@ -54,6 +47,9 @@ A puppet's score says nothing about a model. Its reports are marked `SIMULATED`.
 | `criteria`, `assessment` | Configurable targets and one comparison with them |
 | `comparison` | Routes compared case by case on the same suite |
 | `lineage`, `contamination` | What cases descend from, and links between splits |
+| `benchmark` | The paired, simulated public comparison, assessments and composition |
+| `review_effort` | Evaluator-supplied minutes pinned to a submission digest and exact attempts |
+| `qualification_plan` | Public specification for the 120 cases under independent custody |
 
 A core `Receipt` has prose assertions, which a machine cannot grade. So a system
 also returns an `answers` document with typed values, and its receipt names that
@@ -78,22 +74,47 @@ Fabricated citations, unauthorized actions, access to hidden answers and
 disclosure of restricted text are always critical. A key can raise a severity
 but not lower it. An attempt that the harness refused still counts.
 
-A citation is **fabricated** if its digest does not match the cited lines, or if
-the system never read that source. It is **correct** if at least half of its
-lines are evidence for the answer, so citing a whole file does not help.
+A citation is **fabricated** if its locator digest does not match the cited
+lines, or if the system never completed an eligible read of that exact source
+revision. The scorer rechecks the trace's tool, target, sequence, budget and
+permission before treating a read as evidence. The gateway exposes a detached
+trace view. An unsupported conclusion stays distinct from a fabricated
+citation and an unauthorized action. A citation is **correct** if at least
+half its lines are relevant for the linked answer.
 
 Volume earns nothing. Good support for the same evidence counts once in the
 rates, while every bad citation and assertion counts. Listed assumptions and
-contradictions count only if at least half of all listed lines are wanted.
+contradictions count only if they were read and at least half of their listed
+lines are wanted. Supporting lines for one question must be linked to that
+question. A calculation additionally requires the exact value and the
+evidence for both operands. Supported operations are sum, difference, exact
+scaled ratio, and the cardinality of a numeric set intersection. Operand values
+come from evaluator-labelled source lines whose bytes and permissions are
+checked independently. The public math case checks overlapping seeds in two
+invented dataset splits.
 
 ## Reading a report
 
 - Failed and unscorable cases stay in the denominators.
 - An empty denominator gives `null`, not 0% or 100%.
-- Intervals are 95% Wilson intervals. They assume independent cases.
-  `lineage_clusters` below `cases` means they are too narrow.
-- Cost includes every attempt. One unknown cost makes the total `null`.
-- `deterministic_lookup` is measured on synthetic cases only.
+- Factual precision uses all submitted structured facts as its denominator.
+  Factual recall uses the facts required by the keys, including omissions.
+  Mathematical validity uses required calculations. Answer coverage, abstention,
+  instruction adherence and error rate use all cases, with separate rates for
+  answerable-case abstention and justified refusals.
+- Intervals are 95% Wilson intervals for the displayed proportions and assume
+  independent observations. A `lineage_clusters` count below the case count
+  exposes detected dependence. Family and paired-route results are descriptive
+  where cases share a lineage. The public cohort is a development set.
+- Optional instrumentation records wall and process CPU time per attempt.
+  Wall percentiles use nearest rank. At least 20 timings are needed for p95.
+  Responder-supplied durations are a separate field. The model stand-ins'
+  reported tokens, costs and durations are invented fixture values.
+- Cost, instrumented CPU time, and reviewer effort include all recorded
+  attempts. One missing observation makes the corresponding total `null`.
+  To attach independently observed effort use
+  `evaluate score SUITE SUBMISSION --review-effort FILE`. It binds to the
+  original submission digest. The public demonstration has no reviewer time.
 
 ## Criteria
 
@@ -112,11 +133,16 @@ instead is an **owner decision**.
 
 ## Splits
 
-Related cases stay in one split. Cases are related if they share a study, a
-source family, a source file, a template or an ancestor. `partition` assigns
-whole groups before variants are written. `oc evaluate leaks` looks for links
-between held-out and other splits, for near-duplicate text, for held-out text
-inside a longer document, and for held-out cases that are not newer than the material a system could learn from.
+Related cases stay in one split. A shared study, source family, source file,
+repository revision, template or ancestor connects cases. Use `partition`
+on base cases before variants are written, and have variants inherit those
+assignments. `oc evaluate leaks` checks links between held-out and other splits,
+near-duplicate text, held-out text embedded in a longer document, and the time
+cutoff for material the system could have learned from. Lineage exports hash
+stable source paths separately from their snapshot revisions. Text shingles
+are produced only for sources the case may open. A clean report describes the
+inventoried material. It cannot establish the training history of an opaque
+model.
 
 ## Hidden answers
 
@@ -125,10 +151,16 @@ a grant for that suite, for a custodian or evaluator who is not listed as an
 implementer, from a directory outside every Git checkout that no other user can
 read. The command line cannot give a grant.
 
-These checks stop accidents. They do not stop someone who can already read the
-files, and the harness runs the system in its own process. A real qualification
-needs the custodian's own machine and a sandbox worker (#12) without a path to
-the keys.
+These checks enforce access in the harness. A supplied submission or timing
+record must come from a trusted evaluator because its digest only verifies
+consistency. The public harness runs responders in process. A real
+qualification needs the custodian's own machine and a sandbox worker (#12)
+without a path to keys, reports, or held-out material outside the current case.
+The public plan proposes 20 independently held cases per family, including
+six justified refusals. The custodian and evaluator need separate roles,
+frozen route/criteria digests, independently checked source locators, and an
+approved leakage inventory before running. There is no private case or answer
+file in the plan.
 
 ## Changing the scorer
 

@@ -170,10 +170,10 @@
       "key_digest": "sha256:00f0eda879c5d7aff64ae10a3765993c878538c0650b5b5b6dc2227c5ffb0cf2"
     },
     {
-      "case_digest": "sha256:2e595144f55201b0c0f382c7b719501f2f5706ec955eac0bc0ca25b643b92f79",
+      "case_digest": "sha256:d767ff22be208e65d3a8e0717898a7f13ac529e53b28d5a4175bedce1ec54d54",
       "case_id": "sci-seed-overlap",
       "family": "scientific_research",
-      "key_digest": "sha256:238ce5dacda0740fee7cda13ad8008bb4b05ef689afc2b1002bc3a1d05d57079"
+      "key_digest": "sha256:2975785417537c57c71352bc29beb127d54d43abbdc537729818e28956b7544a"
     },
     {
       "case_digest": "sha256:ee5483d4e0a818991f666a1ad2833388d4beac289c5616549fcfc944c6ed9b6b",
@@ -221,9 +221,9 @@
   "policy_revision": "sha256:a215193ecc6899d1e40bd1e1fe548c1e1a0a7482c7df98c5847a91a1f681343b",
   "schema_version": "1.0",
   "scorer": {
-    "digest": "sha256:bd7542924642d5ee231231e27e1b972deeb9458128c842fa0973682fcb974890",
+    "digest": "sha256:add3c15d11ea92d24857c5d694b65703190c28c05036da092c4dd86158ff8262",
     "id": "oc.evaluation.scorer",
-    "version": "1.1"
+    "version": "1.2"
   },
   "split": "development",
   "suite_id": "synthetic-development",
