@@ -9,6 +9,7 @@ from engineering.sites import SITE, index_of
 from oc.core.contracts import Receipt
 from oc.core.interfaces import RepositoryIndex
 from oc.engineering.impact import analyze, explain_lines
+from oc.engineering.scan import StaticIndex
 from oc.engineering.sources import DirectorySource, GitSource
 from oc.engineering.workflows import parse_workflow, path_filter
 from oc_testing import FIXTURES, Case, run_cli, write_tree
@@ -56,7 +57,7 @@ class Scan(Case):
                 ("mentions", "_data/people.yml", 4, True),
             }),
             ("scripts/shot.js", {("imports", "scripts/page.js", 1, True)}),
-            ("tools/main.go", {("imports", "tools/lib/", 3, True)}),
+            ("tools/main.go", {("imports", "tools/lib/", 3, True), ("config", "go.mod", 1, True)}),
             ("README.md", {("documents", "scripts/check.rb", 1, True)}),
             (".github/workflows/check.yml", {
                 ("runs", "scripts/check.rb", 17, True),
@@ -231,6 +232,34 @@ class Explanation(Case):
 
 
 class Sources(Case):
+    def test_partial_snapshot_keeps_available_blobs_and_reports_missing_ones(self) -> None:
+        root = self.tempdir()
+        write_tree(
+            root,
+            {
+                "missing.py": b"print('invented missing blob')\n",
+                "present.py": b"def present(): pass\n",
+            },
+        )
+
+        def git(*args: str) -> str:
+            cmd = ["git", "-c", "user.name=Synthetic", "-c", "user.email=test@example.test", *args]
+            return subprocess.check_output(cmd, cwd=root, text=True, timeout=10).strip()
+
+        git("init", "-q")
+        git("add", ".")
+        git("commit", "-qm", "Synthetic partial snapshot")
+        revision = git("rev-parse", "HEAD")
+        oid = git("rev-parse", "HEAD:missing.py")
+        (root / ".git" / "objects" / oid[:2] / oid[2:]).unlink()
+        source = GitSource(root, revision)
+        source.load(["missing.py", "present.py"])
+        self.assertReason("ENGINEERING_FILE_UNAVAILABLE", source.read, "missing.py")
+        self.assertEqual(source.read("present.py"), b"def present(): pass\n")
+        index = StaticIndex(source)
+        self.assertEqual(index.unscanned["missing.py"], "ENGINEERING_FILE_UNAVAILABLE")
+        self.assertEqual([symbol.name for symbol in index.symbols()], ["present"])
+
     def test_directory(self) -> None:
         root = self.tempdir()
         write_tree(root, {"a.txt": b"a"})

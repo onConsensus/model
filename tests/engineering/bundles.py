@@ -157,7 +157,7 @@ CASES: dict[str, Failure] = {
                 "---\nlayout: default\ntitle: Demo\nsection: protocol\n---\nText.\n"
             ),
             "scripts/validate.rb": 'ALLOWED = File.read("_data/sections.yml")\n'
-            "Dir.glob('_posts/*.md') { |path| puts path }\n",
+            "puts '_posts/2026-01-01-demo.md'\n",
             WORKFLOW: workflow("ruby scripts/validate.rb"),
         },
         log=["_posts/2026-01-01-demo.md: unknown section 'protocol'"],
@@ -182,7 +182,7 @@ CASES: dict[str, Failure] = {
                     "value": 10,
                 }
             ),
-            "scripts/run_studies.py": "STUDIES = ('demo',)\n",
+            "scripts/run_studies.py": "STUDIES = ('methodology/demo/study.py',)\n",
             "scripts/helper.py": "WIDTH = 80\n",
             WORKFLOW: workflow("python3 scripts/run_studies.py"),
         },

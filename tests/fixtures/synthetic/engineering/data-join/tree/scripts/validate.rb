@@ -1,2 +1,2 @@
 ALLOWED = File.read("_data/sections.yml")
-Dir.glob('_posts/*.md') { |path| puts path }
+puts '_posts/2026-01-01-demo.md'

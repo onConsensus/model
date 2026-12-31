@@ -31,7 +31,12 @@ def diagnose(index: RepositoryIndex, record_data: Any) -> dict[str, Any]:
     if record["head"] != index.revision:
         raise OcError(R.ENGINEERING_RECORD_REVISION, "the index is not at the commit that ran")
     graph = Graph(index)
-    workflow = next((w for w in graph.workflows()[0] if w.path == record["workflow"]), None)
+    workflows, unread = graph.workflows()
+    workflow = next((w for w in workflows if w.path == record["workflow"]), None)
+    if unread.get(record["workflow"]) == R.ENGINEERING_WORKFLOW_CYCLE:
+        raise OcError(
+            R.ENGINEERING_WORKFLOW_CYCLE, "job dependencies form a cycle", where=record["workflow"]
+        )
     checks = classify(record, workflow)
     logs = {job["job"]: "\n".join(job["log"]) for job in record["jobs"]}
     changed = {c["path"]: tuple(c["lines"]) if c["lines"] else None for c in record["changed"]}
@@ -43,7 +48,7 @@ def diagnose(index: RepositoryIndex, record_data: Any) -> dict[str, Any]:
         job = workflow.job(check["job"]) if workflow else None
 
         def connected(path: str, job: Any = job) -> bool:
-            return bool(workflow and job and uses_affected(graph, workflow, job, [path]) != "no")
+            return bool(workflow and job and uses_affected(graph, workflow, job, [path]) == "yes")
 
         failures.append({"job": check["job"], **_failure(context, connected)})
     result = {
@@ -54,7 +59,8 @@ def diagnose(index: RepositoryIndex, record_data: Any) -> dict[str, Any]:
         "unmerged": record["draft"] or not record["on_default_branch"],
         "checks": checks,
         "required_satisfied": all(c["satisfied"] for c in checks if c["required"])
-        and bool(record["required"]),
+        and bool(record["required"])
+        and workflow is not None,
         "failures": failures,
         "reviewer_minutes": record["reviewer_minutes"],
     }
@@ -70,7 +76,11 @@ def _failure(context: Context, connected: Callable[[str], bool]) -> dict[str, An
             family, places = candidate, list(candidate.find(context, match))
             break
     shown = {place.path for place in places}
-    leads = {path for path in context.graph.kinds if path in context.changed or path in context.log}
+    leads = {
+        path
+        for path, kind in context.graph.kinds.items()
+        if kind not in ("evidence", "vendored") and (path in context.changed or path in context.log)
+    }
     places += [Place(path, *context.span(path), "a lead only: no defect was found in it")
                for path in sorted(leads - shown)]  # fmt: skip
 
@@ -86,14 +96,15 @@ def _failure(context: Context, connected: Callable[[str], bool]) -> dict[str, An
             signals["EXACT"] = True
         found = sorted(name for name, present in signals.items() if present)
         data = context.graph.index.read(place.path)
-        end = min(place.end, max(1, data.count(b"\n") + (not data.endswith(b"\n"))))
+        lines = max(1, data.count(b"\n") + (not data.endswith(b"\n")))
+        start, end = min(place.start, lines), min(place.end, lines)
         ranked.append(
             {
                 "path": place.path,
                 "locator": {
-                    "start_line": place.start,
+                    "start_line": start,
                     "end_line": end,
-                    "span_digest": digest_bytes(line_span(data, place.start, end)),
+                    "span_digest": digest_bytes(line_span(data, start, end) if data else b""),
                 },
                 "statement": place.why,
                 "status": "SUPPORTED"
@@ -104,7 +115,14 @@ def _failure(context: Context, connected: Callable[[str], bool]) -> dict[str, An
                 "regression_test": place.test,
             }
         )
-    ranked.sort(key=lambda h: (-h["score"], h["path"], h["locator"]["start_line"]))
+    ranked.sort(
+        key=lambda h: (
+            h["status"] != "SUPPORTED",
+            -h["score"],
+            h["path"],
+            h["locator"]["start_line"],
+        )
+    )
     supported = [h for h in ranked if h["status"] == "SUPPORTED"]
     if not supported:
         verdict = "UNSUPPORTED"
@@ -135,13 +153,20 @@ def plan_patch(
     `protected` says which paths automation may not write; the sandbox area owns
     that list. Without it every path counts as protected.
     """
+    validate(dict(diagnosis), "v1/engineering/diagnosis.schema.json")
     failure = next((f for f in diagnosis["failures"] if f["job"] == job), None)
     if failure is None or failure["verdict"] != "SUPPORTED":
         raise OcError(R.ENGINEERING_CAUSE_UNSUPPORTED, "no single supported cause to plan for")
     if diagnosis["revision"] != index.revision:
         raise OcError(R.ENGINEERING_RECORD_REVISION, "the diagnosis is for another commit")
-    cause = next(h for h in failure["hypotheses"] if h["status"] == "SUPPORTED")
+    cause = next((h for h in failure["hypotheses"] if h["status"] == "SUPPORTED"), None)
+    if cause is None:
+        raise OcError(R.ENGINEERING_CAUSE_UNSUPPORTED, "no supported evidence was supplied")
     path, test = cause["path"], cause["regression_test"]
+    locator = cause["locator"]
+    actual = line_span(index.read(path), locator["start_line"], locator["end_line"])
+    if digest_bytes(actual) != locator["span_digest"]:
+        raise OcError(R.ENGINEERING_RECORD_REVISION, "the cited source span changed")
     name = f"scripts/test_regression_{failure['family'].lower()}.py"
     impact = analyze(index, [path], event=diagnosis["run"]["event"])
     needed = {

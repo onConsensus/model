@@ -30,11 +30,11 @@ _BECOMES = {
     "written_by": "source", "imports": "code", "mentions": "input",
     "includes": "output", "layout": "output", "asset": "output", "data": "output",
     "lists": "output", "member": "output", "config": "output",
-    "tests": "test", "documents": "end", "runs": "end",
+    "tests": "test", "documents": "end", "runs": "end", "study_input": "input",
 }  # fmt: skip
 _PASSES = {
     "source": frozenset(_BECOMES),
-    "code": frozenset({"imports", "tests", "mentions", "runs", "written_by"}),
+    "code": frozenset({"imports", "tests", "mentions", "runs", "written_by", "study_input"}),
     "output": frozenset({"includes", "layout", "asset", "imports"}),
     "input": frozenset({"runs", "written_by"}),
     "test": frozenset({"runs"}),
@@ -90,6 +90,12 @@ class Graph:
                     became = _BECOMES[edge.relation]
                     if edge.relation == "imports" and self.kinds.get(edge.source) == "style":
                         became = "output"
+                    if edge.relation == "config" and self.kinds.get(edge.source) in (
+                        "script",
+                        "experiment",
+                        "test",
+                    ):
+                        became = "test" if self.kinds[edge.source] == "test" else "code"
                     if (edge.source, became) in seen:
                         continue
                     sure = here.certain and edge.resolved
@@ -105,7 +111,9 @@ class Graph:
             try:
                 text = self.index.read(path).decode("utf-8")
                 parsed.append(parse_workflow(path, text.replace("\r\n", "\n")))
-            except (OcError, UnicodeDecodeError):
+            except OcError as error:
+                unread[path] = str(error.code)
+            except UnicodeDecodeError:
                 unread[path] = str(R.ENGINEERING_NOT_SCANNED)
         return tuple(parsed), unread
 

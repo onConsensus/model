@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from engineering.bundles import CASES, WORKFLOW, committed, workflow
+from oc.core.canonical import digest_bytes
 from oc.engineering.checks import classify, signature
 from oc.engineering.diagnosis import diagnose, plan_patch
 from oc.engineering.scan import StaticIndex
@@ -80,6 +81,31 @@ class Checks(Case):
             )
             self.assertEqual(classify(record, None)[0]["reproducibility"], expected)
 
+    def test_empty_or_noise_only_logs_cannot_reproduce_a_failure(self) -> None:
+        for log in ([], ["   "], ["2026-01-05T13:00:00Z 25ms"]):
+            repeat = {
+                "job": "verify",
+                "revision": "fixture:x",
+                "outcome": "failed",
+                "signature": signature(log),
+            }
+            record = CASES["include"].document(
+                "x", jobs=[job("verify", "failure", log)], repeats=[repeat]
+            )
+            self.assertEqual(classify(record, None)[0]["reproducibility"], "UNKNOWN")
+
+    def test_long_workflow_dependencies_do_not_recurse(self) -> None:
+        chain = "on: push\njobs:\n"
+        jobs = []
+        for number in range(1100):
+            chain += f"  j{number}:\n    runs-on: x\n"
+            if number:
+                chain += f"    needs: j{number - 1}\n"
+            jobs.append(job(f"j{number}", "skipped"))
+        parsed = parse_workflow(WORKFLOW, chain)
+        found = classify(CASES["include"].document("x", jobs=jobs, required=[]), parsed)
+        self.assertEqual(next(row["state"] for row in found if row["job"] == "j1099"), "BLOCKED")
+
 
 class Diagnosis(Case):
     def index(self, name: str, changes: dict[str, str] | None = None) -> StaticIndex:
@@ -148,12 +174,42 @@ class Diagnosis(Case):
             with self.subTest(case=name):
                 failure = self.diagnose(name, case.repair)["failures"][0]
                 supported = [h for h in failure["hypotheses"] if h["status"] == "SUPPORTED"]
-                if case.family == "STUDY_CHANGE":  # the change itself is the evidence
-                    continue
-                if case.family == "CI_LANE":  # the new rule decides, so it is cited instead
-                    self.assertEqual(supported[0]["locator"]["start_line"], 7)
-                    continue
                 self.assertEqual(supported, [])
+
+    def test_a_current_digest_at_the_changed_study_cannot_be_a_cause(self) -> None:
+        path = "methodology/demo/study.py"
+        data = CASES["study"].tree[path].encode()
+        for inputs in ({"study.py": digest_bytes(data)}, {"study.py": "invalid"}, {}):
+            index = self.index(
+                "study", {"methodology/demo/result.json": json.dumps({"inputs": inputs})}
+            )
+            result = diagnose(index, CASES["study"].document("study"))
+            self.assertEqual(result["failures"][0]["verdict"], "UNSUPPORTED")
+            self.assertReason("ENGINEERING_CAUSE_UNSUPPORTED", plan_patch, index, result, "verify")
+
+    def test_a_commented_width_cannot_be_a_cause(self) -> None:
+        for comment in ("/*\n.table { width: 480px; }\n*/", "// .table { width: 480px; }"):
+            index = self.index(
+                "preview-width", {"_sass/_table.scss": comment + "\n.table { color: red; }\n"}
+            )
+            result = diagnose(index, CASES["preview-width"].document("preview-width"))
+            self.assertEqual(result["failures"][0]["verdict"], "UNSUPPORTED")
+            self.assertReason("ENGINEERING_CAUSE_UNSUPPORTED", plan_patch, index, result, "verify")
+
+    def test_cyclic_workflow_refuses_with_a_reason(self) -> None:
+        cyclic = workflow("true").replace("  prepare:\n", "  prepare:\n    needs: report\n")
+        names = ("prepare", "verify", "report")
+        self.assertReason(
+            "ENGINEERING_WORKFLOW_CYCLE",
+            self.diagnose,
+            "include",
+            {WORKFLOW: cyclic},
+            jobs=[job(name, "skipped") for name in names],
+        )
+
+    def test_a_possible_connection_is_only_a_lead(self) -> None:
+        result = self.diagnose("study", {"scripts/run_studies.py": "STUDIES = ('demo',)\n"})
+        self.assertEqual(result["failures"][0]["verdict"], "UNSUPPORTED")
 
     def test_defect_in_a_file_the_job_does_not_use(self) -> None:
         tree = {WORKFLOW: workflow("echo nothing")}

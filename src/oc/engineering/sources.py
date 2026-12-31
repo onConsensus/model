@@ -79,6 +79,7 @@ class GitSource:
                 skipped.append(name)
         self.skipped = tuple(sorted(skipped))
         self._cache: dict[str, bytes] = {}
+        self._unavailable: set[str] = set()
 
     def _git(self, *args: str, stdin: bytes | None = None) -> bytes:
         env = {
@@ -109,15 +110,35 @@ class GitSource:
 
     def load(self, paths: Sequence[str]) -> None:
         """Read many files with one process."""
-        wanted = [p for p in paths if p in self.files and p not in self._cache]
+        wanted = [
+            p
+            for p in paths
+            if p in self.files and p not in self._cache and p not in self._unavailable
+        ]
+        if not wanted:
+            return
         oids = "".join(self.files[p].removeprefix("git:") + "\n" for p in wanted)
         out, at = self._git("cat-file", "--batch", stdin=oids.encode("ascii")), 0
         for path in wanted:
-            end = out.index(b"\n", at)
+            end = out.find(b"\n", at)
+            if end < 0:
+                raise OcError(
+                    R.ENGINEERING_REPOSITORY_UNAVAILABLE, "git returned an incomplete batch"
+                )
             head = out[at:end].split()
-            if len(head) != 3 or head[1] != b"blob":
-                raise OcError(R.ENGINEERING_REPOSITORY_UNAVAILABLE, "an object is missing")
+            if len(head) == 2 and head[1] == b"missing":
+                self._unavailable.add(path)
+                at = end + 1
+                continue
+            if len(head) != 3 or head[1] != b"blob" or not head[2].isdigit():
+                raise OcError(
+                    R.ENGINEERING_REPOSITORY_UNAVAILABLE, "git returned an invalid object header"
+                )
             size = int(head[2])
+            if out[end + size + 1 : end + size + 2] != b"\n":
+                raise OcError(
+                    R.ENGINEERING_REPOSITORY_UNAVAILABLE, "git returned an incomplete object"
+                )
             if size <= MAX_SOURCE_BYTES:
                 self._cache[path] = out[end + 1 : end + 1 + size]
             at = end + size + 2
@@ -126,6 +147,12 @@ class GitSource:
         if path not in self.files:
             raise OcError(R.ENGINEERING_FILE_UNKNOWN, "no such file at this revision", where=path)
         self.load([path])
+        if path in self._unavailable:
+            raise OcError(
+                R.ENGINEERING_FILE_UNAVAILABLE,
+                "the blob is absent from the local snapshot",
+                where=path,
+            )
         if path not in self._cache:
             raise OcError(Reason.SOURCE_TOO_LARGE, "the file is too large", where=path)
         return self._cache[path]

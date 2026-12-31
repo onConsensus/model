@@ -1,1 +1,1 @@
-STUDIES = ('demo',)
+STUDIES = ('methodology/demo/study.py',)

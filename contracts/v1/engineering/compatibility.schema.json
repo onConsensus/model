@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/compatibility.schema.json",
+  "title": "Repository compatibility and maintenance assessment",
+  "description": "Static comparison of selected paths at exact revisions and review leads for dependencies.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "base_revision",
+    "revision",
+    "paths",
+    "findings",
+    "maintenance",
+    "verdict",
+    "assessment_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "paths": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/path"
+      }
+    },
+    "findings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "code",
+          "subject",
+          "line"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "maintenance": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "blob_digest",
+          "lines",
+          "dependents",
+          "tests"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "blob_digest": {
+            "type": "string",
+            "pattern": "^(sha256:[0-9a-f]{64}|git:[0-9a-f]{40}|git:[0-9a-f]{64})$"
+          },
+          "lines": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "dependents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tests": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/path"
+            }
+          }
+        }
+      }
+    },
+    "verdict": {
+      "enum": [
+        "REVIEW_REQUIRED",
+        "NO_STATIC_FINDINGS"
+      ]
+    },
+    "assessment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
