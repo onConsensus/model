@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/security_claim.schema.json",
+  "title": "Exact-scope cryptographic claim inquiry",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "profile_digest",
+    "property",
+    "threat_model",
+    "assumptions"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$",
+      "maxLength": 180
+    },
+    "profile_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "property": {
+      "enum": [
+        "completeness",
+        "soundness",
+        "knowledge_soundness",
+        "zero_knowledge",
+        "post_quantum",
+        "anonymity",
+        "security"
+      ]
+    },
+    "threat_model": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "minItems": 0,
+      "maxItems": 100,
+      "uniqueItems": true
+    }
+  }
+}

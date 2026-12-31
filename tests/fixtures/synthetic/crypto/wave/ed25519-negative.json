@@ -1,0 +1,12 @@
+{
+  "cases": [
+    {
+      "case_id": "synthetic-invalid-signature",
+      "message_hex": "4f430d0a00ff",
+      "public_key_hex": "afafafafafafafafafafafafafafafafafafafafafafafafafafafafafafafaf",
+      "signature_hex": "bfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbfbf",
+      "valid": false
+    }
+  ],
+  "schema_version": "1.0"
+}

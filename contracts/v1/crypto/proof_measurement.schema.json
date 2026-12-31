@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/proof_measurement.schema.json",
+  "title": "Recorded proof wire-size and verifier timing",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "profile",
+    "profile_digest",
+    "threat_model",
+    "synthetic",
+    "scope",
+    "proof_bytes",
+    "verifier_ns",
+    "implementation_digest",
+    "parameters_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "profile": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$",
+      "maxLength": 180
+    },
+    "profile_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "threat_model": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "relation_digest",
+        "public_inputs_digest",
+        "environment_digest",
+        "wire_scope",
+        "timing_scope",
+        "setup_accounting",
+        "timing_statistic",
+        "repetitions",
+        "security_scope_digest"
+      ],
+      "properties": {
+        "relation_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "public_inputs_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "environment_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "wire_scope": {
+          "enum": [
+            "proof_only",
+            "proof_and_public_inputs"
+          ]
+        },
+        "timing_scope": {
+          "enum": [
+            "verification_only",
+            "decode_and_verify"
+          ]
+        },
+        "setup_accounting": {
+          "enum": [
+            "excluded_for_all",
+            "included_for_all"
+          ]
+        },
+        "timing_statistic": {
+          "enum": [
+            "single",
+            "median"
+          ]
+        },
+        "repetitions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000000
+        },
+        "security_scope_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "proof_bytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000
+    },
+    "verifier_ns": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000000000
+    },
+    "implementation_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "parameters_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

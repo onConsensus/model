@@ -29,19 +29,24 @@ class Shelf:
         self._root = root
 
     def check(self, support: Mapping[str, str] | None) -> tuple[str, list[str]]:
+        _, state, codes = self.read(support)
+        return state, codes
+
+    def read(self, support: Mapping[str, str] | None) -> tuple[bytes | None, str, list[str]]:
+        """Return authorized local bytes only when their digest matches."""
         if support is None:
-            return MISSING, [CryptoReason.CRYPTO_SUPPORT_NOT_RECORDED]
+            return None, MISSING, [CryptoReason.CRYPTO_SUPPORT_NOT_RECORDED]
         if self._root is None:
-            return NOT_CHECKED, [CryptoReason.CRYPTO_SUPPORT_NOT_CHECKED]
+            return None, NOT_CHECKED, [CryptoReason.CRYPTO_SUPPORT_NOT_CHECKED]
         try:
-            read_verified(self._root, support["path"], support["digest"])
+            data = read_verified(self._root, support["path"], support["digest"])
         except OcError as error:
             if error.code == Reason.DIGEST_MISMATCH:
-                return INVALID, [CryptoReason.CRYPTO_SUPPORT_CHANGED]
+                return None, INVALID, [CryptoReason.CRYPTO_SUPPORT_CHANGED]
             if error.code == Reason.SOURCE_MISSING:
-                return MISSING, [CryptoReason.CRYPTO_SUPPORT_MISSING]
+                return None, MISSING, [CryptoReason.CRYPTO_SUPPORT_MISSING]
             raise
-        return MATCHES, []
+        return data, MATCHES, []
 
     def check_all(self, *supports: Mapping[str, str] | None) -> tuple[str, list[str]]:
         """The worst state among several files."""

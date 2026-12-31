@@ -6,13 +6,14 @@ from collections.abc import Mapping
 from typing import Any
 
 from oc.core.canonical import canonical_bytes, digest_bytes, digest_object, loads
-from oc.core.contracts import parse_time
+from oc.core.contracts import check_version
 from oc.core.errors import OcError, Reason
 from oc.core.schema import validate
 from oc.crypto.keys import Key, KeyHistory
 from oc.crypto.library import Verifier
 from oc.crypto.reasons import CryptoReason
-from oc.crypto.support import INVALID, MATCHES, Shelf, primitive
+from oc.crypto.signing_time import signing_window
+from oc.crypto.support import INVALID, MATCHES, SEVERITY, Shelf, primitive
 
 ENDED = {"NOT_YET_VALID", "EXPIRED", "REVOKED", "COMPROMISED"}
 
@@ -51,9 +52,13 @@ def assess_signatures(
     shelf: Shelf | None = None,
     verifier: Verifier | None = None,
 ) -> dict[str, Any]:
+    check_version(record)
     validate(record, "v1/crypto/signature_record.schema.json")
     shelf = shelf or Shelf()
     general = primitive(record, "signature")
+    ordinary = record["card_id"] in {"digital-signature", "ed25519"}
+    if not ordinary and record["card_id"] is not None:
+        general.append(CryptoReason.CRYPTO_SIGNATURE_SCHEME_UNSUPPORTED)
     blocked = bool(general)
     identity = object_identity(record["object"]["digest"], presented)
     general += {
@@ -76,7 +81,7 @@ def assess_signatures(
         names.add(item["signature_id"])
         key = None if history is None else history.keys.get(item["key_id"])
         row, checked, conflict = _signature(
-            item, key, record["purpose"], exact, shelf, verifier, where
+            item, key, record, exact, shelf, None if blocked else verifier, where
         )
         used = used or checked
         signer = item["key_id"]
@@ -135,28 +140,32 @@ def assess_signatures(
 def _signature(
     item: Mapping[str, Any],
     key: Key | None,
-    purpose: str | None,
+    record: Mapping[str, Any],
     exact: bytes | None,
     shelf: Shelf,
     verifier: Verifier | None,
     where: str,
 ) -> tuple[dict[str, Any], bool, bool]:
     """One row, whether the library ran, and whether it disagrees with the record."""
-    authenticity, codes, checked = _authenticity(item, key, exact, verifier, where)
+    expected_algorithm = "Ed25519" if record["card_id"] == "ed25519" else None
+    authenticity, codes, checked = _authenticity(
+        item, key, exact, verifier, where, expected_algorithm=expected_algorithm
+    )
     recorded = {"VERIFIED": "VALID", "FAILED": "INVALID"}.get(authenticity)
     conflict = checked and item["recorded_outcome"] not in (recorded, "NOT_RECORDED")
     if conflict:
         codes.append(CryptoReason.CRYPTO_RECORD_CONFLICT)
-    moment = None
-    if item["signed_by"] is not None:
-        moment = parse_time(item["signed_by"], f"{where}/signed_by")
+    window, timing_support, timing_codes = signing_window(item, record, key, shelf)
+    codes += timing_codes
     supports = [item["support"]]
+    purpose = record["purpose"]
     state, permitted, holder = "UNKNOWN", "UNKNOWN", "UNKNOWN"
     if key is None:
         codes.append(CryptoReason.CRYPTO_KEY_HISTORY_MISSING)
     else:
-        state, why = key.state_at(moment, item["time_basis"])
-        codes += why
+        if window is not None:
+            state, why = key.state_at(window.end, item["time_basis"], earliest=window.start)
+            codes += why
         supports += key.supports()
         if purpose is not None and key.data["purposes"] is not None:
             permitted = "PERMITTED" if purpose in key.data["purposes"] else "NOT_PERMITTED"
@@ -172,6 +181,7 @@ def _signature(
     if holder == "UNKNOWN":
         codes.append(CryptoReason.CRYPTO_HOLDER_UNKNOWN)
     provenance, why = shelf.check_all(*supports)
+    provenance = max((provenance, timing_support), key=SEVERITY.index)
     row = {
         "signature_id": item["signature_id"],
         "key_id": item["key_id"],
@@ -180,6 +190,12 @@ def _signature(
         "purpose": permitted,
         "holder": holder,
         "provenance": provenance,
+        "signing_window": None
+        if window is None
+        else {
+            "not_before": window.start.isoformat().replace("+00:00", "Z"),
+            "witnessed_at": window.end.isoformat().replace("+00:00", "Z"),
+        },
         "reason_codes": codes + why,
     }
     return row, checked, conflict
@@ -191,11 +207,16 @@ def _authenticity(
     exact: bytes | None,
     verifier: Verifier | None,
     where: str,
+    *,
+    expected_algorithm: str | None,
 ) -> tuple[str, list[str], bool]:
     if item["value"] is not None and len(item["value"]) % 2:
         raise OcError(Reason.SCHEMA_INVALID, "not whole bytes", where=f"{where}/value")
     algorithm = item["algorithm"]
-    if key is not None and algorithm is not None and algorithm != key.data["algorithm"]:
+    if algorithm is not None and (
+        (expected_algorithm is not None and algorithm != expected_algorithm)
+        or (key is not None and algorithm != key.data["algorithm"])
+    ):
         return "FAILED", [CryptoReason.CRYPTO_ALGORITHM_MISMATCH], False
     if (
         verifier is not None

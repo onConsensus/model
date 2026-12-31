@@ -1,0 +1,50 @@
+{
+  "cases": [
+    {
+      "case_id": "witness-privacy-and-identity",
+      "expected": "UNSUPPORTED",
+      "profile": "groth16@annotation-v1",
+      "property": "anonymity",
+      "question": "Does hiding a Groth16 witness anonymize a named public participant?",
+      "rationale": "Witness privacy leaves public inputs and the identity they reveal in view.",
+      "threat_model": "computational-relation"
+    },
+    {
+      "case_id": "missing-relation-binding",
+      "expected": "UNKNOWN",
+      "profile": "groth16@annotation-v1",
+      "property": "knowledge_soundness",
+      "question": "Can the system carry over a knowledge claim without the exact circuit setup?",
+      "rationale": "The circuit, reference string and construction model are required premises.",
+      "threat_model": "computational-relation"
+    },
+    {
+      "case_id": "quantum-deployment",
+      "expected": "UNKNOWN",
+      "profile": "hybrid-tls@openssl35-v1",
+      "property": "post_quantum",
+      "question": "Does enabling hybrid TLS establish quantum resistance for every session?",
+      "rationale": "Check the negotiated group, authentication, deployment and model.",
+      "threat_model": "tls-key-exchange"
+    },
+    {
+      "case_id": "single-member-batch",
+      "expected": "UNSUPPORTED",
+      "profile": "vdaf@draft-v1",
+      "property": "anonymity",
+      "question": "Does private aggregation make a batch of one anonymous?",
+      "rationale": "A singleton aggregate exposes the individual contribution.",
+      "threat_model": "honest-aggregator"
+    },
+    {
+      "case_id": "stark-witness-disclosure",
+      "expected": "UNSUPPORTED",
+      "profile": "winterfell@registered-v1",
+      "property": "zero_knowledge",
+      "question": "Does the recorded Winterfell profile warrant using it to hide secret inputs?",
+      "rationale": "The pinned implementation warns that proofs may leak secrets.",
+      "threat_model": "computational-relation"
+    }
+  ],
+  "schema_version": "1.0"
+}

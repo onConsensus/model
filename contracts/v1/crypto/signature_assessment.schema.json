@@ -133,6 +133,25 @@
               "$ref": "../core/common.schema.json#/$defs/reason_code"
             },
             "uniqueItems": true
+          },
+          "signing_window": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "not_before",
+              "witnessed_at"
+            ],
+            "properties": {
+              "not_before": {
+                "$ref": "../core/common.schema.json#/$defs/timestamp"
+              },
+              "witnessed_at": {
+                "$ref": "../core/common.schema.json#/$defs/timestamp"
+              }
+            }
           }
         }
       }

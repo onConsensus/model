@@ -1,0 +1,1681 @@
+{
+ "assumptions": [
+  {
+   "assumption_id": "bls-scheme",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 406,
+      "span_digest": "sha256:49af75e4e6ad363c4e16f6fcae23ee543260802dc133148eb5fb7f6fc3793712",
+      "start_line": 405
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 1203,
+      "span_digest": "sha256:9a066578128fc2de8947d6160c443dfcda32071faa93b5281482931263506280",
+      "start_line": 1200
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 256,
+      "span_digest": "sha256:02b2588838a4a81e1ee67cd7453fae7ca702f901df4435cd24605b388a9fadce",
+      "start_line": 253
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 780,
+      "span_digest": "sha256:9c255d428b960ea613cec352fe55be90a2e0e827aed5c08ff697f0e22a01e359",
+      "start_line": 777
+     },
+     "source_id": "src.bls.draft"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Pin the subgroup and encoding, ciphersuite, message conditions and the scheme-specific key registration checks."
+  },
+  {
+   "assumption_id": "circuit-crs",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 22,
+      "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+      "start_line": 22
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 37,
+      "span_digest": "sha256:c929f1258fcfe9aa387a6fc77481c26435540ca2e5fa749148da054727d35221",
+      "start_line": 37
+     },
+     "source_id": "src.note.groth16"
+    }
+   ],
+   "depends_on": [
+    "relation-binding"
+   ],
+   "statement": "Use the reference string for the specified circuit and honor its setup trust requirements."
+  },
+  {
+   "assumption_id": "dkg-agreement",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 12,
+      "span_digest": "sha256:56f1ec102ed1f476f241d443a5fbb0e32947fb7632a89d193f3db37d3878c591",
+      "start_line": 3
+     },
+     "source_id": "src.zf.frost-dkg"
+    },
+    {
+     "locator": {
+      "end_line": 22,
+      "span_digest": "sha256:aeff86bdff9dc9471ddd00bb6efc9878067eacd5437a4f2a48de843a31cedcf0",
+      "start_line": 18
+     },
+     "source_id": "src.zf.frost-dkg"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Participants must agree on unique identifiers, threshold and participant count, and use the documented authenticated, confidential channels and broadcast."
+  },
+  {
+   "assumption_id": "external-pq-standard",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 23,
+      "span_digest": "sha256:bd50ec848772d8f356ba87225a32b7698b6acb395c940d60c67caccd838dfaaf",
+      "start_line": 15
+     },
+     "source_id": "src.openssl.ml-kem-key"
+    },
+    {
+     "locator": {
+      "end_line": 27,
+      "span_digest": "sha256:e07a13cdb46b6985e40fcf03e875364472af4a31b01de102d180192d6349fd94",
+      "start_line": 18
+     },
+     "source_id": "src.openssl.ml-kem"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Pin the FIPS 203 parameter set, key format and documented provider revision."
+  },
+  {
+   "assumption_id": "fri-parameters",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 4,
+      "span_digest": "sha256:27a0a875cce1a72dbeb94bf2e24999062731ec6ae205bddf67f9f06a68d68e46",
+      "start_line": 4
+     },
+     "source_id": "src.fri.readme"
+    },
+    {
+     "locator": {
+      "end_line": 26,
+      "span_digest": "sha256:367b642a350d8a34389eb0e5a144d1a060f97df8c34f1a968f9e46c4a6be5b3a",
+      "start_line": 19
+     },
+     "source_id": "src.fri.readme"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Pin the field, hash, query and folding parameters and the domain for the low-degree claim."
+  },
+  {
+   "assumption_id": "groth16-model",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 20,
+      "span_digest": "sha256:e34f5c38fda11ab5c69cb9ced2523bda9a328831437a092acbc8d7fc3f274458",
+      "start_line": 20
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 29,
+      "span_digest": "sha256:fc3760edf69fc9621111d84d8318a0614c6e48e8744bbce95b49772f1d62324f",
+      "start_line": 29
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 22,
+      "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+      "start_line": 22
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 37,
+      "span_digest": "sha256:c929f1258fcfe9aa387a6fc77481c26435540ca2e5fa749148da054727d35221",
+      "start_line": 37
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 14,
+      "span_digest": "sha256:2c499207d6adcf694cd4362438ff8384e28fb83d490d09374cc48a701c996798",
+      "start_line": 10
+     },
+     "source_id": "src.ark.groth16"
+    }
+   ],
+   "depends_on": [
+    "circuit-crs"
+   ],
+   "statement": "Interpret the construction’s argument in its specified security model and for its selected bilinear groups."
+  },
+  {
+   "assumption_id": "hybrid-group",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 337,
+      "span_digest": "sha256:696e942b11fb1be61f0a03b1d37b84307569ded5d4372559e1b2badf5d6795c9",
+      "start_line": 331
+     },
+     "source_id": "src.openssl.tls-groups"
+    }
+   ],
+   "depends_on": [
+    "external-pq-standard"
+   ],
+   "statement": "Pin the exact hybrid group, peer support and the negotiated exchange. Assess deployment guarantees under the applicable TLS threat model."
+  },
+  {
+   "assumption_id": "kzg-srs",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 35,
+      "span_digest": "sha256:1dcfda47321fd764619fbecf07c2f75b84a6dd73eff299d4bf0b482d04681b53",
+      "start_line": 35
+     },
+     "source_id": "src.note.kzg-polynomial-commitments"
+    },
+    {
+     "locator": {
+      "end_line": 655,
+      "span_digest": "sha256:fe815efcf4d9b0415a2f3acd8d9f17feb2b6aa947c01f0d1236332e24a7f99c3",
+      "start_line": 652
+     },
+     "source_id": "src.glossary"
+    },
+    {
+     "locator": {
+      "end_line": 55,
+      "span_digest": "sha256:ca94cae6383907a02f5464464b24b286a2f4637661106c76b02ac80b801e5e33",
+      "start_line": 52
+     },
+     "source_id": "src.ckzg.readme"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Match the setup to the implementation and deployment; treat its hidden setup material as secret."
+  },
+  {
+   "assumption_id": "mpc-preprocessing",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 30,
+      "span_digest": "sha256:3ea0860bfa722919acdcef38bd5b343e612fab4772a9d4e071195a678186e1ba",
+      "start_line": 30
+     },
+     "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+    }
+   ],
+   "depends_on": [],
+   "statement": "The worked example assumes correct preprocessing, compliant parties and separated shares."
+  },
+  {
+   "assumption_id": "nova-variant",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 7,
+      "span_digest": "sha256:719e78c07a1fa5fa7aa7a3fdb182b6ba387be52887301d3e6f1487c0b62a69e8",
+      "start_line": 3
+     },
+     "source_id": "src.nova.readme"
+    },
+    {
+     "locator": {
+      "end_line": 21,
+      "span_digest": "sha256:bdc9de8a8199605ce09cb2c59321f0d8f62f724a352ab3e70e224188a767096d",
+      "start_line": 10
+     },
+     "source_id": "src.nova.readme"
+    }
+   ],
+   "depends_on": [
+    "relation-binding"
+   ],
+   "statement": "Pin the curve cycle, step relation, commitment and compression variant, and the variant’s setup."
+  },
+  {
+   "assumption_id": "relation-binding",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 39,
+      "span_digest": "sha256:f7a35f00d9b0dbffad66add13f8adac7a96253001f29d0aa0755bd3366b3f655",
+      "start_line": 39
+     },
+     "source_id": "src.note.groth16"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Use the exact relation and public-input encoding associated with the verification key."
+  },
+  {
+   "assumption_id": "slh-variant",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 29,
+      "span_digest": "sha256:48d03331558a4337c40cc8381ca38004691ad6e7e20cf4df327b7affd9d23d88",
+      "start_line": 16
+     },
+     "source_id": "src.openssl.slh-dsa"
+    },
+    {
+     "locator": {
+      "end_line": 42,
+      "span_digest": "sha256:2f24ba9bc816fd83a2c2f8e2cdcd6dfce14abbb42e02ab04f544dea1acb95696",
+      "start_line": 36
+     },
+     "source_id": "src.openssl.slh-dsa"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Pin the FIPS 205 parameter set, message encoding and context handling."
+  },
+  {
+   "assumption_id": "threshold-trust",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 118,
+      "span_digest": "sha256:441f80bd586c305c796034bbe02b6d603b10414e9cdedcd3b0f2b667a2d16448",
+      "start_line": 115
+     },
+     "source_id": "src.frost.draft"
+    },
+    {
+     "locator": {
+      "end_line": 135,
+      "span_digest": "sha256:6c0e2944ca80ecd7f33ac0bc53e22f328c1becf5fcf8b1e27ff68363e01270df",
+      "start_line": 134
+     },
+     "source_id": "src.frost.draft"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Require the generation and distribution assumptions of the selected key-management procedure and the specified corruption bound."
+  },
+  {
+   "assumption_id": "vdaf-trust",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 279,
+      "span_digest": "sha256:524f5c23dda94540dff738027ab4a870c0abc9efadf3fc1e97bb49dfe4e8c20e",
+      "start_line": 277
+     },
+     "source_id": "src.vdaf"
+    },
+    {
+     "locator": {
+      "end_line": 1094,
+      "span_digest": "sha256:bca9172b5c471fd6da4bdea4d8451a860a2639414db9e94f93563d590bf88e7e",
+      "start_line": 1089
+     },
+     "source_id": "src.vdaf"
+    },
+    {
+     "locator": {
+      "end_line": 6159,
+      "span_digest": "sha256:39e586bb2820fea80061967be23d310a8099e7c385ef66054673cc9d62e01bc6",
+      "start_line": 6153
+     },
+     "source_id": "src.vdaf"
+    }
+   ],
+   "depends_on": [],
+   "statement": "Require the documented honest noncolluding aggregator and channel assumptions."
+  },
+  {
+   "assumption_id": "witness-boundary",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 22,
+      "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+      "start_line": 22
+     },
+     "source_id": "src.note.groth16"
+    }
+   ],
+   "depends_on": [
+    "relation-binding"
+   ],
+   "statement": "Keep the stated witness private and review what the public inputs and transcript disclose."
+  }
+ ],
+ "evidence_digest": "sha256:d95a5a7bd4a0479c94b2dd90185793b948cd65e0eeb7d68ec4105bfc4055ff43",
+ "profiles": [
+  {
+   "assumptions": [],
+   "card_id": null,
+   "citations": [
+    {
+     "locator": {
+      "end_line": 274,
+      "span_digest": "sha256:379af62138089521d3dd786835a3db0758ea73c92e3d8336db47c1319437bf1e",
+      "start_line": 262
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 288,
+      "span_digest": "sha256:1ebba69a1f60655e935f45ddb06869c0b709f01f3d065954f6f47b701b57a39a",
+      "start_line": 285
+     },
+     "source_id": "src.bls.draft"
+    }
+   ],
+   "depends_on": [
+    "elliptic-curve-group@bls-draft07",
+    "prime-order-group@bls-draft07"
+   ],
+   "description": "A pairing maps two designated source subgroups into a target group; its bilinearity is used by pairing-based verification equations.",
+   "kind": "algebra",
+   "limits": [
+    "The model does not attest to any implementation or ciphersuite."
+   ],
+   "profile_id": "bilinear-pairing",
+   "properties": {},
+   "revision": "bls-draft07",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "descriptive"
+  },
+  {
+   "assumptions": [
+    "bls-scheme"
+   ],
+   "card_id": "bls-aggregate",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 251,
+      "span_digest": "sha256:bb8f007b20ca248fbe0ffa6d73d627613601f50197b6d2b2d00ac101e0f98282",
+      "start_line": 249
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 801,
+      "span_digest": "sha256:d2e4bb82264d262416df0052550ee12ffd905068111ff88f273b2ef8d5cc9fe2",
+      "start_line": 797
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 928,
+      "span_digest": "sha256:8d26a52646b83a6355e927f13a88c16452ffc5ef25f9168225e27c62450fa9ff",
+      "start_line": 922
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 274,
+      "span_digest": "sha256:379af62138089521d3dd786835a3db0758ea73c92e3d8336db47c1319437bf1e",
+      "start_line": 262
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 288,
+      "span_digest": "sha256:1ebba69a1f60655e935f45ddb06869c0b709f01f3d065954f6f47b701b57a39a",
+      "start_line": 285
+     },
+     "source_id": "src.bls.draft"
+    }
+   ],
+   "depends_on": [
+    "bilinear-pairing@bls-draft07"
+   ],
+   "description": "Aggregate verification covers keys and messages under the selected scheme, including its scope for key registration.",
+   "kind": "protocol",
+   "limits": [
+    "Basic, augmented and proof-of-possession schemes have different preconditions. Key aggregation is distinct from threshold signing and proof aggregation."
+   ],
+   "profile_id": "bls-aggregation",
+   "properties": {},
+   "revision": "draft07",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "signature-unforgeability"
+  },
+  {
+   "assumptions": [
+    "dkg-agreement"
+   ],
+   "card_id": null,
+   "citations": [
+    {
+     "locator": {
+      "end_line": 12,
+      "span_digest": "sha256:56f1ec102ed1f476f241d443a5fbb0e32947fb7632a89d193f3db37d3878c591",
+      "start_line": 3
+     },
+     "source_id": "src.zf.frost-dkg"
+    },
+    {
+     "locator": {
+      "end_line": 22,
+      "span_digest": "sha256:aeff86bdff9dc9471ddd00bb6efc9878067eacd5437a4f2a48de843a31cedcf0",
+      "start_line": 18
+     },
+     "source_id": "src.zf.frost-dkg"
+    },
+    {
+     "locator": {
+      "end_line": 135,
+      "span_digest": "sha256:6c0e2944ca80ecd7f33ac0bc53e22f328c1becf5fcf8b1e27ff68363e01270df",
+      "start_line": 134
+     },
+     "source_id": "src.frost.draft"
+    }
+   ],
+   "depends_on": [
+    "prime-order-group@bls-draft07"
+   ],
+   "description": "ZF FROST describes a specific distributed key generation variant with agreed participant identifiers and threshold. A trusted dealer is a separate key generation option in the signing specification.",
+   "kind": "protocol",
+   "limits": [
+    "The FROST signing specification leaves DKG out of scope. ZF FROST documents one variant; a ceremony claim requires the actual ciphersuite, participant agreement, channel model and ceremony evidence."
+   ],
+   "profile_id": "distributed-key-generation",
+   "properties": {},
+   "revision": "zf-2fcb787",
+   "role": null,
+   "setup": "distributed_generation",
+   "threat_model": "dkg-ceremony"
+  },
+  {
+   "assumptions": [],
+   "card_id": null,
+   "citations": [
+    {
+     "locator": {
+      "end_line": 274,
+      "span_digest": "sha256:379af62138089521d3dd786835a3db0758ea73c92e3d8336db47c1319437bf1e",
+      "start_line": 262
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 288,
+      "span_digest": "sha256:1ebba69a1f60655e935f45ddb06869c0b709f01f3d065954f6f47b701b57a39a",
+      "start_line": 285
+     },
+     "source_id": "src.bls.draft"
+    }
+   ],
+   "depends_on": [
+    "finite-field@bls-draft07",
+    "prime-order-group@bls-draft07"
+   ],
+   "description": "The BLS profile distinguishes the curve groups over finite fields and the selected prime-order subgroups.",
+   "kind": "algebra",
+   "limits": [
+    "Subgroup and serialization requirements depend on the exact ciphersuite."
+   ],
+   "profile_id": "elliptic-curve-group",
+   "properties": {},
+   "revision": "bls-draft07",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "descriptive"
+  },
+  {
+   "assumptions": [],
+   "card_id": null,
+   "citations": [
+    {
+     "locator": {
+      "end_line": 274,
+      "span_digest": "sha256:379af62138089521d3dd786835a3db0758ea73c92e3d8336db47c1319437bf1e",
+      "start_line": 262
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 288,
+      "span_digest": "sha256:1ebba69a1f60655e935f45ddb06869c0b709f01f3d065954f6f47b701b57a39a",
+      "start_line": 285
+     },
+     "source_id": "src.bls.draft"
+    }
+   ],
+   "depends_on": [],
+   "description": "Finite fields provide the arithmetic domains used by these curve groups; the pairing target is in a field extension.",
+   "kind": "algebra",
+   "limits": [
+    "Field and extension parameters are construction-specific."
+   ],
+   "profile_id": "finite-field",
+   "properties": {},
+   "revision": "bls-draft07",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "descriptive"
+  },
+  {
+   "assumptions": [
+    "threshold-trust"
+   ],
+   "card_id": "threshold-signature",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 99,
+      "span_digest": "sha256:dba0130d46e63c4a206ff717b622dedc89af6607c1287e40403851344c1377c5",
+      "start_line": 96
+     },
+     "source_id": "src.frost.draft"
+    },
+    {
+     "locator": {
+      "end_line": 352,
+      "span_digest": "sha256:4cf0f30a36f8156c19af1cc7c0c6296b38aa9abf430a804ee6f44c4a42d78a68",
+      "start_line": 350
+     },
+     "source_id": "src.glossary"
+    },
+    {
+     "locator": {
+      "end_line": 118,
+      "span_digest": "sha256:441f80bd586c305c796034bbe02b6d603b10414e9cdedcd3b0f2b667a2d16448",
+      "start_line": 115
+     },
+     "source_id": "src.frost.draft"
+    }
+   ],
+   "depends_on": [
+    "prime-order-group@bls-draft07"
+   ],
+   "description": "Threshold signing using shares of one group key.",
+   "kind": "protocol",
+   "limits": [
+    "Verification of the resulting signature does not establish that the signing ceremony met its threshold or that a DKG ran."
+   ],
+   "profile_id": "frost",
+   "properties": {},
+   "revision": "draft-v1",
+   "role": null,
+   "setup": "dealer_or_dkg",
+   "threat_model": "threshold-corruption"
+  },
+  {
+   "assumptions": [
+    "relation-binding"
+   ],
+   "card_id": "snark",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 20,
+      "span_digest": "sha256:e34f5c38fda11ab5c69cb9ced2523bda9a328831437a092acbc8d7fc3f274458",
+      "start_line": 20
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 29,
+      "span_digest": "sha256:fc3760edf69fc9621111d84d8318a0614c6e48e8744bbce95b49772f1d62324f",
+      "start_line": 29
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 22,
+      "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+      "start_line": 22
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 37,
+      "span_digest": "sha256:c929f1258fcfe9aa387a6fc77481c26435540ca2e5fa749148da054727d35221",
+      "start_line": 37
+     },
+     "source_id": "src.note.groth16"
+    },
+    {
+     "locator": {
+      "end_line": 14,
+      "span_digest": "sha256:2c499207d6adcf694cd4362438ff8384e28fb83d490d09374cc48a701c996798",
+      "start_line": 10
+     },
+     "source_id": "src.ark.groth16"
+    }
+   ],
+   "depends_on": [
+    "bilinear-pairing@bls-draft07"
+   ],
+   "description": "Preprocessing argument of knowledge for a specified arithmetic circuit relation.",
+   "kind": "proof",
+   "limits": [
+    "Three group elements describe a structural size. Wire bytes and verifier timings need a named encoding and comparable measurements.",
+    "A relation proof does not establish that its public inputs describe authentic observations.",
+    "The proof characterization is a source-backed annotation; the included implementation reference is a prototype."
+   ],
+   "profile_id": "groth16",
+   "properties": {
+    "anonymity": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+        "start_line": 22
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "statement": "Identity in the public statement or surrounding application remains outside this claim.",
+     "status": "OUTSIDE_SCOPE"
+    },
+    "completeness": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 20,
+        "span_digest": "sha256:e34f5c38fda11ab5c69cb9ced2523bda9a328831437a092acbc8d7fc3f274458",
+        "start_line": 20
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:fc3760edf69fc9621111d84d8318a0614c6e48e8744bbce95b49772f1d62324f",
+        "start_line": 29
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+        "start_line": 22
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:c929f1258fcfe9aa387a6fc77481c26435540ca2e5fa749148da054727d35221",
+        "start_line": 37
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:2c499207d6adcf694cd4362438ff8384e28fb83d490d09374cc48a701c996798",
+        "start_line": 10
+       },
+       "source_id": "src.ark.groth16"
+      }
+     ],
+     "statement": "The indexed sources describe the honest prover and verification equation. Completeness has no separate primary proof locator in this profile.",
+     "status": "DOCUMENTATION_GAP"
+    },
+    "knowledge_soundness": {
+     "assumptions": [
+      "groth16-model"
+     ],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 20,
+        "span_digest": "sha256:e34f5c38fda11ab5c69cb9ced2523bda9a328831437a092acbc8d7fc3f274458",
+        "start_line": 20
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:fc3760edf69fc9621111d84d8318a0614c6e48e8744bbce95b49772f1d62324f",
+        "start_line": 29
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "statement": "The cited construction is an argument of knowledge of a satisfying assignment for the encoded relation.",
+     "status": "CONDITIONAL"
+    },
+    "post_quantum": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 20,
+        "span_digest": "sha256:e34f5c38fda11ab5c69cb9ced2523bda9a328831437a092acbc8d7fc3f274458",
+        "start_line": 20
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:fc3760edf69fc9621111d84d8318a0614c6e48e8744bbce95b49772f1d62324f",
+        "start_line": 29
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+        "start_line": 22
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:c929f1258fcfe9aa387a6fc77481c26435540ca2e5fa749148da054727d35221",
+        "start_line": 37
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:2c499207d6adcf694cd4362438ff8384e28fb83d490d09374cc48a701c996798",
+        "start_line": 10
+       },
+       "source_id": "src.ark.groth16"
+      }
+     ],
+     "statement": "No post-quantum claim is supported by this pairing-based profile.",
+     "status": "OUTSIDE_SCOPE"
+    },
+    "soundness": {
+     "assumptions": [
+      "groth16-model"
+     ],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 20,
+        "span_digest": "sha256:e34f5c38fda11ab5c69cb9ced2523bda9a328831437a092acbc8d7fc3f274458",
+        "start_line": 20
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:fc3760edf69fc9621111d84d8318a0614c6e48e8744bbce95b49772f1d62324f",
+        "start_line": 29
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+        "start_line": 22
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:c929f1258fcfe9aa387a6fc77481c26435540ca2e5fa749148da054727d35221",
+        "start_line": 37
+       },
+       "source_id": "src.note.groth16"
+      },
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:2c499207d6adcf694cd4362438ff8384e28fb83d490d09374cc48a701c996798",
+        "start_line": 10
+       },
+       "source_id": "src.ark.groth16"
+      }
+     ],
+     "statement": "The cited construction is an argument about satisfiability of the encoded relation under its model.",
+     "status": "CONDITIONAL"
+    },
+    "zero_knowledge": {
+     "assumptions": [
+      "groth16-model",
+      "witness-boundary"
+     ],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:9875bc7312c33ccb27660ec23fee1252a2ebf8bfd9ce107a2705354f3af582ff",
+        "start_line": 22
+       },
+       "source_id": "src.note.groth16"
+      }
+     ],
+     "statement": "The indexed characterization concerns the private witness for the public statement.",
+     "status": "CONDITIONAL"
+    }
+   },
+   "revision": "annotation-v1",
+   "role": "argument",
+   "setup": "circuit_specific",
+   "threat_model": "computational-relation"
+  },
+  {
+   "assumptions": [],
+   "card_id": null,
+   "citations": [
+    {
+     "locator": {
+      "end_line": 172,
+      "span_digest": "sha256:6dd1dd2c79cec92c0adea2817a1e738a4c89415f142ba0318ef5e171979c62ed",
+      "start_line": 168
+     },
+     "source_id": "src.bellperson.readme"
+    }
+   ],
+   "depends_on": [
+    "groth16@annotation-v1"
+   ],
+   "description": "The Bellperson snapshot exposes a Groth16 proof-and-instance aggregation path.",
+   "kind": "proof",
+   "limits": [
+    "The source labels instance aggregation experimental and unaudited. Claim scope must distinguish proof instances, public inputs and group signatures."
+   ],
+   "profile_id": "groth16-instance-aggregation",
+   "properties": {
+    "soundness": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 172,
+        "span_digest": "sha256:6dd1dd2c79cec92c0adea2817a1e738a4c89415f142ba0318ef5e171979c62ed",
+        "start_line": 168
+       },
+       "source_id": "src.bellperson.readme"
+      }
+     ],
+     "statement": "The profile records implementation availability and an audit limitation. A pinned aggregation security argument is still required.",
+     "status": "DOCUMENTATION_GAP"
+    }
+   },
+   "revision": "bellperson-f76d759",
+   "role": "aggregate_argument",
+   "setup": "unresolved",
+   "threat_model": "aggregate-relations"
+  },
+  {
+   "assumptions": [
+    "hybrid-group"
+   ],
+   "card_id": "post-quantum-migration",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 337,
+      "span_digest": "sha256:696e942b11fb1be61f0a03b1d37b84307569ded5d4372559e1b2badf5d6795c9",
+      "start_line": 331
+     },
+     "source_id": "src.openssl.tls-groups"
+    },
+    {
+     "locator": {
+      "end_line": 342,
+      "span_digest": "sha256:d72276bcd5f3b67036f606a1a705519f0065fff0776ef24ac3390b27a49e2a68",
+      "start_line": 333
+     },
+     "source_id": "src.openssl.tls-groups"
+    }
+   ],
+   "depends_on": [
+    "elliptic-curve-group@bls-draft07",
+    "ml-kem@fips203-openssl35"
+   ],
+   "description": "A negotiated TLS group combines ECDH and ML-KEM key exchange.",
+   "kind": "protocol",
+   "limits": [
+    "Inspect the negotiated group and fallback policy. The handshake’s authentication and implementation conformance are separate questions."
+   ],
+   "profile_id": "hybrid-tls",
+   "properties": {
+    "post_quantum": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 337,
+        "span_digest": "sha256:3fa8f9f9e37e9b1b8430adbabe3e0c3fc6d711c09432cb155732560bbb43b088",
+        "start_line": 328
+       },
+       "source_id": "src.openssl.tls-groups"
+      }
+     ],
+     "statement": "A supported TLS group is not sufficient evidence for a session, configuration, or authentication claim.",
+     "status": "DOCUMENTATION_GAP"
+    }
+   },
+   "revision": "openssl35-v1",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "tls-key-exchange"
+  },
+  {
+   "assumptions": [
+    "kzg-srs"
+   ],
+   "card_id": "kzg-commitment",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 35,
+      "span_digest": "sha256:1dcfda47321fd764619fbecf07c2f75b84a6dd73eff299d4bf0b482d04681b53",
+      "start_line": 35
+     },
+     "source_id": "src.note.kzg-polynomial-commitments"
+    },
+    {
+     "locator": {
+      "end_line": 655,
+      "span_digest": "sha256:fe815efcf4d9b0415a2f3acd8d9f17feb2b6aa947c01f0d1236332e24a7f99c3",
+      "start_line": 652
+     },
+     "source_id": "src.glossary"
+    },
+    {
+     "locator": {
+      "end_line": 55,
+      "span_digest": "sha256:ca94cae6383907a02f5464464b24b286a2f4637661106c76b02ac80b801e5e33",
+      "start_line": 52
+     },
+     "source_id": "src.ckzg.readme"
+    },
+    {
+     "locator": {
+      "end_line": 34,
+      "span_digest": "sha256:10c45e5550d46be80139183e44f9276c4397addd92af7f0c1a9b6c546becaf1d",
+      "start_line": 28
+     },
+     "source_id": "src.ckzg.readme"
+    }
+   ],
+   "depends_on": [
+    "bilinear-pairing@bls-draft07"
+   ],
+   "description": "An opening authenticates an evaluation of a committed polynomial at a point.",
+   "kind": "proof",
+   "limits": [
+    "An opening does not certify data availability or general-purpose relation execution. Basic deterministic commitments have a separate disclosure boundary."
+   ],
+   "profile_id": "kzg",
+   "properties": {
+    "zero_knowledge": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 22,
+        "span_digest": "sha256:53965fe3babfbf2f790aef93bc5d002816a2923a5b3a1647cdaa3b013106ab4d",
+        "start_line": 22
+       },
+       "source_id": "src.note.kzg-polynomial-commitments"
+      },
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:640962ee13fa396d0f67daef981b49b3bbde4eec3ac0b151d6043ed834f2c1a6",
+        "start_line": 37
+       },
+       "source_id": "src.note.kzg-polynomial-commitments"
+      }
+     ],
+     "statement": "An opening alone supplies no general witness-privacy assurance.",
+     "status": "OUTSIDE_SCOPE"
+    }
+   },
+   "revision": "deneb-fulu-v1",
+   "role": "opening",
+   "setup": "universal",
+   "threat_model": "polynomial-opening"
+  },
+  {
+   "assumptions": [],
+   "card_id": "ml-dsa",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 23,
+      "span_digest": "sha256:d8e2dffb95dc00fcf06c347e0b33971b6a1146c9220de72698e50674a6286ae1",
+      "start_line": 11
+     },
+     "source_id": "src.openssl.ml-dsa"
+    },
+    {
+     "locator": {
+      "end_line": 29,
+      "span_digest": "sha256:171bd4faba36b22d7a34e51f788a72fdeab364b1fb24733c92f4fdf636749391",
+      "start_line": 25
+     },
+     "source_id": "src.openssl.ml-dsa"
+    }
+   ],
+   "depends_on": [],
+   "description": "A module-lattice-based digital signature family with parameter and message-encoding choices.",
+   "kind": "primitive",
+   "limits": [
+    "Signatures and key encapsulation have different security properties. Implementation support does not certify deployed settings."
+   ],
+   "profile_id": "ml-dsa",
+   "properties": {
+    "post_quantum": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 23,
+        "span_digest": "sha256:d8e2dffb95dc00fcf06c347e0b33971b6a1146c9220de72698e50674a6286ae1",
+        "start_line": 11
+       },
+       "source_id": "src.openssl.ml-dsa"
+      }
+     ],
+     "statement": "FIPS 204 parameter and provider documentation do not establish deployment-specific quantum resistance.",
+     "status": "DOCUMENTATION_GAP"
+    }
+   },
+   "revision": "fips204-openssl35",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "signature-unforgeability"
+  },
+  {
+   "assumptions": [
+    "external-pq-standard"
+   ],
+   "card_id": "ml-kem",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 27,
+      "span_digest": "sha256:e07a13cdb46b6985e40fcf03e875364472af4a31b01de102d180192d6349fd94",
+      "start_line": 18
+     },
+     "source_id": "src.openssl.ml-kem"
+    },
+    {
+     "locator": {
+      "end_line": 23,
+      "span_digest": "sha256:bd50ec848772d8f356ba87225a32b7698b6acb395c940d60c67caccd838dfaaf",
+      "start_line": 15
+     },
+     "source_id": "src.openssl.ml-kem-key"
+    }
+   ],
+   "depends_on": [],
+   "description": "A module-lattice-based mechanism for encapsulation and decapsulation of shared key material.",
+   "kind": "primitive",
+   "limits": [
+    "A KEM provides no signature or peer authentication on its own. Provider conformance and side-channel assurance require separate evidence."
+   ],
+   "profile_id": "ml-kem",
+   "properties": {
+    "post_quantum": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 27,
+        "span_digest": "sha256:e07a13cdb46b6985e40fcf03e875364472af4a31b01de102d180192d6349fd94",
+        "start_line": 18
+       },
+       "source_id": "src.openssl.ml-kem"
+      }
+     ],
+     "statement": "FIPS 203 identifies the construction. A claimed security level needs the exact parameter set, applicable model and supporting source; the library manual documents implementation support.",
+     "status": "DOCUMENTATION_GAP"
+    }
+   },
+   "revision": "fips203-openssl35",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "kem-confidentiality"
+  },
+  {
+   "assumptions": [
+    "mpc-preprocessing"
+   ],
+   "card_id": "multiparty-computation",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 20,
+      "span_digest": "sha256:6b9774420104880565bac7cce530cc0ce00659b92f9677c1c8f25e3f6e613591",
+      "start_line": 19
+     },
+     "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+    },
+    {
+     "locator": {
+      "end_line": 30,
+      "span_digest": "sha256:3ea0860bfa722919acdcef38bd5b343e612fab4772a9d4e071195a678186e1ba",
+      "start_line": 30
+     },
+     "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+    }
+   ],
+   "depends_on": [],
+   "description": "Parties use prepared randomness and shares to evaluate a joint function.",
+   "kind": "protocol",
+   "limits": [
+    "The worked account assumes compliant parties. The output itself may reveal inputs."
+   ],
+   "profile_id": "mpc-preprocessed",
+   "properties": {
+    "anonymity": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 42,
+        "span_digest": "sha256:1d516b6fc2288aa07b5589289c787b5cde40cbc1611ae84e945830ece8f6287c",
+        "start_line": 42
+       },
+       "source_id": "src.note.efficient-multiparty-protocols-using-circuit-randomization"
+      }
+     ],
+     "statement": "The function output may disclose an input and the protocol supplies no application anonymity guarantee.",
+     "status": "OUTSIDE_SCOPE"
+    }
+   },
+   "revision": "annotation-v1",
+   "role": null,
+   "setup": "preprocessing",
+   "threat_model": "compliant-parties"
+  },
+  {
+   "assumptions": [
+    "nova-variant"
+   ],
+   "card_id": null,
+   "citations": [
+    {
+     "locator": {
+      "end_line": 7,
+      "span_digest": "sha256:719e78c07a1fa5fa7aa7a3fdb182b6ba387be52887301d3e6f1487c0b62a69e8",
+      "start_line": 3
+     },
+     "source_id": "src.nova.readme"
+    },
+    {
+     "locator": {
+      "end_line": 21,
+      "span_digest": "sha256:bdc9de8a8199605ce09cb2c59321f0d8f62f724a352ab3e70e224188a767096d",
+      "start_line": 10
+     },
+     "source_id": "src.nova.readme"
+    }
+   ],
+   "depends_on": [
+    "elliptic-curve-group@bls-draft07"
+   ],
+   "description": "Folding-based incremental verification and optional compression, with distinct commitment and setup variants.",
+   "kind": "proof",
+   "limits": [
+    "Pin the compression variant and curve cycle. Recursive statement chaining by itself gives no application anonymity."
+   ],
+   "profile_id": "nova",
+   "properties": {
+    "zero_knowledge": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 7,
+        "span_digest": "sha256:719e78c07a1fa5fa7aa7a3fdb182b6ba387be52887301d3e6f1487c0b62a69e8",
+        "start_line": 3
+       },
+       "source_id": "src.nova.readme"
+      },
+      {
+       "locator": {
+        "end_line": 21,
+        "span_digest": "sha256:bdc9de8a8199605ce09cb2c59321f0d8f62f724a352ab3e70e224188a767096d",
+        "start_line": 10
+       },
+       "source_id": "src.nova.readme"
+      }
+     ],
+     "statement": "The implementation describes hiding in its compression path. The exact invoked variant and security argument are needed for a positive claim.",
+     "status": "DOCUMENTATION_GAP"
+    }
+   },
+   "revision": "readme-01b1e2d",
+   "role": "argument",
+   "setup": "per_variant",
+   "threat_model": "computational-relation"
+  },
+  {
+   "assumptions": [],
+   "card_id": null,
+   "citations": [
+    {
+     "locator": {
+      "end_line": 274,
+      "span_digest": "sha256:379af62138089521d3dd786835a3db0758ea73c92e3d8336db47c1319437bf1e",
+      "start_line": 262
+     },
+     "source_id": "src.bls.draft"
+    },
+    {
+     "locator": {
+      "end_line": 288,
+      "span_digest": "sha256:1ebba69a1f60655e935f45ddb06869c0b709f01f3d065954f6f47b701b57a39a",
+      "start_line": 285
+     },
+     "source_id": "src.bls.draft"
+    }
+   ],
+   "depends_on": [],
+   "description": "A prime-order subgroup has a generator and specified order. Group and scalar types have different roles.",
+   "kind": "algebra",
+   "limits": [
+    "The group label alone provides no security claim."
+   ],
+   "profile_id": "prime-order-group",
+   "properties": {},
+   "revision": "bls-draft07",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "descriptive"
+  },
+  {
+   "assumptions": [
+    "slh-variant"
+   ],
+   "card_id": null,
+   "citations": [
+    {
+     "locator": {
+      "end_line": 29,
+      "span_digest": "sha256:48d03331558a4337c40cc8381ca38004691ad6e7e20cf4df327b7affd9d23d88",
+      "start_line": 16
+     },
+     "source_id": "src.openssl.slh-dsa"
+    },
+    {
+     "locator": {
+      "end_line": 42,
+      "span_digest": "sha256:2f24ba9bc816fd83a2c2f8e2cdcd6dfce14abbb42e02ab04f544dea1acb95696",
+      "start_line": 36
+     },
+     "source_id": "src.openssl.slh-dsa"
+    }
+   ],
+   "depends_on": [],
+   "description": "Stateless hash-based signature family with SHA-2 and SHAKE parameter sets.",
+   "kind": "primitive",
+   "limits": [
+    "Keep pure message and prehash encodings distinct. Record the parameter set and provider variant."
+   ],
+   "profile_id": "slh-dsa",
+   "properties": {
+    "post_quantum": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:48d03331558a4337c40cc8381ca38004691ad6e7e20cf4df327b7affd9d23d88",
+        "start_line": 16
+       },
+       "source_id": "src.openssl.slh-dsa"
+      },
+      {
+       "locator": {
+        "end_line": 42,
+        "span_digest": "sha256:2f24ba9bc816fd83a2c2f8e2cdcd6dfce14abbb42e02ab04f544dea1acb95696",
+        "start_line": 36
+       },
+       "source_id": "src.openssl.slh-dsa"
+      }
+     ],
+     "statement": "The provider lists FIPS 205 variants; exact parameter and security argument evidence is required for a deployment claim.",
+     "status": "DOCUMENTATION_GAP"
+    }
+   },
+   "revision": "fips205-provider-v1",
+   "role": null,
+   "setup": "not_applicable",
+   "threat_model": "signature-unforgeability"
+  },
+  {
+   "assumptions": [
+    "vdaf-trust"
+   ],
+   "card_id": "secure-aggregation",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 282,
+      "span_digest": "sha256:9f0335d231f2a1c65e9793613a2abc19876b0a4b80ac14d9ce1d950ef3cacb2a",
+      "start_line": 274
+     },
+     "source_id": "src.vdaf"
+    },
+    {
+     "locator": {
+      "end_line": 6191,
+      "span_digest": "sha256:3b2cb021feb5a4e9ca174e20c2bb3d66b48645eceb78e2e8fc301ba6b0d119c8",
+      "start_line": 6186
+     },
+     "source_id": "src.vdaf"
+    },
+    {
+     "locator": {
+      "end_line": 322,
+      "span_digest": "sha256:f1514bc8e9f9076bdc4bf2ef04da4145c64662aa19e035c7e25cde45a8ce7099",
+      "start_line": 319
+     },
+     "source_id": "src.vdaf"
+    },
+    {
+     "locator": {
+      "end_line": 6206,
+      "span_digest": "sha256:f587ac037c5109024f162b560ccdbe6e63071f57afd45abceb0183a0a21a9568",
+      "start_line": 6203
+     },
+     "source_id": "src.vdaf"
+    }
+   ],
+   "depends_on": [],
+   "description": "Verifiable distributed aggregation of contributions into a batch result.",
+   "kind": "protocol",
+   "limits": [
+    "A batch of one discloses its contribution. Differential privacy, client authenticity and malicious-aggregator detection need separate controls."
+   ],
+   "profile_id": "vdaf",
+   "properties": {
+    "anonymity": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 6211,
+        "span_digest": "sha256:c8c489740156e8f080fcf5ba24559484d9777f4309b6b808c4f02920a698a330",
+        "start_line": 6194
+       },
+       "source_id": "src.vdaf"
+      }
+     ],
+     "statement": "Private aggregation of valid inputs does not hide all participant or output information.",
+     "status": "OUTSIDE_SCOPE"
+    }
+   },
+   "revision": "draft-v1",
+   "role": null,
+   "setup": "noncolluding_aggregators",
+   "threat_model": "honest-aggregator"
+  },
+  {
+   "assumptions": [
+    "fri-parameters"
+   ],
+   "card_id": "stark",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 16,
+      "span_digest": "sha256:ccb83d8fcec4ef3acf15987cb3b789c037b6751c52f6fc10103d0a3ce0cb98a4",
+      "start_line": 16
+     },
+     "source_id": "src.stark.readme"
+    },
+    {
+     "locator": {
+      "end_line": 375,
+      "span_digest": "sha256:d6066714fbf9c54d5d96f155d78c11f5a9c7f53ec8009bdeec36974ab58e5bcc",
+      "start_line": 374
+     },
+     "source_id": "src.stark.readme"
+    },
+    {
+     "locator": {
+      "end_line": 40,
+      "span_digest": "sha256:f8d1384168ff02ff61218f0b8a2fe35dc0ccd655cb5022d92a83688d290c085b",
+      "start_line": 40
+     },
+     "source_id": "src.stark.readme"
+    },
+    {
+     "locator": {
+      "end_line": 12,
+      "span_digest": "sha256:3311307acd477cda8d66e62fbbe08adcdafc04a0a229e125ef42f90e667b8c3a",
+      "start_line": 12
+     },
+     "source_id": "src.stark.readme"
+    }
+   ],
+   "depends_on": [
+    "winterfell-fri@registered-v1"
+   ],
+   "description": "A transparent execution argument for an algebraic intermediate representation.",
+   "kind": "proof",
+   "limits": [
+    "This repository snapshot describes an unaudited research library and explicitly limits witness privacy.",
+    "A configured or conjectured security level is not a verified bound."
+   ],
+   "profile_id": "winterfell",
+   "properties": {
+    "post_quantum": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 16,
+        "span_digest": "sha256:ccb83d8fcec4ef3acf15987cb3b789c037b6751c52f6fc10103d0a3ce0cb98a4",
+        "start_line": 16
+       },
+       "source_id": "src.stark.readme"
+      },
+      {
+       "locator": {
+        "end_line": 375,
+        "span_digest": "sha256:d6066714fbf9c54d5d96f155d78c11f5a9c7f53ec8009bdeec36974ab58e5bcc",
+        "start_line": 374
+       },
+       "source_id": "src.stark.readme"
+      },
+      {
+       "locator": {
+        "end_line": 40,
+        "span_digest": "sha256:f8d1384168ff02ff61218f0b8a2fe35dc0ccd655cb5022d92a83688d290c085b",
+        "start_line": 40
+       },
+       "source_id": "src.stark.readme"
+      },
+      {
+       "locator": {
+        "end_line": 12,
+        "span_digest": "sha256:3311307acd477cda8d66e62fbbe08adcdafc04a0a229e125ef42f90e667b8c3a",
+        "start_line": 12
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "statement": "A named quantum adversary model and parameter-specific source are required.",
+     "status": "DOCUMENTATION_GAP"
+    },
+    "soundness": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 16,
+        "span_digest": "sha256:ccb83d8fcec4ef3acf15987cb3b789c037b6751c52f6fc10103d0a3ce0cb98a4",
+        "start_line": 16
+       },
+       "source_id": "src.stark.readme"
+      },
+      {
+       "locator": {
+        "end_line": 375,
+        "span_digest": "sha256:d6066714fbf9c54d5d96f155d78c11f5a9c7f53ec8009bdeec36974ab58e5bcc",
+        "start_line": 374
+       },
+       "source_id": "src.stark.readme"
+      },
+      {
+       "locator": {
+        "end_line": 40,
+        "span_digest": "sha256:f8d1384168ff02ff61218f0b8a2fe35dc0ccd655cb5022d92a83688d290c085b",
+        "start_line": 40
+       },
+       "source_id": "src.stark.readme"
+      },
+      {
+       "locator": {
+        "end_line": 12,
+        "span_digest": "sha256:3311307acd477cda8d66e62fbbe08adcdafc04a0a229e125ef42f90e667b8c3a",
+        "start_line": 12
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "statement": "A parameterized soundness bound and model must be supplied for the exact configuration.",
+     "status": "DOCUMENTATION_GAP"
+    },
+    "zero_knowledge": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 40,
+        "span_digest": "sha256:f8d1384168ff02ff61218f0b8a2fe35dc0ccd655cb5022d92a83688d290c085b",
+        "start_line": 40
+       },
+       "source_id": "src.stark.readme"
+      }
+     ],
+     "statement": "The implementation warns that proofs may leak secret inputs.",
+     "status": "OUTSIDE_SCOPE"
+    }
+   },
+   "revision": "registered-v1",
+   "role": "argument",
+   "setup": "transparent",
+   "threat_model": "computational-relation"
+  },
+  {
+   "assumptions": [
+    "fri-parameters"
+   ],
+   "card_id": "fri",
+   "citations": [
+    {
+     "locator": {
+      "end_line": 4,
+      "span_digest": "sha256:27a0a875cce1a72dbeb94bf2e24999062731ec6ae205bddf67f9f06a68d68e46",
+      "start_line": 4
+     },
+     "source_id": "src.fri.readme"
+    },
+    {
+     "locator": {
+      "end_line": 26,
+      "span_digest": "sha256:367b642a350d8a34389eb0e5a144d1a060f97df8c34f1a968f9e46c4a6be5b3a",
+      "start_line": 19
+     },
+     "source_id": "src.fri.readme"
+    }
+   ],
+   "depends_on": [
+    "finite-field@bls-draft07"
+   ],
+   "description": "A configurable proximity check for low-degree evaluations used as a component of a STARK.",
+   "kind": "proof",
+   "limits": [
+    "The result concerns proximity under specified parameters. It is not a claim about a complete application proof."
+   ],
+   "profile_id": "winterfell-fri",
+   "properties": {
+    "soundness": {
+     "assumptions": [],
+     "citations": [
+      {
+       "locator": {
+        "end_line": 4,
+        "span_digest": "sha256:27a0a875cce1a72dbeb94bf2e24999062731ec6ae205bddf67f9f06a68d68e46",
+        "start_line": 4
+       },
+       "source_id": "src.fri.readme"
+      },
+      {
+       "locator": {
+        "end_line": 26,
+        "span_digest": "sha256:367b642a350d8a34389eb0e5a144d1a060f97df8c34f1a968f9e46c4a6be5b3a",
+        "start_line": 19
+       },
+       "source_id": "src.fri.readme"
+      }
+     ],
+     "statement": "Confidence depends on the specified proximity claim, field and query parameters.",
+     "status": "DOCUMENTATION_GAP"
+    }
+   },
+   "revision": "registered-v1",
+   "role": "low_degree_check",
+   "setup": "transparent",
+   "threat_model": "proximity-testing"
+  }
+ ],
+ "schema_version": "1.0"
+}

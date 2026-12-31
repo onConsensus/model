@@ -1971,7 +1971,7 @@
   },
   {
    "card_id": "kzg-commitment",
-   "card_version": 1,
+   "card_version": 2,
    "facets": {
     "disclosure": {
      "citations": [
@@ -2127,7 +2127,9 @@
      ],
      "gap": null,
      "statement": "Public parameters encode powers of a secret that must stay unknown. The library treats its setup file as trustworthy.",
-     "values": []
+     "values": [
+      "TRUSTED"
+     ]
     }
    },
    "kind": "primitive",
@@ -2420,7 +2422,7 @@
   },
   {
    "card_id": "snark",
-   "card_version": 1,
+   "card_version": 2,
    "facets": {
     "disclosure": {
      "citations": [
@@ -2570,13 +2572,15 @@
      ],
      "gap": null,
      "statement": "Parameters are specific to the relation and come from a setup step.",
-     "values": []
+     "values": [
+      "TRUSTED"
+     ]
     }
    },
    "kind": "primitive",
    "name": "Groth16 SNARK",
    "node_id": "proof",
-   "subject_version": "onConsensus annotation",
+   "subject_version": "Groth16, as annotated by onConsensus",
    "works": [
     {
      "section": null,
@@ -2586,7 +2590,7 @@
   },
   {
    "card_id": "stark",
-   "card_version": 1,
+   "card_version": 2,
    "facets": {
     "disclosure": {
      "citations": [
@@ -2601,7 +2605,9 @@
      ],
      "gap": null,
      "statement": "This library does not provide perfect zero knowledge, so proofs may leak secret inputs.",
-     "values": []
+     "values": [
+      "MAY_DISCLOSE"
+     ]
     },
     "input_format": {
      "citations": [
@@ -2726,7 +2732,9 @@
      ],
      "gap": null,
      "statement": "No initial trusted setup.",
-     "values": []
+     "values": [
+      "TRANSPARENT"
+     ]
     }
    },
    "kind": "primitive",
@@ -3508,9 +3516,765 @@
    "node_id": "privacy",
    "subject_version": "Internet-Draft source at the registered revision",
    "works": []
+  },
+  {
+   "card_id": "symmetric-encryption",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Disclosure has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Input format has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 36,
+        "span_digest": "sha256:e31f672cabcdb2db065e65f0af017724d0a482651ca45f895d341d006c5ccd29",
+        "start_line": 11
+       },
+       "source_id": "src.openssl.aes"
+      }
+     ],
+     "gap": null,
+     "statement": "Select an AES cipher and a specific mode for the application.",
+     "values": [
+      "SYMMETRIC_ENCRYPTION"
+     ]
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Interoperability has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Library version has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Lifecycle has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Proof assumptions has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 36,
+        "span_digest": "sha256:c3b1057fe9e4240030f619f47ddd51fa2d207c269d3a665f0a938a1bdcaa45fc",
+        "start_line": 13
+       },
+       "source_id": "src.openssl.aes"
+      }
+     ],
+     "gap": null,
+     "statement": "The documented provider supports different modes and key lengths. Record the full mode name.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 14,
+        "span_digest": "sha256:191ac4c019c592c837828d6d29df6c418822a4f79e11befb675cdba936f85165",
+        "start_line": 7
+       },
+       "source_id": "src.openssl.aes"
+      }
+     ],
+     "gap": null,
+     "statement": "AES is a symmetric encryption primitive exposed through EVP_CIPHER.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Trust setup has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Symmetric encryption",
+   "node_id": "encryption",
+   "subject_version": "OpenSSL 3.5.0 EVP_CIPHER AES",
+   "works": []
+  },
+  {
+   "card_id": "asymmetric-encryption",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Disclosure has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 33,
+        "span_digest": "sha256:f3921c5f79d8ac4724824f2e71a5b5ccbb6c2e04f53d02e0f18cf78e084f735a",
+        "start_line": 20
+       },
+       "source_id": "src.openssl.pke"
+      }
+     ],
+     "gap": null,
+     "statement": "OpenSSL's interface takes input bytes, their length and an algorithm-specific public-key context.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1756,
+        "span_digest": "sha256:0b7b32281c4a3148d65b755b1050c01a08cd8b24f652bdf24f10afeb19fe175c",
+        "start_line": 1749
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "Encrypt for a recipient who can publish a key without sharing its private half.",
+     "values": [
+      "PUBLIC_KEY_ENCRYPTION"
+     ]
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Interoperability has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Library version has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Lifecycle has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Proof assumptions has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 50,
+        "span_digest": "sha256:d3e622aa9e052b198c14e75ce610f64482142e712523bba7036849ee6cba856d",
+        "start_line": 35
+       },
+       "source_id": "src.openssl.pke"
+      }
+     ],
+     "gap": null,
+     "statement": "Public-key types do not all support the same encryption operations or parameters.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 1756,
+        "span_digest": "sha256:ca8167cd485d2f2c45f4fddfac6454df3045fd5c13a9927d3b9e2ed162d6ff2f",
+        "start_line": 1746
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "A sender uses the recipient's public key and the recipient decrypts with the corresponding private key.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Trust setup has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Public-key encryption",
+   "node_id": "encryption",
+   "subject_version": "OpenSSL 3.5.0 EVP_PKEY_encrypt and pinned glossary",
+   "works": []
+  },
+  {
+   "card_id": "ed25519",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Disclosure has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 110,
+        "span_digest": "sha256:78c20cf9e467cfab85714a82f217a63039a290fec940e84b97724c43af4e7711",
+        "start_line": 105
+       },
+       "source_id": "src.openssl.ed25519"
+      }
+     ],
+     "gap": null,
+     "statement": "The documented PureEdDSA verifier takes the full message in one operation.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 25,
+        "span_digest": "sha256:b59459a81d677bec04753622cf216a1c69bf3dd2858abe21db833a4d791be026",
+        "start_line": 20
+       },
+       "source_id": "src.openssl.ed25519"
+      }
+     ],
+     "gap": null,
+     "statement": "Check a signature against the complete message and a public key.",
+     "values": [
+      "DIGITAL_SIGNATURE"
+     ]
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Interoperability has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Library version has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Lifecycle has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Proof assumptions has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 25,
+        "span_digest": "sha256:8308d2cb7c0128d2a9093def3138f0b93e4afc0716d5499ba6c53f431b976ba1",
+        "start_line": 18
+       },
+       "source_id": "src.openssl.ed25519"
+      }
+     ],
+     "gap": null,
+     "statement": "The verification mode must match the specific RFC 8032 instance.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 25,
+        "span_digest": "sha256:3221d4b2badbb2797e190c3ab2bbb7b62df109ddf0879ee43f872643b7795f91",
+        "start_line": 13
+       },
+       "source_id": "src.openssl.ed25519"
+      }
+     ],
+     "gap": null,
+     "statement": "Ed25519 is a PureEdDSA signature variant distinguished from Ed25519ctx and Ed25519ph.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Trust setup has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Ed25519",
+   "node_id": "signature",
+   "subject_version": "RFC 8032 as documented by OpenSSL 3.5.0",
+   "works": []
+  },
+  {
+   "card_id": "ml-kem",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Disclosure has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 23,
+        "span_digest": "sha256:bd50ec848772d8f356ba87225a32b7698b6acb395c940d60c67caccd838dfaaf",
+        "start_line": 15
+       },
+       "source_id": "src.openssl.ml-kem-key"
+      }
+     ],
+     "gap": null,
+     "statement": "The library distinguishes three ML-KEM key types.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 42,
+        "span_digest": "sha256:c00f6965c0e9be16b5da35e89ec3f990d447c5140dd6f95d191392f5ba336744",
+        "start_line": 31
+       },
+       "source_id": "src.openssl.kem"
+      }
+     ],
+     "gap": null,
+     "statement": "Derive matching shared secret material with the holder of a corresponding private key.",
+     "values": [
+      "KEY_ESTABLISHMENT"
+     ]
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Approved cross-library fixtures for the selected ML-KEM parameter set are missing."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 335,
+        "span_digest": "sha256:6d34ada3dddb3496ec8944fdf1ce2d3c1fc1c1ec9c65508b0879ec9611ad7800",
+        "start_line": 328
+       },
+       "source_id": "src.openssl.tls-groups"
+      }
+     ],
+     "gap": null,
+     "statement": "OpenSSL 3.5 added ML-KEM support.",
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Lifecycle has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Proof assumptions has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 42,
+        "span_digest": "sha256:c00f6965c0e9be16b5da35e89ec3f990d447c5140dd6f95d191392f5ba336744",
+        "start_line": 31
+       },
+       "source_id": "src.openssl.kem"
+      }
+     ],
+     "gap": null,
+     "statement": "A shared secret can feed key derivation for symmetric encryption.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 27,
+        "span_digest": "sha256:e07a13cdb46b6985e40fcf03e875364472af4a31b01de102d180192d6349fd94",
+        "start_line": 18
+       },
+       "source_id": "src.openssl.ml-kem"
+      }
+     ],
+     "gap": null,
+     "statement": "The documented OpenSSL encapsulation follows the ML-KEM construction in FIPS 203.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Trust setup has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "ML-KEM key encapsulation",
+   "node_id": "migration",
+   "subject_version": "FIPS 203 as documented by OpenSSL 3.5.0",
+   "works": []
+  },
+  {
+   "card_id": "ml-dsa",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Disclosure has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:171bd4faba36b22d7a34e51f788a72fdeab364b1fb24733c92f4fdf636749391",
+        "start_line": 25
+       },
+       "source_id": "src.openssl.ml-dsa"
+      }
+     ],
+     "gap": null,
+     "statement": "The interface documents a message encoding and an optional context for Pure ML-DSA.",
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 23,
+        "span_digest": "sha256:f20a93f0f7d8e4f1f7bc85fa4a46f1624d1c9efb4c07689c51d7a49595265ac8",
+        "start_line": 15
+       },
+       "source_id": "src.openssl.ml-dsa"
+      }
+     ],
+     "gap": null,
+     "statement": "Verify a signature under the named ML-DSA parameter set.",
+     "values": [
+      "DIGITAL_SIGNATURE"
+     ]
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "This card has no approved vectors or local verifier for the ML-DSA parameter sets."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Library version has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Lifecycle has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Proof assumptions has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 18,
+        "span_digest": "sha256:6c076be9a13344f71dce5ca9dd5b11aa12ade2a7351c48853391c844d097ff93",
+        "start_line": 11
+       },
+       "source_id": "src.openssl.ml-dsa"
+      }
+     ],
+     "gap": null,
+     "statement": "Signature lengths vary by parameter set and need to be accounted for in deployment.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 23,
+        "span_digest": "sha256:d8e2dffb95dc00fcf06c347e0b33971b6a1146c9220de72698e50674a6286ae1",
+        "start_line": 11
+       },
+       "source_id": "src.openssl.ml-dsa"
+      }
+     ],
+     "gap": null,
+     "statement": "The library documents message verification for the ML-DSA parameter sets in FIPS 204.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Trust setup has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "ML-DSA signatures",
+   "node_id": "signature",
+   "subject_version": "FIPS 204 as documented by OpenSSL 3.5.0",
+   "works": []
+  },
+  {
+   "card_id": "post-quantum-migration",
+   "card_version": 1,
+   "facets": {
+    "disclosure": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Disclosure has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "input_format": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Input format has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "intended_use": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 337,
+        "span_digest": "sha256:3fa8f9f9e37e9b1b8430adbabe3e0c3fc6d711c09432cb155732560bbb43b088",
+        "start_line": 328
+       },
+       "source_id": "src.openssl.tls-groups"
+      }
+     ],
+     "gap": null,
+     "statement": "Track the configured TLS group at both peers and check support before a rollout.",
+     "values": [
+      "KEY_ESTABLISHMENT"
+     ]
+    },
+    "interoperability": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "This card has no results for the deployed endpoints, group configuration or message-size limits."
+     },
+     "statement": null,
+     "values": []
+    },
+    "library_version": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Library version has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "lifecycle": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "An owner-approved rollout, fallback policy and retirement date has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "proof_assumptions": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Proof assumptions has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    },
+    "scope": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 342,
+        "span_digest": "sha256:d72276bcd5f3b67036f606a1a705519f0065fff0776ef24ac3390b27a49e2a68",
+        "start_line": 333
+       },
+       "source_id": "src.openssl.tls-groups"
+      }
+     ],
+     "gap": null,
+     "statement": "The documented key exchange message sizes differ from the associated ECDH groups.",
+     "values": []
+    },
+    "statement": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 337,
+        "span_digest": "sha256:696e942b11fb1be61f0a03b1d37b84307569ded5d4372559e1b2badf5d6795c9",
+        "start_line": 331
+       },
+       "source_id": "src.openssl.tls-groups"
+      }
+     ],
+     "gap": null,
+     "statement": "OpenSSL 3.5 documents hybrid TLS key exchanges that combine ECDH and ML-KEM.",
+     "values": []
+    },
+    "trust_setup": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Trust setup has no cited evidence in this card."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "primitive",
+   "name": "Post-quantum TLS migration",
+   "node_id": "migration",
+   "subject_version": "OpenSSL 3.5.0 TLS groups documentation",
+   "works": []
   }
  ],
- "catalog_version": "crypto-2026-12-24.1",
+ "catalog_version": "crypto-2026-12-24.2",
  "distinctions": [
   {
    "citations": [
@@ -3677,6 +4441,16 @@
   {
    "label": "Statistical privacy and aggregation",
    "node_id": "privacy",
+   "parent": null
+  },
+  {
+   "label": "Symmetric and public-key encryption",
+   "node_id": "encryption",
+   "parent": null
+  },
+  {
+   "label": "Post-quantum migration",
+   "node_id": "migration",
    "parent": null
   }
  ]

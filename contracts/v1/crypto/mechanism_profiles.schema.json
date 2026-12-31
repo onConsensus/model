@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/crypto/mechanism_profiles.schema.json",
+  "title": "Version-bound cryptographic mechanism profiles",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "evidence_digest",
+    "assumptions",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "evidence_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "assumption_id",
+          "statement",
+          "depends_on",
+          "citations"
+        ],
+        "properties": {
+          "assumption_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "statement": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 0,
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_id",
+                "locator"
+              ],
+              "properties": {
+                "source_id": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "locator": {
+                  "$ref": "../core/common.schema.json#/$defs/locator"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 0,
+      "maxItems": 100,
+      "uniqueItems": true
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_id",
+          "revision",
+          "card_id",
+          "kind",
+          "role",
+          "setup",
+          "threat_model",
+          "description",
+          "limits",
+          "depends_on",
+          "assumptions",
+          "properties",
+          "citations"
+        ],
+        "properties": {
+          "profile_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "revision": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "card_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[a-z0-9][a-z0-9._-]*$",
+            "maxLength": 100
+          },
+          "kind": {
+            "enum": [
+              "algebra",
+              "proof",
+              "protocol",
+              "primitive"
+            ]
+          },
+          "role": {
+            "enum": [
+              null,
+              "argument",
+              "opening",
+              "low_degree_check",
+              "aggregate_argument"
+            ]
+          },
+          "setup": {
+            "enum": [
+              "not_applicable",
+              "transparent",
+              "circuit_specific",
+              "universal",
+              "per_variant",
+              "dealer_or_dkg",
+              "distributed_generation",
+              "preprocessing",
+              "noncolluding_aggregators",
+              "unresolved"
+            ]
+          },
+          "threat_model": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "description": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$",
+              "maxLength": 180
+            },
+            "minItems": 0,
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "assumptions": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "minItems": 0,
+            "maxItems": 100,
+            "uniqueItems": true
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "completeness": {
+                "$ref": "#/$defs/property_note"
+              },
+              "soundness": {
+                "$ref": "#/$defs/property_note"
+              },
+              "knowledge_soundness": {
+                "$ref": "#/$defs/property_note"
+              },
+              "zero_knowledge": {
+                "$ref": "#/$defs/property_note"
+              },
+              "post_quantum": {
+                "$ref": "#/$defs/property_note"
+              },
+              "anonymity": {
+                "$ref": "#/$defs/property_note"
+              },
+              "security": {
+                "$ref": "#/$defs/property_note"
+              }
+            }
+          },
+          "citations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source_id",
+                "locator"
+              ],
+              "properties": {
+                "source_id": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "locator": {
+                  "$ref": "../core/common.schema.json#/$defs/locator"
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 100,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 150,
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "property_note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "statement",
+        "assumptions",
+        "citations"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "CONDITIONAL",
+            "DOCUMENTATION_GAP",
+            "OUTSIDE_SCOPE"
+          ]
+        },
+        "statement": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "locator"
+            ],
+            "properties": {
+              "source_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "locator": {
+                "$ref": "../core/common.schema.json#/$defs/locator"
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 100,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

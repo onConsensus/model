@@ -1,0 +1,10 @@
+{
+  "key_id": "key-b",
+  "not_before": "2026-06-01T12:00:00Z",
+  "object_digest": "sha256:5b383452a096d400272bce99699ea8242324db8a55afeffc99515d7dc2b831e6",
+  "public_key_digest": "sha256:76429020a1f8c1e8fe49c1601044cc7e4b8c0068293033def394526739d11cfe",
+  "purpose": "vote",
+  "schema_version": "1.0",
+  "signature_digest": "sha256:259b85a0bfe5cf7a715196c1ac82d144cb3772b130e5a77874a49c9f588925c7",
+  "witnessed_at": "2026-06-01T12:00:00Z"
+}
