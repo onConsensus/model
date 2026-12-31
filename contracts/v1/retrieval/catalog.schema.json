@@ -93,6 +93,63 @@
                 "type": "string",
                 "minLength": 1,
                 "maxLength": 500
+              },
+              "publication_stage": {
+                "enum": [
+                  "preprint",
+                  "peer_reviewed",
+                  "correction_notice",
+                  "retraction_notice"
+                ]
+              },
+              "facets": {
+                "type": "array",
+                "items": {
+                  "enum": [
+                    "mechanisms",
+                    "assumptions",
+                    "methods",
+                    "results",
+                    "limitations"
+                  ]
+                },
+                "maxItems": 5,
+                "uniqueItems": true
+              },
+              "references": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "relation",
+                    "target",
+                    "recorded_at"
+                  ],
+                  "properties": {
+                    "relation": {
+                      "enum": [
+                        "cites",
+                        "version_of",
+                        "corrects",
+                        "retracts",
+                        "corrected_by",
+                        "retracted_by"
+                      ]
+                    },
+                    "target": {
+                      "$ref": "../core/source_ref.schema.json"
+                    },
+                    "recorded_at": {
+                      "$ref": "../core/common.schema.json#/$defs/timestamp"
+                    },
+                    "locator": {
+                      "$ref": "../core/common.schema.json#/$defs/locator"
+                    }
+                  }
+                },
+                "maxItems": 64,
+                "uniqueItems": true
               }
             }
           }

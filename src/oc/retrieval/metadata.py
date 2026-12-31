@@ -8,6 +8,7 @@ from dataclasses import asdict, dataclass
 from typing import Any
 
 from oc.bibliography.identifiers import parse
+from oc.core.contracts import Locator, SourceRef, parse_time
 from oc.core.errors import OcError
 
 
@@ -23,6 +24,24 @@ def identifier(value: str) -> str | None:
 
 
 @dataclass(frozen=True, slots=True)
+class Reference:
+    relation: str
+    target: SourceRef
+    recorded_at: str
+    locator: Locator | None = None
+
+    @classmethod
+    def from_dict(cls, data: Mapping[str, Any]) -> Reference:
+        parse_time(data["recorded_at"], "reference recorded_at")
+        return cls(
+            data["relation"],
+            SourceRef.from_dict(data["target"]),
+            data["recorded_at"],
+            None if data.get("locator") is None else Locator.from_dict(data["locator"]),
+        )
+
+
+@dataclass(frozen=True, slots=True)
 class Metadata:
     """Optional catalog statements about exactly one source revision."""
 
@@ -32,6 +51,9 @@ class Metadata:
     methodologies: tuple[str, ...] = ()
     assumptions: tuple[str, ...] = ()
     evidence_status: str | None = None
+    publication_stage: str | None = None
+    facets: tuple[str, ...] = ()
+    references: tuple[Reference, ...] = ()
 
     @classmethod
     def from_dict(cls, data: Mapping[str, Any]) -> Metadata:
@@ -42,10 +64,17 @@ class Metadata:
             methodologies=tuple(data.get("methodologies", ())),
             assumptions=tuple(data.get("assumptions", ())),
             evidence_status=data.get("evidence_status"),
+            publication_stage=data.get("publication_stage"),
+            facets=tuple(data.get("facets", ())),
+            references=tuple(Reference.from_dict(link) for link in data.get("references", ())),
         )
 
     def to_dict(self) -> dict[str, Any]:
-        return asdict(self)
+        data = asdict(self)
+        for key in ("publication_stage", "facets", "references"):
+            if not data[key]:
+                del data[key]
+        return data
 
 
 @dataclass(frozen=True, slots=True)

@@ -121,3 +121,74 @@ relevance precision, exact result set correctness and median query time.
 Timing excludes corpus admission. These are development results on labeled
 synthetic data. They establish neither scientific correctness nor performance
 on the private research corpus.
+
+## Scientific discovery and context
+
+```bash
+PYTHONPATH=src python -m oc retrieve tests/fixtures/synthetic/retrieval/answered \
+  --query "How does the leader renew its lease, and what limitations were observed?" \
+  --scientific --hops 2
+```
+
+Scientific mode recognizes mechanism, assumption, method, result and
+limitation clauses. It removes common question scaffolding and searches
+literal terms and a small auditable vocabulary. Complete alternative phrases
+are matched against the permitted text. Domain restrictions limit the meanings
+assigned to abbreviations. Exact identities stay ahead of titles, which may
+be misleading. Optional local embedding and reranking reuse the same
+rights-gated pipeline. The public development reranker is a deterministic
+phrase-ordering fixture.
+
+A catalog may describe a held revision with `publication_stage` and
+`facets`. A `reference` entry in metadata's `references` list names a
+relation, an exact target `SourceRef`, the time the link was recorded, and
+an optional exact locator. Examples of relations are `cites`, `version_of`,
+`corrected_by`, and `retracted_by`. A correction or retraction notice is
+itself a held publication with its own identity. The custodian uses
+`Store.supersede` for corrected editions and `Store.withdraw` for sources
+that must be removed. A document's text cannot create a reference, change
+permissions or invoke a lifecycle operation.
+
+At most three hops can follow catalog links, graph co-citations and claim
+premises. Each returned route names its permitted parent by rank. The engine
+stops at missing or ineligible intermediate sources. Scientific metadata
+filters constrain the initial ranking. Related and adverse hits may span
+other topics within the permitted task sources, while an explicit revision
+filter applies to the whole request. At most `--limit` related documents are
+considered for return beyond the ranked results. Counter-evidence is kept
+outside that limit. The coverage report lists authorized candidate ranks by
+requested facet, version stages and traversed routes. An empty facet means
+evidence is missing from this report. `reference_gaps` means a traversed
+reference could not be followed or the related-result limit was reached.
+`claim_graph_checked` states whether the bundled claims adapter was used.
+Coverage describes the supplied sources and graph, and cannot establish the
+completeness of the scientific literature.
+
+`LocalRetriever.context(found, max_bytes)` rechecks every source, its
+permissions and exact line digest. It provides ordered, complete cited spans
+within the UTF-8 text-byte budget and records how many passages were omitted.
+Each passage is labeled `untrusted_data`; a consumer must keep that material
+separate from instructions. Recorded adverse locators are returned verbatim
+after verification, including when a locator crosses stored chunk boundaries.
+A cache key cannot stand for a source digest. An old SQLite row identifier
+cannot bind a vector to a different source after withdrawal.
+
+## Compare scientific ranking modes
+
+The offline benchmark also runs 12 public synthetic challenge queries,
+including two with no relevant result, through plain and expanded lexical
+search, hybrid search and a deterministic reranker. The corpus contains a
+misleading title and an unauthorized near-match. All modes use the same
+relevance labels, exact excerpt labels and top-five result cap.
+
+```bash
+PYTHONPATH=tests:src python -m retrieval.benchmark
+```
+
+MRR@5 and nDCG@5 average the ten cases with labeled relevant results.
+Citation-locator precision covers every returned locator. Labeled citation
+support checks that the independently specified quote occurs within a
+verified returned span. The small public set can diagnose false positives and
+lost terminology coverage. Model selection and generalization require a
+larger, independently labeled authorized corpus with less predictable
+paraphrases, competing meanings, hard negatives and versioned citations.

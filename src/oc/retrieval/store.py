@@ -91,6 +91,8 @@ class Chunk:
     id: int
     locator: Locator
     tokens: int
+    document: str
+    source_digest: str
 
 
 def _place(source: SourceRef) -> str:
@@ -321,7 +323,14 @@ class Store:
             (document.key,),
         )
         return [
-            Chunk(partition, chunk, Locator(first, last, digest), count)
+            Chunk(
+                partition,
+                chunk,
+                Locator(first, last, digest),
+                count,
+                document.key,
+                document.source.digest,
+            )
             for chunk, first, last, digest, count in rows
         ]
 
@@ -332,6 +341,8 @@ class Store:
         query = " OR ".join(_fts_tokens(sorted(set(terms))).split())
         found: set[Chunk] = set()
         for chunk in chunks:
+            if self.withdrawn(chunk.source_digest):
+                continue
             connection = self._partitions[chunk.partition]
             # Pre-upgrade chunks are searched using the same tokenizer. They
             # are read by exact allowed row, and are not rewritten on a read.
@@ -344,16 +355,24 @@ class Store:
                 if set(terms).intersection(tokens(self.text(chunk))):
                     found.add(chunk)
             elif connection.execute(
-                "SELECT 1 FROM normalized_content WHERE rowid = ? AND normalized_content MATCH ?",
-                (chunk.id, query),
+                "SELECT 1 FROM normalized_content"
+                " JOIN chunks ON chunks.id = normalized_content.rowid"
+                " WHERE chunks.id = ? AND chunks.document = ? AND normalized_content MATCH ?",
+                (chunk.id, chunk.document, query),
             ).fetchone():
                 found.add(chunk)
         return found
 
     def text(self, chunk: Chunk) -> str:
+        if self.withdrawn(chunk.source_digest):
+            raise OcError(R.RETRIEVAL_WITHDRAWN, "this text is no longer kept")
         row = (
             self._partitions[chunk.partition]
-            .execute("SELECT body FROM content WHERE rowid = ?", (chunk.id,))
+            .execute(
+                "SELECT body FROM content JOIN chunks ON chunks.id = content.rowid"
+                " WHERE chunks.id = ? AND chunks.document = ?",
+                (chunk.id, chunk.document),
+            )
             .fetchone()
         )
         if row is None:
@@ -368,25 +387,46 @@ class Store:
     def put_vector(
         self, chunk: Chunk, model: str, vector: Sequence[float], policy: str, decision: str
     ) -> None:
+        if self.withdrawn(chunk.source_digest):
+            return
         data = struct.pack(f"<{len(vector)}d", *vector)
         connection = self._partitions[chunk.partition]
         with self._writing(connection):
             connection.execute(
                 "INSERT OR REPLACE INTO vectors"
-                " SELECT id, ?, ?, ?, ? FROM chunks WHERE id = ? AND span_digest = ?",
-                (model, data, policy, decision, chunk.id, chunk.locator.span_digest),
+                " SELECT id, ?, ?, ?, ? FROM chunks"
+                " WHERE id = ? AND span_digest = ? AND document = ?",
+                (
+                    model,
+                    data,
+                    policy,
+                    decision,
+                    chunk.id,
+                    chunk.locator.span_digest,
+                    chunk.document,
+                ),
             )
 
     def vector(
         self, chunk: Chunk, model: str, policy: str | None = None, decision: str | None = None
     ) -> tuple[float, ...] | None:
+        if self.withdrawn(chunk.source_digest):
+            return None
         row = (
             self._partitions[chunk.partition]
             .execute(
                 "SELECT v.vector FROM vectors v JOIN chunks c ON v.chunk = c.id"
-                " WHERE c.id = ? AND c.span_digest = ? AND v.model = ?"
+                " WHERE c.id = ? AND c.span_digest = ? AND c.document = ? AND v.model = ?"
                 " AND (? IS NULL OR (v.policy = ? AND v.decision = ?))",
-                (chunk.id, chunk.locator.span_digest, model, policy, policy, decision),
+                (
+                    chunk.id,
+                    chunk.locator.span_digest,
+                    chunk.document,
+                    model,
+                    policy,
+                    policy,
+                    decision,
+                ),
             )
             .fetchone()
         )
@@ -405,6 +445,8 @@ class Store:
         made_from = sorted(set(parents))
         if not made_from:
             raise OcError(Reason.EVIDENCE_MISSING, "a derived artifact names no origin")
+        if self.withdrawn(key) or next(self.with_digest(key), None) is not None:
+            raise OcError(Reason.DUPLICATE_ID, "a cache key cannot name a source digest")
         partition = SENSITIVITIES[0]
         for parent in made_from:
             found = self._sensitivity(parent)
@@ -468,13 +510,19 @@ class Store:
             lineage = self._lineage()
             origins = self._origins([key])
             if any(
+                self.withdrawn(name)
+                or (name in lineage and next(self.with_digest(name), None) is not None)
+                for name in origins
+            ):
+                return None
+            if any(
                 self._derived_policy(name) != gate.policy_revision
                 for name in origins & lineage.keys()
             ):
                 return None
             for name in origins - lineage.keys():
                 documents = list(self.with_digest(name))
-                if not documents or self.withdrawn(name):
+                if not documents:
                     return None
                 for document in documents:
                     if self.refusal(document, gate) is not None:

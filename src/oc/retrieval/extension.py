@@ -36,6 +36,12 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("--methodology")
     parser.add_argument("--assumption", action="append", default=[])
     parser.add_argument("--evidence-status")
+    parser.add_argument(
+        "--scientific", action="store_true", help="expand terminology and report evidence coverage"
+    )
+    parser.add_argument(
+        "--hops", type=int, default=0, help="follow up to three permitted reference hops"
+    )
     parser.add_argument("--store", type=Path, help="private directory owned by the task audience")
     parser.add_argument(
         "--reconcile",
@@ -99,7 +105,14 @@ def _run(args: argparse.Namespace) -> int:
             tuple(args.assumption),
             args.evidence_status,
         )
-        found = retriever.find(task, args.query, args.limit, filters=filters)
+        found = retriever.find(
+            task,
+            args.query,
+            args.limit,
+            filters=filters,
+            scientific=args.scientific,
+            hops=args.hops,
+        )
         receipt = found.receipt(oc.__version__)
         emit({"receipt": receipt.to_dict(), "response": found.to_dict()})
         return _EXIT.get(receipt.status, NO_DECISION)

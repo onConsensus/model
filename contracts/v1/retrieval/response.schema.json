@@ -47,7 +47,8 @@
             "description": "counterevidence follows the ranked results and is not subject to the limit.",
             "enum": [
               "result",
-              "counterevidence"
+              "counterevidence",
+              "related"
             ]
           },
           "source": {
@@ -64,7 +65,10 @@
                 "exact",
                 "lexical",
                 "vector",
-                "claims"
+                "claims",
+                "terminology",
+                "reranked",
+                "reference"
               ]
             },
             "uniqueItems": true,
@@ -107,6 +111,124 @@
     },
     "response_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facets",
+        "publications",
+        "routes",
+        "max_hops",
+        "reference_gaps",
+        "counterevidence_incomplete",
+        "claim_graph_checked"
+      ],
+      "properties": {
+        "facets": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "facet",
+              "candidate_ranks"
+            ],
+            "properties": {
+              "facet": {
+                "enum": [
+                  "mechanisms",
+                  "assumptions",
+                  "methods",
+                  "results",
+                  "limitations"
+                ]
+              },
+              "candidate_ranks": {
+                "type": "array",
+                "items": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "maxItems": 5
+        },
+        "publications": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rank",
+              "stage"
+            ],
+            "properties": {
+              "rank": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "stage": {
+                "enum": [
+                  "preprint",
+                  "peer_reviewed",
+                  "correction_notice",
+                  "retraction_notice",
+                  "unknown"
+                ]
+              }
+            }
+          }
+        },
+        "routes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rank",
+              "parent_rank",
+              "relation"
+            ],
+            "properties": {
+              "rank": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "parent_rank": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "relation": {
+                "enum": [
+                  "cites",
+                  "version_of",
+                  "corrects",
+                  "retracts",
+                  "claim_reference",
+                  "corrected_by",
+                  "retracted_by"
+                ]
+              }
+            }
+          }
+        },
+        "max_hops": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 3
+        },
+        "reference_gaps": {
+          "type": "boolean"
+        },
+        "counterevidence_incomplete": {
+          "type": "boolean"
+        },
+        "claim_graph_checked": {
+          "type": "boolean"
+        }
+      }
     }
   }
 }
