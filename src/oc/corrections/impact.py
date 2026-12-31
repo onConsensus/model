@@ -8,7 +8,7 @@ from oc.core.canonical import digest_object
 from oc.core.contracts import parse_time
 from oc.core.interfaces import ReviewRegistry
 from oc.core.schema import validate
-from oc.corrections.log import Node, Record
+from oc.corrections.log import Event, Node, Record
 from oc.corrections.reasons import CorrectionsReason as R
 from oc.corrections.state import State, Timeline
 
@@ -37,7 +37,7 @@ def _action(kind: str, node: Node | None, digest: str, cause: str) -> dict[str, 
     }  # fmt: skip
 
 
-def _cause(states: dict[str, State], digest: str, record: Record, known: list[Any]) -> str:
+def _cause(states: dict[str, State], digest: str, known: list[Event]) -> str:
     """The digest of the latest event at the start of the path to this node."""
     start = (states[digest].via or (digest,))[0]
     mine = [e.digest for e in known if e.target == start]
@@ -52,18 +52,40 @@ def impact(
     known_at, line = known_at or as_of, Timeline(record, reviews)
     now = line.states(as_of, known_at)
     events = [e for e in record.events if parse_time(e.recorded_at) <= parse_time(known_at)]
+    active = [e for e in events if parse_time(e.effective_at) <= parse_time(as_of)]
     new = [e for e in events if since is None or parse_time(e.recorded_at) > parse_time(since)]
+    unknown_targets = {e.target for e in new if e in active and e.target not in record.nodes}
     # What the same time looked like before the events in question were recorded.
     then = Timeline(_without(record, {e.event_id for e in new}), reviews).states(as_of, known_at)
+    before_all = (
+        then
+        if since is None
+        else Timeline(_without(record, {e.event_id for e in active}), reviews).states(
+            as_of, known_at
+        )
+    )
     nodes, revoke, repair = [], [], []
+    prerequisites = []
     unresolved: list[dict[str, Any]] = []
     for digest, state in sorted(now.items()):
         node = record.nodes.get(digest)
         before = then.get(digest, State("unknown"))
+        cause = _cause(now, digest, active)
+        if (
+            node
+            and not node.archived
+            and node.kind in _REVOKED
+            and not state.usable
+            and state != before_all.get(digest, State("unknown"))
+        ):
+            prerequisites.append(_action("revoke", node, digest, cause))
+        if digest in unknown_targets:
+            unresolved.append(
+                {"code": R.CORRECTIONS_TARGET_UNKNOWN.value, "digest": digest, "owner": None}
+            )
         gap = since is None and R.CORRECTIONS_DEPENDENCY_UNKNOWN.value in state.codes
         if state == before and not gap:
             continue
-        cause = _cause(now, digest, record, events)
         nodes.append({
             "digest": digest, "name": node.name if node else None,
             "kind": node.kind if node else None, "archived": bool(node and node.archived),
@@ -85,7 +107,8 @@ def impact(
         # A replaced version has its successor, and an embargo ends without repair.
         if state.state not in ("current", "embargoed", "replaced"):
             repair.append(_action(_REPAIR[node.kind], node, digest, cause))
-    actions = _order(record, revoke, repair, known_at)
+    earliest = {e.digest: max(e.effective_at, e.recorded_at, key=parse_time) for e in active}
+    actions = _order(record, revoke, repair, prerequisites, known_at, earliest)
     report = {
         "schema_version": "1.0", "as_of": as_of, "known_at": known_at,
         "events": [{
@@ -118,22 +141,37 @@ def _without(record: Record, event_ids: set[str]) -> Record:
 
 
 def _order(
-    record: Record, revoke: list[dict[str, Any]], repair: list[dict[str, Any]], known_at: str
+    record: Record,
+    revoke: list[dict[str, Any]],
+    repair: list[dict[str, Any]],
+    prerequisites: list[dict[str, Any]],
+    known_at: str,
+    earliest: dict[str, str],
 ) -> list[dict[str, Any]]:
     """Nothing is built again before every use of the old version has stopped."""
 
-    def finished(action: dict[str, Any]) -> bool:
+    def completed_at(action: dict[str, Any]) -> str | None:
         done = record.completions.get(action["action_id"])
-        return done is not None and parse_time(done["at"]) <= parse_time(known_at)
+        cause = earliest.get(action["cause"])
+        if done is None or parse_time(done["at"]) > parse_time(known_at):
+            return None
+        if cause and parse_time(done["at"]) < parse_time(cause):
+            return None
+        return str(done["at"])
 
-    stopped = all(finished(a) for a in revoke)
-    waits = [a["action_id"] for a in revoke]
+    revocations = [completed_at(a) for a in prerequisites]
+    stopped = all(revocations)
+    barrier = max((parse_time(at) for at in revocations if at), default=None)
+    waits = [a["action_id"] for a in prerequisites]
     result = []
     for action in (*revoke, *repair):
         later = action["kind"] in _AFTER_REVOCATION
         waiting = later and not stopped
         # A repair that was reported before the revocation finished does not count.
-        state = "waiting" if waiting else "done" if finished(action) else "pending"
+        completed = completed_at(action)
+        if later and barrier and completed and parse_time(completed) < barrier:
+            completed = None
+        state = "waiting" if waiting else "done" if completed else "pending"
         result.append(action | {"state": state, "after": waits if later else []})
     return result
 

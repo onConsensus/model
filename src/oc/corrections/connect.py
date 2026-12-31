@@ -2,34 +2,47 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Callable, Iterable
 from dataclasses import replace
 from typing import Any, Protocol
 
 from oc.core.canonical import digest_bytes
+from oc.core.contracts import parse_time
 from oc.core.errors import OcError
 from oc.core.interfaces import ClaimStore, ClaimView
 from oc.corrections.reasons import CorrectionsReason as R
 from oc.corrections.state import Timeline
+from oc.editorial.checks import Draft
 from oc.index.site import SiteIndex
 
 
 class CorrectedClaims:
     """A `ClaimStore` that never calls a claim active after its basis has changed."""
 
-    def __init__(self, claims: ClaimStore, timeline: Timeline, known_at: str) -> None:
+    def __init__(
+        self,
+        claims: ClaimStore,
+        timeline: Timeline,
+        known_at: str,
+        *,
+        version_digest: Callable[[ClaimView, str], str | None] | None = None,
+    ) -> None:
         self._claims, self._line, self._known_at = claims, timeline, known_at
+        self._version_digest = version_digest
 
     def claim(self, claim_id: str, as_of: str) -> ClaimView:
         view = self._claims.claim(claim_id, as_of)
         states = self._line.states(as_of, self._known_at)
-        mine = [states[d] for d, n in self._line.record.nodes.items()
-                if n.kind == "claim" and n.name == claim_id]  # fmt: skip
+        mine = {d: states[d] for d, n in self._line.record.nodes.items()
+                if n.kind == "claim" and n.name == claim_id}  # fmt: skip
+        if self._version_digest is not None:
+            exact = self._version_digest(view, as_of)
+            mine = {d: state for d, state in mine.items() if d == exact}
         if not mine:
             raise OcError(R.CORRECTIONS_NODE_UNKNOWN, "the dependencies of the claim are unknown")
-        if view.state != "active" or any(s.usable for s in mine):
+        if view.state != "active" or all(s.usable for s in mine.values()):
             return view
-        doubt = any(s.state == "suspended" for s in mine)
+        doubt = any(s.state == "suspended" for s in mine.values())
         return replace(view, state="disputed" if doubt else "withdrawn")
 
 
@@ -61,7 +74,8 @@ def site_nodes(index: SiteIndex, as_of: str) -> list[dict[str, Any]]:
     Owners are not recorded in the publication, so they stay empty.
     """
     pages = {p.path: p for name in _KINDS for p in index.collection(name)}
-    digests = {path: digest_bytes(index.read(path)) for path in pages}
+    contents = {path: index.read(path) for path in pages}
+    digests = {path: digest_bytes(content) for path, content in contents.items()}
     nodes = []
     for path, page in sorted(pages.items()):
         links: dict[tuple[str, str, int], None] = {}
@@ -70,11 +84,12 @@ def site_nodes(index: SiteIndex, as_of: str) -> list[dict[str, Any]]:
                 relies = page.collection == "posts" and pages[ref.target].collection == "papers"
                 relation = "relies_on" if relies else "mentions"
                 links[digests[ref.target], relation, 0] = None
-        until = max((v for why, v in page.held if why == "embargo"), default=None)
+        until, conflict = Draft(contents[path], path, index).embargo(page.slug)
+        held = conflict or (until is not None and parse_time(until) > parse_time(as_of))
         nodes.append({
             "digest": digests[path], "name": path, "kind": _KINDS[page.collection],
-            "owner": None, "public": page.visible(as_of), "archived": False,
-            "embargo_until": until,
+            "owner": None, "public": page.visible(as_of) and not held, "archived": False,
+            "embargo_until": "9999-12-31T23:59:59Z" if conflict else until,
             "depends_on": [{"digest": d, "relation": r, "span": None} for d, r, _ in links],
         })  # fmt: skip
     return _unique(nodes)

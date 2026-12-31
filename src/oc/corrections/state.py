@@ -14,6 +14,7 @@ from oc.core.errors import OcError
 from oc.core.interfaces import ReviewRegistry
 from oc.corrections.log import CONFIRMED_BY, Event, Link, Node, Record, Span
 from oc.corrections.reasons import CorrectionsReason as R
+from oc.review.policy import DECISIONS
 
 USABLE = frozenset({"current", "recheck"})
 
@@ -62,7 +63,10 @@ class Timeline:
         now = parse_time(known_at)
         return event.receipt is not None and any(
             d.receipt_digest == event.receipt
+            and d.subject_digest == event.digest
             and d.decision_type == CONFIRMED_BY[event.kind]
+            and d.role in DECISIONS[CONFIRMED_BY[event.kind]].roles
+            and parse_time(event.recorded_at) <= parse_time(d.decided_at) <= now
             and (d.expires is None or parse_time(d.expires) > now)
             for d in self._reviews.decisions(event.digest, known_at)
         )
@@ -106,9 +110,9 @@ class Timeline:
             codes.add(R.CORRECTIONS_EMBARGOED.value)
         if len(successors) > 1:
             codes.add(R.CORRECTIONS_SUCCESSORS_DIFFER.value)
-        elif any(e.kind in ("clarification", "correction") for e in changes) and not any(
-            e.successor for e in changes
-        ):
+        elif any(
+            e.kind in ("clarification", "correction", "supersession") for e in changes
+        ) and not any(e.successor for e in changes):
             codes.add(R.CORRECTIONS_SUCCESSOR_MISSING.value)
         successor = successors.pop() if len(successors) == 1 else None
         if gone:
@@ -125,7 +129,7 @@ class Timeline:
             codes.add(R.CORRECTIONS_DEPENDENCY_UNKNOWN.value)
         else:
             state = "current"
-        return State(state, tuple(sorted(codes)), successor)
+        return State(state, tuple(sorted(codes)), successor if state == "replaced" else None)
 
     def states(self, as_of: str, known_at: str | None = None) -> dict[str, State]:
         """The state of every node, and of every digest that an event or link names."""
@@ -134,23 +138,41 @@ class Timeline:
         names = {*self.record.nodes, *events, *self._dependents}
         names |= {e.successor for found in events.values() for e in found if e.successor}
         states = {d: self._direct(d, events.get(d, []), as_of, known) for d in sorted(names)}
-        queue = deque(d for d, s in states.items() if not s.usable)
+        scopes: dict[str, tuple[Span, ...]] = {}
+        for digest, state in states.items():
+            if state.usable:
+                continue
+            changes = events.get(digest, [])
+            partial = (
+                state.state in ("replaced", "suspended")
+                and digest in self.record.nodes
+                and R.CORRECTIONS_EMBARGOED.value not in state.codes
+                and changes
+                and all(e.kind in ("clarification", "correction") and e.affected for e in changes)
+            )
+            scopes[digest] = (
+                tuple(span for event in changes for span in event.affected) if partial else ()
+            )
+        queue = deque(scopes)
         while queue:
             digest = queue.popleft()
             origin = states[digest]
-            # A part can be corrected. A withdrawn or unknown source is gone as a whole.
-            changes = events.get(digest, [])
-            whole = origin.state not in ("replaced", "suspended") or any(
-                e.kind not in ("clarification", "correction") or not e.affected for e in changes
-            )
-            spans = () if whole else tuple(s for e in changes for s in e.affected)
+            spans = scopes[digest]
             for node, link in self._dependents.get(digest, ()):
                 before = states[node.digest]
                 path = (*(origin.via or (digest,)), node.digest)
                 if link.relies and _touches(link, spans):
-                    if before.usable:
+                    # Losing a dependency invalidates the dependent's whole basis.
+                    # This can widen an already queued partial correction.
+                    if node.digest not in scopes or scopes[node.digest]:
                         code = R.CORRECTIONS_DEPENDENCY_CHANGED.value
-                        states[node.digest] = State("stale", (code,), None, path)
+                        states[node.digest] = replace(
+                            before,
+                            state="stale" if before.usable else before.state,
+                            codes=tuple(sorted({*before.codes, code})),
+                            via=path,
+                        )
+                        scopes[node.digest] = ()
                         queue.append(node.digest)
                 elif before.state == "current":
                     states[node.digest] = State("recheck", before.codes, None, path)
@@ -182,7 +204,7 @@ class Timeline:
     def require_usable(self, digest: str, as_of: str, known_at: str) -> None:
         """Call this before anything from this version enters a fresh answer."""
         state = self.states(as_of, known_at).get(digest)
-        if state is None:
+        if state is None or digest not in self.record.nodes:
             raise OcError(R.CORRECTIONS_NODE_UNKNOWN, "no node has this digest")
         if not state.usable:
             raise OcError(R.CORRECTIONS_NOT_CURRENT, "this version may not be used now")

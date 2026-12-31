@@ -25,6 +25,7 @@ from oc.corrections.impact import impact, public_view
 from oc.corrections.log import Record
 from oc.corrections.state import State, Timeline
 from oc_testing import Case, read_tree, run_cli
+from retrieval.libraries import library
 
 NAMES = {name(n["name"]): n["name"] for n in NODES}
 
@@ -46,6 +47,35 @@ STALE = dict.fromkeys(("claim", "article", "answer", "index", "archived", "case"
 
 
 class Propagation(Base):
+    def test_a_partial_correction_does_not_restore_blocked_dependencies(self) -> None:
+        nodes = [
+            node("source", "source"),
+            node("claim", "claim", link("source")),
+            node("claim-2", "claim"),
+            node("answer", "cached_answer", link("claim", 40, 41)),
+        ]
+        partial = event(
+            "fix-part",
+            "correction",
+            "claim",
+            successor=name("claim-2"),
+            affected=[{"start_line": 11, "end_line": 11}],
+        )
+        for stop in (
+            event("withdrawn", "source_withdrawal", "source"),
+            event("held", "embargo_change", "claim", embargo_until=LATER),
+        ):
+            for acknowledged in (True, False):
+                doc = Record(record(stop, partial, nodes=nodes, confirmed=acknowledged))
+                answer = Timeline(doc).states(NOW)[name("answer")]
+                self.assertEqual(answer.state, "stale")
+
+    def test_a_supersession_replaces_the_whole_revision(self) -> None:
+        supersede = event("supersede", "supersession", "source", successor=name("source-2"))
+        found = self.state(record(supersede), "source")
+        self.assertEqual((found.state, found.successor), ("replaced", name("source-2")))
+        self.assertEqual(self.state(record(supersede), "answer").state, "stale")
+
     def test_two_hops_and_the_affected_lines(self) -> None:
         document = record(CORRECTION)
         # The citation uses other lines and the list only mentions the article.
@@ -180,6 +210,31 @@ class Propagation(Base):
 
 
 class Reports(Base):
+    def test_untracked_target_is_unresolved(self) -> None:
+        result = impact(Record(record(event("lost", "source_withdrawal", "untracked"))), NOW)
+        self.assertIn(
+            {"code": "CORRECTIONS_TARGET_UNKNOWN", "digest": name("untracked"), "owner": None},
+            result["unresolved"],
+        )
+        self.assertEqual(result["actions"], [])
+
+    def test_actions_that_predate_revocation_do_not_complete_repair(self) -> None:
+        base = record(CORRECTION)
+        actions = impact(Record(base), NOW)["actions"]
+        completions = [
+            {
+                "action_id": a["action_id"],
+                "evidence_digest": name("logged"),
+                "at": "2026-03-09T00:00:00Z" if a["kind"] == "revoke" else "2026-03-02T00:00:00Z",
+            }
+            for a in actions
+        ]
+        report = impact(Record(base | {"completions": completions}), NOW)
+        states = {a["kind"]: a["state"] for a in report["actions"]}
+        self.assertEqual(states["revoke"], "done")
+        self.assertEqual(states["answer_again"], "pending")
+        self.assertEqual(states["reindex"], "pending")
+
     def test_use_stops_before_anything_is_built_again(self) -> None:
         document = record(CORRECTION)
         actions = impact(Record(document), NOW)["actions"]
@@ -234,6 +289,8 @@ class Reports(Base):
         report = impact(Record(record(CORRECTION, second)), NOW, since="2026-03-02T00:00:00Z")
         self.assertEqual([e["event_id"] for e in report["events"]], ["gone"])
         self.assertEqual({n["name"] for n in report["nodes"]}, {"claim-2", "answer-2"})
+        required = next(a["after"] for a in report["actions"] if a["kind"] == "answer_again")
+        self.assertGreater(len(required), sum(a["kind"] == "revoke" for a in report["actions"]))
 
     def test_an_ended_embargo_shows_in_the_report(self) -> None:
         nodes = [n | {"embargo_until": LATER} if n["name"] == "source" else n for n in NODES]
@@ -265,6 +322,41 @@ class Reports(Base):
 
 
 class Connections(Base):
+    def test_old_usable_claim_revision_cannot_restore_a_withdrawn_one(self) -> None:
+        class Claims:
+            def claim(self, claim_id: str, as_of: str) -> ClaimView:
+                return ClaimView(claim_id, "A synthetic statement.", "active", None, (), "record")
+
+        older = node("claim-old", "claim") | {"name": "claim"}
+        withdrawn = event("new-withdrawal", "retraction", "claim")
+        timeline = Timeline(Record(record(withdrawn, nodes=[*NODES, older])))
+        conservative = CorrectedClaims(Claims(), timeline, NOW)
+        exact = CorrectedClaims(
+            Claims(), timeline, NOW, version_digest=lambda view, at: name("claim")
+        )
+        old = CorrectedClaims(
+            Claims(), timeline, NOW, version_digest=lambda view, at: name("claim-old")
+        )
+        self.assertEqual(conservative.claim("claim", NOW).state, "withdrawn")
+        self.assertEqual(exact.claim("claim", NOW).state, "withdrawn")
+        self.assertEqual(old.claim("claim", NOW).state, "active")
+
+    def test_real_local_retrieval_store_purges_derived_answers(self) -> None:
+        local = library()
+        self.addCleanup(local.store.close)
+        source = local.ref("lease")
+        gate = local.gate()
+        local.store.put_derived(
+            "test-answer", "answer", {"state": "synthetic"}, [source.digest], local.rights.revision
+        )
+        self.assertIsNotNone(local.store.get_derived("test-answer", gate))
+        nodes = [node("lease", "source") | {"digest": source.digest}]
+        change = event("pull-lease", "source_withdrawal", "lease") | {"target": source.digest}
+        timeline = Timeline(Record(record(change, nodes=nodes)))
+        self.assertEqual(withdraw_from(local.store, timeline, NOW), [source.digest])
+        self.assertIsNone(local.store.get_derived("test-answer", gate))
+        self.assertTrue(local.store.withdrawn(source.digest))
+
     def test_claims_follow_corrections(self) -> None:
         class Claims:
             def claim(self, claim_id: str, as_of: str) -> ClaimView:

@@ -23,6 +23,7 @@ Span = tuple[int, int]
 CONFIRMED_BY = {
     "clarification": "editorial_acceptance",
     "correction": "editorial_acceptance",
+    "supersession": "editorial_acceptance",
     "retraction": "claim_retraction",
     "source_withdrawal": "rights_interpretation",
     "embargo_change": "embargo_lift",
