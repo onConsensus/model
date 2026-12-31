@@ -41,8 +41,9 @@ evidence register.
 
 - Stipulated statements become assumptions. Other inputs become `derived_from`
   links.
-- Quantified domains become the population. The graph does not let a claim rest on
-  one with another population, so a bounded check never carries a wider claim.
+- Quantified domains become the population. For a typed expression, the population
+  pins the exact finite context and the qualifier records the expression digest.
+  The graph checks population equality when tracing scope.
 - A rejected or invalidated statement is disputed, with the reason.
 - **Verification records are not exported as evidence.** They do not say who ran the
   checker, and the graph judges independence by that. The report lists each one with

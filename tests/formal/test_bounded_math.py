@@ -8,10 +8,12 @@ from unittest.mock import patch
 import oc_testing
 from formal import cases
 from formal import math_cases as sample
+from oc.claims.graph import ClaimLog, new_graph
 from oc.core.canonical import digest_bytes, load_file, pretty
 from oc.core.cli import OK, REFUSED
 from oc.core.contracts import SourceRef
 from oc.core.schema import validate
+from oc.formal.claims import dossier_export
 from oc.formal.dossier import Dossier, with_pins
 from oc.formal.expressions import Context, evaluate_case
 from oc.formal.probability import threshold_probability, vote_model
@@ -21,6 +23,7 @@ from oc.formal.temporal import check_temporal
 from oc.review.ledger import ReviewLedger
 from oc.rights.policy import RightsPolicy
 from oc.systems.evidence import Register
+from oc.systems.graph import extend
 from rights import website
 
 FIXTURE = oc_testing.FIXTURES / "formal" / "math"
@@ -223,6 +226,28 @@ class TemporalCases(oc_testing.Case):
 
 
 class FormalDependencies(oc_testing.Case):
+    def test_graph_scope_tracks_context_and_expression(self):
+        document = sample.typed_dossier()
+        register = Register(cases.register())
+        before = Dossier(document, register)
+        at, later, until = "2026-01-01T00:00:00Z", "2026-01-02T00:00:00Z", "2027-01-01T00:00:00Z"
+        graph, _ = extend(new_graph(), dossier_export(before), at, until)
+        claim = next(iter(ClaimLog(graph).claims(at)))
+        scope = findings(document)["result"]["typed_scope"]
+        self.assertEqual(
+            claim.body["population_id"], f"formal.context.{scope['context_digest'][7:]}"
+        )
+        self.assertIn(scope["expression_digest"], claim.body["qualifier"])
+
+        modified = copy.deepcopy(document)
+        modified["math_context"]["domains"][0]["members"].append("different")
+        after = Dossier(with_pins(modified), register)
+        result, report = extend(graph, dossier_export(after), later, until)
+        updated = next(iter(ClaimLog(result).claims(later)))
+        self.assertEqual(report["revised"], [updated.body["claim_id"]])
+        self.assertNotEqual(updated.body["population_id"], claim.body["population_id"])
+        self.assertEqual(updated.body["previous_revision"], claim.digest)
+
     def test_checked_logical_rule_and_fabricated_inference_with_citation(self):
         valid = findings(sample.typed_dossier())
         self.assertEqual(valid["result"]["supported_standing"], "CHECKED_INSTANCE")
