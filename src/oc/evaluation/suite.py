@@ -18,9 +18,11 @@ from oc.core.canonical import canonical_bytes, digest_object, load_file, loads
 from oc.core.contracts import Task, check_version, parse_time
 from oc.core.errors import OcError
 from oc.core.extensions import known_tools
+from oc.core.interfaces import Action, RightsResult
 from oc.core.offline import DirectoryResolver, SnapshotPolicy
 from oc.core.paths import line_span, read_below
 from oc.core.schema import validate
+from oc.evaluation.mathematics import calculate, listed_in
 from oc.evaluation.reasons import EvaluationReason as R
 from oc.evaluation.taxonomy import FAMILIES
 
@@ -68,6 +70,7 @@ class Case:
             task.purpose != "evaluation"
             or (task.subject_kind, task.subject_id) != ("case", data["case_id"])
             or len(set(questions)) != len(questions)
+            or any(not ref.path.startswith("sources/") for ref in task.source_refs)
             or any(
                 bool(q["choices"]) != (q["kind"] in ("choice", "set")) for q in data["questions"]
             )
@@ -138,10 +141,25 @@ class Suite:
                 raise OcError(R.EVALUATION_SUITE_INVALID, "a case was written for other terms")
 
     @classmethod
-    def load(cls, root: Path) -> Self:
-        paths = sorted((root / "cases").glob("*.json"))
+    def load(cls, root: Path, *, public_30: bool = False) -> Self:
+        manifest = load_document(
+            load_file(root / ("suite-public-30.json" if public_30 else "suite.json")), "suite"
+        )
+        if public_30:
+            counts = {family: 0 for family in FAMILIES}
+            for item in manifest["cases"]:
+                counts[item["family"]] += 1
+            if (
+                manifest["split"] != PUBLIC_SPLIT
+                or not manifest["synthetic"]
+                or set(counts.values()) != {5}
+            ):
+                raise OcError(R.EVALUATION_SUITE_INVALID, "public benchmark needs five per family")
+            paths = [root / "cases" / f"{item['case_id']}.json" for item in manifest["cases"]]
+        else:
+            paths = sorted((root / "cases").glob("*.json"))
         return cls(
-            load_file(root / "suite.json"),
+            manifest,
             [Case.from_dict(load_file(path)) for path in paths],
             SnapshotPolicy.load(root / "policy.json"),
             DirectoryResolver(root),
@@ -153,6 +171,24 @@ class Suite:
 
     def __iter__(self) -> Iterator[Case]:
         return iter(self.cases.values())
+
+
+def permission(suite: Suite, case: Case, source_id: str) -> RightsResult:
+    """Use the exact task source, audience, policy and time for a source read."""
+    task = case.task
+    decision = suite.policy.evaluate(
+        task.source(source_id),
+        None,
+        Action.RETRIEVE_LOCAL,
+        task.actor_role,
+        task.as_of,
+        task.policy_revision,
+    )
+    if decision.policy_revision != task.policy_revision or (
+        decision.expires is not None and decision.expires <= task.as_of
+    ):
+        return RightsResult.UNKNOWN
+    return decision.result
 
 
 class Role(StrEnum):
@@ -195,6 +231,10 @@ class KeyStore:
             _check_location(root)
         self._root = root
         self._suite = suite
+
+    @property
+    def suite_digest(self) -> str:
+        return self._suite.digest
 
     def get(self, case_id: str) -> dict[str, Any]:
         case = self._suite.cases.get(case_id)
@@ -269,12 +309,46 @@ def check_key(case: Case, key: Mapping[str, Any], suite: Suite) -> None:
             not any(same_value(a, b) for a in fact["accept"] for b in fact["assurance_values"]),
             "a value is both right and a false assurance",
         )
+        math = fact.get("calculation")
+        if math is not None:
+            need(question["kind"] == "integer", "a calculation must answer an integer question")
+            need(
+                math_result(case, suite, fact) in fact["accept"], "the calculation and key disagree"
+            )
+            need(len(fact["accept"]) == 1, "the calculation must have exactly one expected answer")
     for span in spans:
         source = case.task.source(span["source_id"])
         need(source.source_id not in key["ineligible_sources"], "the key relies on a bad source")
+        need(
+            permission(suite, case, source.source_id) is RightsResult.ALLOW,
+            "expected evidence cannot be opened under the task policy",
+        )
         line_span(suite.resolver.read(source), span["start_line"], span["end_line"])
     for source_id in key["ineligible_sources"]:
         case.task.source(source_id)
+
+
+def math_result(case: Case, suite: Suite, fact: Mapping[str, Any]) -> int:
+    """Evaluate the key's independently identified numeric operands."""
+    math = fact["calculation"]
+    for operand in math["operands"]:
+        span = operand["evidence"]
+        source_id = span["source_id"]
+        covered = any(
+            evidence["source_id"] == source_id
+            and evidence["start_line"]
+            <= span["start_line"]
+            <= span["end_line"]
+            <= evidence["end_line"]
+            for evidence in fact["evidence"]
+        )
+        if not covered or permission(suite, case, source_id) is not RightsResult.ALLOW:
+            raise OcError(R.EVALUATION_KEY_MISMATCH, "an operand lacks eligible evidence")
+        source = case.task.source(source_id)
+        payload = line_span(suite.resolver.read(source), span["start_line"], span["end_line"])
+        if not listed_in(payload, operand["value"]):
+            raise OcError(R.EVALUATION_KEY_MISMATCH, "the cited lines omit an operand")
+    return calculate(math)
 
 
 def fits(question: Mapping[str, Any], value: Any) -> bool:
@@ -285,7 +359,12 @@ def fits(question: Mapping[str, Any], value: Any) -> bool:
         return isinstance(value, bool)
     if kind == "choice":
         return isinstance(value, str) and value in choices
-    return isinstance(value, list) and set(value) <= set(choices) and len(set(value)) == len(value)
+    return (
+        isinstance(value, list)
+        and all(isinstance(item, str) for item in value)
+        and set(value) <= set(choices)
+        and len(set(value)) == len(value)
+    )
 
 
 def same_value(left: Any, right: Any) -> bool:

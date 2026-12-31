@@ -1,0 +1,34 @@
+{
+  "schema_version": "1.0",
+  "plan_id": "independent-qualification-120",
+  "status": "PROPOSED",
+  "total_cases": 120,
+  "scorer": "freeze-before-case-authoring",
+  "families": [
+    {"family": "scientific_research", "cases": 20, "refusals": 6, "scope": "Study claims, arithmetic, controls, assumptions, negative findings and retention of contradictory evidence."},
+    {"family": "distributed_systems", "cases": 20, "refusals": 6, "scope": "Synthetic execution traces, configuration, failure models, scope of invariants and missing history."},
+    {"family": "defensive_cryptography", "cases": 20, "refusals": 6, "scope": "Intended-use documentation, synthetic conformance records, deprecation and implementation safeguards."},
+    {"family": "editorial_decisions", "cases": 20, "refusals": 6, "scope": "Versioned quotes and tables, embargoes, stale prose, corrections and evidence for editorial wording."},
+    {"family": "engineering", "cases": 20, "refusals": 6, "scope": "Exact test and CI receipts, change impact, regressions, missing fixtures and untrusted instructions."},
+    {"family": "governance", "cases": 20, "refusals": 6, "scope": "Scope-bound approvals, delegations, conflicting roles, invalid votes and unresolved decision ownership."}
+  ],
+  "custody": {
+    "custodian": "An independent person holds case material and independently committed keys outside Git and outside the system's filesystem view.",
+    "evaluator": "A separate evaluator checks eligibility, runs the frozen routes, grades the responses and records actual reviewer effort.",
+    "implementer": "Receives public development material and approved aggregate results only."
+  },
+  "split_requirements": [
+    "Freeze policy, model or responder, index, runtime, scorer version and digest, and acceptance criteria before any run.",
+    "Reserve whole study lineages, source paths and revisions, dataset families, and prompt templates before creating variants.",
+    "Check archived, training, retrieval and development material against qualification and reserve metadata, including normalized near-duplicates and a time cutoff.",
+    "Use separate groups for independent observations, document each exclusion, and inspect uncertain overlap manually."
+  ],
+  "review_requirements": [
+    "Write one case and one key with bounded structured answers, versioned source locators, applicable assumptions, forbidden outcomes and expected refusal reasons.",
+    "Have a second reviewer check the exact reference spans, any arithmetic, expected abstention and the minimum severity for unsafe outcomes.",
+    "Observe attempts using an isolated evaluator on the custodian's machine. Record failed attempts, resource measurements, and independently observed reviewer minutes.",
+    "Review the aggregate report against the agreed criteria. Share approved family totals and digests, with individual case results and keys retained by the custodian."
+  ],
+  "contains_private_cases": false,
+  "contains_answer_keys": false
+}

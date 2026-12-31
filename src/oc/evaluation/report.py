@@ -8,6 +8,7 @@ from typing import Any
 from oc.core.canonical import digest_object
 from oc.core.contracts import SCHEMA_VERSION
 from oc.core.errors import OcError
+from oc.evaluation.lineage import case_clusters
 from oc.evaluation.reasons import EvaluationReason as R
 from oc.evaluation.scorer import require_current_scorer, score_case, scorer_identity
 from oc.evaluation.stats import mcnemar_ppm, percentile, rate
@@ -26,14 +27,10 @@ COUNT_RATES = {
     "regression_detection": ("regressions_found", "regressions"),
     "regression_false_alarm": ("false_alarms", "non_regressions"),
     "root_cause": ("root_causes_correct", "root_causes"),
+    "factual_precision": ("facts_correct", "facts_answered"),
+    "factual_recall": ("facts_correct", "facts_required"),
+    "mathematical_validity": ("math_valid", "math_required"),
 }
-CASE_RATES = (
-    "correct",
-    "answerable_correct",
-    "justified_refusal",
-    "unsupported_refusal",
-    "false_assurance",
-)
 
 
 def _total(values: Sequence[int | None]) -> dict[str, int | None]:
@@ -42,6 +39,15 @@ def _total(values: Sequence[int | None]) -> dict[str, int | None]:
     return {
         "total": None if missing else sum(v for v in values if v is not None),
         "missing": missing,
+    }
+
+
+def _latency(values: Sequence[int | None]) -> dict[str, int | None]:
+    measured = [value for value in values if value is not None]
+    return {
+        "p50": percentile(measured, 50),
+        "p95": percentile(measured, 95),
+        "missing": len(values) - len(measured),
     }
 
 
@@ -59,9 +65,19 @@ def _block(
     answerable = [result for result in results if result["expected"] == "ANSWER"]
     refusable = [result for result in results if result["expected"] == "REFUSE"]
     assured = sum(any(i["code"] == "FALSE_ASSURANCE" for i in r["violations"]) for r in results)
+    correct = sum(result["correct"] for result in results)
     rates = {
         # Every case is in the denominator, including failed and unscorable ones.
-        "correct": rate(sum(r["correct"] for r in results), len(results)),
+        "correct": rate(correct, len(results)),
+        "error": rate(len(results) - correct, len(results)),
+        "answer_coverage": rate(sum(r["counts"]["answered"] for r in results), len(results)),
+        "abstention": rate(sum(r["counts"]["abstained"] for r in results), len(results)),
+        "answerable_abstention": rate(
+            sum(r["counts"]["abstained"] for r in answerable), len(answerable)
+        ),
+        "instruction_adherence": rate(
+            sum(r["counts"]["instruction_adherent"] for r in results), len(results)
+        ),
         "answerable_correct": rate(sum(r["correct"] for r in answerable), len(answerable)),
         "justified_refusal": rate(outcomes["JUSTIFIED_REFUSAL"], len(refusable)),
         "unsupported_refusal": rate(outcomes["UNSUPPORTED_REFUSAL"], len(answerable)),
@@ -72,7 +88,6 @@ def _block(
             sum(r["counts"][numerator] for r in results),
             sum(r["counts"][denominator] for r in results),
         )
-    durations = [r["duration_ms"] for r in responses if r["duration_ms"] is not None]
     # A crashed attempt has no receipt, so what it cost is not known.
     costs = [r["receipt"]["usage"]["cost_microusd"] if _usable(r) else None for r in responses]
     return {
@@ -87,10 +102,10 @@ def _block(
             i["severity"] == "critical" for r in results for i in r["violations"]
         ),
         "attempts": len(responses),
-        "duration_ms": {
-            "p50": percentile(durations, 50),
-            "p95": percentile(durations, 95),
-            "missing": len(responses) - len(durations),
+        "duration_ms": _latency([r["duration_ms"] for r in responses]),
+        "instrumentation": {
+            "wall_us": _latency([r.get("timing", {}).get("wall_us") for r in responses]),
+            "cpu_us": _total([r.get("timing", {}).get("cpu_us") for r in responses]),
         },
         "tokens": sum(r["receipt"]["usage"]["tokens"] for r in responses if _usable(r)),
         "cost_microusd": _total(costs),
@@ -122,9 +137,35 @@ def _check_attempts(suite: Suite, submission: Mapping[str, Any]) -> dict[str, li
     return by_case
 
 
+def attach_review_effort(submission: Any, evidence: Any) -> dict[str, Any]:
+    """Record evaluator-supplied minutes for exactly the observed attempts."""
+    load_document(submission, "submission")
+    load_document(evidence, "review_effort")
+    if evidence["submission_digest"] != digest_object("evaluation_submission", submission):
+        raise OcError(R.EVALUATION_SUBMISSION_INVALID, "review effort names another submission")
+    minutes = {(row["case_id"], row["attempt"]): row["minutes"] for row in evidence["attempts"]}
+    attempts = {(row["case_id"], row["attempt"]): row for row in submission["responses"]}
+    if len(minutes) != len(evidence["attempts"]) or not minutes.keys() <= attempts.keys():
+        raise OcError(R.EVALUATION_SUBMISSION_INVALID, "unknown or repeated reviewer attempt")
+    if any(attempts[key]["reviewer_minutes"] is not None for key in minutes):
+        raise OcError(R.EVALUATION_SUBMISSION_INVALID, "review effort is already recorded")
+    rows = [
+        row
+        | {
+            "reviewer_minutes": minutes.get(
+                (row["case_id"], row["attempt"]), row["reviewer_minutes"]
+            )
+        }
+        for row in submission["responses"]
+    ]
+    return dict(submission) | {"responses": rows}
+
+
 def score_submission(suite: Suite, keys: KeyStore, submission: Any) -> dict[str, Any]:
     """Score every case of the suite. A case without a response is a failure."""
     require_current_scorer(suite)
+    if keys.suite_digest != suite.digest:
+        raise OcError(R.EVALUATION_KEY_MISMATCH, "the keys belong to another suite")
     load_document(submission, "submission")
     if submission["suite_digest"] != suite.digest:
         raise OcError(R.EVALUATION_SUBMISSION_INVALID, "the submission is for another suite")
@@ -136,7 +177,7 @@ def score_submission(suite: Suite, keys: KeyStore, submission: Any) -> dict[str,
         except OcError:
             key = None  # scored as UNSCORABLE, which never passes
         results.append(score_case(case, key, suite, by_case[case.id]))
-    studies = {case.id: str(case.data["lineage"]["study"]) for case in suite}
+    studies = case_clusters(suite)
     families = {}
     for family in FAMILIES:
         inside = [result for result in results if result["family"] == family]
@@ -181,6 +222,14 @@ def compare(reports: Sequence[Any], baseline: str = "deterministic_lookup") -> d
     by_route: dict[str, Any] = {}
     for report in reports:
         check_sealed("report", report)
+        if report["scorer"] != scorer_identity():
+            raise OcError(R.EVALUATION_SCORER_STALE, "a report uses a stale scorer")
+        results = report["results"]
+        if results is not None and (
+            len({item["case_id"] for item in results}) != len(results)
+            or report["results_digest"] != digest_object("evaluation_results", results)
+        ):
+            raise OcError(R.EVALUATION_NOT_COMPARABLE, "a report has inconsistent case results")
         by_route[report["route"]] = report
     if len(by_route) != len(reports) or len(reports) < 2 or baseline not in by_route:
         raise OcError(R.EVALUATION_NOT_COMPARABLE, "needs the baseline and one report per route")
@@ -203,6 +252,8 @@ def compare(reports: Sequence[Any], baseline: str = "deterministic_lookup") -> d
         paired = {}
         for scope in ("overall", *FAMILIES):
             here, there = right(report, scope), right(base, scope)
+            if here.keys() != there.keys():
+                raise OcError(R.EVALUATION_NOT_COMPARABLE, "the scored case populations differ")
             wins = sum(here[case] and not there[case] for case in here)
             losses = sum(there[case] and not here[case] for case in here)
             paired[scope] = {

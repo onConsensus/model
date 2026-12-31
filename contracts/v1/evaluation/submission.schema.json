@@ -131,6 +131,24 @@
             ],
             "pattern": "^[A-Z][A-Z0-9]*(_[A-Z0-9]+)*$",
             "maxLength": 64
+          },
+          "timing": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "wall_us",
+              "cpu_us"
+            ],
+            "properties": {
+              "wall_us": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "cpu_us": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
           }
         }
       }

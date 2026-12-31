@@ -225,6 +225,38 @@
                 "type": "integer",
                 "minimum": 0
               },
+              "facts_required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "facts_answered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "facts_correct": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "math_required": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "math_valid": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "answered": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "abstained": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "instruction_adherent": {
+                "type": "integer",
+                "minimum": 0
+              },
               "root_causes_correct": {
                 "type": "integer",
                 "minimum": 0
@@ -336,6 +368,32 @@
             "missing": {
               "type": "integer",
               "minimum": 0
+            }
+          }
+        },
+        "instrumentation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["wall_us", "cpu_us"],
+          "properties": {
+            "wall_us": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["p50", "p95", "missing"],
+              "properties": {
+                "p50": {"type": ["integer", "null"], "minimum": 0},
+                "p95": {"type": ["integer", "null"], "minimum": 0},
+                "missing": {"type": "integer", "minimum": 0}
+              }
+            },
+            "cpu_us": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["total", "missing"],
+              "properties": {
+                "total": {"type": ["integer", "null"], "minimum": 0},
+                "missing": {"type": "integer", "minimum": 0}
+              }
             }
           }
         },
