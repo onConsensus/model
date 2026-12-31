@@ -29,6 +29,10 @@
     "task_id": {
       "$ref": "../core/common.schema.json#/$defs/id"
     },
+    "task_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest",
+      "description": "Required when the lease authorizes a worker proposal."
+    },
     "repository": {
       "type": "string",
       "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$",

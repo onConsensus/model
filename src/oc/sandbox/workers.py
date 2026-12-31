@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from enum import StrEnum
 from functools import cache
 from pathlib import Path
-from typing import Protocol, runtime_checkable
+from typing import Any, Protocol, runtime_checkable
 
 from oc.core.errors import OcError
 from oc.sandbox._launcher import SETUP_FAILED
@@ -225,7 +225,8 @@ class NamespaceBackend:
                 "AS": limits.memory_bytes,
                 "CORE": 0,
                 "CPU": limits.cpu_seconds,
-                "FSIZE": max(limits.scratch_bytes, limits.output_bytes),
+                # This also limits each stdout/stderr memory file.
+                "FSIZE": min(limits.scratch_bytes, limits.output_bytes),
                 "MEMLOCK": 0,
                 "NOFILE": 256,
                 "NPROC": limits.processes,
@@ -286,16 +287,37 @@ class NamespaceBackend:
     def _decode(output: bytes, torn_down: bool, wall_ms: int) -> WorkerResult:
         try:
             (length,) = struct.unpack_from(">Q", output)
-            header = json.loads(output[8 : 8 + length])
             offset = 8 + length
-            regular = [item for item in header["files"] if item["kind"] == "file"]
+            if offset > len(output):
+                raise ValueError
+            header = json.loads(output[8:offset])
+            if not isinstance(header["files"], list) or type(header["exit_code"]) is not int:
+                raise ValueError
+            streams = header["streams"]
+            if not isinstance(streams, list) or len(streams) != 2:
+                raise ValueError
+            seen = set()
+            regular: list[dict[str, Any]] = []
+            special: list[dict[str, Any]] = []
+            for item in header["files"]:
+                path, kind, size = item["path"], item["kind"], item["size"]
+                if (
+                    not isinstance(path, str)
+                    or path in seen
+                    or (kind not in ("file", "special") or type(size) is not int or size < 0)
+                ):
+                    raise ValueError
+                seen.add(path)
+                (regular if kind == "file" else special).append(item)
             parts: list[bytes] = []
-            for size in (*header["streams"], *(item["size"] for item in regular)):
+            for size in (*streams, *(item["size"] for item in regular)):
+                if type(size) is not int or not 0 <= size <= len(output) - offset:
+                    raise ValueError
                 parts.append(output[offset : offset + size])
                 offset += size
             if offset != len(output):
                 raise ValueError
-        except (struct.error, ValueError, KeyError):
+        except (struct.error, ValueError, KeyError, TypeError, RecursionError):
             return WorkerResult(Ended.CRASHED, None, b"", b"", {}, (), torn_down, wall_ms)
         return WorkerResult(
             ended=Ended.EXITED,
@@ -303,7 +325,7 @@ class NamespaceBackend:
             stdout=parts[0],
             stderr=parts[1],
             files={item["path"]: data for item, data in zip(regular, parts[2:], strict=True)},
-            special=tuple(item["path"] for item in header["files"] if item["kind"] != "file"),
+            special=tuple(item["path"] for item in special),
             torn_down=torn_down,
             wall_ms=wall_ms,
         )

@@ -10,6 +10,7 @@ import re
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from enum import StrEnum
+from types import MappingProxyType
 
 from oc.core.errors import OcError
 from oc.core.paths import safe_relpath
@@ -58,7 +59,22 @@ def _parameter(kind: str, value: str) -> str:
 
 class CommandPolicy:
     def __init__(self, specs: Sequence[CommandSpec]) -> None:
-        self._specs = {spec.id: spec for spec in specs}
+        self._specs: dict[str, CommandSpec] = {}
+        for spec in specs:
+            substitutions = {
+                part[1:-1] for part in spec.argv if part.startswith("{") and part.endswith("}")
+            }
+            if (
+                spec.id in self._specs
+                or not spec.argv
+                or not spec.argv[0].startswith("/")
+                or substitutions != spec.parameters.keys()
+                or not set(spec.parameters.values()) <= {"name", "path"}
+            ):
+                raise OcError(R.SANDBOX_COMMAND_DENIED, "invalid or ambiguous command allowlist")
+            self._specs[spec.id] = CommandSpec(
+                spec.id, spec.argv, MappingProxyType(dict(spec.parameters)), spec.proposes
+            )
 
     def authorize(
         self, command_id: str, parameters: Mapping[str, str], *, role: str, origin: Origin

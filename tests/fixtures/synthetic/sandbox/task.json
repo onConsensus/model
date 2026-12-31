@@ -1,0 +1,44 @@
+{
+  "actor_role": "verifier",
+  "as_of": "2026-01-01T10:00:00Z",
+  "budget": {
+    "max_cost_microusd": 0,
+    "max_tokens": 0,
+    "max_tool_calls": 1,
+    "max_wall_ms": 10000
+  },
+  "policy_revision": "sha256:7936bfea9660effb0983fa03d772f02b9c4b2d07e2dbf746731e2dd4c137477f",
+  "project": "onconsensus",
+  "purpose": "engineering_diagnosis",
+  "requested_tools": [
+    "sandbox.test"
+  ],
+  "schema_version": "1.0",
+  "source_refs": [
+    {
+      "digest": "sha256:42f113558d395788832ba031ca571f3f1728d8e0c25fb20c250dda04c7c5b80f",
+      "kind": "repository_file",
+      "path": "notes.md",
+      "project": "onconsensus",
+      "repository": "onConsensus/synthetic",
+      "revision": "git:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sensitivity": "public",
+      "source_id": "note"
+    },
+    {
+      "digest": "sha256:89ca310f319931a60d7e5d4bd83a03d80452f3d4efb39b02068eed76f72d0ee0",
+      "kind": "repository_file",
+      "path": "tests/test_sample.py",
+      "project": "onconsensus",
+      "repository": "onConsensus/synthetic",
+      "revision": "git:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+      "sensitivity": "public",
+      "source_id": "test-source"
+    }
+  ],
+  "subject": {
+    "id": "tests/test_sample.py",
+    "kind": "path"
+  },
+  "task_id": "synthetic-task"
+}

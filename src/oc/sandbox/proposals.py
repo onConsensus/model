@@ -29,7 +29,8 @@ PROTECTED = (
     "_data/research_editions.json",
     "_data/research_revisions.yml",
     "methodology/*/protocol/**",
-    "methodology/*/oracle*",
+    "methodology/**/oracle*",
+    "methodology/**/oracle*/**",
     "methodology/*/result.json",
     "methodology/editions/**",
     "methodology/evidence/**",
@@ -109,6 +110,7 @@ def build_proposal(
     *,
     scope: Sequence[str],
     protected: Sequence[str] = (),
+    max_diff_bytes: int | None = None,
 ) -> Proposal:
     """Compare `changed` with `source` and return a diff `git apply` accepts.
 
@@ -116,7 +118,8 @@ def build_proposal(
     and binary files are not supported and have to be made by a person.
     """
     files: list[tuple[str, str | None, str]] = []
-    diff = ""
+    delta: list[str] = []
+    size = 0
     allowed = [safe_relpath(item).parts for item in scope]
     for path in sorted(changed):
         parts = safe_relpath(path).parts
@@ -141,6 +144,10 @@ def build_proposal(
         if before == after:
             continue
         old_lines = None if before is None else _lines(before, path)
-        diff += _file_diff(path, old_lines, _lines(after, path))
+        diff = _file_diff(path, old_lines, _lines(after, path))
+        size += len(diff.encode())
+        if max_diff_bytes is not None and size > max_diff_bytes:
+            raise OcError(R.SANDBOX_OUTPUT_LIMIT, "the proposed diff exceeds its limit")
+        delta.append(diff)
         files.append((path, None if before is None else digest_bytes(before), digest_bytes(after)))
-    return Proposal(base_revision, tuple(files), diff)
+    return Proposal(base_revision, tuple(files), "".join(delta))

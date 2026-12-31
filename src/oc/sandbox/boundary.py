@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import os
 import stat
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 from oc.core.canonical import digest_bytes, digest_object
 from oc.core.errors import OcError, Reason
-from oc.core.paths import read_below
+from oc.core.paths import read_below, read_verified
 from oc.sandbox.reasons import SandboxReason as R
 
 MAX_TREE_FILES = 200_000
@@ -52,7 +53,7 @@ class TreeEntry:
     digest: str
 
 
-def list_tree(root: Path) -> list[TreeEntry]:
+def list_tree(root: Path, *, allowed: Mapping[str, str] | None = None) -> list[TreeEntry]:
     """Every file below `root` in path order. A top-level `.git` is left out.
 
     Links are recorded by target and not followed. Anything that is not a file,
@@ -65,6 +66,8 @@ def list_tree(root: Path) -> list[TreeEntry]:
 
     for directory, names, files in os.walk(root, onerror=fail):
         here = Path(directory)
+        if allowed is not None and (".git" in names or ".git" in files):
+            raise OcError(R.SANDBOX_SOURCE_NOT_AUTHORIZED, "stage a snapshot without Git metadata")
         if here == root and ".git" in names:
             names.remove(".git")
         links = [name for name in names if (here / name).is_symlink()]
@@ -76,6 +79,10 @@ def list_tree(root: Path) -> list[TreeEntry]:
             except UnicodeEncodeError:
                 raise OcError(Reason.PATH_ESCAPE, "a file name is not UTF-8") from None
             mode = path.lstat().st_mode
+            if allowed is not None and (relative not in allowed or not stat.S_ISREG(mode)):
+                raise OcError(
+                    R.SANDBOX_SOURCE_NOT_AUTHORIZED, "unlisted or non-regular file in snapshot"
+                )
             if stat.S_ISLNK(mode):
                 target = os.fsencode(path.readlink())
                 entries.append(TreeEntry(relative, "link", digest_bytes(target)))
@@ -83,14 +90,21 @@ def list_tree(root: Path) -> list[TreeEntry]:
                 if relative == ".git":  # the pointer file of a worktree
                     continue
                 kind = "exec" if mode & 0o111 else "file"
-                entries.append(TreeEntry(relative, kind, digest_bytes(read_below(root, relative))))
+                data = (
+                    read_verified(root, relative, allowed[relative])
+                    if allowed is not None
+                    else read_below(root, relative)
+                )
+                entries.append(TreeEntry(relative, kind, digest_bytes(data)))
             else:
                 raise OcError(Reason.PATH_ESCAPE, "not a regular file", where=relative)
             if len(entries) > MAX_TREE_FILES:
                 raise OcError(Reason.SOURCE_TOO_LARGE, "too many files in the tree")
+    if allowed is not None and len(entries) != len(allowed):
+        raise OcError(R.SANDBOX_SOURCE_NOT_AUTHORIZED, "an authorized source is missing")
     return sorted(entries, key=lambda entry: entry.path)
 
 
-def tree_digest(root: Path) -> str:
-    body: list[Any] = [[e.path, e.kind, e.digest] for e in list_tree(root)]
+def tree_digest(root: Path, *, allowed: Mapping[str, str] | None = None) -> str:
+    body: list[Any] = [[e.path, e.kind, e.digest] for e in list_tree(root, allowed=allowed)]
     return digest_object("tree", body)
