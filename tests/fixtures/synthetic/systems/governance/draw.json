@@ -1,0 +1,21 @@
+{
+  "case_id": "sampling-probabilities",
+  "groups": [
+    {
+      "eligible": 2,
+      "group": "small"
+    },
+    {
+      "eligible": 3,
+      "group": "large"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": {
+    "period": "One invented decision cycle",
+    "population": "Invented members and groups",
+    "question": "Compare rules in an invented council."
+  },
+  "seats": 2,
+  "synthetic": true
+}

@@ -15,6 +15,7 @@ from oc.systems.catalog import (
     progress_conclusion,
 )
 from oc.systems.claims import claim_record, source_refs
+from oc.systems.comparison import assess_comparison
 from oc.systems.evidence import Register, verify
 from oc.systems.process import questions
 from systems import cases
@@ -70,6 +71,29 @@ class PackagedCatalog(oc_testing.Case):
             },
             names,
         )  # fmt: skip
+
+    def test_consistency_models_use_distinct_ordering_criteria(self):
+        found = catalog()
+        cards = ("linearizable-read", "eventual-read", "sequential-read", "causal-read")
+        self.assertEqual(len({found.card(card).facets["definition"].values for card in cards}), 4)
+        code, causal = oc_testing.run_cli("systems", "card", "causal-read")
+        self.assertEqual(code, 0)
+        self.assertEqual(causal["card"]["facets"]["definition"]["evidence"], "SECONDARY")
+        self.assertEqual(causal["works"][0]["retrieval"], "NOT_RETRIEVED")
+        self.assertIn("The Partial Ordering", causal["works"][0]["section"])
+        self.assertEqual(
+            {entry["source"]["revision"] for entry in causal["sources"]},
+            {"git:407419843836b239379ecd340e358ed49fcc5aee"},
+        )
+
+    def test_governance_concepts_preserve_documented_boundaries(self):
+        found = catalog()
+        for card_id in ("collective-action", "governance-capture", "incentive-compatibility"):
+            card = found.card(card_id)
+            self.assertTrue(card.facets["definition"].known)
+            self.assertTrue(card.facets["does_not_establish"].known or card.gaps)
+        self.assertFalse(found.card("principal-agent").facets["establishes"].known)
+        self.assertFalse(found.card("off-chain-governance").facets["appeal"].known)
 
     def test_a_card_never_claims_that_onconsensus_runs_a_protocol(self):
         for card in catalog().cards.values():
@@ -164,6 +188,58 @@ class Comparison(oc_testing.Case):
     def test_variants_of_one_protocol_differ_in_their_quorum(self):
         result = compare(catalog(), "raft", "raft-joint")
         self.assertEqual(result["summary"]["DIFFERENT"], ["quorum"])
+
+    def test_pinned_queries_replay_with_matching_unknown_and_stale_results(self):
+        for name, exit_code, reason in (
+            ("matching", 0, None),
+            ("unknown-timing", 4, "SYSTEMS_ASSUMPTION_UNKNOWN"),
+            ("stale", 4, "SYSTEMS_COMPARISON_REVISION_MISMATCH"),
+        ):
+            with self.subTest(name):
+                args = ("systems", "query", str(FIXTURE / f"compare-{name}.json"),
+                        "--catalog", str(FIXTURE))  # fmt: skip
+                first = oc_testing.run_cli(*args)
+                self.assertEqual(first[0], exit_code)
+                self.assertEqual(first, oc_testing.run_cli(*args))
+                result = first[1]
+                self.assertEqual(result["reason_codes"], [reason] if reason else [])
+                if name == "stale":
+                    self.assertIsNone(result["comparison"])
+                else:
+                    self.assertEqual(
+                        result["comparison"]["sources"][0]["source"]["revision"],
+                        "fixture:systems-v1",
+                    )
+
+    def test_comparison_refuses_a_changed_evidence_register_even_if_cards_match(self):
+        sources = cases.evidence()
+        sources["register_version"] = "synthetic.2"
+        result = assess_comparison(synthetic(sources=sources), cases.comparison_query("quorum"))
+        self.assertEqual(result["status"], "NO_DECISION")
+        self.assertEqual(result["reason_codes"], ["SYSTEMS_COMPARISON_REVISION_MISMATCH"])
+
+    def test_comparison_reports_differences_and_uncoded_prose_separately(self):
+        found = catalog()
+        query = cases.comparison_query("quorum", "safety") | {
+            "catalog_digest": found.digest,
+            "evidence_digest": found.sources.digest,
+            "left": "raft",
+            "right": "raft-joint",
+        }
+        result = assess_comparison(found, query)
+        self.assertEqual(result["status"], "NO_DECISION")
+        self.assertEqual(
+            result["blocked_facets"],
+            {"quorum": "SYSTEMS_ASSUMPTION_DIFFERS", "safety": "SYSTEMS_ASSUMPTION_NOT_COMPARABLE"},
+        )
+
+    def test_a_query_cannot_match_vacuously(self):
+        self.assertReason(
+            "SCHEMA_INVALID", assess_comparison, synthetic(), cases.comparison_query()
+        )
+        self.assertReason(
+            "SYSTEMS_REFERENCE_UNKNOWN", assess_comparison, synthetic(), cases.comparison_query("x")
+        )
 
 
 class Progress(oc_testing.Case):

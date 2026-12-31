@@ -1,0 +1,1406 @@
+{
+ "citations": [
+  {
+   "citation_id": "apportionment.methods",
+   "locator": {
+    "end_line": 24,
+    "span_digest": "sha256:190d073e9ec6360580e66f50d3deb2bf39f8ac18584d62a10745f4e23b424923",
+    "start_line": 9
+   },
+   "source_digest": "sha256:b824500f598a4153edf666159e64e09dd8b9ca75acb62e869914e6bd4047b790",
+   "source_id": "src.gov.apportionment",
+   "source_revision": "git:25f7a872267b549e60d67ca3899f219dff0deff0"
+  },
+  {
+   "citation_id": "approval.election",
+   "locator": {
+    "end_line": 18,
+    "span_digest": "sha256:cd19f5a35666d68ccbce0402353a41a7e5969acfb3bc5021dd585c6e35cda10d",
+    "start_line": 8
+   },
+   "source_digest": "sha256:8272f74cb648c00d01a7d94253951e5783135f1617d488ed3de31b8dc67d4df1",
+   "source_id": "src.gov.approval",
+   "source_revision": "git:cdb97ef4e950b6e7701a59f3b82593b0c436f68f"
+  },
+  {
+   "citation_id": "arrow.majority-cycle",
+   "locator": {
+    "end_line": 32,
+    "span_digest": "sha256:d1370c94509120a93e26b80236551c086ccd2c8b3b1c41217dd81815738466f5",
+    "start_line": 22
+   },
+   "source_digest": "sha256:0c143be3c0d01ce943e8214b5875edfcbd041fc96becc6121063534fde8c995b",
+   "source_id": "src.note.a-difficulty-in-the-concept-of-social-welfare",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "arrow.theorem",
+   "locator": {
+    "end_line": 40,
+    "span_digest": "sha256:6e4c626e2e0debfe8eec7646036209e1629504025d49988400c4a2aa009870f4",
+    "start_line": 34
+   },
+   "source_digest": "sha256:0c143be3c0d01ce943e8214b5875edfcbd041fc96becc6121063534fde8c995b",
+   "source_id": "src.note.a-difficulty-in-the-concept-of-social-welfare",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "council-qualified-majority.decision-rule.0",
+   "locator": {
+    "end_line": 11,
+    "span_digest": "sha256:1815cad1b34dccf638515fe3d00a3e2506295f92b8dbd2a65bb1253a81bf2898",
+    "start_line": 11
+   },
+   "source_digest": "sha256:5f77804c34632ef623955974992cb5d9045871f4aff5e428c245f49883303f6f",
+   "source_id": "src.exp.council",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "council-qualified-majority.decision-rule.1",
+   "locator": {
+    "end_line": 327,
+    "span_digest": "sha256:21d8278425c82404867609472ce63186b33405bae03e001c302da19a74cf9a99",
+    "start_line": 326
+   },
+   "source_digest": "sha256:5f77804c34632ef623955974992cb5d9045871f4aff5e428c245f49883303f6f",
+   "source_id": "src.exp.council",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "council-qualified-majority.minority-protection.0",
+   "locator": {
+    "end_line": 23,
+    "span_digest": "sha256:8fff46421c392516ab0b835ec4fe1fb56ab0b8724d03c49d070e58c945e6e81b",
+    "start_line": 18
+   },
+   "source_digest": "sha256:5f77804c34632ef623955974992cb5d9045871f4aff5e428c245f49883303f6f",
+   "source_id": "src.exp.council",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "council-qualified-majority.minority-protection.1",
+   "locator": {
+    "end_line": 327,
+    "span_digest": "sha256:21d8278425c82404867609472ce63186b33405bae03e001c302da19a74cf9a99",
+    "start_line": 326
+   },
+   "source_digest": "sha256:5f77804c34632ef623955974992cb5d9045871f4aff5e428c245f49883303f6f",
+   "source_id": "src.exp.council",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "delegation.delegation.0",
+   "locator": {
+    "end_line": 378,
+    "span_digest": "sha256:a812d1e47578c4a65962835284497256db507c6f48ea9a75c044a9c411247edf",
+    "start_line": 372
+   },
+   "source_digest": "sha256:3e24e9677f0147e5e890dce6275a73b79375db600ce2937bc5b7de7e0282911c",
+   "source_id": "src.glossary",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "delegation.weighting.0",
+   "locator": {
+    "end_line": 381,
+    "span_digest": "sha256:064eb1d4f464b807d850909cf20400340d1cd82fb73299392acfd7d42b22a728",
+    "start_line": 379
+   },
+   "source_digest": "sha256:3e24e9677f0147e5e890dce6275a73b79375db600ce2937bc5b7de7e0282911c",
+   "source_id": "src.glossary",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "delegation.weighting.1",
+   "locator": {
+    "end_line": 22,
+    "span_digest": "sha256:f7bd6d6741fdb44c65925ee63b04a1a83094693f54f711f0ba163fa38817096f",
+    "start_line": 17
+   },
+   "source_digest": "sha256:2b5d97a4899422196d393a4a3c9f1cb8f179b68fe2d89dc16a9c67ad2c228264",
+   "source_id": "src.oz.votes",
+   "source_revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f"
+  },
+  {
+   "citation_id": "game.normal-form",
+   "locator": {
+    "end_line": 70,
+    "span_digest": "sha256:fe5c345b3c0543e30e4710c39196eaee23c841066cd0754389c2be30e0c0c877",
+    "start_line": 63
+   },
+   "source_digest": "sha256:5870416973b6ea41d0afc06be247890cdea802c3d9a45fb30d254a083dd08423",
+   "source_id": "src.gov.game",
+   "source_revision": "git:9ff29c96472d12ff75c8cb5e8e178117f23dac3b"
+  },
+  {
+   "citation_id": "gibbard.theorem",
+   "locator": {
+    "end_line": 40,
+    "span_digest": "sha256:793075e9d49e9bf2ea79bb25a03d83ae7da9ae9e5e05bd95fc1192c252efefe4",
+    "start_line": 34
+   },
+   "source_digest": "sha256:cb6ce56f4773721dba7be13ab51b0fd1ee95c82ece2156a7668cbaf9805c5c96",
+   "source_id": "src.note.manipulation-of-voting-schemes",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "irv.elimination",
+   "locator": {
+    "end_line": 14,
+    "span_digest": "sha256:d5d7e8121305373589721316727486d1ce4124d0c2ea2ee50aad8ad419c91d32",
+    "start_line": 4
+   },
+   "source_digest": "sha256:c95b3a557288ba9a121c27e1697cee5fa002a3c16e164191002ed3549018a689",
+   "source_id": "src.gov.irv",
+   "source_revision": "git:8409b4038f62c7648f35b02292a98dd3bf75330c"
+  },
+  {
+   "citation_id": "liquid.delegation",
+   "locator": {
+    "end_line": 6,
+    "span_digest": "sha256:be32a7a448ce2ce6116067cf6109d0ce223f21d085404594ab8c40e10a161b0e",
+    "start_line": 1
+   },
+   "source_digest": "sha256:bb17bcc2a79be5b016665eeb5b6ace1173b35eefb62bfd35a9b34bd04d623109",
+   "source_id": "src.gov.liquid",
+   "source_revision": "git:933e3c0bfd7ea1a7dfb015591992f73b72f6169c"
+  },
+  {
+   "citation_id": "majority-rule.decision-rule.0",
+   "locator": {
+    "end_line": 1574,
+    "span_digest": "sha256:de2d82e258782d0c542ec0d19c72b85aacd68124472a8e89332795aa42981816",
+    "start_line": 1566
+   },
+   "source_digest": "sha256:3e24e9677f0147e5e890dce6275a73b79375db600ce2937bc5b7de7e0282911c",
+   "source_id": "src.glossary",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "majority-rule.decision-rule.1",
+   "locator": {
+    "end_line": 14,
+    "span_digest": "sha256:d8c88169c19a161a98044f320edf935f7c901c1f7b692bc69703772b435eb819",
+    "start_line": 14
+   },
+   "source_digest": "sha256:0c143be3c0d01ce943e8214b5875edfcbd041fc96becc6121063534fde8c995b",
+   "source_id": "src.note.a-difficulty-in-the-concept-of-social-welfare",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "majority-rule.tie-rule.0",
+   "locator": {
+    "end_line": 16,
+    "span_digest": "sha256:df8a5aa6de02ca36409f406996d864fc7cd6019774ad0e907dd4df0e1c335f50",
+    "start_line": 16
+   },
+   "source_digest": "sha256:922c6da5b3545beb4248dc2964a206945cf60613d6dcce0b732cf77fc2cbce35",
+   "source_id": "src.note.on-the-rationale-of-group-decision-making",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "majority-rule.weighting.0",
+   "locator": {
+    "end_line": 14,
+    "span_digest": "sha256:2cecac16eb4e66c0111bf62426b896a4bcbbc07b630a22b8ebbfc226f0848b9d",
+    "start_line": 14
+   },
+   "source_digest": "sha256:922c6da5b3545beb4248dc2964a206945cf60613d6dcce0b732cf77fc2cbce35",
+   "source_id": "src.note.on-the-rationale-of-group-decision-making",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "nash.best-response",
+   "locator": {
+    "end_line": 353,
+    "span_digest": "sha256:e91da0c036425db15054bcfe96a4ece4db0db052d59a626e33eb051539ae196c",
+    "start_line": 347
+   },
+   "source_digest": "sha256:c1d86df49b1727aba3565c52597b6bc415343c1029a92071c8b6b08bea4310f6",
+   "source_id": "src.gov.nash",
+   "source_revision": "git:9ff29c96472d12ff75c8cb5e8e178117f23dac3b"
+  },
+  {
+   "citation_id": "ostrom.decision-centers",
+   "locator": {
+    "end_line": 31,
+    "span_digest": "sha256:196e1582971aa0958882c1987a7432fe78382879ba42743e317bee76ef14ddd9",
+    "start_line": 27
+   },
+   "source_digest": "sha256:4e41428230ff456ecf67d6403b913e3134762482f2f3ea882303a36833351ed8",
+   "source_id": "src.note.beyond-markets-and-states",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "ostrom.oversight-example",
+   "locator": {
+    "end_line": 39,
+    "span_digest": "sha256:cd57242c706bd05f8ce6f20bd5ccbf40cb394e7ab77bafe855309aac621660ab",
+    "start_line": 33
+   },
+   "source_digest": "sha256:4e41428230ff456ecf67d6403b913e3134762482f2f3ea882303a36833351ed8",
+   "source_id": "src.note.beyond-markets-and-states",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "ranked-choice.participation.0",
+   "locator": {
+    "end_line": 30,
+    "span_digest": "sha256:7b9edd990f8e31cbcd3e11d361c44eaaea7eec225ef200d9b9e5302e3bc0275d",
+    "start_line": 14
+   },
+   "source_digest": "sha256:8b07dcf9463a5ed2eab8a5d1f372639137a85c3dfe91f329e0b7c06570ef10e8",
+   "source_id": "src.exp.maine",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation_id": "sortition.stratification",
+   "locator": {
+    "end_line": 17,
+    "span_digest": "sha256:b7fa15cf69a4398c4d7618c50c0c403a676e3c1ba721577d1cb58efa555f9370",
+    "start_line": 6
+   },
+   "source_digest": "sha256:7a837f6df7884361c4e933de400d76725ca949b55f28cf5d0c95271b2509bead",
+   "source_id": "src.gov.sortition",
+   "source_revision": "git:44d2ff0c832b2e2b9ea9dc0d11df0eed5c40f3cf"
+  },
+  {
+   "citation_id": "token-voting.authority.0",
+   "locator": {
+    "end_line": 37,
+    "span_digest": "sha256:acf90e6f569d9a0b6f3135a8f3b4779beb02e899182ca81622eb7a3319569b7c",
+    "start_line": 37
+   },
+   "source_digest": "sha256:bd1a8a18d6023b49a55f62ef3413b10ad6c4e3b80a8b227d864e0ea10d8fdd1d",
+   "source_id": "src.oz.readme",
+   "source_revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f"
+  },
+  {
+   "citation_id": "token-voting.capture.0",
+   "locator": {
+    "end_line": 29,
+    "span_digest": "sha256:3806497d358c304a44513fcd3fc13f50e346754b5c9005ec8982a8d16117c618",
+    "start_line": 26
+   },
+   "source_digest": "sha256:2b5d97a4899422196d393a4a3c9f1cb8f179b68fe2d89dc16a9c67ad2c228264",
+   "source_id": "src.oz.votes",
+   "source_revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f"
+  },
+  {
+   "citation_id": "token-voting.capture.1",
+   "locator": {
+    "end_line": 51,
+    "span_digest": "sha256:f0cd8648a6744249b4e2b7574044d08cdf124d12a077dd06f525c6b3f4d8a2b2",
+    "start_line": 51
+   },
+   "source_digest": "sha256:bd1a8a18d6023b49a55f62ef3413b10ad6c4e3b80a8b227d864e0ea10d8fdd1d",
+   "source_id": "src.oz.readme",
+   "source_revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f"
+  },
+  {
+   "citation_id": "token-voting.decision-rule.0",
+   "locator": {
+    "end_line": 64,
+    "span_digest": "sha256:71f96430bb1923138f726b15efb6380ad51aebdbed9efe1a435251568a5b8b9a",
+    "start_line": 52
+   },
+   "source_digest": "sha256:a350ece1a07bb0aef5ac0bb481c10e2d90d6b52b43baf982bc93c5f7725a934f",
+   "source_id": "src.oz.counting",
+   "source_revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f"
+  },
+  {
+   "citation_id": "token-voting.participation.0",
+   "locator": {
+    "end_line": 56,
+    "span_digest": "sha256:6bc91f47d49f881c1bb296cacb9b44364f3d5b3bece26416de9c7898e625f224",
+    "start_line": 52
+   },
+   "source_digest": "sha256:a350ece1a07bb0aef5ac0bb481c10e2d90d6b52b43baf982bc93c5f7725a934f",
+   "source_id": "src.oz.counting",
+   "source_revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f"
+  },
+  {
+   "citation_id": "token-voting.problem.0",
+   "locator": {
+    "end_line": 172,
+    "span_digest": "sha256:2698a436b7d66ffef0b1a8ce001afd7c11c464818254b55d6b242761439beb95",
+    "start_line": 139
+   },
+   "source_digest": "sha256:10d95aafce8fa172facbf9be04b7fdda17cd30b552dac9e216e6cb291e481246",
+   "source_id": "src.oz.governor",
+   "source_revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f"
+  },
+  {
+   "citation_id": "token-voting.weighting.0",
+   "locator": {
+    "end_line": 29,
+    "span_digest": "sha256:a23554a88244a466625aa94f8d2866f2449ddaa7f421fd5e63e19a54da5671e6",
+    "start_line": 23
+   },
+   "source_digest": "sha256:2b5d97a4899422196d393a4a3c9f1cb8f179b68fe2d89dc16a9c67ad2c228264",
+   "source_id": "src.oz.votes",
+   "source_revision": "git:78cb316c04e627d970222788314a1095d5fa4b3f"
+  },
+  {
+   "citation_id": "w3c.chair",
+   "locator": {
+    "end_line": 2242,
+    "span_digest": "sha256:2f9921d016fef4a9187a242fd4d20d841febf3d68121df52554a7801d23e67dd",
+    "start_line": 2228
+   },
+   "source_digest": "sha256:6ca5a93e73f93f818f2af72ef11424de91307db39025103493510f3a94a8908a",
+   "source_id": "src.gov.w3c",
+   "source_revision": "git:89b33b7020efe7030e3b403974ead2e5b9264f7c"
+  },
+  {
+   "citation_id": "w3c.charter",
+   "locator": {
+    "end_line": 1858,
+    "span_digest": "sha256:40a63857c64c9ff8f59f65a194ccc3d92f42e8d92dfd136d2fba4a2aecb0c829",
+    "start_line": 1840
+   },
+   "source_digest": "sha256:6ca5a93e73f93f818f2af72ef11424de91307db39025103493510f3a94a8908a",
+   "source_id": "src.gov.w3c",
+   "source_revision": "git:89b33b7020efe7030e3b403974ead2e5b9264f7c"
+  },
+  {
+   "citation_id": "w3c.objections",
+   "locator": {
+    "end_line": 2187,
+    "span_digest": "sha256:498bea4af827f11f3343dfb98fe617b031587aa9d44458a3ff133faf44c7f268",
+    "start_line": 2158
+   },
+   "source_digest": "sha256:6ca5a93e73f93f818f2af72ef11424de91307db39025103493510f3a94a8908a",
+   "source_id": "src.gov.w3c",
+   "source_revision": "git:89b33b7020efe7030e3b403974ead2e5b9264f7c"
+  },
+  {
+   "citation_id": "w3c.thresholds",
+   "locator": {
+    "end_line": 2226,
+    "span_digest": "sha256:162c6fdbdea7f1de29e800f38ad4224034ccbf8c47c508cc352cb684153a399b",
+    "start_line": 2220
+   },
+   "source_digest": "sha256:6ca5a93e73f93f818f2af72ef11424de91307db39025103493510f3a94a8908a",
+   "source_id": "src.gov.w3c",
+   "source_revision": "git:89b33b7020efe7030e3b403974ead2e5b9264f7c"
+  }
+ ],
+ "profiles": [
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "approval.election"
+    ],
+    "conditions": [
+     "Specify how many candidates can win and how approval-score ties are resolved."
+    ],
+    "statement": "Each ballot can approve a subset of options, and each eligible approval contributes to a candidate score."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "approval.election"
+     ],
+     "conditions": [
+      "Keep the observed mark format and the utility model separate."
+     ],
+     "statement": "Approval marks express acceptance and leave relative rank within a ballot unrecorded."
+    },
+    "participation": {
+     "basis": "THEORETICAL",
+     "citations": [
+      "approval.election"
+     ],
+     "conditions": [
+      "A voter can approve more than one candidate. Use ballot count for turnout."
+     ],
+     "statement": "Total approval marks can exceed the number of submitted ballots."
+    },
+    "representation": null
+   },
+   "family": "COLLECTIVE_CHOICE",
+   "limits": [
+    "The local synthetic count implements single-winner approval. It supplies no general incentive or representation guarantee."
+   ],
+   "name": "Approval voting",
+   "observations": [],
+   "profile_id": "approval",
+   "relationships": [],
+   "revision": "votekit-cdb97ef"
+  },
+  {
+   "definition": {
+    "basis": "THEORETICAL",
+    "citations": [
+     "arrow.theorem"
+    ],
+    "conditions": [
+     "At least three alternatives.",
+     "Finite electorate of at least two people.",
+     "The output is a collective ordering."
+    ],
+    "statement": "In the stated formulation, unrestricted preference profiles, Pareto, independence of irrelevant alternatives and nondictatorship cannot all hold for a complete transitive collective ordering."
+   },
+   "domain": "THEORETICAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": {
+     "basis": "THEORETICAL",
+     "citations": [
+      "arrow.majority-cycle"
+     ],
+     "conditions": [
+      "Complete transitive individual rankings and strict pairwise majority."
+     ],
+     "statement": "A cycle in pairwise majority is an example of a rule failing transitivity."
+    },
+    "participation": null,
+    "representation": null
+   },
+   "family": "SOCIAL_CHOICE",
+   "limits": [
+    "A worked cycle checks one profile. The theorem has a different scope and requires its full axioms."
+   ],
+   "name": "Arrow’s social welfare impossibility",
+   "observations": [],
+   "profile_id": "arrow",
+   "relationships": [
+    {
+     "relation": "CONSTRAINS",
+     "target": "majority@binary-v1"
+    }
+   ],
+   "revision": "standard-v1"
+  },
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "w3c.charter"
+    ],
+    "conditions": [
+     "Use the governing charter and process text for the body and period in question."
+    ],
+    "statement": "The W3C Process snapshot uses group charters to state mission, scope, deliverables and duration."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "w3c.charter",
+      "w3c.chair"
+     ],
+     "conditions": [
+      "Identify the text conferring authority and which revision applies."
+     ],
+     "statement": "Separate a body’s competence to act from the procedure by which it makes a decision."
+    },
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": null,
+    "representation": null
+   },
+   "family": "CONSTITUTIONAL_STRUCTURE",
+   "limits": [
+    "An organizational charter illustrates a constitutive instrument. It does not establish a jurisdiction’s constitutional law or adoption date."
+   ],
+   "name": "Constitutive rule and charter",
+   "observations": [],
+   "profile_id": "charter",
+   "relationships": [],
+   "revision": "w3c-89b33b7"
+  },
+  {
+   "definition": {
+    "basis": "INTERPRETATION",
+    "citations": [
+     "ostrom.decision-centers"
+    ],
+    "conditions": [
+     "Specify the resource, group boundary, observation period and incentives."
+    ],
+    "statement": "Individually attractive decisions may produce a worse joint outcome. Communication, monitoring and authority are relevant conditions."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "ostrom.decision-centers",
+      "ostrom.oversight-example"
+     ],
+     "conditions": [
+      "Distinguish the institution’s access rule from behavior under it."
+     ],
+     "statement": "Access to discussion and rule formation is distinct from observed contributions."
+    },
+    "representation": null
+   },
+   "family": "ORGANIZATION",
+   "limits": [
+    "Lab and field observations answer different questions. Transfer requires comparable context."
+   ],
+   "name": "Collective action and public goods",
+   "observations": [],
+   "profile_id": "collective-action",
+   "relationships": [
+    {
+     "relation": "INFORMS",
+     "target": "principal-agent@oversight-v1"
+    }
+   ],
+   "revision": "ostrom-v1"
+  },
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "delegation.delegation.0",
+     "delegation.weighting.0",
+     "delegation.weighting.1"
+    ],
+    "conditions": [
+     "Pin delegator eligibility, representative selection, expiration and recording rules."
+    ],
+    "statement": "An eligible elector can transfer the exercise of voting weight to a representative under a specified rule."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "delegation.delegation.0",
+      "delegation.weighting.0",
+      "delegation.weighting.1"
+     ],
+     "conditions": [
+      "Use a fixed observation date and distinguish assigned weight from votes actually cast."
+     ],
+     "statement": "A delegated vote, a direct vote and an unused assignment must be counted under the chosen rule."
+    },
+    "representation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "delegation.delegation.0",
+      "delegation.weighting.0",
+      "delegation.weighting.1"
+     ],
+     "conditions": [
+      "Use the actual account and delegation snapshot; multiple accounts do not demonstrate independent control."
+     ],
+     "statement": "Several sources of delegated weight can accumulate at one representative."
+    }
+   },
+   "family": "DECENTRALIZED_GOVERNANCE",
+   "limits": [
+    "This concept does not establish liability, mandates or the regularity of an institution."
+   ],
+   "name": "Delegated voting weight",
+   "observations": [],
+   "profile_id": "delegation",
+   "relationships": [],
+   "revision": "snapshot-v1"
+  },
+  {
+   "definition": {
+    "basis": "THEORETICAL",
+    "citations": [
+     "gibbard.theorem"
+    ],
+    "conditions": [
+     "Unrestricted ordinal rankings.",
+     "At least three attainable winners.",
+     "One deterministic outcome per profile."
+    ],
+    "statement": "Under the stated domain and range conditions, a deterministic, strategyproof single-winner rule is dictatorial."
+   },
+   "domain": "THEORETICAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": null,
+    "representation": null
+   },
+   "family": "SOCIAL_CHOICE",
+   "limits": [
+    "An existential incentive result identifies no prevalence, affected electorate or practical frequency."
+   ],
+   "name": "Strategyproofness impossibility for a single winner",
+   "observations": [],
+   "profile_id": "gibbard-satterthwaite",
+   "relationships": [
+    {
+     "relation": "CONSTRAINS",
+     "target": "mechanism-design@finite-v1"
+    },
+    {
+     "relation": "DISTINCT_FROM",
+     "target": "arrow@standard-v1"
+    }
+   ],
+   "revision": "ordinal-v1"
+  },
+  {
+   "definition": {
+    "basis": "INTERPRETATION",
+    "citations": [
+     "gibbard.theorem",
+     "ostrom.decision-centers",
+     "ostrom.oversight-example"
+    ],
+    "conditions": [
+     "Identify the agenda setter, voting power, execution authority and appeal rights."
+    ],
+    "statement": "Agenda control, concentration of votes, control of implementation and reversal are distinct routes to influence."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "ostrom.decision-centers",
+      "ostrom.oversight-example"
+     ],
+     "conditions": [
+      "Verify actual applicable powers and how remedies can be exercised."
+     ],
+     "statement": "A process can distribute votes while leaving effective reversal authority with one body."
+    },
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": null,
+    "representation": null
+   },
+   "family": "ACCOUNTABILITY",
+   "limits": [
+    "Capture of a real institution requires independent evidence. These are comparison dimensions."
+   ],
+   "name": "Governance capture and control points",
+   "observations": [],
+   "profile_id": "governance-capture",
+   "relationships": [],
+   "revision": "agenda-v1"
+  },
+  {
+   "definition": {
+    "basis": "INTERPRETATION",
+    "citations": [
+     "liquid.delegation",
+     "delegation.delegation.0",
+     "delegation.weighting.0",
+     "delegation.weighting.1"
+    ],
+    "conditions": [
+     "Specify whether onward delegation is allowed, and define the treatment of cycles and late overrides."
+    ],
+    "statement": "Liquid voting combines direct voting with delegation. Some designs allow an assigned delegate to redelegate."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": null,
+    "representation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "delegation.delegation.0",
+      "delegation.weighting.0",
+      "delegation.weighting.1"
+     ],
+     "conditions": [
+      "The local fixture reports unresolved weight and does not choose a fallback for the institution."
+     ],
+     "statement": "A transitive chain can concentrate weight, while a cycle can leave some weight without a terminal vote."
+    }
+   },
+   "family": "DECENTRALIZED_GOVERNANCE",
+   "limits": [
+    "The study description concerns a simulation. The transitive analysis here is a separate synthetic rule."
+   ],
+   "name": "Liquid democracy and transitive delegation",
+   "observations": [],
+   "profile_id": "liquid-democracy",
+   "relationships": [
+    {
+     "relation": "EXTENDS",
+     "target": "delegation@snapshot-v1"
+    }
+   ],
+   "revision": "dynamic-v1"
+  },
+  {
+   "definition": {
+    "basis": "THEORETICAL",
+    "citations": [
+     "majority-rule.decision-rule.0",
+     "majority-rule.decision-rule.1"
+    ],
+    "conditions": [
+     "State whether the denominator is valid ballots, participants or eligible members.",
+     "Separate the quorum and tie action."
+    ],
+    "statement": "A strict majority on an explicitly named denominator requires more than half of that denominator."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": {
+     "basis": "THEORETICAL",
+     "citations": [
+      "majority-rule.weighting.0",
+      "majority-rule.tie-rule.0"
+     ],
+     "conditions": [
+      "Equal vote weights and symmetric treatment are required; a fixed favored option changes tie treatment."
+     ],
+     "statement": "Equal counting and a candidate-independent rule can preserve equal treatment within the stated binary choice."
+    },
+    "participation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "majority-rule.decision-rule.0",
+      "majority-rule.decision-rule.1",
+      "w3c.objections"
+     ],
+     "conditions": [
+      "Report each denominator and exclude unknown counts from any inferred rate."
+     ],
+     "statement": "A majority of valid ballots can be a minority of eligible members."
+    },
+    "representation": null
+   },
+   "family": "COLLECTIVE_CHOICE",
+   "limits": [
+    "Binary aggregation leaves the agenda, rights and implementation authority to the surrounding institution."
+   ],
+   "name": "Binary majority rule",
+   "observations": [],
+   "profile_id": "majority",
+   "relationships": [
+    {
+     "relation": "DISTINCT_FROM",
+     "target": "arrow@standard-v1"
+    }
+   ],
+   "revision": "binary-v1"
+  },
+  {
+   "definition": {
+    "basis": "THEORETICAL",
+    "citations": [
+     "gibbard.theorem",
+     "game.normal-form"
+    ],
+    "conditions": [
+     "Record possible reports, outcomes and type-dependent utilities.",
+     "Test unilateral deviations for each other-player report profile."
+    ],
+    "statement": "A direct revelation mechanism maps reports to outcomes and checks contemplated deviations against utilities at true types."
+   },
+   "domain": "THEORETICAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "gibbard.theorem"
+     ],
+     "conditions": [
+      "Account for what a report changes, including transfers encoded in outcomes."
+     ],
+     "statement": "Incentive compatibility is a property of the specified rule and domain."
+    },
+    "participation": null,
+    "representation": null
+   },
+   "family": "GAME_THEORY",
+   "limits": [
+    "A pass covers the supplied finite table. Broader domains, coalitions and real-world preferences need additional evidence."
+   ],
+   "name": "Mechanism design and incentive compatibility",
+   "observations": [],
+   "profile_id": "mechanism-design",
+   "relationships": [],
+   "revision": "finite-v1"
+  },
+  {
+   "definition": {
+    "basis": "THEORETICAL",
+    "citations": [
+     "nash.best-response",
+     "game.normal-form"
+    ],
+    "conditions": [
+     "Fix all other players’ actions when evaluating a unilateral change.",
+     "Payoffs are conditional on the specified model."
+    ],
+    "statement": "At a pure Nash equilibrium, each declared action is a best response to the other declared actions."
+   },
+   "domain": "THEORETICAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": null,
+    "representation": null
+   },
+   "family": "GAME_THEORY",
+   "limits": [
+    "Forecasting and welfare comparisons require separate evidence. The checker enumerates pure profiles only."
+   ],
+   "name": "Nash equilibrium",
+   "observations": [],
+   "profile_id": "nash",
+   "relationships": [
+    {
+     "relation": "INFORMS",
+     "target": "collective-action@ostrom-v1"
+    }
+   ],
+   "revision": "pure-v1"
+  },
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "w3c.objections",
+     "w3c.thresholds"
+    ],
+    "conditions": [
+     "The group’s applicable charter and definitions establish the scope."
+    ],
+    "statement": "The W3C process describes substantial eligible support and no sustained objection as consensus."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "w3c.objections",
+      "w3c.chair"
+     ],
+     "conditions": [
+      "Elapsed time and resource costs would need observations from the relevant body."
+     ],
+     "statement": "Discussion and objection resolution are separate from recording a decision."
+    },
+    "fairness": {
+     "basis": "DOCUMENTED_RULE",
+     "citations": [
+      "w3c.objections",
+      "w3c.chair"
+     ],
+     "conditions": [
+      "Document who can raise an objection and who decides whether it persists."
+     ],
+     "statement": "The documented process requires the chair to consider legitimate objections."
+    },
+    "participation": {
+     "basis": "DOCUMENTED_RULE",
+     "citations": [
+      "w3c.objections",
+      "w3c.thresholds"
+     ],
+     "conditions": [
+      "Separate eligibility, abstention and active approval."
+     ],
+     "statement": "Abstention is possible; the charter can add requirements for active support."
+    },
+    "representation": null
+   },
+   "family": "ORGANIZATION",
+   "limits": [
+    "The process text describes requirements and discretion. It supplies no measured outcomes."
+   ],
+   "name": "Organizational consensus and objections",
+   "observations": [],
+   "profile_id": "organizational-consensus",
+   "relationships": [
+    {
+     "relation": "EXTENDS",
+     "target": "charter@w3c-89b33b7"
+    },
+    {
+     "relation": "DISTINCT_FROM",
+     "target": "majority@binary-v1"
+    }
+   ],
+   "revision": "w3c-89b33b7"
+  },
+  {
+   "definition": {
+    "basis": "INTERPRETATION",
+    "citations": [
+     "ostrom.oversight-example"
+    ],
+    "conditions": [
+     "Define what the principal observes, the agent’s incentives and the remedies available."
+    ],
+    "statement": "A principal-agent model separates the authorizing body from the actor exercising its discretion."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "ostrom.oversight-example"
+     ],
+     "conditions": [
+      "Identify who can implement or reverse a decision in the case at hand."
+     ],
+     "statement": "Appointment, authorization, monitoring and reversal can sit with different bodies."
+    },
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": null,
+    "representation": null
+   },
+   "family": "ACCOUNTABILITY",
+   "limits": [
+    "Institutional roles and payoff models leave actual compliance and accountability to evidence."
+   ],
+   "name": "Delegated authority and oversight",
+   "observations": [],
+   "profile_id": "principal-agent",
+   "relationships": [
+    {
+     "relation": "INFORMS",
+     "target": "governance-capture@agenda-v1"
+    }
+   ],
+   "revision": "oversight-v1"
+  },
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "apportionment.methods"
+    ],
+    "conditions": [
+     "Declare whether the weights are votes or population, the seat total and the tie rule."
+    ],
+    "statement": "Largest remainder and divisor methods allocate a fixed assembly size using a declared weight for each group."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "apportionment.methods"
+     ],
+     "conditions": [
+      "Compare with exact quotas and a paired fixed-population case."
+     ],
+     "statement": "Quota compliance and behavior as assembly size changes are distinct criteria."
+    },
+    "participation": null,
+    "representation": {
+     "basis": "DOCUMENTED_RULE",
+     "citations": [
+      "apportionment.methods"
+     ],
+     "conditions": [
+      "Disclose districting, list access and eligibility before drawing institutional conclusions."
+     ],
+     "statement": "Group seat shares and the chosen group weights describe different denominators."
+    }
+   },
+   "family": "COLLECTIVE_CHOICE",
+   "limits": [
+    "Seat assignments describe the supplied groups. They leave districting, candidate selection and realized representation unresolved."
+   ],
+   "name": "Proportional representation and apportionment",
+   "observations": [],
+   "profile_id": "proportional-apportionment",
+   "relationships": [],
+   "revision": "methods-v1"
+  },
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "irv.elimination"
+    ],
+    "conditions": [
+     "Pin treatment of exhaustion and tied eliminations; this is a single-winner variant."
+    ],
+    "statement": "Instant runoff repeatedly transfers first continuing preferences after eliminating a low candidate."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": {
+     "basis": "DOCUMENTED_RULE",
+     "citations": [
+      "irv.elimination"
+     ],
+     "conditions": [
+      "Round count measures algorithmic effort and requires a separate latency study."
+     ],
+     "statement": "A run with successive eliminations has distinct counting rounds."
+    },
+    "fairness": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "irv.elimination"
+     ],
+     "conditions": [
+      "Evaluate the same ballot profile and the exact tiebreak method."
+     ],
+     "statement": "Changing a tied elimination may change which winner remains."
+    },
+    "participation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "ranked-choice.participation.0"
+     ],
+     "conditions": [
+      "Preserve exhausted ballots and state both denominators."
+     ],
+     "statement": "The final continuing-ballot denominator can be smaller than the original ballot count."
+    },
+    "representation": null
+   },
+   "family": "COLLECTIVE_CHOICE",
+   "limits": [
+    "The Maine observation applies only to its certified tabulation. It cannot establish preference or turnout effects."
+   ],
+   "name": "Single-winner instant runoff",
+   "observations": [
+    {
+     "digest": "sha256:ead90540906f52eb87dec08392af7586c3dbf6757a734f39ad26559eb34aef63",
+     "observation_id": "obs.maine-final-share"
+    }
+   ],
+   "profile_id": "ranked-choice",
+   "relationships": [],
+   "revision": "irv-v1"
+  },
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "sortition.stratification"
+    ],
+    "conditions": [
+     "Specify recruitment, eligibility, replacement and any strata."
+    ],
+    "statement": "A civic selection design can use random selection specified within eligibility or stratification rules."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "sortition.stratification"
+     ],
+     "conditions": [
+      "Distinguish a plain uniform draw from a quota-constrained sample."
+     ],
+     "statement": "Individual equal chances and representative strata are separate selection goals."
+    },
+    "participation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "sortition.stratification"
+     ],
+     "conditions": [
+      "Report recruitment and nonresponse before applying a sampling model."
+     ],
+     "statement": "An eligible pool, volunteers who accept and committee members are different populations."
+    },
+    "representation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "sortition.stratification"
+     ],
+     "conditions": [
+      "The local calculation assumes a uniform sample without replacement and disjoint groups."
+     ],
+     "statement": "Equal marginal inclusion can coexist with a nonzero chance that a small group receives no seat."
+    }
+   },
+   "family": "COLLECTIVE_CHOICE",
+   "limits": [
+    "The pinned implementation describes stratification. The supplied probability model is a separate uniform synthetic design."
+   ],
+   "name": "Sortition and committee selection",
+   "observations": [],
+   "profile_id": "sortition",
+   "relationships": [],
+   "revision": "sampling-v1"
+  },
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "w3c.thresholds",
+     "council-qualified-majority.decision-rule.0",
+     "council-qualified-majority.decision-rule.1",
+     "council-qualified-majority.minority-protection.0",
+     "council-qualified-majority.minority-protection.1"
+    ],
+    "conditions": [
+     "Pin the fraction, inclusive or strict comparison, denominator and any member minimum."
+    ],
+    "statement": "A supermajority uses an approval fraction above one half under a specified denominator. A separate minimum member count can also apply."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": {
+     "basis": "THEORETICAL",
+     "citations": [
+      "w3c.thresholds"
+     ],
+     "conditions": [
+      "Compare only the approval threshold; keep agenda, turnout and quorum fixed."
+     ],
+     "statement": "With an unchanged electorate and denominator, a higher affirmative threshold cannot admit more approval profiles."
+    },
+    "fairness": null,
+    "participation": null,
+    "representation": {
+     "basis": "INTERPRETATION",
+     "citations": [
+      "council-qualified-majority.decision-rule.0",
+      "council-qualified-majority.decision-rule.1",
+      "council-qualified-majority.minority-protection.0",
+      "council-qualified-majority.minority-protection.1"
+     ],
+     "conditions": [
+      "Keep member count and voting weights distinct."
+     ],
+     "statement": "A separate member minimum changes which coalitions can pass even if their weighted sum qualifies."
+    }
+   },
+   "family": "COLLECTIVE_CHOICE",
+   "limits": [
+    "A blocking coalition in an arithmetic model does not measure actual influence or minority protection."
+   ],
+   "name": "Supermajority and multi-part threshold",
+   "observations": [
+    {
+     "digest": "sha256:58223add2842b17493219ec3a6a4eb5796987e2557376ad9532e1740693852b0",
+     "observation_id": "obs.council-minimum-members"
+    }
+   ],
+   "profile_id": "supermajority",
+   "relationships": [
+    {
+     "relation": "EXTENDS",
+     "target": "majority@binary-v1"
+    }
+   ],
+   "revision": "threshold-v1"
+  },
+  {
+   "definition": {
+    "basis": "DOCUMENTED_RULE",
+    "citations": [
+     "token-voting.problem.0",
+     "token-voting.weighting.0",
+     "token-voting.authority.0"
+    ],
+    "conditions": [
+     "Pin the deployed version, module, token snapshot and any administrator powers."
+    ],
+    "statement": "The documented Governor implementation separates proposal stages, voting weights and a counting module."
+   },
+   "domain": "INSTITUTIONAL",
+   "facets": {
+    "authority": null,
+    "decision_efficiency": null,
+    "fairness": null,
+    "participation": {
+     "basis": "DOCUMENTED_RULE",
+     "citations": [
+      "token-voting.participation.0"
+     ],
+     "conditions": [
+      "Use the pinned module. A separate measure is needed for eligible persons."
+     ],
+     "statement": "The counting module specifies which vote positions count toward quorum."
+    },
+    "representation": {
+     "basis": "DOCUMENTED_RULE",
+     "citations": [
+      "token-voting.weighting.0",
+      "token-voting.decision-rule.0",
+      "token-voting.capture.0",
+      "token-voting.capture.1"
+     ],
+     "conditions": [
+      "Name the snapshot and the source of voting power."
+     ],
+     "statement": "Voting weight and delegation depend on the token accounting rules."
+    }
+   },
+   "family": "DECENTRALIZED_GOVERNANCE",
+   "limits": [
+    "Token weight is neither a person count nor deployment evidence. Authority can also reside in upgrade or execution controls."
+   ],
+   "name": "Token-weighted governance",
+   "observations": [],
+   "profile_id": "token-governance",
+   "relationships": [
+    {
+     "relation": "INFORMS",
+     "target": "governance-capture@agenda-v1"
+    }
+   ],
+   "revision": "registered-v1"
+  }
+ ],
+ "schema_version": "1.0",
+ "sources": {
+  "register_version": "governance-v1",
+  "schema_version": "1.0",
+  "sources": [
+   {
+    "edition": "Git revision 89b33b7020efe7030e3b403974ead2e5b9264f7c",
+    "role": "PRIMARY",
+    "source": {
+     "digest": "sha256:6ca5a93e73f93f818f2af72ef11424de91307db39025103493510f3a94a8908a",
+     "kind": "repository_file",
+     "path": "index.bs",
+     "project": "onconsensus",
+     "repository": "w3c/process",
+     "revision": "git:89b33b7020efe7030e3b403974ead2e5b9264f7c",
+     "sensitivity": "public",
+     "source_id": "src.gov.w3c"
+    },
+    "title": "W3C Process source snapshot"
+   },
+   {
+    "edition": "Git revision cdb97ef4e950b6e7701a59f3b82593b0c436f68f",
+    "role": "IMPLEMENTATION",
+    "source": {
+     "digest": "sha256:8272f74cb648c00d01a7d94253951e5783135f1617d488ed3de31b8dc67d4df1",
+     "kind": "repository_file",
+     "path": "src/votekit/elections/election_types/approval/approval.py",
+     "project": "onconsensus",
+     "repository": "mggg/VoteKit",
+     "revision": "git:cdb97ef4e950b6e7701a59f3b82593b0c436f68f",
+     "sensitivity": "public",
+     "source_id": "src.gov.approval"
+    },
+    "title": "VoteKit approval rule documentation"
+   },
+   {
+    "edition": "Git revision 25f7a872267b549e60d67ca3899f219dff0deff0",
+    "role": "IMPLEMENTATION",
+    "source": {
+     "digest": "sha256:b824500f598a4153edf666159e64e09dd8b9ca75acb62e869914e6bd4047b790",
+     "kind": "repository_file",
+     "path": "README.md",
+     "project": "onconsensus",
+     "repository": "martinlackner/apportionment",
+     "revision": "git:25f7a872267b549e60d67ca3899f219dff0deff0",
+     "sensitivity": "public",
+     "source_id": "src.gov.apportionment"
+    },
+    "title": "Apportionment implementation documentation"
+   },
+   {
+    "edition": "Git revision 8409b4038f62c7648f35b02292a98dd3bf75330c",
+    "role": "IMPLEMENTATION",
+    "source": {
+     "digest": "sha256:c95b3a557288ba9a121c27e1697cee5fa002a3c16e164191002ed3549018a689",
+     "kind": "repository_file",
+     "path": "docs/source/iterative_methods.md",
+     "project": "onconsensus",
+     "repository": "voting-tools/pref_voting",
+     "revision": "git:8409b4038f62c7648f35b02292a98dd3bf75330c",
+     "sensitivity": "public",
+     "source_id": "src.gov.irv"
+    },
+    "title": "pref_voting iterative method documentation"
+   },
+   {
+    "edition": "Git revision 9ff29c96472d12ff75c8cb5e8e178117f23dac3b",
+    "role": "SECONDARY",
+    "source": {
+     "digest": "sha256:c1d86df49b1727aba3565c52597b6bc415343c1029a92071c8b6b08bea4310f6",
+     "kind": "repository_file",
+     "path": "docs/text-book/best-responses.rst",
+     "project": "onconsensus",
+     "repository": "drvinceknight/Nashpy",
+     "revision": "git:9ff29c96472d12ff75c8cb5e8e178117f23dac3b",
+     "sensitivity": "public",
+     "source_id": "src.gov.nash"
+    },
+    "title": "Nashpy best-response documentation"
+   },
+   {
+    "edition": "Git revision 9ff29c96472d12ff75c8cb5e8e178117f23dac3b",
+    "role": "SECONDARY",
+    "source": {
+     "digest": "sha256:5870416973b6ea41d0afc06be247890cdea802c3d9a45fb30d254a083dd08423",
+     "kind": "repository_file",
+     "path": "docs/text-book/normal-form-games.rst",
+     "project": "onconsensus",
+     "repository": "drvinceknight/Nashpy",
+     "revision": "git:9ff29c96472d12ff75c8cb5e8e178117f23dac3b",
+     "sensitivity": "public",
+     "source_id": "src.gov.game"
+    },
+    "title": "Nashpy normal-form documentation"
+   },
+   {
+    "edition": "Git revision 44d2ff0c832b2e2b9ea9dc0d11df0eed5c40f3cf",
+    "role": "IMPLEMENTATION",
+    "source": {
+     "digest": "sha256:7a837f6df7884361c4e933de400d76725ca949b55f28cf5d0c95271b2509bead",
+     "kind": "repository_file",
+     "path": "README.md",
+     "project": "onconsensus",
+     "repository": "sortitionfoundation/stratification-app",
+     "revision": "git:44d2ff0c832b2e2b9ea9dc0d11df0eed5c40f3cf",
+     "sensitivity": "public",
+     "source_id": "src.gov.sortition"
+    },
+    "title": "Sortition Foundation stratification implementation documentation"
+   },
+   {
+    "edition": "Git revision 933e3c0bfd7ea1a7dfb015591992f73b72f6169c",
+    "role": "PRIMARY",
+    "source": {
+     "digest": "sha256:bb17bcc2a79be5b016665eeb5b6ace1173b35eefb62bfd35a9b34bd04d623109",
+     "kind": "repository_file",
+     "path": "README.md",
+     "project": "onconsensus",
+     "repository": "tranberg/liquid",
+     "revision": "git:933e3c0bfd7ea1a7dfb015591992f73b72f6169c",
+     "sensitivity": "public",
+     "source_id": "src.gov.liquid"
+    },
+    "title": "Liquid democracy study repository description"
+   }
+  ],
+  "works": []
+ }
+}

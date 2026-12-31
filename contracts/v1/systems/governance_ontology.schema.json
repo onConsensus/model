@@ -1,0 +1,242 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/governance_ontology.schema.json",
+  "title": "Versioned governance ontology and evidence bindings",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sources",
+    "citations",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "sources": {
+      "$ref": "evidence.schema.json"
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "citation_id",
+          "source_id",
+          "source_revision",
+          "source_digest",
+          "locator"
+        ],
+        "properties": {
+          "citation_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "source_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "source_revision": {
+            "$ref": "../core/common.schema.json#/$defs/revision"
+          },
+          "source_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "locator": {
+            "$ref": "../core/common.schema.json#/$defs/locator"
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 200,
+      "uniqueItems": true
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_id",
+          "revision",
+          "domain",
+          "family",
+          "name",
+          "definition",
+          "facets",
+          "relationships",
+          "observations",
+          "limits"
+        ],
+        "properties": {
+          "profile_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "revision": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "domain": {
+            "enum": [
+              "INSTITUTIONAL",
+              "THEORETICAL"
+            ]
+          },
+          "family": {
+            "enum": [
+              "CONSTITUTIONAL_STRUCTURE",
+              "ORGANIZATION",
+              "DECENTRALIZED_GOVERNANCE",
+              "COLLECTIVE_CHOICE",
+              "SOCIAL_CHOICE",
+              "GAME_THEORY",
+              "ACCOUNTABILITY"
+            ]
+          },
+          "name": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "definition": {
+            "$ref": "#/$defs/finding"
+          },
+          "facets": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "authority",
+              "fairness",
+              "representation",
+              "participation",
+              "decision_efficiency"
+            ],
+            "properties": {
+              "authority": {
+                "$ref": "#/$defs/finding"
+              },
+              "fairness": {
+                "$ref": "#/$defs/finding"
+              },
+              "representation": {
+                "$ref": "#/$defs/finding"
+              },
+              "participation": {
+                "$ref": "#/$defs/finding"
+              },
+              "decision_efficiency": {
+                "$ref": "#/$defs/finding"
+              }
+            }
+          },
+          "relationships": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation",
+                "target"
+              ],
+              "properties": {
+                "relation": {
+                  "enum": [
+                    "EXTENDS",
+                    "CONSTRAINS",
+                    "INFORMS",
+                    "DISTINCT_FROM"
+                  ]
+                },
+                "target": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9][a-z0-9._-]*@[a-z0-9][a-z0-9._-]*$",
+                  "maxLength": 200
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "observation_id",
+                "digest"
+              ],
+              "properties": {
+                "observation_id": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "digest": {
+                  "$ref": "../core/common.schema.json#/$defs/digest"
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 10,
+            "uniqueItems": true
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            },
+            "minItems": 1,
+            "maxItems": 8,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 48,
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "basis",
+        "conditions",
+        "citations"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "basis": {
+          "enum": [
+            "THEORETICAL",
+            "DOCUMENTED_RULE",
+            "OBSERVATION",
+            "INTERPRETATION"
+          ]
+        },
+        "conditions": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 12,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

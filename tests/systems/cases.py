@@ -15,7 +15,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import oc_testing
 from oc.claims.graph import new_graph
-from oc.core.canonical import digest_bytes, pretty
+from oc.core.canonical import digest_bytes, digest_object, pretty
 from oc.core.paths import line_span
 from oc.systems.catalog import Catalog
 from oc.systems.claims import card_export
@@ -34,11 +34,18 @@ Rule version one applied until the end of March.
 Rule version two has applied since the first of April.
 """
 
+MINUTES = b"""# Invented garden council minutes
 
-def cite(start: int, end: int | None = None) -> dict[str, Any]:
-    span = line_span(SOURCE, start, end or start)
+The council proposed the planting plan on March 20, 2026.
+The council adopted the plan on April 1, 2026.
+Ten of twelve eligible gardeners participated.
+"""
+
+
+def cite(start: int, end: int | None = None, *, minutes: bool = False) -> dict[str, Any]:
+    span = line_span(MINUTES if minutes else SOURCE, start, end or start)
     return {
-        "source_id": "src.handbook",
+        "source_id": "src.minutes" if minutes else "src.handbook",
         "locator": {
             "start_line": start,
             "end_line": end or start,
@@ -79,7 +86,22 @@ def evidence() -> dict[str, Any]:
                 "title": "Invented protocol handbook",
                 "edition": "synthetic",
                 "role": "PRIMARY",
-            }
+            },
+            {
+                "source": {
+                    "source_id": "src.minutes",
+                    "project": "onconsensus",
+                    "kind": "repository_file",
+                    "repository": "onConsensus/synthetic",
+                    "revision": "fixture:systems-v1",
+                    "path": "minutes.md",
+                    "digest": digest_bytes(MINUTES),
+                    "sensitivity": "public",
+                },
+                "title": "Invented garden council minutes",
+                "edition": "synthetic",
+                "role": "EVIDENCE",
+            },
         ],
         "works": [],
     }
@@ -250,11 +272,19 @@ def process() -> dict[str, Any]:
         ],
         "decided_at": "2026-04-01T00:00:00Z",
         "stages": [
-            {"stage": "PROPOSED", "at": "2026-03-20T00:00:00Z", "citations": [cite(8)]},
-            {"stage": "ADOPTED", "at": "2026-04-01T00:00:00Z", "citations": [cite(8)]},
+            {
+                "stage": "PROPOSED",
+                "at": "2026-03-20T00:00:00Z",
+                "citations": [cite(3, minutes=True)],
+            },
+            {
+                "stage": "ADOPTED",
+                "at": "2026-04-01T00:00:00Z",
+                "citations": [cite(4, minutes=True)],
+            },
             {"stage": "IMPLEMENTED", "at": "2026-05-01T00:00:00Z", "citations": []},
         ],
-        "participation": {"participated": 10, "eligible": 12, "citations": [cite(8)]},
+        "participation": {"participated": 10, "eligible": 12, "citations": [cite(5, minutes=True)]},
         "interpretations": [
             reading("reading-a", "Invented reader A", "abstentions-count"),
             reading("reading-b", "Invented reader B", "abstentions-do-not-count"),
@@ -269,6 +299,17 @@ def changed_catalog() -> dict[str, Any]:
     facets["quorum"] = fact("Two thirds must decide.", 7, "BYZANTINE_TWO_THIRDS")
     facets["progress"] = gap("The passage was withdrawn.")
     return document
+
+
+def comparison_query(*facets: str) -> dict[str, Any]:
+    return {
+        "schema_version": "1.0",
+        "catalog_digest": digest_object("systems.catalog", catalog()),
+        "evidence_digest": digest_object("systems.evidence", evidence()),
+        "left": "lantern",
+        "right": "beacon",
+        "required_facets": list(facets),
+    }
 
 
 T0, T1, FAR = "2026-01-01T00:00:00Z", "2026-02-01T00:00:00Z", "2027-01-01T00:00:00Z"
@@ -287,14 +328,29 @@ def committed() -> dict[str, bytes]:
     stale = copy.deepcopy(process())
     stale["record_id"] = "garden-decision-stale"
     stale["rule_versions"] = stale["rule_versions"][:1]
+    disputed = process()
+    disputed["record_id"] = "garden-decision-conflicting-date"
+    disputed["decided_at"] = "2026-02-01T00:00:00Z"
+    disputed["stages"].append({"stage": "ADOPTED", "at": disputed["decided_at"], "citations": []})
+    matching = comparison_query("fault_model", "membership")
     documents = {
         "evidence.json": evidence(),
         "catalog.json": catalog(),
         "process.json": process(),
         "process-stale-rule.json": stale,
+        "process-conflicting-date.json": disputed,
+        "compare-matching.json": matching,
+        "compare-unknown-timing.json": comparison_query("fault_model", "progress_timing"),
+        "compare-stale.json": matching | {"catalog_digest": "sha256:" + "0" * 64},
     } | {f"case-{name}.json": document for name, document in cases().items()}
     documents |= {f"{name}.json": document for name, document in graphs().items()}
-    return {"handbook.md": SOURCE} | {n: pretty(d).encode() for n, d in documents.items()}
+    from systems.governance_cases import committed as governance_fixtures
+
+    return (
+        governance_fixtures()
+        | {"handbook.md": SOURCE, "minutes.md": MINUTES}
+        | {n: pretty(d).encode() for n, d in documents.items()}
+    )
 
 
 if __name__ == "__main__":

@@ -57,6 +57,7 @@ class Card:
     subject_version: str
     works: tuple[str, ...]
     facets: Mapping[str, Facet]
+    work_locators: tuple[tuple[str, str | None], ...] = ()
 
     @property
     def gaps(self) -> list[dict[str, str]]:
@@ -65,6 +66,10 @@ class Card:
             for name, facet in self.facets.items()
             if facet.gap is not None
         ]
+
+    def citations(self) -> Iterator[Citation]:
+        for facet in self.facets.values():
+            yield from facet.citations
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -173,8 +178,8 @@ class Catalog:
         where = f"/cards/{data['card_id']}"
         if data["node_id"] not in nodes:
             raise OcError(SystemsReason.SYSTEMS_REFERENCE_UNKNOWN, "unknown node", where=where)
-        works = tuple(work["work_id"] for work in data["works"])
-        if not self.sources.works.keys() >= set(works):
+        work_locators = tuple((work["work_id"], work["section"]) for work in data["works"])
+        if not all(work_id in self.sources.works for work_id, _ in work_locators):
             raise OcError(SystemsReason.SYSTEMS_REFERENCE_UNKNOWN, "unknown work", where=where)
         required = FACETS[data["kind"]]
         if set(data["facets"]) != set(required):
@@ -190,7 +195,8 @@ class Catalog:
             node_id=data["node_id"],
             name=data["name"],
             subject_version=data["subject_version"],
-            works=works,
+            works=tuple(work_id for work_id, _ in work_locators),
+            work_locators=work_locators,
             facets={
                 name: parse_facet(name, data["facets"][name], self.sources, f"{where}/{name}")
                 for name in required
@@ -273,6 +279,14 @@ def compare(found: Catalog, left_id: str, right_id: str) -> dict[str, Any]:
         "right": right_id,
         "kind": left.kind,
         "catalog_digest": found.digest,
+        "evidence_digest": found.sources.digest,
+        "card_revisions": {
+            side: {"card_version": card.card_version, "subject_version": card.subject_version}
+            for side, card in (("left", left), ("right", right))
+        },
+        "sources": found.sources.references(
+            (*left.citations(), *right.citations(), *_find_citations(distinctions))
+        ),
         "summary": by_relation,
         "facets": rows,
         "distinctions": distinctions,
@@ -352,6 +366,7 @@ def progress_conclusion(card: Card, assumed: Mapping[str, Sequence[str]]) -> dic
         "reason_codes": sorted(codes),
         "guarantee": None if codes else progress.to_dict(),
         "assumptions": checks,
+        "failure_boundary": card.facets["failure_boundary"].to_dict(),
     }
 
 

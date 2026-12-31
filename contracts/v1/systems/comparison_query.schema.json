@@ -1,0 +1,22 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/comparison_query.schema.json",
+  "title": "Revision-pinned mechanism comparison",
+  "description": "Two cards and the recorded facets that must match before the query returns MATCHED.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "catalog_digest", "evidence_digest", "left", "right", "required_facets"],
+  "properties": {
+    "schema_version": {"$ref": "../core/common.schema.json#/$defs/version"},
+    "catalog_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
+    "evidence_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
+    "left": {"$ref": "../core/common.schema.json#/$defs/id"},
+    "right": {"$ref": "../core/common.schema.json#/$defs/id"},
+    "required_facets": {
+      "type": "array",
+      "items": {"type": "string", "pattern": "^[a-z][a-z0-9_]*$", "maxLength": 64},
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  }
+}

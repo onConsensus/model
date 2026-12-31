@@ -1,0 +1,31 @@
+{
+  "case_id": "seats-5",
+  "groups": [
+    {
+      "group": "apple",
+      "weight": 5
+    },
+    {
+      "group": "birch",
+      "weight": 3
+    },
+    {
+      "group": "cedar",
+      "weight": 1
+    }
+  ],
+  "method": "LARGEST_REMAINDER",
+  "schema_version": "1.0",
+  "scope": {
+    "period": "One invented decision cycle",
+    "population": "Invented members and groups",
+    "question": "Compare rules in an invented council."
+  },
+  "seats": 5,
+  "synthetic": true,
+  "tie_order": [
+    "apple",
+    "birch",
+    "cedar"
+  ]
+}

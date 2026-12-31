@@ -148,6 +148,46 @@
         }
       },
       "description": "What the case is about. An answer never extends past it."
+    },
+    "threshold_check": {
+      "type": "object",
+      "required": [
+        "affirmative",
+        "denominator",
+        "base",
+        "threshold",
+        "operator"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "affirmative": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "base": {
+          "enum": [
+            "VALID_BALLOTS",
+            "PARTICIPANTS",
+            "ELIGIBLE"
+          ]
+        },
+        "threshold": {
+          "type": "string"
+        },
+        "operator": {
+          "enum": [
+            "AT_LEAST",
+            "STRICTLY_MORE"
+          ]
+        }
+      }
     }
   }
 }

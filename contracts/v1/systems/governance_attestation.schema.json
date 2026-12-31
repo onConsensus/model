@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/systems/governance_attestation.schema.json",
+  "title": "Structured adoption or effective-rule evidence span",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record_id",
+    "rule_version",
+    "kind"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "record_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "rule_version": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "kind": {
+      "enum": [
+        "ADOPTION",
+        "RULE_VERSION"
+      ]
+    },
+    "adopted_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "in_force_from": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "in_force_until": {
+      "type": [
+        "null",
+        "string"
+      ],
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+    }
+  }
+}

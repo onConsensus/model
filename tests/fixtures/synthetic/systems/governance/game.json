@@ -1,0 +1,68 @@
+{
+  "case_id": "public-goods-dilemma",
+  "payoffs": [
+    {
+      "actions": [
+        "contribute",
+        "contribute"
+      ],
+      "utilities": [
+        3,
+        3
+      ]
+    },
+    {
+      "actions": [
+        "contribute",
+        "withhold"
+      ],
+      "utilities": [
+        0,
+        4
+      ]
+    },
+    {
+      "actions": [
+        "withhold",
+        "contribute"
+      ],
+      "utilities": [
+        4,
+        0
+      ]
+    },
+    {
+      "actions": [
+        "withhold",
+        "withhold"
+      ],
+      "utilities": [
+        1,
+        1
+      ]
+    }
+  ],
+  "players": [
+    {
+      "actions": [
+        "contribute",
+        "withhold"
+      ],
+      "player": "ivy"
+    },
+    {
+      "actions": [
+        "contribute",
+        "withhold"
+      ],
+      "player": "oak"
+    }
+  ],
+  "schema_version": "1.0",
+  "scope": {
+    "period": "One invented decision cycle",
+    "population": "Invented members and groups",
+    "question": "Compare rules in an invented council."
+  },
+  "synthetic": true
+}
