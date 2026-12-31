@@ -157,6 +157,13 @@
             },
             "value": {
               "type": "string"
+            },
+            "source_span_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha256:[0-9a-f]{64}$"
             }
           }
         },
@@ -190,6 +197,18 @@
             },
             "value": {
               "type": "string"
+            },
+            "source_path": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "source_revision": {
+              "type": [
+                "string",
+                "null"
+              ]
             }
           }
         }

@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 from collections.abc import Iterator
-from dataclasses import dataclass
-from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal
+from dataclasses import dataclass, replace
+from decimal import ROUND_HALF_EVEN, ROUND_HALF_UP, Decimal, localcontext
 from typing import Protocol
 
 from oc.bibliography.library import fold
@@ -30,6 +30,11 @@ _LEFT_OUT = re.compile(
 _POWERS = frozenset(Decimal(10) ** n for n in range(-12, 13) if n) | {
     Decimal(n) for n in (60, 1024, 3600)
 }
+_MAGNITUDE = re.compile(r"^\s*(thousand|million|billion|trillion)\b", re.I)
+_MAGNITUDES = {"thousand": 3, "million": 6, "billion": 9, "trillion": 12}
+_UNCERTAINTY = re.compile(
+    r"\b(?:(?:confidence|credible) interval|standard error|margin of error)\b|±", re.I
+)
 
 
 @dataclass(frozen=True, slots=True)
@@ -60,7 +65,8 @@ def _ask(question: str, code: R, expected: str = "", observed: str = "") -> Find
 
 
 def show(value: Decimal) -> str:
-    return format(value.normalize(), "f") if value else "0"
+    text = format(value, "f") if value else "0"
+    return text.rstrip("0").rstrip(".") if "." in text else text
 
 
 def _rounds_to(value: Decimal, shown: Number) -> bool:
@@ -74,8 +80,12 @@ def _rounds_to(value: Decimal, shown: Number) -> bool:
 def _unit(number: Number, fact: Fact, header: str) -> str:
     """The unit as written after the number, or in the table header."""
     if number.percent:
-        return "percentage points" if "point" in number.after else "%"
+        return (
+            "percentage points" if re.match(r"\s*percentage points?\b", number.after, re.I) else "%"
+        )
     after = re.sub(r"^[\s-]+", "", number.after)
+    if rate := re.match(r"([^\W\d]+)\s*/\s*([^\W\d]+)", after):
+        return one_unit(rate[0])
     size = max(len(fact.unit.split()), 1)
     words = re.match(r"[^\W\d]+" + r"(?:\s+[^\W\d]+)?" * (size - 1), after)
     if words and (one_unit(words[0]) == fact.unit or known_unit(words[0].split()[0])):
@@ -87,17 +97,31 @@ def _unit(number: Number, fact: Fact, header: str) -> str:
     return fact.unit if fact.unit in named else ""
 
 
-def _target(fact: Fact, number: Number) -> Decimal | None:
+def _derived_count(fact: Fact, number: Number, unit: str) -> bool:
+    return bool(
+        unit == "%"
+        and number.of is not None
+        and fact.denominator
+        and fact.value is not None
+        and (not fact.unit or not known_unit(fact.unit) and "/" not in fact.unit)
+        and 0 <= fact.value <= fact.denominator
+        and fact.value == fact.value.to_integral_value()
+    )
+
+
+def _target(fact: Fact, number: Number, unit: str) -> Decimal | None:
     """What a correct number would show. A percentage of a count is worked out exactly."""
     if fact.value is None:
         return None
-    if number.percent and fact.unit != "%" and fact.denominator:
+    if _derived_count(fact, number, unit) and fact.denominator:
         return fact.value * 100 / fact.denominator
     return fact.value
 
 
 def _numbers(text: str, fact: Fact, header: str) -> Iterator[Finding]:
     if fact.value is None:
+        if numbers(text):
+            yield _ask("evidence", R.FACTCHECK_EVIDENCE_MISSING)
         return
     # "four servers" names the population. It is not a result.
     for phrase in (*fact.population, *fact.assumptions):
@@ -106,17 +130,33 @@ def _numbers(text: str, fact: Fact, header: str) -> Iterator[Finding]:
     if not found:
         yield _ask("value", R.FACTCHECK_VALUE_UNSTATED, show(fact.value))
         return
+    if any(len(n.value.as_tuple().digits) > 160 or abs(n.value.adjusted()) > 160 for n in found):
+        yield _ask("value", R.FACTCHECK_VALUE_UNSTATED, show(fact.value))
+        return
+
+    def expanded(number: Number) -> Number:
+        match = _MAGNITUDE.match(number.after)
+        if match is None or number.percent:
+            return number
+        power = _MAGNITUDES[match[1].lower()]
+        return replace(number, value=number.value.scaleb(power), places=number.places - power,
+                       after=number.after[match.end():])  # fmt: skip
+
+    found = tuple(map(expanded, found))
+    if len(found) > 1:
+        yield _ask("value", R.FACTCHECK_NUMBERS_AMBIGUOUS)
 
     def distance(number: Number) -> tuple[bool, bool, Decimal]:
-        target, unit = _target(fact, number) or Decimal(0), _unit(number, fact, header)
+        unit = _unit(number, fact, header)
+        target = _target(fact, number, unit) or Decimal(0)
         same = _rounds_to(target * (factor(fact.unit, unit) or 1), number)
         return not same, unit != fact.unit, abs(target - number.value)
 
     number = min(found, key=distance)
-    target = _target(fact, number)
-    assert target is not None  # noqa: S101 - fact.value was checked above
     unit = _unit(number, fact, header)
-    derived = number.percent and fact.unit != "%"
+    target = _target(fact, number, unit)
+    assert target is not None  # noqa: S101 - fact.value was checked above
+    derived = _derived_count(fact, number, unit)
     if number.value == target:
         yield _pass("value", show(target), show(number.value))
     elif _rounds_to(target, number):
@@ -132,7 +172,7 @@ def _numbers(text: str, fact: Fact, header: str) -> Iterator[Finding]:
             yield _fail("scale", R.FACTCHECK_SCALE_DIFFERS, show(target), show(number.value))
         else:
             yield _fail("value", R.FACTCHECK_VALUE_DIFFERS, show(target), show(number.value))
-    if fact.unit and not derived:
+    if (fact.unit or unit) and not derived:
         if not unit:
             yield _ask("unit", R.FACTCHECK_UNIT_UNSTATED, fact.unit)
         elif unit != fact.unit:
@@ -140,11 +180,10 @@ def _numbers(text: str, fact: Fact, header: str) -> Iterator[Finding]:
         else:
             yield _pass("unit", fact.unit, unit)
     if fact.denominator is not None:
-        others = {n.value for n in found} | {n.of for n in found}
         if number.of is not None and number.of != fact.denominator:
             yield _fail("denominator", R.FACTCHECK_DENOMINATOR_DIFFERS, show(fact.denominator),
                         show(number.of))  # fmt: skip
-        elif fact.denominator in others:
+        elif number.of == fact.denominator:
             yield _pass("denominator", show(fact.denominator), show(fact.denominator))
         else:
             yield _ask("denominator", R.FACTCHECK_DENOMINATOR_UNSTATED, show(fact.denominator))
@@ -164,9 +203,6 @@ def _words(text: str, fact: Fact) -> Iterator[Finding]:
             else _fail("statistic", R.FACTCHECK_STATISTIC_DIFFERS, fact.statistic, stated[0])
         )
     scope, link = quantifier(text), effect(text)
-    if negated(text) and (scope or link):
-        yield _ask("scope", R.FACTCHECK_NEGATION)
-        return
     if scope:
         known = STRENGTH.get(fact.quantifier or "", -1)
         yield (_pass("scope", fact.quantifier or "", scope[1]) if STRENGTH[scope[0]] <= known else
@@ -184,7 +220,10 @@ def compare(
     validator: StatisticalValidator | None = None,
 ) -> tuple[Finding, ...]:  # fmt: skip
     """`article` is the whole text: an assumption may be stated anywhere in it."""
-    found = [*_numbers(text, fact, header), *_words(text, fact)]
+    if negated(text):
+        return (_ask("scope", R.FACTCHECK_NEGATION),)
+    with localcontext(prec=512):
+        found = [*_numbers(text, fact, header), *_words(text, fact)]
     if prose:
         near, whole = f" {fold(text)} ", f" {fold(article or text)} "
         if fact.population and not any(f" {fold(p)} " in near for p in fact.population):
@@ -196,6 +235,8 @@ def compare(
             found.append(
                 _ask("missing_cases", R.FACTCHECK_MISSING_CASES_UNSTATED, str(fact.missing))
             )
+        if fact.uncertainty_required and not _UNCERTAINTY.search(text):
+            found.append(_ask("uncertainty", R.FACTCHECK_UNCERTAINTY_UNSTATED))
         if tested(text):
             answer = validator.supports(fact, text) if validator else Outcome.UNKNOWN
             found.append(
@@ -212,4 +253,4 @@ def compare(
     if fact.contradicts:
         found.append(_ask("sources", R.FACTCHECK_SOURCES_DISAGREE, fact.fact_id,
                           ", ".join(fact.contradicts)))  # fmt: skip
-    return tuple(found)
+    return tuple(found) if found else (_ask("evidence", R.FACTCHECK_EVIDENCE_MISSING),)

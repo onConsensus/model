@@ -17,7 +17,7 @@ _WORDS = {w: i for i, w in enumerate(
 _NUMBER = re.compile(
     r"(?<![\w.,/§#-])([-+\u2212]?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|"
     rf"\b(?:{'|'.join(_WORDS)})\b)(\s?%|\s(?:percentage points?|percent|per cent)\b)?"
-    r"(?![\w/]|,\d|\.\d)",
+    r"(?![/]|,\d|\.\d)(?=$|[^\w]|(?:ns|us|[µμ]s|ms|s|min|h|d|[kmg](?:i)?b|b)(?!\w))",
     re.IGNORECASE,
 )
 _OF = re.compile(r"\s+(?:out\s+)?of\s+(?:the\s+|all\s+|its\s+)?", re.IGNORECASE)
@@ -207,7 +207,10 @@ def _equations(text: str) -> Iterator[Item]:
 
 def read_plan(data: bytes) -> tuple[Item, ...]:
     """Tables, figures, equations and sentences, in the order of the article."""
-    text = data.decode("utf-8").replace("\r\n", "\n")
+    try:
+        text = data.decode("utf-8").replace("\r\n", "\n")
+    except UnicodeDecodeError:
+        raise OcError(Reason.LOCATOR_INVALID, "the article is not UTF-8") from None
     live = re.sub(r"(?ms)^(```|~~~).*?^\1[^\n]*$|<!--.*?-->",
                   lambda m: re.sub(r"[^\n]", " ", m[0]), text)  # fmt: skip
     lines = live.split("\n")
