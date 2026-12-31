@@ -13,6 +13,11 @@ PYTHONPATH=src python -m oc editorial review ../website --revision <commit> <dra
 PYTHONPATH=src python -m oc editorial survey ../website --revision <commit> --as-of 2026-12-20T00:00:00Z
 ```
 
+Use `--review-ledger` to read exact human decisions from the local review ledger.
+Use `--literature` with a local `oc literature search` result at the same cutoff
+to add reading leads and unread versions. The checklist records its digest and
+leaves the reader to consult the source matrix for scope, rights and evidence.
+
 Exit codes of `review`: `3` something is against the standards, `4` a stage is
 open, `0` every stage is done.
 
@@ -37,6 +42,10 @@ open, `0` every stage is done.
   shares the independence of the person who controls it.
 - `editorial_sole_owner` does not complete `editorial_review`. Section 01 of the
   standards asks for a second editor also for the editor's own writing.
+- The latest record for each person, stage and exact subject takes precedence.
+  A current refusal by an author or fact checker keeps that stage open.
+- An observed publication is checked against the decisions in force when it
+  occurred. Subsequent approvals can complete current stages separately.
 
 `readiness` answers four questions separately: is the draft ready, is it
 reviewed, has the author approved it, is this version published? `label` is
@@ -58,7 +67,9 @@ images, and an active embargo keep a stage open. Two findings are for the editor
 to judge, and an acceptance of the exact draft settles them: a possible conflict
 of interest, and quoted words without a source. They stay visible.
 
-A report never shows an embargo's date or reason.
+A report never shows an embargo's date or reason. An unreadable or ambiguous
+embargo register leaves release open. Quotation checks with unavailable source
+text and unresolved fact-check items also stay open.
 
 ## Suggestions
 

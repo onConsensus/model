@@ -139,6 +139,62 @@ class Stages(Base):
 
 
 class Standards(Base):
+    def test_machine_contribution_cannot_claim_human_origin(self) -> None:
+        document = piece()
+        document["contributions"][1] |= {"kind": "analysis", "origin": "human"}
+        result = self.review(document)
+        self.assertEqual(self.problems(result)["GENERATED_TEXT"], "FAIL")
+        self.assertFalse(result["readiness"]["draft_ready"])
+
+    def test_incomplete_or_unreadable_embargo_register_blocks_release(self) -> None:
+        for value in (
+            "tern-returns: &hold\n  embargo_until: 2026-06-01T00:00:00Z\n",
+            "tern-returns:\n  embargo_until: 2026-06-01T00:00:00Z\nother: {}\nother: {}\n",
+            "tern-returns:\n  embargo_block: true\n",
+        ):
+            with self.subTest(value=value):
+                result = self.review(index=self.index(**{"_data/embargoes.yml": value}))
+                self.assertIn("EMBARGO_CONFLICT", self.problems(result))
+                self.assertFalse(result["readiness"]["published"])
+                self.assertNotIn("2026-06-01", render(result))
+
+    def test_unavailable_quote_keeps_the_exact_draft_open(self) -> None:
+        missing = {
+            "check": "quotation",
+            "outcome": "UNKNOWN",
+            "code": "CITATIONS_SOURCE_UNAVAILABLE",
+            "detail": "",
+            "line": 8,
+        }
+        result = self.review(found=dossier(DRAFT, missing))
+        self.assertEqual(self.problems(result)["QUOTATION_UNVERIFIED"], "UNKNOWN")
+        self.assertFalse(result["readiness"]["draft_ready"])
+
+    def test_later_decline_overrides_same_persons_acceptance(self) -> None:
+        document = piece()
+        subject = digest_bytes(DRAFT.encode())
+        declines = [
+            record(
+                "author_decision", "ada", subject, outcome="declined", at="2026-04-18T00:00:00Z"
+            ),
+            record("fact_check", "di", subject, outcome="declined", at="2026-04-18T00:00:00Z"),
+        ]
+        for ordered in (document["records"] + declines, declines + document["records"]):
+            result = self.review(document | {"records": ordered})
+            self.assertEqual(self.stage(result, "author_decision"), ("open", ["NOT_ACCEPTED"]))
+            self.assertEqual(self.stage(result, "fact_check"), ("open", ["NOT_ACCEPTED"]))
+            self.assertIn("RELEASED_UNAPPROVED", self.problems(result))
+
+    def test_reviews_after_release_cannot_authorize_it_retroactively(self) -> None:
+        document = piece()
+        document["decisions"] = [
+            d | {"decided_at": "2026-04-28T00:00:00Z"} for d in document["decisions"]
+        ]
+        result = self.review(document)
+        self.assertTrue(result["readiness"]["reviewed"])
+        self.assertEqual(self.problems(result)["RELEASED_UNAPPROVED"], "FAIL")
+        self.assertFalse(result["readiness"]["published"])
+
     def blocked(self, draft: str, code: str, stage: str, **changes: Any) -> None:
         """The finding blocks the stage although every person approved this draft."""
         report = self.review(None, draft, **changes)
@@ -282,6 +338,33 @@ class Standards(Base):
 
 
 class Suggestions(Base):
+    def test_existing_literature_search_adds_reading_leads_only_at_its_cutoff(self) -> None:
+        from literature.corpus import AS_OF as SEARCH_AT
+        from literature.corpus import FOLDER as LITERATURE
+
+        code, matrix = run_cli(
+            "literature",
+            "search",
+            str(LITERATURE),
+            "--as-of",
+            SEARCH_AT,
+            "--policy",
+            str(LITERATURE / "policy.json"),
+            "latency",
+            "--limit",
+            "2",
+        )
+        self.assertEqual(code, 0)
+        for at, status in ((SEARCH_AT, "recorded"), (AS_OF, "stale")):
+            report = review(
+                DRAFT.encode(), "draft.md", proposed(), self.index(), at, literature=matrix
+            )
+            leads = report["suggestions"]["literature"]
+            self.assertEqual(leads["status"], status)
+            expected = [r["work"] for r in matrix["rows"]] if at == SEARCH_AT else []
+            self.assertEqual([r["work"] for r in leads["works"]], expected)
+            self.assertFalse(report["readiness"]["approved"])
+
     def test_related_pieces_that_readers_can_see(self) -> None:
         found = self.review()["suggestions"]
         self.assertEqual(

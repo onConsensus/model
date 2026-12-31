@@ -318,6 +318,60 @@
           "items": {
             "$ref": "report.schema.json#/$defs/term"
           }
+        },
+        "literature": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "matrix_digest",
+            "status",
+            "works"
+          ],
+          "properties": {
+            "matrix_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "status": {
+              "enum": [
+                "recorded",
+                "stale"
+              ]
+            },
+            "works": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "work",
+                  "rank",
+                  "unread_versions",
+                  "gaps"
+                ],
+                "properties": {
+                  "work": {
+                    "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+                  },
+                  "rank": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "unread_versions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "../bibliography/shared.schema.json#/$defs/identifier"
+                    }
+                  },
+                  "gaps": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "../core/common.schema.json#/$defs/reason_code"
+                    }
+                  }
+                }
+              }
+            }
+          }
         }
       }
     }
