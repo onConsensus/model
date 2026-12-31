@@ -1,0 +1,228 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/claims/reasoning.schema.json",
+  "title": "Authorized claim reasoning paths",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "root",
+    "nodes",
+    "edges",
+    "paths"
+  ],
+  "properties": {
+    "root": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "digest",
+          "kind"
+        ],
+        "properties": {
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "kind": {
+            "enum": [
+              "claim",
+              "mechanism_claim",
+              "mathematical_result",
+              "assumption",
+              "evidence",
+              "source"
+            ]
+          },
+          "claim_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "states": {
+            "$ref": "trace.schema.json#/properties/states"
+          },
+          "replication": {
+            "enum": [
+              "DIRECT_CONFIRMED",
+              "INHERITED",
+              "UNRESOLVED"
+            ]
+          },
+          "support_basis": {
+            "enum": [
+              "mixed",
+              "inferred",
+              "direct",
+              "unestablished"
+            ]
+          },
+          "conditions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "WITHHELD",
+                "DISPUTED",
+                "RETRACTED",
+                "SUPERSEDED",
+                "STALE",
+                "ASSUMPTION_CHANGED",
+                "INFERENCE_UNVERIFIED",
+                "UNRESOLVED"
+              ]
+            }
+          },
+          "dependency_conditions": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "WITHHELD",
+                "DISPUTED",
+                "RETRACTED",
+                "SUPERSEDED",
+                "STALE",
+                "ASSUMPTION_CHANGED",
+                "INFERENCE_UNVERIFIED",
+                "UNRESOLVED"
+              ]
+            }
+          },
+          "assumption": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "assumption_id",
+              "statement",
+              "state"
+            ],
+            "properties": {
+              "assumption_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "statement": {
+                "$ref": "../core/common.schema.json#/$defs/text"
+              },
+              "state": {
+                "enum": [
+                  "stated",
+                  "tested",
+                  "violated"
+                ]
+              }
+            }
+          },
+          "evidence_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "finding": {
+            "enum": [
+              "positive",
+              "negative",
+              "inconclusive"
+            ]
+          },
+          "controls": {
+            "enum": [
+              "passed",
+              "failed",
+              "not_run"
+            ]
+          },
+          "usable": {
+            "type": "boolean"
+          },
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "locator": {
+            "$ref": "locator.schema.json"
+          }
+        }
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "relation",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "relation": {
+            "enum": [
+              "derived_from",
+              "contradicts",
+              "disputes",
+              "supersedes",
+              "supports",
+              "reproduces",
+              "earlier_revision",
+              "earlier_support",
+              "assumes",
+              "cites.stated",
+              "cites.inferred",
+              "cites.measured",
+              "cites.reproduced",
+              "cites.human_approved",
+              "cites.reader_visible",
+              "cites.recorded"
+            ]
+          },
+          "to": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          }
+        }
+      }
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "digest",
+          "depth"
+        ],
+        "properties": {
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "via": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "relation": {
+            "enum": [
+              "derived_from",
+              "contradicts",
+              "disputes",
+              "supersedes",
+              "supports",
+              "reproduces",
+              "earlier_revision",
+              "earlier_support",
+              "assumes",
+              "cites.stated",
+              "cites.inferred",
+              "cites.measured",
+              "cites.reproduced",
+              "cites.human_approved",
+              "cites.reader_visible",
+              "cites.recorded"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

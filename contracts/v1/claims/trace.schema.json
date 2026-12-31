@@ -217,6 +217,71 @@
       "items": {
         "$ref": "edge.schema.json"
       }
+    },
+    "reasoning": {
+      "$ref": "reasoning.schema.json"
+    },
+    "comparison": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "other_as_of",
+        "other_revision_digest",
+        "status",
+        "scope_differences",
+        "assumption_changes"
+      ],
+      "properties": {
+        "other_as_of": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        },
+        "other_revision_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "status": {
+          "enum": [
+            "UNRESOLVED",
+            "DIFFERENT_SCOPE",
+            "SAME_RECORDED_CONCLUSION",
+            "DIFFERENT_RECORDED_CONCLUSION"
+          ]
+        },
+        "scope_differences": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 120
+          }
+        },
+        "assumption_changes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "assumption_id",
+              "change"
+            ],
+            "properties": {
+              "assumption_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "change": {
+                "enum": [
+                  "added",
+                  "removed",
+                  "reworded",
+                  "evaluation_changed"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

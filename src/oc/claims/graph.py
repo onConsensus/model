@@ -2,8 +2,9 @@
 
 from __future__ import annotations
 
+from bisect import bisect_right
 from collections import defaultdict
-from collections.abc import Iterable, Iterator, Mapping
+from collections.abc import Callable, Iterable, Iterator, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
@@ -109,7 +110,11 @@ class ClaimLog:
         self._evidence_ids: set[str] = set()
         self._runs: set[tuple[str, str, str]] = set()
         # Claim to claim, by ID: revising a claim must not hide circular reasoning.
-        self._reach: dict[str, dict[str, set[str]]] = {"derived_from": {}, "supersedes": {}}
+        self._reach: dict[str, dict[str, set[str]]] = {
+            "derived_from": {},
+            "supersedes": {},
+            "reproduces": {},
+        }
         for raw in entries:
             entry = Entry(raw.index, raw.kind, raw.at, raw.digest, _freeze(raw.body))
             getattr(self, f"_add_{entry.kind}")(entry)
@@ -173,9 +178,14 @@ class ClaimLog:
             raise _invalid(R.CLAIMS_EDGE_INVALID, "this relation cannot join these nodes", entry)
         if relation in self._reach:
             reach = self._reach[relation]
-            first, last = source.data["claim_id"], target.data["claim_id"]
+            if relation == "reproduces":
+                first, last = source.digest, target.digest
+            else:
+                first, last = source.data["claim_id"], target.data["claim_id"]
             if first == last or self._reaches(reach, last, first):
-                raise _invalid(R.CLAIMS_CYCLE, "a claim would rest on itself", entry)
+                raise _invalid(
+                    R.CLAIMS_CYCLE, "a reasoning relationship would rest on itself", entry
+                )
             reach.setdefault(first, set()).add(last)
         link = Link(relation, source, target, entry.at, entry.index)
         self._incoming[target.digest].append(link)
@@ -208,22 +218,24 @@ class ClaimLog:
     def entries(self, kind: str, as_of: str) -> Iterator[Entry]:
         return _through(self._by_kind.get(kind, ()), as_of)
 
-    def statuses(self, node: Node, as_of: str) -> Iterator[Entry]:
-        return _through(self._statuses.get(node.digest, ()), as_of)
+    def statuses(
+        self, node: Node, as_of: str, *, tick: Callable[[], None] | None = None
+    ) -> Iterator[Entry]:
+        return _through(self._statuses.get(node.digest, ()), as_of, tick)
 
-    def publications(self, node: Node, as_of: str) -> Iterator[Entry]:
-        return _through(self._publications.get(node.digest, ()), as_of)
+    def publications(
+        self, node: Node, as_of: str, *, tick: Callable[[], None] | None = None
+    ) -> Iterator[Entry]:
+        return _through(self._publications.get(node.digest, ()), as_of, tick)
 
     def current(self, claim_id: str, as_of: str) -> Node:
         """The revision of this claim in force at `as_of`."""
         parse_time(as_of)
-        found = next(
-            (node for node in reversed(self._revisions.get(claim_id, [])) if node.at <= as_of),
-            None,
-        )
-        if found is None:
+        revisions = self._revisions.get(claim_id, [])
+        end = bisect_right(revisions, as_of, key=lambda node: node.at)
+        if not end:
             raise OcError(Reason.CLAIM_UNKNOWN, "no such claim at this time")
-        return found
+        return revisions[end - 1]
 
     def revision(self, claim_id: str, digest: str, as_of: str) -> Node:
         """Look up one exact claim revision that was already recorded at `as_of`."""
@@ -238,9 +250,13 @@ class ClaimLog:
             raise OcError(Reason.CLAIM_UNKNOWN, "no such claim revision at this time")
         return node
 
-    def lineage(self, node: Node) -> tuple[Node, ...]:
+    def lineage(self, node: Node, *, tick: Callable[[], None] | None = None) -> tuple[Node, ...]:
         """Recorded revisions from the first revision through this node."""
-        return tuple(self._revisions[node.data["claim_id"]][: node.data["revision"]])
+        end = node.data["revision"]
+        if tick is not None:
+            for _ in range(end):
+                tick()
+        return tuple(self._revisions[node.data["claim_id"]][:end])
 
     def in_force_at(self, node: Node, position: int) -> bool:
         """Whether a later revision had already replaced this one in the log."""
@@ -248,14 +264,16 @@ class ClaimLog:
         next_revision: int = node.data["revision"]
         return next_revision == len(revisions) or revisions[next_revision].index > position
 
-    def claims(self, as_of: str) -> tuple[Node, ...]:
+    def claims(self, as_of: str, *, tick: Callable[[], None] | None = None) -> tuple[Node, ...]:
         """The revision in force of every claim."""
         parse_time(as_of)
-        return tuple(
-            self.current(name, as_of)
-            for name, revisions in sorted(self._revisions.items())
-            if revisions[0].at <= as_of
-        )
+        found = []
+        for name, revisions in sorted(self._revisions.items()):
+            if revisions[0].at <= as_of:
+                if tick is not None:
+                    tick()
+                found.append(self.current(name, as_of))
+        return tuple(found)
 
     def into(
         self,
@@ -263,6 +281,7 @@ class ClaimLog:
         as_of: str,
         *relations: str,
         first_assertion: bool = False,
+        tick: Callable[[], None] | None = None,
     ) -> tuple[Link, ...]:
         """Links that point at `node`, oldest first and without repeats."""
         return self._select(
@@ -270,10 +289,13 @@ class ClaimLog:
             as_of,
             relations,
             first_assertion=first_assertion,
+            tick=tick,
         )
 
-    def out_of(self, node: Node, as_of: str, *relations: str) -> tuple[Link, ...]:
-        return self._select(self._outgoing.get(node.digest, ()), as_of, relations)
+    def out_of(
+        self, node: Node, as_of: str, *relations: str, tick: Callable[[], None] | None = None
+    ) -> tuple[Link, ...]:
+        return self._select(self._outgoing.get(node.digest, ()), as_of, relations, tick=tick)
 
     @staticmethod
     def _select(
@@ -282,9 +304,10 @@ class ClaimLog:
         relations: tuple[str, ...],
         *,
         first_assertion: bool = False,
+        tick: Callable[[], None] | None = None,
     ) -> tuple[Link, ...]:
         found: dict[tuple[str, str, str], Link] = {}
-        for link in _through(links, as_of):
+        for link in _through(links, as_of, tick):
             if link.relation in relations:
                 key = (link.relation, link.source.digest, link.target.digest)
                 # Reasserting a link can reopen an objection.
@@ -293,10 +316,14 @@ class ClaimLog:
         return tuple(sorted(found.values(), key=lambda link: link.index))
 
 
-def _through[T: (Link, Entry)](entries: Iterable[T], as_of: str) -> Iterator[T]:
+def _through[T: (Link, Entry)](
+    entries: Iterable[T], as_of: str, tick: Callable[[], None] | None = None
+) -> Iterator[T]:
     for entry in entries:
         if entry.at > as_of:
             break
+        if tick is not None:
+            tick()
         yield entry
 
 
