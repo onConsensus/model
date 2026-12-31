@@ -107,6 +107,18 @@
     },
     "valid_until": {
       "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "locator": {
+      "$ref": "locator.schema.json"
+    },
+    "assumptions_tested": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      },
+      "uniqueItems": true,
+      "description": "Exact assumption digests this run tested."
     }
   }
 }

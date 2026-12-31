@@ -66,9 +66,17 @@
     {
       "at": "2026-01-01T00:00:00Z",
       "body": {
+        "assumptions_tested": [
+          "sha256:1d7eaf0e52091f66dc57bc669b22495fd1784f97100402a7900007f3f1d97fae"
+        ],
         "controls": "passed",
         "evidence_id": "run-a",
         "finding": "positive",
+        "locator": {
+          "end_line": 2,
+          "span_digest": "sha256:b424c5c32f6c6089e1d68b3f76b8ed52b93ee5a3111914a1ace0425b3a626b8e",
+          "start_line": 1
+        },
         "measurement": {
           "denominator": 40,
           "numerator": 38,
@@ -99,9 +107,17 @@
     {
       "at": "2026-01-01T00:00:00Z",
       "body": {
+        "assumptions_tested": [
+          "sha256:1d7eaf0e52091f66dc57bc669b22495fd1784f97100402a7900007f3f1d97fae"
+        ],
         "controls": "passed",
         "evidence_id": "run-b",
         "finding": "positive",
+        "locator": {
+          "end_line": 2,
+          "span_digest": "sha256:2c7c6802da7d99c2d5cbfc650035a66a5c78723cafce070306098e06e16dadf2",
+          "start_line": 1
+        },
         "measurement": {
           "denominator": 40,
           "numerator": 38,
@@ -127,27 +143,27 @@
         "valid_until": "2026-07-01T00:00:00Z"
       },
       "kind": "evidence",
-      "previous": "sha256:6ca02ab98a0136333048ea885632fd96c0b2f3ca9a27311b81913de0886837a4"
+      "previous": "sha256:b94cc86201af702893b27fd899540c822a57be5aac69bae3deddcf584b5d767a"
     },
     {
       "at": "2026-01-01T00:00:00Z",
       "body": {
         "relation": "supports",
-        "source": "sha256:07e81ea95044a244620dfcdb7de934505276e830703a6d2c61421dec724cdf8e",
+        "source": "sha256:bd306151f4826891d745a9734093c47bc9c576704a8dfb6928d3e7677ea43b19",
         "target": "sha256:5b25a582cb4ac1381b4f093779dd11eff54424029e3f04f93474afc29af50246"
       },
       "kind": "edge",
-      "previous": "sha256:08405149afd757a3979d14e26900a59b85d819b5d46d662e20a8f5c0d7e0c9b0"
+      "previous": "sha256:6d4997e585c08c8a2b4ebea1134562bccf7aeb19efd456f51cd98425b573f313"
     },
     {
       "at": "2026-01-01T00:00:00Z",
       "body": {
         "relation": "reproduces",
-        "source": "sha256:a14d78bc87fd8459dd14f3d4659244a0ccc8857a5c4e3a264fa7ade9de13793d",
-        "target": "sha256:07e81ea95044a244620dfcdb7de934505276e830703a6d2c61421dec724cdf8e"
+        "source": "sha256:24d06ad5a2007d3debaddfee4469ceacdfa5e4c355ff1cf3681e696b0ab5454d",
+        "target": "sha256:bd306151f4826891d745a9734093c47bc9c576704a8dfb6928d3e7677ea43b19"
       },
       "kind": "edge",
-      "previous": "sha256:c3ec1bbf28ea4de9d32af56792d910bd64fedd4b46e90419dc02a4fe10968481"
+      "previous": "sha256:9b8f449db08440a0c6dedaf4dee3ce091716f35db0a9e5db097ff1f3d61a6f2b"
     }
   ],
   "project": "onconsensus",
