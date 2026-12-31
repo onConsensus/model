@@ -7573,9 +7573,447 @@
    "node_id": "governance.structure",
    "subject_version": "ArbitrumDAO example in the glossary",
    "works": []
+  },
+  {
+   "card_id": "causal-read",
+   "card_version": 1,
+   "facets": {
+    "definition": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 790,
+        "span_digest": "sha256:8f8799594eb335da1e1ef2d9d9d3fe4101e97084a7b64d8146d676f3a4318d33",
+        "start_line": 777
+       },
+       "source_id": "src.glossary"
+      }
+     ],
+     "gap": null,
+     "statement": "A view that includes an effect must also include its causal predecessors in the happened-before relation.",
+     "values": [
+      "HAPPENED_BEFORE"
+     ]
+    },
+    "does_not_establish": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 38,
+        "span_digest": "sha256:55d89165331a09909b6df25326a6c61f92cd35e5fd594cfc541a2679266b3d77",
+        "start_line": 25
+       },
+       "source_id": "src.note.time-clocks-and-the-ordering-of-events"
+      }
+     ],
+     "gap": null,
+     "statement": "Concurrent events need no shared causal order; obtaining a common total order needs an additional rule.",
+     "values": []
+    },
+    "establishes": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 25,
+        "span_digest": "sha256:a6273aa8b4acaac44f8176754982e181dd5e50db241555e986c2f0eed58be536",
+        "start_line": 23
+       },
+       "source_id": "src.note.time-clocks-and-the-ordering-of-events"
+      }
+     ],
+     "gap": null,
+     "statement": "Causal dependencies include local program order, sending before receiving, and chains made from those links.",
+     "values": []
+    }
+   },
+   "kind": "consistency",
+   "name": "Causal visibility",
+   "node_id": "consistency",
+   "subject_version": "Ordering criterion illustrated by the 1978 happened-before annotation",
+   "works": [
+    {
+     "section": "The Partial Ordering, pp. 558–560",
+     "work_id": "work.time-clocks-and-the-ordering-of-events"
+    }
+   ]
+  },
+  {
+   "card_id": "collective-action",
+   "card_version": 1,
+   "facets": {
+    "definition": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 31,
+        "span_digest": "sha256:f3fd5a2eb94f65fdbdd5f190b2bf2b576a083942c93ce05056cfb817550ed8c1",
+        "start_line": 29
+       },
+       "source_id": "src.note.beyond-markets-and-states"
+      }
+     ],
+     "gap": null,
+     "statement": "Individual withdrawals can raise the taker's immediate return while widespread overuse reduces the group's return.",
+     "values": [
+      "COMMON_POOL_DILEMMA"
+     ]
+    },
+    "does_not_establish": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 31,
+        "span_digest": "sha256:d8f6a9ca04e19359152ca93e3c8bc8abfd889472ff69e258ce68ae83a99e4a10",
+        "start_line": 25
+       },
+       "source_id": "src.note.beyond-markets-and-states"
+      }
+     ],
+     "gap": null,
+     "statement": "The laboratory comparison and field observations address different questions; how a policy performs in the field depends on the setting and constraints of the institution.",
+     "values": []
+    },
+    "establishes": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 31,
+        "span_digest": "sha256:53b861f27393efbbaed68b79b88c1748b18089bae0f3719e68cec8e03d138722",
+        "start_line": 31
+       },
+       "source_id": "src.note.beyond-markets-and-states"
+      }
+     ],
+     "gap": null,
+     "statement": "In the common-pool experiments described, allowing participants to communicate could improve combined returns.",
+     "values": []
+    }
+   },
+   "kind": "concept",
+   "name": "Collective action over shared resources",
+   "node_id": "governance.incentives",
+   "subject_version": "Common-pool resource experiments discussed in the 2010 Ostrom annotation",
+   "works": [
+    {
+     "section": "Sections IV–VI",
+     "work_id": "work.beyond-markets-and-states"
+    }
+   ]
+  },
+  {
+   "card_id": "principal-agent",
+   "card_version": 1,
+   "facets": {
+    "definition": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:c14d196187fd0202b0e76b5a1ad42ec42aa3ac85ddea383762573dd87074b20f",
+        "start_line": 33
+       },
+       "source_id": "src.note.beyond-markets-and-states"
+      }
+     ],
+     "gap": null,
+     "statement": "When decision power is delegated, distinguish the body that grants authority from the body that acts and identify who can review or reverse the action.",
+     "values": [
+      "DELEGATED_AUTHORITY"
+     ]
+    },
+    "does_not_establish": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 37,
+        "span_digest": "sha256:bc0cd8bd23a5c200b41692dfc3f4eed5a1b2aae57590fa550116963bb58fe5ef",
+        "start_line": 35
+       },
+       "source_id": "src.note.beyond-markets-and-states"
+      }
+     ],
+     "gap": null,
+     "statement": "An organization chart alone cannot settle which body reverses a disputed exclusion.",
+     "values": []
+    },
+    "establishes": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "A principal-agent comparison needs the delegation rule, information available to each party, incentives and documented oversight."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "concept",
+   "name": "Delegation and oversight",
+   "node_id": "governance.incentives",
+   "subject_version": "Illustrative software project in the Ostrom annotation",
+   "works": [
+    {
+     "section": "Sections IV–VI",
+     "work_id": "work.beyond-markets-and-states"
+    }
+   ]
+  },
+  {
+   "card_id": "governance-capture",
+   "card_version": 1,
+   "facets": {
+    "definition": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 40,
+        "span_digest": "sha256:86d425056bc4ce7811949a6630d571fbd1689cdf2e1667b43f506aa5668dd0cf",
+        "start_line": 38
+       },
+       "source_id": "src.note.manipulation-of-voting-schemes"
+      }
+     ],
+     "gap": null,
+     "statement": "Control of the agenda can determine which options participants are permitted to consider.",
+     "values": [
+      "AGENDA_CONTROL"
+     ]
+    },
+    "does_not_establish": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "Determining capture in a specific institution requires evidence about control of decisions, whose interests prevailed, and how the rules operated."
+     },
+     "statement": null,
+     "values": []
+    },
+    "establishes": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 29,
+        "span_digest": "sha256:e39db564d0027833ab7516a2e3184d82f0c1d0ecd0eccd26b4069f55c7e9436b",
+        "start_line": 27
+       },
+       "source_id": "src.note.beyond-markets-and-states"
+      }
+     ],
+     "gap": null,
+     "statement": "A right to vote leaves open whether a separate office can overturn the result.",
+     "values": []
+    }
+   },
+   "kind": "concept",
+   "name": "Agenda control and concentration of authority",
+   "node_id": "governance.incentives",
+   "subject_version": "Institutional examples in the Ostrom and Gibbard annotations",
+   "works": [
+    {
+     "section": "Sections IV–VI",
+     "work_id": "work.beyond-markets-and-states"
+    },
+    {
+     "section": "Sections 2–3",
+     "work_id": "work.manipulation-of-voting-schemes"
+    }
+   ]
+  },
+  {
+   "card_id": "incentive-compatibility",
+   "card_version": 1,
+   "facets": {
+    "definition": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 36,
+        "span_digest": "sha256:033287fcd37a3423929f619c296d5d1a5e617702e310ef58c381c2805ce92e79",
+        "start_line": 34
+       },
+       "source_id": "src.note.manipulation-of-voting-schemes"
+      }
+     ],
+     "gap": null,
+     "statement": "For a strategy-proof voting rule, no voter benefits by misreporting their preference ordering with all other ballots held fixed.",
+     "values": [
+      "TRUTHFUL_REPORTING"
+     ]
+    },
+    "does_not_establish": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 38,
+        "span_digest": "sha256:9b4f6b498cf89fc8b86332598795c31c751aa2bad7d7aef70520d8b20be84fbe",
+        "start_line": 38
+       },
+       "source_id": "src.note.manipulation-of-voting-schemes"
+      }
+     ],
+     "gap": null,
+     "statement": "The result gives neither the frequency of profitable opportunities nor the information a voter would need to recognize one.",
+     "values": []
+    },
+    "establishes": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 38,
+        "span_digest": "sha256:034c51df1b8024d9f2361e209e57f374c4d301036cf224cda37fc9a85c669c5d",
+        "start_line": 34
+       },
+       "source_id": "src.note.manipulation-of-voting-schemes"
+      }
+     ],
+     "gap": null,
+     "statement": "For a deterministic single-winner rule with unrestricted rankings and at least three attainable winners, a nondictatorial rule admits some profitable misreport.",
+     "values": []
+    }
+   },
+   "kind": "concept",
+   "name": "Truthful reporting in voting",
+   "node_id": "governance.incentives",
+   "subject_version": "Dominant-strategy voting criterion in the 1973 Gibbard annotation",
+   "works": [
+    {
+     "section": "Sections 2–3",
+     "work_id": "work.manipulation-of-voting-schemes"
+    }
+   ]
+  },
+  {
+   "card_id": "off-chain-governance",
+   "card_version": 1,
+   "facets": {
+    "appeal": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The example asks who can authorize a rollback and hear an operator's evidence. It leaves the answer open."
+     },
+     "statement": null,
+     "values": []
+    },
+    "authority": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 35,
+        "span_digest": "sha256:e8f6da78cd7ad7469d89f92cc1c1fd79d2a42002bc9470714ce3981b93de6ff7",
+        "start_line": 33
+       },
+       "source_id": "src.note.beyond-markets-and-states"
+      }
+     ],
+     "gap": null,
+     "statement": "The example gives release approval to maintainers and adoption decisions to operators.",
+     "values": [
+      "DISTINCT_APPROVAL_AND_ADOPTION"
+     ]
+    },
+    "capture": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The hypothetical project specifies no such rule or observed result."
+     },
+     "statement": null,
+     "values": []
+    },
+    "decision_rule": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The hypothetical project specifies no such rule or observed result."
+     },
+     "statement": null,
+     "values": []
+    },
+    "delegation": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The hypothetical project specifies no such rule or observed result."
+     },
+     "statement": null,
+     "values": []
+    },
+    "electorate": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The hypothetical project specifies no such rule or observed result."
+     },
+     "statement": null,
+     "values": []
+    },
+    "minority_protection": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The hypothetical project specifies no such rule or observed result."
+     },
+     "statement": null,
+     "values": []
+    },
+    "participation": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The hypothetical project specifies no such rule or observed result."
+     },
+     "statement": null,
+     "values": []
+    },
+    "problem": {
+     "citations": [
+      {
+       "locator": {
+        "end_line": 35,
+        "span_digest": "sha256:e8f6da78cd7ad7469d89f92cc1c1fd79d2a42002bc9470714ce3981b93de6ff7",
+        "start_line": 33
+       },
+       "source_id": "src.note.beyond-markets-and-states"
+      }
+     ],
+     "gap": null,
+     "statement": "Identify who can reverse a change that excludes a small operator.",
+     "values": [
+      "DISPUTED_RELEASE"
+     ]
+    },
+    "tie_rule": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The hypothetical project specifies no such rule or observed result."
+     },
+     "statement": null,
+     "values": []
+    },
+    "weighting": {
+     "citations": [],
+     "gap": {
+      "code": "SYSTEMS_NOT_RECORDED",
+      "detail": "The hypothetical project specifies no such rule or observed result."
+     },
+     "statement": null,
+     "values": []
+    }
+   },
+   "kind": "governance",
+   "name": "Off-chain decision authority",
+   "node_id": "governance.structure",
+   "subject_version": "Hypothetical software project in the Ostrom annotation",
+   "works": [
+    {
+     "section": "Sections IV–VI",
+     "work_id": "work.beyond-markets-and-states"
+    }
+   ]
   }
  ],
- "catalog_version": "2026-12-24.1",
+ "catalog_version": "2026-12-24.2",
  "distinctions": [
   {
    "citations": [
@@ -8054,6 +8492,11 @@
    "label": "Cryptographic assurance",
    "node_id": "cryptography",
    "parent": null
+  },
+  {
+   "label": "Collective action, incentives and capture",
+   "node_id": "governance.incentives",
+   "parent": "governance"
   }
  ]
 }

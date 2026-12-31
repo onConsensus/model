@@ -16,6 +16,21 @@
         "source_id": "src.handbook"
       },
       "title": "Invented protocol handbook"
+    },
+    {
+      "edition": "synthetic",
+      "role": "EVIDENCE",
+      "source": {
+        "digest": "sha256:18795e3646e9e7e443c126677fd6dc00ff2537b8ece8d6c385b0c21e55e97fc8",
+        "kind": "repository_file",
+        "path": "minutes.md",
+        "project": "onconsensus",
+        "repository": "onConsensus/synthetic",
+        "revision": "fixture:systems-v1",
+        "sensitivity": "public",
+        "source_id": "src.minutes"
+      },
+      "title": "Invented garden council minutes"
     }
   ],
   "works": []

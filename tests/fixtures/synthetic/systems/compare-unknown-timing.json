@@ -1,0 +1,11 @@
+{
+  "catalog_digest": "sha256:124391b5ae959b5dce60b17c75018fb16ba7a8d160a7a0b44ad563edb7b97369",
+  "evidence_digest": "sha256:257c208ad006345706a71d3751757cd656f6c7924aa8717a0a3b03b4032a562c",
+  "left": "lantern",
+  "required_facets": [
+    "fault_model",
+    "progress_timing"
+  ],
+  "right": "beacon",
+  "schema_version": "1.0"
+}

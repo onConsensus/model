@@ -81,6 +81,20 @@ class Register:
                 return role
         return "NONE"
 
+    def references(self, citations: Iterable[Citation]) -> list[dict[str, Any]]:
+        """Resolve registered sources with their pinned revisions and evidence roles."""
+        return [
+            {
+                "source": entry.source.to_dict(),
+                "role": entry.role,
+                "title": entry.title,
+                "edition": entry.edition,
+            }
+            for entry in (
+                self.entries[source_id] for source_id in sorted({c.source_id for c in citations})
+            )
+        ]
+
 
 @cache
 def register() -> Register:

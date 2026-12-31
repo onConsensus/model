@@ -1,5 +1,5 @@
 {
- "register_version": "2026-12-24.1",
+ "register_version": "2026-12-24.2",
  "schema_version": "1.0",
  "sources": [
   {
@@ -526,6 +526,21 @@
     "source_id": "src.note.the-sybil-attack"
    },
    "title": "onConsensus annotation: the sybil attack"
+  },
+  {
+   "edition": "_papers/time-clocks-and-the-ordering-of-events.md at 407419843836",
+   "role": "SECONDARY",
+   "source": {
+    "digest": "sha256:507660904332c8d75e242d89b58a8698848bad07b5f68ef16d2e3feed57ea1b6",
+    "kind": "repository_file",
+    "path": "_papers/time-clocks-and-the-ordering-of-events.md",
+    "project": "onconsensus",
+    "repository": "onConsensus/website",
+    "revision": "git:407419843836b239379ecd340e358ed49fcc5aee",
+    "sensitivity": "public",
+    "source_id": "src.note.time-clocks-and-the-ordering-of-events"
+   },
+   "title": "onConsensus annotation of Time, Clocks, and the Ordering of Events in a Distributed System"
   },
   {
    "edition": "_papers/unreliable-failure-detectors.md at 407419843836",
@@ -1129,6 +1144,13 @@
    "work_id": "work.linearizability"
   },
   {
+   "edition": "Econometrica 41(4), 1973, pp. 587–601",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Manipulation of Voting Schemes: A General Result",
+   "url": "https://doi.org/10.2307/1914083",
+   "work_id": "work.manipulation-of-voting-schemes"
+  },
+  {
    "edition": "2014",
    "retrieval": "NOT_RETRIEVED",
    "title": "Multi-Paxos summary, appendix of the Raft dissertation",
@@ -1183,6 +1205,13 @@
    "title": "The Bitcoin Backbone Protocol: Analysis and Applications",
    "url": "https://www.research.ed.ac.uk/en/publications/the-bitcoin-backbone-protocol-analysis-and-applications/",
    "work_id": "work.the-bitcoin-backbone-protocol"
+  },
+  {
+   "edition": "Communications of the ACM 21(7), 1978, pp. 558–565",
+   "retrieval": "NOT_RETRIEVED",
+   "title": "Time, Clocks, and the Ordering of Events in a Distributed System",
+   "url": "https://doi.org/10.1145/359545.359563",
+   "work_id": "work.time-clocks-and-the-ordering-of-events"
   },
   {
    "edition": "1996",

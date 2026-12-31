@@ -1,0 +1,11 @@
+{
+  "catalog_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+  "evidence_digest": "sha256:257c208ad006345706a71d3751757cd656f6c7924aa8717a0a3b03b4032a562c",
+  "left": "lantern",
+  "required_facets": [
+    "fault_model",
+    "membership"
+  ],
+  "right": "beacon",
+  "schema_version": "1.0"
+}

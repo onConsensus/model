@@ -6,6 +6,7 @@ step implies the next, and no combination of them yields legitimacy.
 
 from __future__ import annotations
 
+from collections import defaultdict
 from collections.abc import Mapping, Sequence
 from typing import Any
 
@@ -23,10 +24,11 @@ SEQUENCE = ("PROPOSED", "ADOPTED", "IMPLEMENTED")
 FACETS = ("authority", "delegation", "minority_protection", "appeal", "legitimacy")
 
 
-def _rule_in_force(record: Mapping[str, Any]) -> tuple[str | None, str | None]:
-    if record["decided_at"] is None:
-        return None, SystemsReason.SYSTEMS_RULE_VERSION_UNKNOWN.value
-    decided = parse_time(record["decided_at"], "/decided_at")
+def _rule_in_force(
+    record: Mapping[str, Any], adoption_dates: Sequence[str]
+) -> tuple[dict[str, Any] | None, SystemsReason | None]:
+    reported = record["decided_at"]
+    decided = None if reported is None else parse_time(reported, "/decided_at")
     versions = []
     for item in record["rule_versions"]:
         start = parse_time(item["in_force_from"], "/rule_versions")
@@ -35,35 +37,38 @@ def _rule_in_force(record: Mapping[str, Any]) -> tuple[str | None, str | None]:
             raise OcError(
                 SystemsReason.SYSTEMS_INTERVAL_INVALID, "a rule version ends before it starts"
             )
-        if start <= decided and (end is None or decided < end):
-            versions.append((item["rule_version"], bool(item["citations"])))
-    if not versions or versions == [(versions[0][0], False)]:
-        return None, SystemsReason.SYSTEMS_RULE_VERSION_UNKNOWN.value
+        if decided is not None and start <= decided and (end is None or decided < end):
+            versions.append(item)
+    if len(adoption_dates) > 1 or (reported and adoption_dates and reported not in adoption_dates):
+        return None, SystemsReason.SYSTEMS_DECISION_DATE_CONFLICT
+    if decided is None or not adoption_dates:
+        return None, SystemsReason.SYSTEMS_DECISION_DATE_UNEVIDENCED
     if len(versions) > 1:
-        return None, SystemsReason.SYSTEMS_RULE_VERSIONS_OVERLAP.value
-    return versions[0][0], None
+        return None, SystemsReason.SYSTEMS_RULE_VERSIONS_OVERLAP
+    if not versions or not versions[0]["citations"]:
+        return None, SystemsReason.SYSTEMS_RULE_VERSION_UNKNOWN
+    return versions[0], None
 
 
 def _stages(record: Mapping[str, Any], codes: set[str]) -> list[dict[str, Any]]:
-    rows = []
-    earliest: dict[str, Any] = {}
+    listed: dict[str, list[dict[str, Any]]] = defaultdict(list)
     for item in record["stages"]:
-        when = parse_time(item["at"], "/stages")
-        if item["citations"]:
-            earliest[item["stage"]] = min(when, earliest.get(item["stage"], when))
-    for stage in SEQUENCE:
-        listed = [item for item in record["stages"] if item["stage"] == stage]
-        if stage in earliest:
+        parse_time(item["at"], "/stages")
+        listed[item["stage"]].append(item)
+
+    rows = []
+    for stage in (*SEQUENCE, *sorted(listed.keys() - set(SEQUENCE))):
+        events = listed[stage]
+        at = sorted({item["at"] for item in events if item["citations"]})
+        claimed_at = sorted({item["at"] for item in events if not item["citations"]} - set(at))
+        if claimed_at or not at:
+            codes.add(SystemsReason.SYSTEMS_STAGE_NOT_EVIDENCED.value)
+        if at:
             state = "EVIDENCED"
         else:
-            state = "CLAIMED_WITHOUT_EVIDENCE" if listed else "NOT_RECORDED"
-            codes.add(SystemsReason.SYSTEMS_STAGE_NOT_EVIDENCED.value)
-        rows.append({"stage": stage, "state": state, "at": [item["at"] for item in listed]})
-    for item in record["stages"]:
-        if item["stage"] not in SEQUENCE:
-            state = "EVIDENCED" if item["citations"] else "CLAIMED_WITHOUT_EVIDENCE"
-            rows.append({"stage": item["stage"], "state": state, "at": [item["at"]]})
-    times = [earliest[stage] for stage in SEQUENCE if stage in earliest]
+            state = "CLAIMED_WITHOUT_EVIDENCE" if claimed_at else "NOT_RECORDED"
+        rows.append({"stage": stage, "state": state, "at": at, "claimed_at": claimed_at})
+    times = [row["at"][0] for row in rows[: len(SEQUENCE)] if row["at"]]
     if times != sorted(times):
         codes.add(SystemsReason.SYSTEMS_STAGE_ORDER.value)
     return rows
@@ -92,10 +97,11 @@ def assess(record: Any, sources: Register) -> dict[str, Any]:
         if len(set(ids)) != len(ids):
             raise OcError(Reason.DUPLICATE_ID, "an ID appears twice", where=f"/{name}")
     codes: set[str] = set()
-    version, code = _rule_in_force(record)
-    if code is not None:
-        codes.add(code)
     stages = _stages(record, codes)
+    adoption_dates = next(row["at"] for row in stages if row["stage"] == "ADOPTED")
+    version, code = _rule_in_force(record, adoption_dates)
+    if code is not None:
+        codes.add(code.value)
     participation = _participation(record, codes)
     readings: dict[str, list[dict[str, Any]]] = {}
     for item in record["interpretations"]:
@@ -119,7 +125,16 @@ def assess(record: Any, sources: Register) -> dict[str, Any]:
         "record_digest": digest_object("systems.process_record", record),
         "synthetic": record["synthetic"],
         "scope": record["scope"],
-        "rule_version_at_decision": version,
+        "rule_version_at_decision": version["rule_version"] if version is not None else None,
+        "rule_version_outcome": "RECORDED" if version is not None else "NO_DECISION",
+        "rule_version_citations": version["citations"] if version is not None else [],
+        "reported_decision_at": record["decided_at"],
+        "adoption_citations": [
+            {"at": item["at"], "citations": item["citations"]}
+            for item in sorted(record["stages"], key=lambda item: item["at"])
+            if item["stage"] == "ADOPTED" and item["citations"]
+        ],
+        "evidence_digest": sources.digest,
         "stages": stages,
         "participation": participation,
         "interpretations": provisions,

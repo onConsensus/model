@@ -102,6 +102,7 @@
       }
     },
     "decided_at": {
+      "description": "Reported decision time. Selecting a rule version requires a matching, uniquely cited ADOPTED timestamp.",
       "type": [
         "string",
         "null"

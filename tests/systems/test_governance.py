@@ -142,7 +142,60 @@ class Process(oc_testing.Case):
         self.assertEqual(self.assess(stages=[])["stages"][2]["state"], "NOT_RECORDED")
 
     def test_the_rule_in_force_at_the_boundary(self):
-        self.assertEqual(self.assess()["rule_version_at_decision"], "two")
+        result = self.assess()
+        self.assertEqual(result["rule_version_at_decision"], "two")
+        self.assertEqual(result["rule_version_outcome"], "RECORDED")
+        self.assertEqual(result["rule_version_citations"], [cases.cite(10)])
+        self.assertEqual(
+            result["adoption_citations"],
+            [{"at": "2026-04-01T00:00:00Z", "citations": [cases.cite(4, minutes=True)]}],
+        )
+
+    def test_conflicting_decision_date_cannot_select_an_earlier_rule(self):
+        args = (
+            "systems", "process", str(FIXTURE / "process-conflicting-date.json"),
+            "--evidence", str(FIXTURE / "evidence.json"),
+        )  # fmt: skip
+        code, result = oc_testing.run_cli(*args)
+        self.assertEqual(code, 0)
+        self.assertEqual((code, result), oc_testing.run_cli(*args))
+        self.assertIsNone(result["rule_version_at_decision"])
+        self.assertEqual(result["rule_version_outcome"], "NO_DECISION")
+        self.assertEqual(result["rule_version_citations"], [])
+        self.assertIn("SYSTEMS_DECISION_DATE_CONFLICT", result["reason_codes"])
+        self.assertEqual(
+            result["stages"][1],
+            {
+                "stage": "ADOPTED",
+                "state": "EVIDENCED",
+                "at": ["2026-04-01T00:00:00Z"],
+                "claimed_at": ["2026-02-01T00:00:00Z"],
+            },
+        )
+
+    def test_uncited_adoption_never_establishes_a_decision_date(self):
+        stages = cases.process()["stages"]
+        stages[1]["citations"] = []
+        result = self.assess(stages=stages)
+        self.assertIsNone(result["rule_version_at_decision"])
+        self.assertIn("SYSTEMS_DECISION_DATE_UNEVIDENCED", result["reason_codes"])
+        self.assertEqual(result["stages"][1]["at"], [])
+        self.assertEqual(result["stages"][1]["claimed_at"], ["2026-04-01T00:00:00Z"])
+
+    def test_two_cited_adoption_dates_stay_unresolved_even_in_one_rule_interval(self):
+        stages = cases.process()["stages"]
+        stages.append(stages[1] | {"at": "2026-04-02T00:00:00Z", "citations": [cases.cite(8)]})
+        result = self.assess(stages=stages)
+        self.assertIsNone(result["rule_version_at_decision"])
+        self.assertIn("SYSTEMS_DECISION_DATE_CONFLICT", result["reason_codes"])
+        self.assertEqual(len(result["stages"][1]["at"]), 2)
+
+    def test_duplicate_record_of_same_adoption_date_preserves_determination(self):
+        stages = cases.process()["stages"]
+        stages.append(stages[1].copy())
+        result = self.assess(stages=stages)
+        self.assertEqual(result["rule_version_at_decision"], "two")
+        self.assertEqual(result["stages"][1]["at"], ["2026-04-01T00:00:00Z"])
 
     def test_missing_and_overlapping_rule_versions(self):
         rules = cases.process()["rule_versions"]

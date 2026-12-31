@@ -93,11 +93,11 @@
     "citations": [
       {
         "locator": {
-          "end_line": 8,
-          "span_digest": "sha256:36bc5e028bbfb288fb42beffc6b68e2a172fdc13bf4121288f6436ae599827fc",
-          "start_line": 8
+          "end_line": 5,
+          "span_digest": "sha256:b4607f61364b3f0d27f8c707262f2a792278b94211917d1211158a89accb88b2",
+          "start_line": 5
         },
-        "source_id": "src.handbook"
+        "source_id": "src.minutes"
       }
     ],
     "eligible": 12,
@@ -148,11 +148,11 @@
       "citations": [
         {
           "locator": {
-            "end_line": 8,
-            "span_digest": "sha256:36bc5e028bbfb288fb42beffc6b68e2a172fdc13bf4121288f6436ae599827fc",
-            "start_line": 8
+            "end_line": 3,
+            "span_digest": "sha256:806d9d6852435877466de2610d0783f0eeb9511fedb486d20d8633d58141f207",
+            "start_line": 3
           },
-          "source_id": "src.handbook"
+          "source_id": "src.minutes"
         }
       ],
       "stage": "PROPOSED"
@@ -162,11 +162,11 @@
       "citations": [
         {
           "locator": {
-            "end_line": 8,
-            "span_digest": "sha256:36bc5e028bbfb288fb42beffc6b68e2a172fdc13bf4121288f6436ae599827fc",
-            "start_line": 8
+            "end_line": 4,
+            "span_digest": "sha256:f1149641e8cc74f584b043e9d8239eaa9cfe2f1ed569e8ce13e9c0106f2573bc",
+            "start_line": 4
           },
-          "source_id": "src.handbook"
+          "source_id": "src.minutes"
         }
       ],
       "stage": "ADOPTED"

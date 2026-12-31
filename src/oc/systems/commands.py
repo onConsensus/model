@@ -10,9 +10,16 @@ from typing import Any
 from oc.core.canonical import load_file
 from oc.core.cli import NO_DECISION, OK, REFUSED, USAGE, emit
 from oc.core.extensions import Command
-from oc.systems.catalog import catalog, compare, implementation_view, progress_conclusion
+from oc.systems.catalog import (
+    catalog,
+    compare,
+    implementation_view,
+    load_catalog,
+    progress_conclusion,
+)
 from oc.systems.claims import card_export, claim_record, source_refs
-from oc.systems.evidence import Register, verify
+from oc.systems.comparison import assess_comparison
+from oc.systems.evidence import Citation, Register, verify
 from oc.systems.graph import configure_graph, run_graph
 from oc.systems.process import assess, prompts
 from oc.systems.tally import count
@@ -46,12 +53,20 @@ def _card(args: argparse.Namespace) -> int:
     found = catalog()
     card = found.card(args.card)
     related = [o for o in found.document["observations"] if card.card_id in o["relates_to"]]
-    works = [found.sources.works[work] for work in card.works]
+    works = [
+        found.sources.works[work_id] | {"section": section}
+        for work_id, section in card.work_locators
+    ]
+    citations = (
+        Citation.from_dict(item) for observation in related for item in observation["citations"]
+    )
     emit(
         {
             "card": card.to_dict(),
             "observations": related,
             "works": works,
+            "sources": found.sources.references((*card.citations(), *citations)),
+            "evidence_digest": found.sources.digest,
             "questions": prompts(card),
         }
     )
@@ -63,6 +78,13 @@ def _compare(args: argparse.Namespace) -> int:
     return OK
 
 
+def _query(args: argparse.Namespace) -> int:
+    found = load_catalog(args.catalog) if args.catalog else catalog()
+    result = assess_comparison(found, load_file(args.file))
+    emit(result)
+    return OK if result["status"] == "MATCHED" else NO_DECISION
+
+
 def _progress(args: argparse.Namespace) -> int:
     assumed: dict[str, list[str]] = {}
     for item in args.assume:
@@ -71,8 +93,16 @@ def _progress(args: argparse.Namespace) -> int:
             emit({"error": {"code": "SCHEMA_INVALID", "detail": "use FACET=VALUE", "where": ""}})
             return USAGE
         assumed.setdefault(name, []).append(value)
-    result = progress_conclusion(catalog().card(args.card), assumed)
-    emit(result)
+    found = catalog()
+    card = found.card(args.card)
+    result = progress_conclusion(card, assumed)
+    emit(
+        result
+        | {
+            "sources": found.sources.references(card.citations()),
+            "evidence_digest": found.sources.digest,
+        }
+    )
     return NO_DECISION if result["outcome"] == "UNKNOWN" else OK
 
 
@@ -134,6 +164,9 @@ def configure(parser: argparse.ArgumentParser) -> None:
     add("cards", "list the cards", _cards).add_argument("--kind")
     add("card", "show one card with its sources and gaps", _card, "card")
     add("compare", "compare the assumptions of two cards", _compare, "left", "right")
+    add("query", "check required facets at a pinned revision", _query, "file").add_argument(
+        "--catalog", type=Path, help="directory with the catalog and its evidence register"
+    )
     add(
         "progress", "check whether a progress guarantee carries over", _progress, "card"
     ).add_argument("--assume", action="append", default=[], metavar="FACET=VALUE")

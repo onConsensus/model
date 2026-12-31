@@ -22,6 +22,7 @@ PYTHONPATH=src python -m oc systems count tests/fixtures/synthetic/systems/case-
 |---|---|
 | `cards`, `card` | What is recorded, its sources and its gaps |
 | `compare` | Which recorded assumptions match, differ or are unknown |
+| `query` | Whether required facets match at pinned catalog and evidence revisions |
 | `progress` | Whether a published progress guarantee carries over to stated conditions |
 | `implementation` | What an implementation documents, next to the mechanism it names |
 | `count` | The result of a small invented vote under the rule as written |
@@ -42,6 +43,9 @@ anything else.
   and the digest of those lines, not a quotation.
 - **Only values are compared.** `compare` never compares sentences. `SAME` means
   that the recorded values match, not that one guarantee implies the other.
+- **Sources name revisions.** Card, comparison and progress reports give core
+  source references with revisions and digests. A known work can have a section
+  locator and remain `NOT_RETRIEVED`. Its annotation is a separate source.
 - **Evidence has a level.** `PRIMARY` was written by the authors or maintainers,
   `IMPLEMENTATION` is code or its documentation, `EVIDENCE` is a recorded result
   and `SECONDARY` is an annotation. Comparisons that rest on an annotation
@@ -56,11 +60,35 @@ anything else.
 Nothing here describes what onConsensus runs. Writing about a protocol is not
 evidence of using it.
 
+## Revision-pinned comparisons
+
+The [comparison query contract](../contracts/v1/systems/comparison_query.schema.json)
+names two cards, the catalog and evidence register digests, and at least one
+required facet. Use `systems cards` to get the packaged digests. A query returns
+`MATCHED` when the declared facets have equal recorded tokens. Differing
+tokens, unknown values and prose without tokens each have a reason code and
+return `NO_DECISION`. A stale pin returns `NO_DECISION` before comparing any
+cards. The result carries the full assumption delta and the sources behind it.
+
+```bash
+fixtures=tests/fixtures/synthetic/systems
+PYTHONPATH=src python -m oc systems query "$fixtures/compare-matching.json" --catalog "$fixtures"
+```
+
+The synthetic cases cover a match, unknown timing and a stale revision. A
+match is limited to the requested facets and to what the sources record.
+Check the guarantees and failure boundaries separately when applying a result.
+For example, real-time ordering, a shared sequence respecting client program
+order, causal visibility and convergence after updates stop are different
+criteria. The causal card uses an annotated ordering model. It carries no
+claim about a datastore's conformance.
+
 ## Progress
 
 `progress` returns `CONDITIONAL` only if the fault model, timing, membership and
 quorum are all recorded, all stated by the reader, and equal. Unknown timing
-always gives `UNKNOWN`.
+always gives `UNKNOWN`. The report includes the card's failure boundary so
+matching the vocabulary cannot imply a runtime guarantee.
 
 ## Cards in the claim graph
 
@@ -108,6 +136,13 @@ Write the output to a new file, not over the one it reads.
 - The winner's share is given over continuing ballots and over all ballots. It is
   left out if it depends on a tie that no rule settles.
 - Proposal, adoption and implementation each need their own evidence.
+- The reported decision time selects a rule only when it matches the sole
+  cited adoption timestamp and one cited rule interval covers that time.
+  Conflicting or missing dates give `rule_version_outcome: NO_DECISION`.
+  Stage rows carry cited dates in `at` and uncited dates in `claimed_at`.
+  The process command returns the descriptive report even when rule selection
+  abstains. A citation in a process record identifies the evidence asserted by
+  the record. A reader still needs to check what the source says.
 - Conflicting readings of a rule are kept side by side. None is preferred.
 - Legitimacy is reported as recorded. No combination of steps or turnout
   produces it.
@@ -115,6 +150,11 @@ Write the output to a new file, not over the one it reads.
 
 The Maine and EEC Council observations keep their original scope and say what
 they do not cover.
+
+The governance catalog also records collective action, delegation and
+oversight, agenda control, and truthful reporting in voting. The off-chain
+project example identifies who can approve a release and who can choose to
+adopt it. Authority to reverse a decision remains a gap in that example.
 
 ## Data
 
@@ -137,3 +177,7 @@ PYTHONPATH=src python -m oc systems verify <directory>
 - Narwhal and Tusk, Egalitarian Paxos and leaderless consensus have little more
   than their fault model or status.
 - Quorum enumeration stops at 12 members, and cases at 8 options.
+- The private P02, P08 and D02 references were unavailable. The new public
+  entries use locators in the pinned website annotation snapshot. The
+  synthetic cases exercise the software. They provide no independent
+  scientific validation of the recorded guarantees.
