@@ -30,6 +30,8 @@ class Gate:
         )
         if decision.policy_revision != self.policy_revision:
             refusal: Reason | None = Reason.POLICY_REVISION_MISMATCH
+        elif decision.expires is not None and decision.expires <= self.as_of:
+            refusal = Reason.RIGHTS_UNKNOWN
         elif decision.result is RightsResult.ALLOW:
             refusal = None
         elif decision.result is RightsResult.DENY:

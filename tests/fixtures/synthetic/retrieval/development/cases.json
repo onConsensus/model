@@ -1,0 +1,35 @@
+{
+  "scope": "Invented records and queries for retrieval development. None are scientific findings.",
+  "documents": [
+    {"id": "grove", "title": "Grove Quorum Report", "identifier": "doi:10.5555/synthetic.grove", "text": "Grove quorum uses three voters in an election.\n"},
+    {"id": "harbor", "title": "Harbor Timing Note", "identifier": "arxiv:2410.01234v2", "text": "Harbor measured clock drift under delayed messages.\n"},
+    {"id": "ridge", "title": "Ridge Vote Audit", "identifier": "doi:10.5555/synthetic.ridge", "text": "Ridge audited quorum and turnout in a council vote.\n"},
+    {"id": "cedar", "title": "Cedar Batch Run", "identifier": "doi:10.5555/synthetic.cedar", "text": "Cedar grouped queued jobs to increase throughput.\n"},
+    {"id": "elm", "title": "Elm Batch Recheck", "identifier": "doi:10.5555/synthetic.elm", "text": "Elm found higher latency when jobs waited for grouping.\n"},
+    {"id": "pine", "title": "Pine Intersection Sketch", "identifier": "doi:10.5555/synthetic.pine", "text": "Pine studied intersection of finite sets.\n"},
+    {"id": "linden", "title": "Linden Archive", "identifier": "doi:10.5555/synthetic.linden", "text": "Die Straße ist frei.\n"},
+    {"id": "spruce", "title": "Spruce Recovery Log", "identifier": "doi:10.5555/synthetic.spruce", "text": "Spruce recovered an archive after a process crash.\n"}
+  ],
+  "queries": [
+    {"query": "https://doi.org/10.5555/SYNTHETIC.GROVE", "expected": ["grove"]},
+    {"query": "arXiv:2410.01234v2", "expected": ["harbor"]},
+    {"query": "Ridge Vote Audit", "expected": ["ridge"]},
+    {"query": "open/cedar.md", "expected": ["cedar"]},
+    {"query": "doi:10.5555/synthetic.elm", "expected": ["elm"]},
+    {"query": "quorum", "expected": ["grove", "ridge"]},
+    {"query": "Straße", "expected": ["linden"]},
+    {"query": "turnout", "expected": ["ridge"]},
+    {"query": "finite sets", "expected": ["pine"]},
+    {"query": "latency", "expected": ["elm"]},
+    {"query": "process crash", "expected": ["spruce"]},
+    {"query": "clock drift", "expected": ["harbor"]},
+    {"query": "oscillator skew", "expected": ["harbor"]},
+    {"query": "batching", "expected": ["cedar", "elm"]},
+    {"query": "overlap", "expected": ["pine"]},
+    {"query": "restart", "expected": ["spruce"]},
+    {"query": "participation", "expected": ["ridge"]},
+    {"query": "zephyr", "expected": []},
+    {"query": "caldera", "expected": []},
+    {"query": "snowpack", "expected": []}
+  ]
+}

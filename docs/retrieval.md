@@ -1,86 +1,123 @@
 # Retrieval
 
-`oc.retrieval` finds text for a task among the sources the task lists. Rights are
-decided before anything is ranked. The answer names places, never quotes them.
+`oc retrieve` searches the exact sources listed by a research task. It returns
+ranked locators and lineage. `ANSWERED` means the engine found permitted evidence.
+Scientific support remains a separate claim or citation decision.
 
 ```bash
-PYTHONPATH=src python -m oc retrieve tests/fixtures/synthetic/retrieval/answered --query "leader quorum"
+PYTHONPATH=src python -m oc retrieve tests/fixtures/synthetic/retrieval/answered \
+  --query "leader quorum"
+PYTHONPATH=src python -m oc retrieve tests/fixtures/synthetic/retrieval/stale \
+  --query lease
 ```
 
-Exit codes: `0` found, `4` `NO_DECISION`, `5` every listed source is denied.
+The first command returns exit 0 with a result and its counter-evidence. The
+stale bundle returns exit 4 with `NO_DECISION`. Exit 5 means every listed source
+was denied or withdrawn.
 
-A bundle holds `task.json`, `policy.json` ([rights](rights.md)), `reviews.json`
-([reviews](review.md)), `catalog.json` (when each source was recorded, and its
-purposes), `sources/` and optionally `graph.json` ([claims](claims.md)). The task
-has to request the tool `retrieve`. The command indexes in memory and keeps nothing.
+## Scope and ranking
 
-`ANSWERED` means that permitted text was found. It does not mean the text is right.
+1. The task pins project, project source references, policy revision, audience,
+   purpose and time. The policy must allow storage, indexing and local retrieval
+   for each candidate span. Withdrawal, embargo, time, correction and any
+   configured repository index are checked before ranking. A supplied
+   `RepositoryIndex` must cover the exact revision and return the pinned bytes.
+2. Paths, filenames, source IDs, digests and complete revisions match exactly.
+   Catalog titles match with Unicode normalization and case folding. Supported
+   bibliographic identifiers and aliases use the #8 identifier parser, which
+   preserves distinctions such as arXiv revisions. An exact identity matches
+   its own repository, path, revision and digest, even if another file has
+   identical bytes.
+3. SQLite FTS5 checks only authorized candidate rows. Admission and query share a
+   tokenizer. BM25 statistics are calculated over the permitted candidate set.
+   Optional local vectors and lexical matches are combined with reciprocal rank
+   fusion. Exact matches take priority, and ties have a stable ordering.
+4. The #7 graph view adds recorded contradiction and failed replication
+   sources, including relevant links on earlier revisions. A bare dispute, a
+   missing adverse locator, or a withheld adverse source produces
+   `RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE` and `NO_DECISION`. An unpinned legacy
+   digest-only graph provider cannot establish completeness. The bundle graph
+   input includes the #6 ledger for any recorded dispute resolutions.
+5. The retriever repeats its scope check before releasing locators or recording
+   its sanitized event. The prompt-text API rechecks the exact hits and needs a
+   separate `transfer_hosted` grant if text will leave the machine.
 
-## Order of work
+A bundle holds `task.json`, `policy.json`, `reviews.json`, `catalog.json`,
+`sources/` and optionally `graph.json`. Its task must request `retrieve` and
+budget a tool call. Use catalog `metadata` to supply optional `title`,
+`identifiers`, `domains`, `methodologies`, `assumptions` and `evidence_status`.
+Catalog values are supplied by the authorized custodian and describe that
+specific source. Supply an identifier alias only when it names the same edition.
 
-1. **Filter.** Only listed sources count, matched on project, repository, revision,
-   path and digest. Then withdrawal, rights for each block of 20 lines, time,
-   correction and purpose. The task's `actor_role` is the audience.
-2. **Rank.** Sources named by path, file name, ID or digest come first. The rest is
-   BM25 over words, fused with optional vectors by reciprocal rank. An optional
-   reranker may reorder the first 50.
-3. **Add counter-evidence.** Known contradictions of the results are appended past
-   the limit, with the role `counterevidence`. If one cannot be shown, the result
-   is `NO_DECISION` and says only that something is missing.
-4. **Decide again.** If the permitted set changed meanwhile, the answer is refused.
-   `texts()` also decides again before it releases text, and asks separately for
-   text that would go to a hosted model.
+Use `--revision` for one complete source revision, and `--domain`,
+`--methodology`, repeatable `--assumption`, and `--evidence-status` for scientific
+filters. Missing metadata fails a requested filter. Scientific filters constrain
+ranked results; authorized counter-evidence can still appear after them.
+Exclusion codes are request-level. Blocked titles, paths and counts are omitted.
+The incomplete-counter-evidence code discloses only that a gap exists.
 
-## What a caller learns about refused sources
+## Integration
 
-One set of codes for the whole request. No title, path, digest or count.
+- **Bibliography (#8).** Use an exact holding's `SourceRef` when admitting a
+  paper. Preserve the bibliography's version under its own identifier rather
+  than using a work-level ID as an alias for every edition. Exact title
+  retrieval is a discovery feature.
+- **Literature (#20).** Pass `LocalRetriever` and the matching task to the existing
+  `Search` constructor. Its semantic candidates carry the same `SourceRef`
+  objects as #8 holdings. Literature keeps its own ordering of bibliographic
+  identifiers and presents supporting and opposing notes separately.
+- **Citations (#21).** `LocalRetriever.read_locator(task, source, locator)` checks
+  permissions, exact source revision and span digest before returning line
+  bytes. Citation verification still needs the exact held edition and eligible
+  extraction for page, section, theorem or table checks. Its human support
+  decision remains separate from successful retrieval.
 
-- Word statistics cover permitted blocks only, so scores reveal nothing either.
-- A source that is indexed but not listed changes no byte of the output.
-- `RETRIEVAL_REVISION_STALE` is given only to someone who may read the other version.
-- `RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE` does reveal that a contradiction exists.
-  Hiding that would present a disputed result as a clean one.
-- `RETRIEVAL_WITHDRAWN` answers for a digest that the caller already has.
+## Local models and cache
 
-## Models
+Embedders and rerankers are optional, caller-provided local objects. The engine
+ships with no model or hosted vector client. The caller must enforce locality.
+Each model embedding or reranking job needs explicit embed permission in
+addition to the retrieval checks. Stored vectors are associated with the source span, model ID, policy and
+embedding decision. Use a distinct model ID when the model or preprocessing
+changes. Model-backed rankings are recomputed, so a warm cache still falls back
+to lexical retrieval if an embedder is unavailable. Degraded orders are omitted
+from the cache.
 
-There are none by default. An embedder or reranker is a local object passed in by
-the caller, and one marked `hosted` is refused. That mark is a declaration: this
-code cannot see what an object does. Text needs `embed` permission before an
-embedder sees it. If a model fails, word search still answers, a code says so, and
-that answer is not cached.
+`Store()` is in memory. `Store(directory)` and the CLI's `--store` option keep
+separate SQLite files by project and declared sensitivity in a private
+directory. Within a checkout use an ignored `.oc/` or `var/` directory.
+Compatible older stores gain new schema columns on open. Legacy text is
+normalized only once it has been selected as an eligible candidate for a query.
+Lexical ranking keys include the source generation, authorized candidates and
+policy context. The generation covers exact source identities, span digests,
+catalog metadata and current decisions. Snippets and answers stored through
+`put_derived` carry audited parent digests. The generic cache binds whole
+sources, so span-limited sources can be used in a trace without reusing a generic
+cached answer.
 
-## Storage and removal
+| Event | Maintenance | Effect |
+| --- | --- | --- |
+| Source withdrawal | `Store.withdraw(digest, reason, at)` | Commits a tombstone, removes the source and its descendants, and resumes an interrupted purge on the next open |
+| Correction | `Store.supersede(old, new, at)` | Drops the old vectors and derivatives. Earlier as-of retrieval can still use the old source |
+| Policy or review changes | `Store.reconcile(gate)` or `--store DIR --reconcile` | Purges disallowed index content and metadata, reevaluates embeddings, and removes stale or affected snippets and answers |
 
-`Store(directory)` keeps one SQLite file for each project and sensitivity, plus a
-control file for withdrawals. A directory inside a Git checkout is refused, except
-below `.oc/` or `var/`. `Store()` stays in memory.
+Reads always apply current supplied policy, including against a warm store. Run
+reconciliation after a policy, grant or review change with the policy and
+audience authorized to maintain the whole directory. A narrower gate can delete
+data the custodian is still permitted to keep. This is a local maintenance
+operation. Purge does not reach copies delivered earlier, external caches,
+backups, filesystem snapshots or physical storage blocks.
 
-Vectors, rankings and other derived artifacts are stored with their origins and
-policy revision. An artifact goes in the most sensitive partition it draws on, and
-is returned only if every source behind it may still be used.
+## Offline development benchmark
 
-| Event | Call | Effect |
-|---|---|---|
-| Withdrawal | `withdraw(digest, reason, at)` | The source, all copies and everything made from it are removed. Only digest, reason and time remain, and the digest is refused from then on |
-| Correction | `supersede(old, new, at)` | What was made from the old source is removed. The old source still answers for times before `at` |
-| Changed policy or review | `reconcile(gate)` | Removes what may no longer be kept |
+```bash
+PYTHONPATH=tests:src python -m retrieval.benchmark
+```
 
-A withdrawal is recorded first, so an interrupted one is already effective and is
-finished when the store is next opened. Files are then rewritten, so removed text is
-not left in free pages.
-
-Run `reconcile` with the audience that is allowed to hold the store. A narrower
-audience would remove everything it may not read.
-
-## Limits
-
-- Removal covers these files. It does not reach backups, file system snapshots, the
-  blocks of an SSD, or anything already given to a caller.
-- Nothing connects a withdrawal in the policy to `withdraw`. The policy blocks use at
-  once, and an operator has to run the removal.
-- Rankings are not cached for a source where the policy differs between lines.
-- Cached rankings accumulate until a policy change or withdrawal removes them.
-- Every permitted block is considered for each query. This suits the sources of one
-  task: 200 website pages took about 0.4 seconds. A larger set has not been measured.
-- Search quality has not been evaluated. The fixtures test rules, not relevance.
+The fixed development set is eight invented documents and 20 queries. The
+synthetic embedder maps a small set of terms to deterministic vectors. The
+report includes recall at five, independently checked line-locator precision,
+relevance precision, exact result set correctness and median query time.
+Timing excludes corpus admission. These are development results on labeled
+synthetic data. They establish neither scientific correctness nor performance
+on the private research corpus.

@@ -5,13 +5,14 @@ from __future__ import annotations
 import math
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
-from typing import Any, Protocol
+from typing import Any
 
 from oc.core.canonical import digest_bytes, digest_object
 from oc.core.contracts import (
     SCHEMA_VERSION,
     Decision,
     HumanAction,
+    Locator,
     Outcome,
     Receipt,
     SourceRef,
@@ -29,25 +30,22 @@ from oc.core.interfaces import (
     RetrievalResult,
     RightsEvaluator,
 )
+from oc.retrieval.counterevidence import CounterEvidence, LegacyCounterEvidence, Pointer
 from oc.retrieval.gate import Gate
+from oc.retrieval.metadata import Filters, Metadata, identifier, normalized
 from oc.retrieval.ranking import Embedder, Reranker, bm25, cosine, fuse
 from oc.retrieval.reasons import RetrievalReason as R
-from oc.retrieval.store import Chunk, Document, Store, tokens
+from oc.retrieval.store import Chunk, Document, Store, document_key, tokens
 
 TOOL = "retrieve"
 MAX_LIMIT = 100
 MAX_QUERY = 2000
+_NO_FILTERS = Filters()
 _RERANKED = 50
 _DENIALS = frozenset({Reason.RIGHTS_DENIED.value, R.RETRIEVAL_WITHDRAWN.value})
 
 # Where a chunk is. It orders ties the same way whatever the insertion order was.
 Place = tuple[str, str, str, str, int]
-
-
-class CounterEvidence(Protocol):
-    """Implemented by `oc.claims.trace.ClaimGraph` (#7)."""
-
-    def contradicting_sources(self, source_digest: str, as_of: str) -> tuple[str, ...]: ...
 
 
 @dataclass(frozen=True, slots=True)
@@ -57,7 +55,8 @@ class Item:
     source: SourceRef
     document: Document
     chunk: Chunk
-    decision_digest: str
+    decisions: tuple[str, ...]
+    metadata: Metadata
 
     @property
     def place(self) -> Place:
@@ -159,7 +158,7 @@ class LocalRetriever:
 
     store: Store
     rights: RightsEvaluator
-    claims: CounterEvidence | None = None
+    claims: CounterEvidence | LegacyCounterEvidence | None = None
     indexes: Mapping[str, RepositoryIndex] = field(default_factory=dict)
     embedder: Embedder | None = None
     reranker: Reranker | None = None
@@ -173,19 +172,25 @@ class LocalRetriever:
     def retrieve(self, task: Task, query: str, limit: int) -> RetrievalResult:
         return self.find(task, query, limit).result
 
-    def find(self, task: Task, query: str, limit: int) -> Found:
+    def find(self, task: Task, query: str, limit: int, *, filters: Filters = _NO_FILTERS) -> Found:
         if not query.strip() or len(query) > MAX_QUERY or not 1 <= limit <= MAX_LIMIT:
             raise OcError(R.RETRIEVAL_QUERY_INVALID, "the query or the limit is out of range")
-        scope = self._scope(task)
+        scope = self._scope(task, filters.revision)
         codes = set(scope.codes)
-        ranked = self._ranked(task, query, scope, codes)
+        searchable = replace(
+            scope,
+            items={
+                place: item for place, item in scope.items.items() if filters.matches(item.metadata)
+            },
+        )
+        ranked = self._ranked(task, query, searchable, codes)
         chosen = [(place, "result", methods) for place, methods in ranked[:limit]]
         if scope.items and not ranked:
             codes.add(R.RETRIEVAL_NO_MATCH.value)
         chosen += self._counterevidence(task, scope, ranked, chosen, codes)
 
         # Decide again just before release: a withdrawal may have come in between.
-        current = self._scope(task)
+        current = self._scope(task, filters.revision)
         if current.generation != scope.generation:
             raise OcError(Reason.EVIDENCE_STALE, "the permitted sources changed; ask again")
         hits = tuple(
@@ -194,7 +199,19 @@ class LocalRetriever:
         )
         found = Found(
             task=task,
-            query_digest=digest_object("retrieval.query", query),
+            query_digest=digest_object(
+                "retrieval.query",
+                {
+                    "text": query,
+                    "filters": {
+                        "revision": filters.revision,
+                        "domain": filters.domain,
+                        "methodology": filters.methodology,
+                        "assumptions": filters.assumptions,
+                        "evidence_status": filters.evidence_status,
+                    },
+                },
+            ),
             result=RetrievalResult(hits, tuple(sorted(codes)), scope.generation),
             roles=tuple(role for _, role, _ in chosen),
             methods=tuple(methods for _, _, methods in chosen),
@@ -234,11 +251,65 @@ class LocalRetriever:
                 if refusal is not None:
                     raise OcError(refusal, "this text may not leave the machine")
             released.append(self.store.text(item.chunk))
+        if self._scope(task).generation != scope.generation:
+            raise OcError(Reason.EVIDENCE_STALE, "the permitted sources changed; ask again")
+        if hosted and any(
+            scope.gate.check(
+                items[hit.source, hit.locator].document.source, hit.locator, Action.TRANSFER_HOSTED
+            ).refusal
+            is not None
+            for hit in hits
+        ):
+            raise OcError(Reason.RIGHTS_DENIED, "this text may not leave the machine")
         return tuple(released)
+
+    def read_locator(self, task: Task, source: SourceRef, locator: Locator) -> bytes:
+        """Verify and read a cited line span from an exact held source."""
+        scope = self._scope(task)
+        key = document_key(source)
+        own = [item for item in scope.items.values() if item.document.key == key]
+        data = self._span(scope.gate, own, locator)
+        if data is None:
+            raise OcError(Reason.EVIDENCE_MISSING, "the exact locator could not be verified")
+        current = self._scope(task)
+        if current.generation != scope.generation or self._span(current.gate, own, locator) != data:
+            raise OcError(Reason.EVIDENCE_STALE, "the permitted sources changed; ask again")
+        return data
+
+    def _span(self, gate: Gate, items: Sequence[Item], locator: Locator) -> bytes | None:
+        if (
+            not items
+            or locator.start_line < 1
+            or locator.end_line < locator.start_line
+            or self.store.withdrawn(items[0].source.digest)
+        ):
+            return None
+        source = items[0].document.source
+        if any(
+            gate.check(source, locator, action).refusal is not None
+            for action in (Action.STORE, Action.INDEX, Action.RETRIEVE_LOCAL)
+        ):
+            return None
+        next_line = locator.start_line
+        fragments = []
+        for item in sorted(items, key=lambda item: item.chunk.locator.start_line):
+            span = item.chunk.locator
+            if span.end_line < next_line:
+                continue
+            if span.start_line > next_line:
+                break
+            end = min(span.end_line, locator.end_line)
+            lines = self.store.text(item.chunk).encode().split(b"\n")
+            fragments.extend(lines[next_line - span.start_line : end - span.start_line + 1])
+            if end == locator.end_line:
+                data = b"\n".join(fragments)
+                return data if digest_bytes(data) == locator.span_digest else None
+            next_line = end + 1
+        return None
 
     # Which chunks may be used ----------------------------------------------
 
-    def _scope(self, task: Task) -> _Scope:
+    def _scope(self, task: Task, revision: str | None = None) -> _Scope:
         if TOOL not in task.requested_tools:
             raise OcError(Reason.TOOL_NOT_REQUESTED, "the task does not ask for retrieval")
         if task.budget.max_tool_calls < 1:
@@ -249,15 +320,25 @@ class LocalRetriever:
         items: dict[Place, Item] = {}
         codes: set[str] = set()
         for source in task.source_refs:
+            if revision is not None and source.revision != revision:
+                continue
             found, refusals = self._permitted(source, gate, task.purpose)
-            codes |= refusals
+            codes.update(refusals)
             items.update((item.place, item) for item in found)
         generation = digest_object(
             "retrieval.generation",
             {
                 "policy_revision": task.policy_revision,
                 "chunks": [
-                    [*place, items[place].chunk.locator.span_digest] for place in sorted(items)
+                    [
+                        *place,
+                        item.chunk.locator.span_digest,
+                        item.source.to_dict(),
+                        item.document.superseded_at,
+                        item.decisions,
+                        item.metadata.to_dict(),
+                    ]
+                    for place, item in sorted(items.items())
                 ],
             },
         )
@@ -272,7 +353,8 @@ class LocalRetriever:
         if document is None:
             # Say that another version exists only to someone who may read it.
             known = any(
-                self.store.refusal(other, gate) is None for other in self.store.versions(source)
+                purpose in other.purposes and self.store.refusal(other, gate) is None
+                for other in self.store.versions(source)
             )
             if known:
                 return [], {R.RETRIEVAL_REVISION_STALE.value}
@@ -282,13 +364,26 @@ class LocalRetriever:
         # The stored source under the task's name: a task cannot declare another
         # kind for it, or a lower sensitivity.
         named = replace(document.source, source_id=source.source_id)
+        actions = (Action.RETRIEVE_LOCAL, Action.STORE, Action.INDEX)
+        metadata = Metadata()
+        if document.metadata != metadata and all(
+            gate.check(document.source, None, action).refusal is None for action in actions
+        ):
+            metadata = document.metadata
         items, codes = [], set()
         for chunk in self.store.chunks(document):
-            verdict = gate.check(document.source, chunk.locator, Action.RETRIEVE_LOCAL)
-            if verdict.refusal is None:
-                items.append(Item(named, document, chunk, verdict.decision_digest))
-            else:
-                codes.add(verdict.refusal.value)
+            decisions = [gate.check(document.source, chunk.locator, action) for action in actions]
+            refused = {
+                verdict.refusal.value for verdict in decisions if verdict.refusal is not None
+            }
+            if refused:
+                codes.update(refused)
+                continue
+            bound = tuple(verdict.decision_digest for verdict in decisions)
+            if self.embedder is not None:
+                embed = gate.check(document.source, chunk.locator, Action.EMBED)
+                bound += (embed.decision_digest if embed.refusal is None else "",)
+            items.append(Item(named, document, chunk, bound, metadata))
         if not items:
             return [], codes
         if document.recorded_at > gate.as_of:
@@ -297,6 +392,8 @@ class LocalRetriever:
             return [], {R.RETRIEVAL_SUPERSEDED.value}
         if purpose not in document.purposes:
             return [], {R.RETRIEVAL_PURPOSE.value}
+        if self._differs(document.source):
+            return [], {Reason.EVIDENCE_STALE.value}
         return items, codes
 
     # Ranking ---------------------------------------------------------------
@@ -304,9 +401,10 @@ class LocalRetriever:
     def _ranked(
         self, task: Task, query: str, scope: _Scope, codes: set[str]
     ) -> list[tuple[Place, tuple[str, ...]]]:
-        exact = self._exact(query, scope, codes)
+        exact = self._exact(query, scope)
+        cacheable = self.embedder is None and self.reranker is None
         key = digest_object(
-            "retrieval.ranking",
+            "retrieval.ranking.v2",
             {
                 "query": query,
                 "project": task.project,
@@ -314,133 +412,174 @@ class LocalRetriever:
                 "audience": scope.gate.audience,
                 "as_of": task.as_of,
                 "generation": scope.generation,
-                "decisions": [scope.items[place].decision_digest for place in sorted(scope.items)],
-                "names": sorted({item.source.source_id for item in scope.items.values()}),
+                "candidates": sorted(scope.items),
                 "exact": exact,
-                "embedder": self.embedder.model_id if self.embedder else None,
-                "reranker": self.reranker.model_id if self.reranker else None,
             },
         )
         places = sorted(scope.items)
-        cached = self.store.get_derived(key, scope.gate)
+        cached = self.store.get_derived(key, scope.gate) if cacheable else None
         if cached is not None:
             return [(places[position], tuple(methods)) for position, methods in cached]
 
         failures: set[str] = set()
         ranked = self._rank(query, scope, exact, failures)
         codes |= failures
-        # An answer without its usual models is not kept, nor one whose sources have
-        # just been withdrawn. `find` then sees the change and refuses.
-        gone = any(self.store.withdrawn(place[3]) for place in places)
-        if places and not failures and not gone:
-            self.store.put_derived(
-                key,
-                "retrieval.ranking",
-                [[places.index(place), list(methods)] for place, methods in ranked],
-                {item.source.digest for item in scope.items.values()},
-                task.policy_revision,
-            )
+        # A model is consulted on every model-backed query, so a warm
+        # ranking cannot mask an outage or changed model thresholds.
+        if cacheable and places and not any(self.store.withdrawn(place[3]) for place in places):
+            positions = {place: i for i, place in enumerate(places)}
+            try:
+                self.store.put_derived(
+                    key,
+                    "retrieval.ranking",
+                    [[positions[place], list(methods)] for place, methods in ranked],
+                    {item.source.digest for item in scope.items.values()},
+                    task.policy_revision,
+                )
+            except OcError as error:
+                if error.code != Reason.UNKNOWN_SOURCE:
+                    raise
+                # A concurrent withdrawal can purge a cache parent before we write.
+                raise OcError(
+                    Reason.EVIDENCE_STALE, "the permitted sources changed; ask again"
+                ) from None
         return ranked
 
     def _rank(
-        self, query: str, scope: _Scope, exact: list[str], failures: set[str]
+        self, query: str, scope: _Scope, exact: list[tuple[str, str, str, str]], failures: set[str]
     ) -> list[tuple[Place, tuple[str, ...]]]:
         items = scope.items
         terms = tokens(query)
-        found: dict[str, set[int]] = {
-            partition: self.store.matching(partition, terms)
-            for partition in {item.chunk.partition for item in items.values()}
-        }
+        found = self.store.matching({item.chunk for item in items.values()}, terms)
         matching = {
             place: self.store.text(item.chunk)
             for place, item in items.items()
-            if item.chunk.id in found[item.chunk.partition]
+            if item.chunk in found
         }
         lengths = {place: item.chunk.tokens for place, item in items.items()}
         lexical = bm25(terms, matching, lengths)
         vector = self._vector(query, scope, failures)
-        order = self._rerank(query, items, fuse([lexical, vector]), failures)
+        order = self._rerank(query, scope, fuse([lexical, vector]), failures)
 
         # What was asked for by name comes first, at its best matching lines.
         first: list[Place] = []
-        for digest in exact:
-            own = [place for place in items if place[3] == digest]
-            for document in sorted({place[:4] for place in own}):
-                lines = [place for place in order if place[:4] == document]
-                first.append(lines[0] if lines else min(p for p in own if p[:4] == document))
+        for document in exact:
+            lines = [place for place in order if place[:4] == document]
+            first.append(lines[0] if lines else min(p for p in items if p[:4] == document))
         by_method = {"exact": set(first), "lexical": set(lexical), "vector": set(vector)}
         return [
             (place, tuple(name for name, members in by_method.items() if place in members))
             for place in dict.fromkeys(first + order)
         ]
 
-    def _exact(self, query: str, scope: _Scope, codes: set[str]) -> list[str]:
-        """Digests of sources the query names by path, file name, ID or digest."""
+    def _exact(self, query: str, scope: _Scope) -> list[tuple[str, str, str, str]]:
+        """Match exact document identities, without expanding to same-byte copies."""
         named = list(dict.fromkeys([query.strip(), *query.split()]))
-        found: dict[str, int] = {}  # a source's place in the query
-        documents = {place[:4]: scope.items[place] for place in sorted(scope.items)}
-        for item in documents.values():
+        identifiers = [identifier(part) for part in named]
+        documents = {place[:4]: item for place, item in sorted(scope.items.items())}
+        found = {}
+        for place, item in documents.items():
             source = item.source
-            names = {source.path, source.path.rpartition("/")[2], source.source_id, source.digest}
-            position = next((n for n, name in enumerate(named) if name in names), None)
-            if position is None:
-                continue
-            if self._differs(source):
-                # The repository no longer has these bytes at this revision.
-                for place in [p for p in scope.items if p[:4] == item.place[:4]]:
-                    del scope.items[place]
-                codes.add(Reason.EVIDENCE_STALE.value)
-            else:
-                found[source.digest] = min(position, found.get(source.digest, position))
-        return sorted(found, key=lambda digest: (found[digest], digest))
+            names = {
+                source.path,
+                source.path.rpartition("/")[2],
+                source.source_id,
+                item.document.source.source_id,
+                source.digest,
+                source.revision,
+            }
+            aliases = {
+                resolved for name in item.metadata.identifiers if (resolved := identifier(name))
+            }
+            names.update(item.metadata.identifiers)
+            positions = [
+                i for i, name in enumerate(named) if name in names or identifiers[i] in aliases
+            ]
+            if item.metadata.title and normalized(query) == normalized(item.metadata.title):
+                positions.append(0)
+            if positions:
+                found[place] = min(positions)
+        return sorted(found, key=lambda place: (found[place], place))
 
     def _differs(self, source: SourceRef) -> bool:
         index = self.indexes.get(source.repository)
-        if index is None or index.revision != source.revision:
+        if index is None:
             return False
-        if source.path not in {file.path for file in index.files()}:
+        try:
+            return (
+                index.revision != source.revision
+                or source.path not in {file.path for file in index.files()}
+                or digest_bytes(index.read(source.path)) != source.digest
+            )
+        except (OcError, OSError):
             return True
-        return digest_bytes(index.read(source.path)) != source.digest
 
     def _vector(self, query: str, scope: _Scope, failures: set[str]) -> list[Place]:
         model = self.embedder
         if model is None:
             return []
         vectors: dict[Place, Sequence[float]] = {}
-        missing: list[Place] = []
-        for place, item in scope.items.items():
-            span = item.chunk.locator
-            if scope.gate.check(item.document.source, span, Action.EMBED).refusal is not None:
+        missing: dict[Place, str] = {}
+        if model.hosted:
+            raise OcError(R.RETRIEVAL_HOSTED_REFUSED, "only local models may see source text")
+        for place, item in sorted(scope.items.items()):
+            decision = scope.gate.check(item.document.source, item.chunk.locator, Action.EMBED)
+            if (
+                decision.refusal is not None
+                or not item.decisions[-1]
+                or not self._model_permitted(scope.gate, item)
+            ):
                 continue
-            known = self.store.vector(item.chunk, model.model_id)
+            if decision.decision_digest != item.decisions[-1]:
+                raise OcError(Reason.EVIDENCE_STALE, "embedding permission changed; ask again")
+            known = self.store.vector(
+                item.chunk, model.model_id, scope.gate.policy_revision, decision.decision_digest
+            )
             if known is None:
-                missing.append(place)
+                missing[place] = decision.decision_digest
             else:
                 vectors[place] = known
         if not missing and not vectors:
             return []
+        texts = [query, *(self.store.text(scope.items[place].chunk) for place in missing)]
         try:
-            texts = [query, *(self.store.text(scope.items[place].chunk) for place in missing)]
             made = [tuple(float(part) for part in vector) for vector in model.embed(texts)]
             if len(made) != len(texts) or not _usable([*made, *vectors.values()]):
                 raise ValueError
-        except OcError:
-            raise
-        except Exception:  # noqa: BLE001 - whatever a model raises, words still work
+        except Exception:  # noqa: BLE001 - any model failure must leave lexical search working
             failures.add(R.RETRIEVAL_VECTOR_UNAVAILABLE.value)
             return []
         for place, vector in zip(missing, made[1:], strict=True):
-            self.store.put_vector(scope.items[place].chunk, model.model_id, vector)
+            item = scope.items[place]
+            decision = scope.gate.check(item.document.source, item.chunk.locator, Action.EMBED)
+            if (
+                self.store.withdrawn(item.source.digest)
+                or decision.refusal is not None
+                or decision.decision_digest != missing[place]
+            ):
+                raise OcError(Reason.EVIDENCE_STALE, "embedding permission changed; ask again")
+            self.store.put_vector(
+                item.chunk, model.model_id, vector, scope.gate.policy_revision, missing[place]
+            )
             vectors[place] = vector
         return cosine(made[0], vectors, model.minimum)
 
     def _rerank(
-        self, query: str, items: Mapping[Place, Item], order: list[Place], failures: set[str]
+        self, query: str, scope: _Scope, order: list[Place], failures: set[str]
     ) -> list[Place]:
         if self.reranker is None or not order:
             return order
-        head = order[:_RERANKED]
-        texts = [self.store.text(items[place].chunk) for place in head]
+        if self.reranker.hosted:
+            raise OcError(R.RETRIEVAL_HOSTED_REFUSED, "only local models may see source text")
+        slots, head = [], []
+        for position, place in enumerate(order[:_RERANKED]):
+            item = scope.items[place]
+            if self._model_permitted(scope.gate, item):
+                slots.append(position)
+                head.append(place)
+        if not head:
+            return order
+        texts = [self.store.text(scope.items[place].chunk) for place in head]
         try:
             positions = list(self.reranker.rerank(query, texts))
             if sorted(positions) != list(range(len(head))):
@@ -448,7 +587,16 @@ class LocalRetriever:
         except Exception:  # noqa: BLE001 - keep the order there was
             failures.add(R.RETRIEVAL_RERANK_UNAVAILABLE.value)
             return order
-        return [head[position] for position in positions] + order[_RERANKED:]
+        reordered = order.copy()
+        for slot, position in zip(slots, positions, strict=True):
+            reordered[slot] = head[position]
+        return reordered
+
+    def _model_permitted(self, gate: Gate, item: Item) -> bool:
+        return not self.store.withdrawn(item.source.digest) and all(
+            gate.check(item.document.source, item.chunk.locator, action).refusal is None
+            for action in (Action.RETRIEVE_LOCAL, Action.STORE, Action.INDEX, Action.EMBED)
+        )
 
     # Evidence against ------------------------------------------------------
 
@@ -466,21 +614,63 @@ class LocalRetriever:
         """
         if self.claims is None:
             return []
-        shown = {place[3] for place, _, _ in chosen}
-        wanted = {
-            digest
-            for source in sorted(shown)
-            for digest in self.claims.contradicting_sources(source, task.as_of)
-        } - shown
+        if not chosen:
+            return []
+        report_for = getattr(self.claims, "counterevidence", None)
+        if report_for is None:
+            # This interface could not say whether an objection had no source.
+            codes.add(R.RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE.value)
+            return []
+        shown = {place for place, _, _ in chosen}
+        selected = {scope.items[place].source for place, _, _ in chosen}
+        candidates = dict.fromkeys([*(place for place, _ in ranked), *sorted(scope.items)])
+        by_document: dict[str, list[Place]] = {}
+        for place in candidates:
+            by_document.setdefault(document_key(scope.items[place].source), []).append(place)
         added: list[tuple[Place, str, tuple[str, ...]]] = []
-        for digest in sorted(wanted):
-            own = [place for place, _ in ranked if place[3] == digest]
-            own = own or sorted(place for place in scope.items if place[3] == digest)
-            if own:
-                added.append((own[0], "counterevidence", ("claims",)))
-            else:
+        reports = [report_for(source, task.as_of) for source in sorted(selected, key=document_key)]
+        for report in reports:
+            if report.incomplete:
                 codes.add(R.RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE.value)
+            for pointer in report.pointers:
+                key = document_key(pointer.source)
+                own = by_document.get(key, [])
+                eligible = self._counterpoint(scope, pointer, own)
+                if eligible is None:
+                    codes.add(R.RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE.value)
+                elif eligible not in shown and (
+                    pointer.locator is not None or not shown.intersection(own)
+                ):
+                    shown.add(eligible)
+                    added.append((eligible, "counterevidence", ("claims",)))
         return added
+
+    def _counterpoint(
+        self, scope: _Scope, pointer: Pointer, places: Sequence[Place]
+    ) -> Place | None:
+        own = [scope.items[place] for place in places]
+        if not own:
+            return None
+        locator = pointer.locator
+        if locator is None:
+            # Older evidence entries had a file but no lines. Do not select
+            # an arbitrary unblocked chunk from a partially readable file.
+            document = own[0].document
+            if self.store.refusal(document, scope.gate) is not None:
+                return None
+            return places[0]
+        if self._span(scope.gate, own, locator) is None:
+            return None
+        return next(
+            (
+                item.place
+                for item in own
+                if item.chunk.locator.start_line
+                <= locator.start_line
+                <= item.chunk.locator.end_line
+            ),
+            None,
+        )
 
 
 def _next_action(blocking: set[str]) -> HumanAction:
