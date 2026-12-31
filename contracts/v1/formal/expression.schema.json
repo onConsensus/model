@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/formal/expression.schema.json",
+  "title": "Typed bounded expression syntax",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "op"
+  ],
+  "properties": {
+    "op": {
+      "enum": [
+        "integer",
+        "rational",
+        "boolean",
+        "atom",
+        "set",
+        "variable",
+        "forall",
+        "exists",
+        "edge",
+        "reachable",
+        "neg",
+        "to_rat",
+        "not",
+        "size",
+        "sub",
+        "lt",
+        "le",
+        "div",
+        "mod",
+        "divisible",
+        "implies",
+        "subset",
+        "add",
+        "mul",
+        "and",
+        "or",
+        "union",
+        "intersect",
+        "eq",
+        "member"
+      ]
+    },
+    "value": {},
+    "name": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "bind": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "domain": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "graph": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "body": {
+      "$ref": "#"
+    },
+    "args": {
+      "type": "array",
+      "items": {
+        "$ref": "#"
+      },
+      "minItems": 0,
+      "maxItems": 256,
+      "uniqueItems": false
+    }
+  }
+}

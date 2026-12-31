@@ -10,6 +10,7 @@ from oc.core.canonical import digest_object
 from oc.core.contracts import SourceRef, check_version
 from oc.core.errors import OcError, Reason
 from oc.core.schema import validate
+from oc.formal.expressions import Context, Sort, Term
 from oc.formal.reasons import FormalReason
 from oc.systems.evidence import Register
 
@@ -42,6 +43,21 @@ class Dossier:
         self.obligations = _index(document["obligations"], "obligation_id", "/obligations")
         self._check_domains()
         self._check_references()
+        self.terms: dict[str, Term] = {}
+        context = Context(document["math_context"]) if "math_context" in document else None
+        self.context_digest = None if context is None else context.digest
+        for name, item in self.statements.items():
+            if "expression" not in item:
+                continue
+            if context is None or item["quantifiers"]:
+                raise OcError(
+                    FormalReason.FORMAL_EXPRESSION_INVALID,
+                    "typed statements need a math context and bind quantifiers in their expression",
+                )
+            term = context.term(item["expression"])
+            if term.sort is not Sort.BOOL:
+                raise OcError(FormalReason.FORMAL_EXPRESSION_INVALID, "a statement must be Boolean")
+            self.terms[name] = term
         self.order = self._ordered()
 
     def _known(self, name: str | None, table: Mapping[str, Row], where: str) -> None:
@@ -219,6 +235,19 @@ def statement_digest(document: Row, statement_id: str) -> str:
     item = next(s for s in document["statements"] if s["statement_id"] == statement_id)
     names = {bound["domain_id"] for bound in item["quantifiers"]}
     symbols = {bound["symbol_id"] for bound in item["quantifiers"]}
+    domains = {domain["domain_id"]: domain for domain in document["domains"]}
+    names.update(s["domain_id"] for s in document["symbols"] if s["symbol_id"] in symbols)
+    pending = list(names)
+    while pending:
+        parent = domains.get(pending.pop(), {}).get("subset_of")
+        if parent is not None and parent not in names:
+            names.add(parent)
+            pending.append(parent)
+    expression = (
+        {"expression": item["expression"], "math_context": document.get("math_context")}
+        if "expression" in item
+        else {}
+    )
     constraints = (
         {"incompatible_with": sorted(item["incompatible_with"])}
         if item.get("incompatible_with")
@@ -240,7 +269,8 @@ def statement_digest(document: Row, statement_id: str) -> str:
                 key=lambda s: str(s["symbol_id"]),
             ),
         }
-        | constraints,
+        | constraints
+        | expression,
     )
 
 

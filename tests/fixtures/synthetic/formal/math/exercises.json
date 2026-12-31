@@ -1,0 +1,82 @@
+{
+  "cases": [
+    {
+      "case_id": "independent-vote",
+      "command": [
+        "vote-model",
+        "vote.json"
+      ],
+      "expected": "2/3",
+      "field": "probability"
+    },
+    {
+      "case_id": "fraction",
+      "command": [
+        "evaluate",
+        "rational.json"
+      ],
+      "expected": "3/2",
+      "field": "value"
+    },
+    {
+      "case_id": "remainder",
+      "command": [
+        "evaluate",
+        "remainder.json"
+      ],
+      "expected": "2",
+      "field": "value"
+    },
+    {
+      "case_id": "alternating-quantifiers",
+      "command": [
+        "evaluate",
+        "alternating.json"
+      ],
+      "expected": true,
+      "field": "value"
+    },
+    {
+      "case_id": "swapped-quantifiers",
+      "command": [
+        "evaluate",
+        "swapped.json"
+      ],
+      "expected": false,
+      "field": "value"
+    },
+    {
+      "case_id": "disjoint-quorums",
+      "command": [
+        "evaluate",
+        "quorums.json"
+      ],
+      "expected": false,
+      "field": "value"
+    },
+    {
+      "case_id": "reachability",
+      "command": [
+        "temporal",
+        "reachable.json"
+      ],
+      "expected": [
+        "idle",
+        "wait",
+        "ready"
+      ],
+      "field": "positive_path"
+    },
+    {
+      "case_id": "liveness-cycle",
+      "command": [
+        "temporal",
+        "inevitable.json"
+      ],
+      "expected": "VIOLATED_IN_MODEL",
+      "field": "status"
+    }
+  ],
+  "schema_version": "1.0",
+  "synthetic": true
+}

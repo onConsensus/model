@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/formal/checker_capture.schema.json",
+  "title": "Normalized, recorded Lean or TLC result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "checker_version",
+    "property",
+    "bounds",
+    "exhaustive",
+    "outcome",
+    "cases",
+    "witness",
+    "artifact",
+    "scope"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "checker_version": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "property": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "bounds": {
+      "$ref": "record.schema.json#/properties/bounds"
+    },
+    "exhaustive": {
+      "$ref": "record.schema.json#/properties/exhaustive"
+    },
+    "outcome": {
+      "$ref": "record.schema.json#/properties/outcome"
+    },
+    "cases": {
+      "$ref": "record.schema.json#/properties/cases"
+    },
+    "witness": {
+      "$ref": "record.schema.json#/properties/witness"
+    },
+    "artifact": {
+      "$ref": "../core/source_ref.schema.json"
+    },
+    "scope": {
+      "$ref": "checker_scope.schema.json"
+    }
+  }
+}

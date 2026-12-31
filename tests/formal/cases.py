@@ -337,7 +337,9 @@ def committed() -> dict[str, bytes]:
     for name, document in documents.items():
         files[f"{name}.json"] = pretty(document).encode()
     files["evidence.json"] = pretty(register()).encode()
-    return files
+    from formal.math_cases import committed as math_fixtures
+
+    return files | math_fixtures()
 
 
 if __name__ == "__main__":

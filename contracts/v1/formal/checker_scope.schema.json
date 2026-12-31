@@ -1,0 +1,41 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/formal/checker_scope.schema.json",
+  "title": "Exact scope of a recorded verification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "statement_digest",
+    "bounds_digest",
+    "artifact_digest",
+    "covers",
+    "mode"
+  ],
+  "properties": {
+    "statement_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "bounds_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "artifact_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "covers": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "minItems": 0,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "mode": {
+      "enum": [
+        "PROOF",
+        "EXHAUSTIVE",
+        "SIMULATION"
+      ]
+    }
+  }
+}

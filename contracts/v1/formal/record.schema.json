@@ -168,6 +168,20 @@
         },
         "loop": {
           "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "states": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 200,
+          "uniqueItems": false
+        },
+        "loop_from": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 199
         }
       }
     },
@@ -186,6 +200,9 @@
         "EXPECTED"
       ],
       "description": "The source described an expected outcome."
+    },
+    "scope": {
+      "$ref": "checker_scope.schema.json"
     }
   }
 }

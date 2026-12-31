@@ -12,7 +12,10 @@ from typing import Any
 
 from oc.core.canonical import digest_object
 from oc.core.errors import OcError
+from oc.formal.checker_scope import matches_claim
 from oc.formal.dossier import Dossier, Row
+from oc.formal.inference import follows as typed_follows
+from oc.formal.inference import incompatible
 from oc.formal.reasons import FormalReason as Code
 from oc.formal.records import is_builtin_enumeration, is_expected, matches_enumeration
 from oc.systems.evidence import Citation
@@ -60,6 +63,8 @@ ALWAYS = frozenset(
         Code.FORMAL_DOMAIN_WIDENED,
         Code.FORMAL_RECORD_CONFLICT,
         Code.FORMAL_RECORD_SOURCE_MISMATCH,
+        Code.FORMAL_RECORD_SCOPE_MISMATCH,
+        Code.FORMAL_INFERENCE_INVALID,
     )
 )
 INVALID = frozenset((Code.FORMAL_PREMISE_CHANGED, Code.FORMAL_PREMISE_WITHDRAWN))
@@ -119,16 +124,22 @@ class _Review:
             if obligation["statement_id"] == name:
                 if not self.discharged(obligation):
                     found.codes.add(Code.FORMAL_OBLIGATION_OPEN)
-        found.codes |= self.broken(self.dossier.evidence_for(name))
+        found.codes |= self.broken(self.dossier.evidence_for(name), name)
         self.settle(found, declared)
         return found
 
-    def broken(self, evidence: Collection[str]) -> set[Code]:
+    def broken(self, evidence: Collection[str], statement: str) -> set[Code]:
         """An exception counts wherever the dossier refers to it."""
         codes: set[Code] = set()
         for name in evidence:
-            record = self.dossier.evidence[name]["record"]
+            item = self.dossier.evidence[name]
+            record = item["record"]
             codes |= self.record_codes[name] & ALWAYS
+            if record.get("scope") is not None and not matches_claim(
+                record, self.dossier.statement_digest(statement), item["covers"]
+            ):
+                codes.add(Code.FORMAL_RECORD_SCOPE_MISMATCH)
+                continue
             if record["outcome"] == "VIOLATED" and not is_expected(record):
                 codes.add(Code.FORMAL_EXCEPTION_WITNESSED)
             if record["outcome"] == "PASSED" and record["witness"] is not None:
@@ -138,10 +149,19 @@ class _Review:
     def check_assumptions(self, found: Finding) -> None:
         for assumption in found.assumptions:
             item = self.dossier.statements[assumption]
-            incompatible = found.assumptions.intersection(item.get("incompatible_with", ()))
-            if incompatible:
+            declared = found.assumptions.intersection(item.get("incompatible_with", ()))
+            if declared:
                 found.codes.add(Code.FORMAL_ASSUMPTIONS_CONFLICT)
-                found.caused_by.update({assumption, *incompatible})
+                found.caused_by.update({assumption, *declared})
+
+        clashes = incompatible(
+            (name, self.dossier.terms[name])
+            for name in found.assumptions
+            if name in self.dossier.terms
+        )
+        if clashes:
+            found.codes.add(Code.FORMAL_ASSUMPTIONS_CONFLICT)
+            found.caused_by |= clashes
 
     def settle(self, found: Finding, declared: str) -> None:
         if found.codes & INVALID:
@@ -234,6 +254,10 @@ class _Review:
         evidence = self.dossier.evidence[evidence_id]
         record = evidence["record"]
         codes = set(self.record_codes[evidence_id])
+        if record.get("scope") is not None and not matches_claim(
+            record, self.dossier.statement_digest(item["statement_id"]), evidence["covers"]
+        ):
+            return "UNKNOWN", codes | {Code.FORMAL_RECORD_SCOPE_MISMATCH}
         if is_expected(record):
             return "UNKNOWN", codes | {Code.FORMAL_RUN_EXPECTED}
         if record["outcome"] == "VIOLATED":
@@ -297,7 +321,8 @@ class _Review:
             ranks.append(below.standing)
             if RANK[below.standing] == 0 and below.state != "INVALIDATED":
                 codes.add(Code.FORMAL_INPUT_UNSUPPORTED)
-            codes |= self.follows(self.dossier.statements[source], item)
+            if source not in self.dossier.terms and item["statement_id"] not in self.dossier.terms:
+                codes |= self.follows(self.dossier.statements[source], item)
         stated = {
             assumption
             for premise in item["premises"]
@@ -308,13 +333,32 @@ class _Review:
             # The conclusion hides an assumption that its inputs rest on.
             codes.add(Code.FORMAL_PREMISE_MISSING)
             found.caused_by |= needed - stated
+        target = self.dossier.terms.get(item["statement_id"])
+        inputs = [self.dossier.terms.get(given["statement_id"]) for given in step["inputs"]]
+        typed = (
+            "inference" in step or target is not None or any(term is not None for term in inputs)
+        )
+        if typed:
+            rule = step.get("inference")
+            if rule is None:
+                codes.add(Code.FORMAL_STEP_UNSUPPORTED)
+            elif (
+                target is None
+                or any(term is None for term in inputs)
+                or not typed_follows(rule, [term for term in inputs if term is not None], target)
+            ):
+                codes.add(Code.FORMAL_INFERENCE_INVALID)
         if step["evidence"]:
             for evidence in step["evidence"]:
                 reached, more = self.recorded(item, evidence)
                 codes |= more
                 ranks.append(reached)
         elif not step["citations"]:
-            codes.add(Code.FORMAL_STEP_UNSUPPORTED)
+            if typed:
+                # A checked logical rule alone gives no new primary theorem citation.
+                ranks.append("CHECKED_INSTANCE")
+            else:
+                codes.add(Code.FORMAL_STEP_UNSUPPORTED)
         else:
             reached, more = self.cited(step["citations"])
             codes |= more
@@ -366,7 +410,9 @@ class _Review:
 
     def discharged(self, obligation: Row) -> bool:
         """Only a complete check or a primary source closes an obligation."""
-        if obligation["state"] != "DISCHARGED" or self.broken(obligation["evidence"]):
+        if obligation["state"] != "DISCHARGED" or self.broken(
+            obligation["evidence"], obligation["statement_id"]
+        ):
             return False
         item = self.dossier.statements[obligation["statement_id"]]
         lines = [self.recorded(item, evidence) for evidence in obligation["evidence"]]
@@ -386,6 +432,20 @@ def review(dossier: Dossier, withdrawn: Collection[str] = ()) -> dict[str, Any]:
         evidence_ids = dossier.evidence_for(name)
         for evidence_id in evidence_ids:
             linked[evidence_id].append(name)
+        typed_scope: dict[str, Any] = {}
+        if name in dossier.terms:
+            typed_scope = {
+                "typed_scope": {
+                    "context_digest": dossier.context_digest,
+                    "expression_digest": digest_object(
+                        "formal.expression", dossier.terms[name].canonical()
+                    ),
+                    "inferences": [
+                        {"step_id": step["step_id"], "rule": step.get("inference")}
+                        for step in dossier.steps_to(name)
+                    ],
+                }
+            }
         sheet[GROUPS[item["standing"]]].append(
             {
                 "statement_id": name,
@@ -404,6 +464,7 @@ def review(dossier: Dossier, withdrawn: Collection[str] = ()) -> dict[str, Any]:
                 ],
                 "reason_codes": sorted(code.value for code in found.codes),
             }
+            | typed_scope
         )
     exceptions = []
     records = []

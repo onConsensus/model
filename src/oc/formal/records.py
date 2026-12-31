@@ -16,6 +16,7 @@ from oc.core.contracts import SourceRef, check_version
 from oc.core.errors import OcError, Reason
 from oc.core.paths import line_span
 from oc.core.schema import validate
+from oc.formal.checker_scope import capture_fields
 from oc.formal.reasons import FormalReason as Code
 from oc.systems.quorum import intersection, majority, quorums_of_size
 
@@ -60,6 +61,7 @@ def _finish(origin: dict[str, Any] | None, fields: dict[str, Any]) -> dict[str, 
 
 VERSION = re.compile(r"^TLC2? Version (.{1,200}?)\s*$", re.MULTILINE)
 RATE = r"(?: \([^)\n]*\))?"
+COMPLETION = re.compile(r"^Model checking completed\. No error has been found\.[ \t]*$", re.M)
 COUNTS = re.compile(
     rf"([\d,]+) states generated{RATE}, ([\d,]+) distinct states found{RATE}, "
     r"([\d,]+) states left on queue"
@@ -125,9 +127,9 @@ def tlc_log(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
         text = data.decode("utf-8").replace("\r\n", "\n")
     except UnicodeDecodeError:
         raise _unreadable("the log is not UTF-8") from None
-    version = VERSION.search(text)
-    if version is None:
-        raise _unreadable("this is not a TLC log")
+    versions = VERSION.findall(text)
+    if len(versions) != 1:
+        raise _unreadable("expected one TLC run with one version banner")
     counts = COUNTS.findall(text)
     left = int(counts[-1][2].replace(",", "")) if counts else None
     simulated = "Simulation" in text
@@ -143,7 +145,7 @@ def tlc_log(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
         outcome = "TIMEOUT"
     elif re.search(r"^Error:", text, re.M):
         outcome = "ERROR"
-    elif "Model checking completed. No error has been found." in text and left == 0:
+    elif COMPLETION.search(text) and left == 0:
         outcome = "PASSED"
     else:
         # The log stops before the checker reports a result.
@@ -153,7 +155,7 @@ def tlc_log(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
         record_id=case,
         kind="MODEL_CHECK",
         checker="TLC",
-        checker_version=version[1],
+        checker_version=versions[0],
         property=broken[1] if broken else None,
         bounds=[],
         exhaustive=False if simulated or outcome != "PASSED" else True,
@@ -244,6 +246,8 @@ def lean_report(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
     """Convert a normalized, recorded Lean result supplied by an authorized reader."""
     parsed = loads(data)
     check_version(parsed)
+    if "scope" in parsed:
+        return _record(source, record_id=case, **capture_fields(data, source, "Lean"))
     if parsed.keys() != LEAN_REPORT_FIELDS:
         raise _unreadable("the normalized Lean report does not name its complete scope")
     fields = {
@@ -252,6 +256,11 @@ def lean_report(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
     if parsed["artifact"] is not None:
         fields["artifact"] = SourceRef.from_dict(parsed["artifact"]).to_dict()
     return _record(source, record_id=case, kind="PROOF_CHECK", checker="Lean", **fields)
+
+
+def tlc_report(data: bytes, source: SourceRef, case: str) -> dict[str, Any]:
+    """Read an exact normalized TLC capture with pinned configuration and scope."""
+    return _record(source, record_id=case, **capture_fields(data, source, "TLC"))
 
 
 def is_expected(record: Mapping[str, Any]) -> bool:
@@ -338,6 +347,7 @@ ADAPTERS: Mapping[str, Callable[[bytes, SourceRef, str], dict[str, Any]]] = {
     "tla-manifest": tla_manifest,
     "quorum-availability": quorum_result,
     "lean-report": lean_report,
+    "tlc-report": tlc_report,
 }
 
 

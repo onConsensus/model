@@ -1,0 +1,10 @@
+{
+  "digest": "sha256:e4376e2e6960763cc6ef7fa5a8dc3076e6e3b8ab5d989ee86ba73015100b78d3",
+  "kind": "evidence_package",
+  "path": "capture.json",
+  "project": "onconsensus",
+  "repository": "onConsensus/synthetic",
+  "revision": "fixture:formal-v1",
+  "sensitivity": "public",
+  "source_id": "src.log"
+}

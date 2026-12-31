@@ -148,6 +148,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -257,6 +260,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -366,6 +372,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -475,6 +484,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -584,6 +596,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -693,6 +708,9 @@
                   "$ref": "../core/common.schema.json#/$defs/reason_code"
                 },
                 "uniqueItems": true
+              },
+              "typed_scope": {
+                "$ref": "#/$defs/typed_scope"
               }
             }
           }
@@ -835,6 +853,50 @@
               "$ref": "../core/common.schema.json#/$defs/reason_code"
             },
             "uniqueItems": true
+          }
+        }
+      }
+    }
+  },
+  "$defs": {
+    "typed_scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "context_digest",
+        "expression_digest",
+        "inferences"
+      ],
+      "properties": {
+        "context_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "expression_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "inferences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "step_id",
+              "rule"
+            ],
+            "properties": {
+              "step_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "rule": {
+                "enum": [
+                  null,
+                  "COPY",
+                  "AND_INTRO",
+                  "AND_ELIM",
+                  "MODUS_PONENS"
+                ]
+              }
+            }
           }
         }
       }
