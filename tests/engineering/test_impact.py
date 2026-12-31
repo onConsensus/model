@@ -223,8 +223,12 @@ class Explanation(Case):
         receipt = Receipt.from_dict(document)
         source = receipt.evidence_refs[0]
         exact = (bundle / source.path).read_text()
-        for text, current in ((exact, True), (exact + "\n", False)):
-            index = index_of(self, {source.path: text})
+        for text, revision, current in (
+            (exact, source.revision, True),
+            (exact + "\n", source.revision, False),
+            (exact, "fixture:other", False),
+        ):
+            index = index_of(self, {source.path: text}, revision=revision)
             result = explain_lines(index, source.path, 1, 1, receipts=[receipt])
             self.assertEqual([r["current"] for r in result["receipts"]], [current])
             stale = unknown(result, "ENGINEERING_RECEIPT_STALE")

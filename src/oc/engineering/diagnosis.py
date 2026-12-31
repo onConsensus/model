@@ -9,6 +9,7 @@ repair and passes after it.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
+from itertools import islice
 from typing import Any
 
 from oc.core.canonical import digest_bytes, digest_object
@@ -16,7 +17,7 @@ from oc.core.errors import OcError
 from oc.core.interfaces import RepositoryIndex
 from oc.core.paths import line_span
 from oc.core.schema import validate
-from oc.engineering.causes import FAMILIES, Context, Place
+from oc.engineering.causes import FAMILIES, Context, Family, Place
 from oc.engineering.checks import check_record, classify
 from oc.engineering.impact import Graph, analyze, evidence, uses_affected
 from oc.engineering.reasons import EngineeringReason as R
@@ -69,25 +70,33 @@ def diagnose(index: RepositoryIndex, record_data: Any) -> dict[str, Any]:
 
 
 def _failure(context: Context, connected: Callable[[str], bool]) -> dict[str, Any]:
-    family, places = None, list[Place]()
+    symptoms: list[Family] = []
+    places: dict[Place, Family | None] = {}
     for candidate in FAMILIES:
-        match = candidate.symptom.search(context.log)
-        if match:
-            family, places = candidate, list(candidate.find(context, match))
-            break
+        for match in islice(candidate.symptom.finditer(context.log), 8):
+            if candidate not in symptoms:
+                symptoms.append(candidate)
+            try:
+                for place in candidate.find(context, match):
+                    places.setdefault(place, candidate)
+            except OcError:
+                continue  # Partial source snapshots cannot corroborate this candidate.
     shown = {place.path for place in places}
     leads = {
         path
         for path, kind in context.graph.kinds.items()
         if kind not in ("evidence", "vendored") and (path in context.changed or path in context.log)
     }
-    places += [Place(path, *context.span(path), "a lead only: no defect was found in it")
-               for path in sorted(leads - shown)]  # fmt: skip
+    for path in sorted(leads - shown):
+        try:
+            places[Place(path, *context.span(path), "a lead only: no defect was found")] = None
+        except OcError:
+            continue
 
     ranked = list[dict[str, Any]]()
-    for place in places:
+    for place, family in places.items():
         signals = {
-            "DEFECT": place.path in shown,
+            "DEFECT": family is not None,
             "CHANGED": place.path in context.changed,
             "NAMED": place.path in context.log,
             "CONNECTED": connected(place.path),
@@ -95,17 +104,17 @@ def _failure(context: Context, connected: Callable[[str], bool]) -> dict[str, An
         if signals["DEFECT"] and place.why.endswith("equal to the overflow"):
             signals["EXACT"] = True
         found = sorted(name for name, present in signals.items() if present)
-        data = context.graph.index.read(place.path)
-        lines = max(1, data.count(b"\n") + (not data.endswith(b"\n")))
-        start, end = min(place.start, lines), min(place.end, lines)
+        try:
+            reference = _reference(context.graph.index, place.path, place.start, place.end)
+            premises = [
+                _reference(context.graph.index, path, start, end)
+                for path, start, end in place.premises
+            ]
+        except OcError:
+            continue
         ranked.append(
             {
-                "path": place.path,
-                "locator": {
-                    "start_line": start,
-                    "end_line": end,
-                    "span_digest": digest_bytes(line_span(data, start, end) if data else b""),
-                },
+                **reference,
                 "statement": place.why,
                 "status": "SUPPORTED"
                 if signals["DEFECT"] and signals["CONNECTED"]
@@ -113,6 +122,8 @@ def _failure(context: Context, connected: Callable[[str], bool]) -> dict[str, An
                 "signals": found,
                 "score": sum(WEIGHTS.get(name, 1) for name in found),
                 "regression_test": place.test,
+                **({"premises": premises} if premises else {}),
+                "family": family.name if family else None,
             }
         )
     ranked.sort(
@@ -130,14 +141,31 @@ def _failure(context: Context, connected: Callable[[str], bool]) -> dict[str, An
         verdict = "TIED"
     else:
         verdict = "SUPPORTED"
-    kinds = evidence(build=True, visual=False, device=False)
-    if family and family.visual:
-        kinds = evidence(build=True, visual=True, device=True)
+    picked = supported[0]["family"] if supported else (symptoms[0].name if symptoms else None)
+    visual = any(item.name == picked and item.visual for item in symptoms)
     return {
-        "family": family.name if family else "UNCLASSIFIED",
+        "family": picked or "UNCLASSIFIED",
         "verdict": verdict,
-        "hypotheses": ranked[:MAX_HYPOTHESES],
-        "evidence": kinds,
+        "hypotheses": [
+            {key: value for key, value in item.items() if key != "family"}
+            for item in ranked[:MAX_HYPOTHESES]
+        ],
+        "evidence": evidence(build=True, visual=visual, device=visual),
+    }
+
+
+def _reference(index: RepositoryIndex, path: str, start: int, end: int) -> dict[str, Any]:
+    data = index.read(path)
+    lines = max(1, data.count(b"\n") + int(not data.endswith(b"\n")))
+    first, last = min(start, lines), min(end, lines)
+    return {
+        "path": path,
+        "source_digest": digest_bytes(data),
+        "locator": {
+            "start_line": first,
+            "end_line": last,
+            "span_digest": digest_bytes(line_span(data, first, last) if data else b""),
+        },
     }
 
 
@@ -163,10 +191,14 @@ def plan_patch(
     if cause is None:
         raise OcError(R.ENGINEERING_CAUSE_UNSUPPORTED, "no supported evidence was supplied")
     path, test = cause["path"], cause["regression_test"]
-    locator = cause["locator"]
-    actual = line_span(index.read(path), locator["start_line"], locator["end_line"])
-    if digest_bytes(actual) != locator["span_digest"]:
-        raise OcError(R.ENGINEERING_RECORD_REVISION, "the cited source span changed")
+    for item in [cause, *cause.get("premises", ())]:
+        cited = item["locator"]
+        actual = _reference(index, item["path"], cited["start_line"], cited["end_line"])
+        if (
+            actual["locator"] != cited
+            or item.get("source_digest", actual["source_digest"]) != (actual["source_digest"])
+        ):
+            raise OcError(R.ENGINEERING_RECORD_REVISION, "a cited source span changed")
     name = f"scripts/test_regression_{failure['family'].lower()}.py"
     impact = analyze(index, [path], event=diagnosis["run"]["event"])
     needed = {

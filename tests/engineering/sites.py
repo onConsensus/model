@@ -128,8 +128,10 @@ jobs:
 }
 
 
-def index_of(case: Case, changes: dict[str, str | None] | None = None) -> StaticIndex:
+def index_of(
+    case: Case, changes: dict[str, str | None] | None = None, *, revision: str = "fixture:site"
+) -> StaticIndex:
     files = {k: v for k, v in (SITE | (changes or {})).items() if v is not None}
     root = case.tempdir()
     write_tree(root, {name: text.encode() for name, text in files.items()})
-    return StaticIndex(DirectorySource(root, "fixture:site"))
+    return StaticIndex(DirectorySource(root, revision))

@@ -31,6 +31,7 @@ class Place:
     end: int
     why: str
     test: str | None = None
+    premises: tuple[tuple[str, int, int], ...] = ()
 
 
 @dataclass(frozen=True, slots=True)
@@ -310,7 +311,99 @@ for tag in re.finditer(r"\{%-?\s*(if|unless|endif|endunless)\b(.*?)%\}|\{\{-?\s*
                         test)  # fmt: skip
 
 
+def _static_bindings(tree: ast.Module) -> set[str] | None:
+    names: set[str] = set()
+    for node in tree.body:
+        if isinstance(node, ast.Import | ast.ImportFrom):
+            if any(alias.name == "*" for alias in node.names):
+                return None
+            names.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
+        elif isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
+            names.add(node.name)
+        elif isinstance(node, ast.Assign | ast.AnnAssign):
+            targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+            if any(not isinstance(target, ast.Name) for target in targets):
+                return None
+            names.update(target.id for target in targets if isinstance(target, ast.Name))
+        elif not (isinstance(node, ast.Expr) and isinstance(node.value, ast.Constant)):
+            return None
+    return None if "__getattr__" in names else names
+
+
+def _python_import(context: Context, match: re.Match[str]) -> Iterator[Place]:
+    module, name = match["module"], match["name"]
+    stem = module.replace(".", "/")
+    provider = [
+        candidate
+        for root in ("", "src/")
+        for candidate in (root + stem + ".py", root + stem + "/__init__.py")
+        if candidate in context.graph.kinds
+    ]
+    if len(provider) != 1:
+        return
+    target = provider[0]
+    try:
+        # Keep the provider premise tied to the same LF line convention as locators.
+        raw = context.graph.index.read(target)
+        parsed = ast.parse(raw)
+        exported = _static_bindings(parsed)
+        if exported is None or name in exported:
+            return
+        if target.endswith("/__init__.py") and any(
+            path in context.graph.kinds
+            for path in (
+                target.replace("__init__.py", f"{name}.py"),
+                target.replace("__init__.py", f"{name}/__init__.py"),
+            )
+        ):
+            return
+        provider_end = max(1, raw.count(b"\n") + int(not raw.endswith(b"\n")))
+    except (OcError, SyntaxError, ValueError, RecursionError):
+        return
+    for edge in context.graph.users(target):
+        if edge.relation != "imports" or not edge.resolved or not edge.source.endswith(".py"):
+            continue
+        try:
+            caller = ast.parse(context.graph.index.read(edge.source))
+        except (OcError, SyntaxError, ValueError, RecursionError):
+            continue
+        for node in ast.walk(caller):
+            if (
+                isinstance(node, ast.ImportFrom)
+                and node.level == 0
+                and node.module == module
+                and node.lineno == edge.line
+                and any(alias.name == name for alias in node.names)
+            ):
+                test = _test(
+                    "provider_binds_imported_name",
+                    """import ast
+tree = ast.parse(Path(PROVIDER).read_bytes())
+self.assertTrue(any(
+    getattr(node, "name", None) == SYMBOL
+    or any(getattr(target, "id", None) == SYMBOL for target in getattr(node, "targets", []))
+    or getattr(getattr(node, "target", None), "id", None) == SYMBOL
+    or any((alias.asname or alias.name.split(".")[0]) == SYMBOL
+           for alias in getattr(node, "names", []))
+    for node in tree.body
+), "the provider must bind the imported name")""",
+                    provider=target,
+                    symbol=name,
+                )
+                yield Place(
+                    edge.source,
+                    node.lineno,
+                    node.end_lineno or node.lineno,
+                    "imports a name absent from the pinned provider's static bindings",
+                    test,
+                    ((target, 1, provider_end),),
+                )
+
+
 FAMILIES = (
+    Family("PYTHON_IMPORT",
+           re.compile(r"(?m)^[ \t]*ImportError: cannot import name '(?P<name>[A-Za-z_]\w*)' "
+                      r"from '(?P<module>[A-Za-z_]\w*(?:\.[A-Za-z_]\w*)*)'"), _python_import),
     Family("LIQUID_INCLUDE",
            re.compile(r"[Cc]ould not locate the included file '(?P<name>[\w./-]+)'"), _include),
     Family("PUBLICATION_GATE",

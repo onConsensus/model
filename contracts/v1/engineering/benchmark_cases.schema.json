@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/benchmark_cases.schema.json",
+  "title": "Invented engineering benchmark cases",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "cases"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bundle",
+          "expected_path",
+          "expected_start",
+          "expected_verdict"
+        ],
+        "properties": {
+          "bundle": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "expected_path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "expected_start": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "expected_verdict": {
+            "enum": [
+              "SUPPORTED",
+              "TIED",
+              "UNSUPPORTED",
+              "STALE"
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 64
+    }
+  }
+}

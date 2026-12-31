@@ -1,0 +1,93 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/performance_samples.schema.json",
+  "title": "Pinned paired observations",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_digest",
+    "observations"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pair",
+          "run_id",
+          "side",
+          "revision",
+          "environment",
+          "workload",
+          "phase",
+          "basis",
+          "observed_at",
+          "outcome",
+          "value"
+        ],
+        "properties": {
+          "pair": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "run_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "side": {
+            "enum": [
+              "base",
+              "head"
+            ]
+          },
+          "revision": {
+            "$ref": "../core/common.schema.json#/$defs/revision"
+          },
+          "environment": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "workload": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "phase": {
+            "enum": [
+              "cold",
+              "warm"
+            ]
+          },
+          "basis": {
+            "enum": [
+              "MEASURED",
+              "SIMULATED"
+            ]
+          },
+          "observed_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "outcome": {
+            "enum": [
+              "OK",
+              "FAILED",
+              "CANCELLED"
+            ]
+          },
+          "value": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          }
+        }
+      },
+      "maxItems": 256
+    }
+  }
+}

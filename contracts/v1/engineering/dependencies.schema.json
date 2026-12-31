@@ -1,0 +1,109 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/dependencies.schema.json",
+  "title": "Offline dependency pin inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "manifests",
+    "advisories_checked",
+    "artifact_integrity_verified",
+    "inventory_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "manifests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "ecosystem",
+          "source_digest",
+          "declared_locks",
+          "observations"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "ecosystem": {
+            "enum": [
+              "python",
+              "cargo",
+              "npm",
+              "go",
+              "ruby",
+              "actions"
+            ]
+          },
+          "source_digest": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^sha256:[0-9a-f]{64}$"
+          },
+          "declared_locks": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/path"
+            },
+            "uniqueItems": true
+          },
+          "observations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name",
+                "line",
+                "state"
+              ],
+              "properties": {
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "maxLength": 4096
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "state": {
+                  "enum": [
+                    "PIN_AND_HASH",
+                    "EXACT_PIN",
+                    "UNPINNED",
+                    "LOCAL_REFERENCE",
+                    "UNRESOLVED"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "advisories_checked": {
+      "const": false
+    },
+    "artifact_integrity_verified": {
+      "const": false
+    },
+    "inventory_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

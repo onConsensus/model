@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/change_review.schema.json",
+  "title": "Exact revision change and validation review",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "base_revision",
+    "revision",
+    "changes",
+    "base_impact",
+    "head_impact",
+    "compatibility",
+    "validation_risks",
+    "test_plan",
+    "status",
+    "authorizes_execution",
+    "grants_approval",
+    "review_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "before",
+          "after",
+          "change"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "before": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(git:|sha256:)([0-9a-f]{40}|[0-9a-f]{64})$"
+          },
+          "after": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^(git:|sha256:)([0-9a-f]{40}|[0-9a-f]{64})$"
+          },
+          "change": {
+            "enum": [
+              "ADDED",
+              "DELETED",
+              "MODIFIED"
+            ]
+          }
+        }
+      }
+    },
+    "base_impact": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "head_impact": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "compatibility": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "validation_risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "severity",
+          "code"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "severity": {
+            "const": "HIGH"
+          },
+          "code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          }
+        }
+      }
+    },
+    "test_plan": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "seen_at",
+          "state"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "seen_at": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "base",
+                "head"
+              ]
+            },
+            "uniqueItems": true
+          },
+          "state": {
+            "const": "NOT_RUN"
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "REVIEW_REQUIRED",
+        "NO_CHANGES"
+      ]
+    },
+    "authorizes_execution": {
+      "const": false
+    },
+    "grants_approval": {
+      "const": false
+    },
+    "review_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
