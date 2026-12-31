@@ -1,0 +1,60 @@
+{
+  "attempt_id": "replication-shared-controller",
+  "cases": {
+    "completed": 41,
+    "excluded": 0,
+    "failed": 0,
+    "ledger_digest": "sha256:1bf6c32bbab94d7f34eae8a8617d4228497a315c268f25ca91d2a0a45cce6ad4",
+    "missing": [],
+    "planned": 41
+  },
+  "ci_conclusion": null,
+  "completed_at": "2026-02-03T01:00:00Z",
+  "conclusion": "SUPPORTED",
+  "data": {
+    "basis": "execution",
+    "inputs": [
+      "sha256:79ea1acdec1df1d1d6037af9d275e88a7be3e0144350167bafbc05bab8da91e8"
+    ],
+    "output_digest": "sha256:06c2d95b698f8dc5677b6c9cbfbb43b88f385b0ed89f679497c95c97d9ac8457",
+    "seeds": [
+      "seed-2"
+    ]
+  },
+  "deviations": [],
+  "environment": {
+    "controller": "synthetic-author",
+    "digest": "sha256:eb23d6c3cff34feb45f8ebcdca9fe94ac1f8b2671032ba8b9220a5d698d8b8a0",
+    "run_id": "other-replication-shared-controller"
+  },
+  "evidence": [
+    "sha256:71cd38bd9112e3505031488f94401730f34f30a2f414b97022753513e41086c3"
+  ],
+  "implementation": {
+    "derived_from_source": false,
+    "digest": "sha256:4d1eed2b18baaab66d7074c0a9fdee14779415aca557c75c82de3228fd4feb29"
+  },
+  "metrics": [
+    {
+      "metric": "mean-wait",
+      "unit": "minutes",
+      "value": "-1.4"
+    },
+    {
+      "metric": "served",
+      "unit": "customers",
+      "value": "4100"
+    }
+  ],
+  "operator": {
+    "controller": "synthetic-other",
+    "identity_ref": "synthetic-other",
+    "kind": "human"
+  },
+  "request_digest": "sha256:19c1812748b85919eb778ca1f944dfcaf4025eedd730c8e081fe19ed350ab573",
+  "result_digest": "sha256:8aa070c3c363a4c0245e3f2b82729268e20863e50c5845ce7631aa13787b9fe5",
+  "schema_version": "1.0",
+  "started_at": "2026-02-03T00:00:00Z",
+  "state": "COMPLETED",
+  "study": "synthetic-queue"
+}

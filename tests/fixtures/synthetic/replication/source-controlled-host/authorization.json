@@ -1,0 +1,9 @@
+{
+  "authorized_at": "2026-02-02T00:00:00Z",
+  "authorized_by": "synthetic-owner",
+  "expires": null,
+  "kind": "human",
+  "receipt_digest": "sha256:bb5c875942ff660c4d486c160ed3f86c272cd36f22e5c6c94388b8876c38117b",
+  "request_digest": "sha256:19c1812748b85919eb778ca1f944dfcaf4025eedd730c8e081fe19ed350ab573",
+  "schema_version": "1.0"
+}

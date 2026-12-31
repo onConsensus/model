@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/replication/lineage.schema.json",
+  "title": "Replication evidence lineage",
+  "description": "Digest-linked claims, comparison reports and recorded artifacts. Edges describe receipt provenance.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "study",
+    "source_digest",
+    "nodes",
+    "edges",
+    "comparisons",
+    "findings",
+    "verdict",
+    "lineage_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "study": {
+      "$ref": "report.schema.json#/properties/study"
+    },
+    "source_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/node"
+      }
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "relationship",
+          "to"
+        ],
+        "properties": {
+          "from": {
+            "$ref": "#/$defs/node"
+          },
+          "to": {
+            "$ref": "#/$defs/node"
+          },
+          "relationship": {
+            "enum": [
+              "cites",
+              "records_result",
+              "records_output",
+              "compares_source",
+              "compares_attempt",
+              "evaluates_request",
+              "targets",
+              "cites_authorization"
+            ]
+          }
+        }
+      }
+    },
+    "comparisons": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "report_digest",
+          "outcome",
+          "verdict",
+          "conclusion"
+        ],
+        "properties": {
+          "report_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "outcome": {
+            "$ref": "report.schema.json#/properties/outcome"
+          },
+          "verdict": {
+            "$ref": "report.schema.json#/properties/verdict"
+          },
+          "conclusion": {
+            "$ref": "report.schema.json#/properties/conclusion"
+          }
+        }
+      }
+    },
+    "findings": {
+      "$ref": "report.schema.json#/properties/findings"
+    },
+    "verdict": {
+      "$ref": "report.schema.json#/properties/verdict"
+    },
+    "lineage_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "node": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "digest"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "receipt",
+            "artifact",
+            "report",
+            "request",
+            "authorization"
+          ]
+        },
+        "digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    }
+  }
+}

@@ -58,6 +58,18 @@ def _disjoint(one: Doc, other: Doc, member: str) -> bool:
     return bool(left) and bool(right) and not left & right
 
 
+def operator_refs(operator: Doc) -> set[str]:
+    return {operator["identity_ref"], operator["controller"]}
+
+
+def separate_environment(original: Doc, first: Doc, environment: Doc) -> bool:
+    controlled_by_source = operator_refs(original) | {first["controller"]}
+    return (
+        environment["controller"] not in controlled_by_source
+        and environment["run_id"] != first["run_id"]
+    )
+
+
 def independence(source: Doc, attempt: Doc) -> dict[str, bool]:
     """What the attempt did not share with its source."""
     operator, original = attempt["operator"], source["operator"]
@@ -66,9 +78,8 @@ def independence(source: Doc, attempt: Doc) -> dict[str, bool]:
     return {
         # Two accounts, or an agent and its owner, are one person.
         "operator": operator["kind"] == "human"
-        and operator["controller"] != original["controller"],
-        "environment": environment["controller"] != first["controller"]
-        and environment["run_id"] != first["run_id"],
+        and operator_refs(operator).isdisjoint(operator_refs(original)),
+        "environment": separate_environment(original, first, environment),
         "implementation": implementation["digest"] != source["implementation"]["digest"]
         and not implementation["derived_from_source"],
         "inputs": _disjoint(source, attempt, "inputs"),
@@ -134,13 +145,16 @@ def _plan(request: Doc, attempt: Doc, new: Mapping[str, bool], f: Findings) -> N
 
 def _people(source: Doc, request: Doc, attempt: Doc, allowed: Doc | None, f: Findings) -> None:
     operator = attempt["operator"]
-    shared = operator["controller"] == source["operator"]["controller"]
+    original = source["operator"]
+    shared = not operator_refs(operator).isdisjoint(operator_refs(original))
     if shared and request["planned_label"] in INDEPENDENT:
         f.fail("operator", R.REPLICATION_SELF, operator["identity_ref"])
     if operator["identity_ref"] != request["operator"]:
         f.fail("operator", R.REPLICATION_OPERATOR_CHANGED, operator["identity_ref"])
     if operator["kind"] == "human" and operator["controller"] != operator["identity_ref"]:
         f.fail("operator", R.REPLICATION_OPERATOR_CHANGED, "controller")
+    if original["kind"] == "human" and original["controller"] != original["identity_ref"]:
+        f.fail("operator", R.REPLICATION_OPERATOR_CHANGED, "source controller")
     if request["owner_only"] and (
         operator["kind"] != "human" or operator["identity_ref"] != request["owner_ref"]
     ):
@@ -180,11 +194,12 @@ def _evidence(source: Doc, attempt: Doc, new: Mapping[str, bool], f: Findings) -
     if attempt["data"]["basis"] == "recorded_output":
         if output is None or attempt["data"]["output_digest"] != output:
             f.fail("evidence", R.REPLICATION_TARGET_MISMATCH, "recorded output")
-    elif (new["inputs"] or new["seeds"]) and (
-        source["result_digest"] == attempt["result_digest"] is not None
-    ):
+    elif new["inputs"] or new["seeds"]:
         # Other inputs rarely give the same bytes. Only a person can tell why.
-        f.unknown("evidence", R.REPLICATION_RESULT_IDENTICAL, "result_digest")
+        if source["result_digest"] == attempt["result_digest"] is not None:
+            f.unknown("evidence", R.REPLICATION_RESULT_IDENTICAL, "result_digest")
+        if output is not None and attempt["data"]["output_digest"] == output:
+            f.unknown("evidence", R.REPLICATION_RESULT_IDENTICAL, "output_digest")
     f.settle("evidence")
 
 
@@ -210,6 +225,10 @@ def _complete(name: str, item: Doc, code: R, f: Findings) -> bool:
 def _metrics(source: Doc, request: Doc, attempt: Doc, f: Findings) -> list[dict[str, Any]]:
     """Every planned metric with its exact difference, whether or not it is within the limit."""
     left, right = ({m["metric"]: m for m in item["metrics"]} for item in (source, attempt))
+    frozen = not any(
+        item.check in ("binding", "authorization") and item.outcome is not Outcome.PASS
+        for item in f.items
+    )
     found = []
     for rule in request["tolerances"]:
         name = rule["metric"]
@@ -222,13 +241,14 @@ def _metrics(source: Doc, request: Doc, attempt: Doc, f: Findings) -> list[dict[
         else:
             value = Decimal(one["value"])
             difference = _EXACT.subtract(Decimal(other["value"]), value)
-            limit = Decimal(rule["limit"])
-            if rule["kind"] == "relative":
-                limit = _EXACT.multiply(limit, _EXACT.abs(value))
-            elif rule["kind"] == "exact":
-                limit = Decimal(0)
             delta = format(difference, "f")
-            within = _EXACT.abs(difference) <= limit
+            if frozen:
+                limit = Decimal(rule["limit"])
+                if rule["kind"] == "relative":
+                    limit = _EXACT.multiply(limit, _EXACT.abs(value))
+                elif rule["kind"] == "exact":
+                    limit = Decimal(0)
+                within = _EXACT.abs(difference) <= limit
         found.append(
             {
                 "metric": name,
@@ -274,6 +294,18 @@ def _next(outcome: str, earned: Label, people: list[str]) -> dict[str, Any]:
     return {"role": role, "task": task, "must_not_be": [] if role == "operator" else people}
 
 
+def receipt_links(receipt: Doc) -> dict[str, Any]:
+    """The receipt fields needed for lineage and an independent review."""
+    return {
+        "operator": dict(receipt["operator"]),
+        "environment": dict(receipt["environment"]),
+        "completed_at": receipt["completed_at"],
+        "result_digest": receipt["result_digest"],
+        "output_digest": receipt["data"]["output_digest"],
+        "evidence": sorted(set(receipt["evidence"])),
+    }
+
+
 def compare(source: Any, request: Any, attempt: Any, authorization: Any = None) -> dict[str, Any]:
     """A discrepancy report. It never says that a replication is confirmed."""
     source, attempt = load("attempt", source), load("attempt", attempt)
@@ -305,7 +337,7 @@ def compare(source: Any, request: Any, attempt: Any, authorization: Any = None) 
     else:
         outcome = "DISAGREES"
 
-    people = sorted({source["operator"]["controller"], attempt["operator"]["controller"]})
+    people = sorted(operator_refs(source["operator"]) | operator_refs(attempt["operator"]))
     planned = {rule["metric"] for rule in request["tolerances"]}
     measured = {item["metric"] for item in attempt["metrics"]}
     body = {
@@ -316,6 +348,7 @@ def compare(source: Any, request: Any, attempt: Any, authorization: Any = None) 
         "request_digest": record_digest("request", request),
         "attempt_digest": record_digest("attempt", attempt),
         "authorization_digest": record_digest("authorization", allowed) if allowed else None,
+        "lineage": {"source": receipt_links(source), "attempt": receipt_links(attempt)},
         "planned_label": request["planned_label"],
         "label": earned.value,
         "independence": new,

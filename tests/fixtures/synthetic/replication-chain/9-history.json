@@ -10,7 +10,7 @@
       "confirmations": [],
       "label": "INDEPENDENT_REPLICATION",
       "outcome": "DISAGREES",
-      "report_digest": "sha256:ad431142fbae15cd0d3dc70619168f34756e1360e9f43a99686d6b2d06024f8a",
+      "report_digest": "sha256:5115527f4efba629b514ddeee4b8806f8ae9c5052ca988d43981420ba8ab5527",
       "standing": "DISAGREEMENT",
       "verdict": "PASS"
     },
@@ -21,7 +21,7 @@
       ],
       "label": "INDEPENDENT_REPLICATION",
       "outcome": "AGREES",
-      "report_digest": "sha256:1b24c62c6909d87ae05c5ea01acff12b450a5206d62f127e24bcc35826a0018e",
+      "report_digest": "sha256:4651067dad2eaad0e6dff7ed8fa31642c5c5867acadbb29bfefe9b17c8d47074",
       "standing": "CONFIRMED_REPLICATION",
       "verdict": "PASS"
     }
@@ -42,9 +42,9 @@
       "subject": ""
     }
   ],
-  "history_digest": "sha256:f9b265570b8d84f19cb966be117d4e98da454e7276f592fd72ca007369825935",
+  "history_digest": "sha256:3a1b92a16bde8d21110e54820b11ac62a2df66c8951927c3fdda22bf1a00c681",
   "schema_version": "1.0",
-  "source_digest": "sha256:d5a0feff8a0e463e96b3390c5e449544e577f47ca5f4a3b9fc3a81b9edc842d2",
+  "source_digest": "sha256:48b310930e40b1a6eb6951707b07c3025200ab767f44d4b917844f795df09c75",
   "study": "experiment-synthetic-coin",
   "unreported_requests": [],
   "verdict": "PASS"

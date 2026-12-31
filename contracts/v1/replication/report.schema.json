@@ -57,6 +57,23 @@
       ],
       "pattern": "^sha256:[0-9a-f]{64}$"
     },
+    "lineage": {
+      "description": "Receipt provenance used to enforce independence and trace a comparison.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "attempt"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/receipt_links"
+        },
+        "attempt": {
+          "$ref": "#/$defs/receipt_links"
+        }
+      }
+    },
     "planned_label": {
       "enum": [
         "SAME_SOURCE_REPLAY",
@@ -331,6 +348,40 @@
     },
     "report_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  },
+  "$defs": {
+    "receipt_links": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "operator",
+        "environment",
+        "completed_at",
+        "result_digest",
+        "output_digest",
+        "evidence"
+      ],
+      "properties": {
+        "operator": {
+          "$ref": "attempt.schema.json#/properties/operator"
+        },
+        "environment": {
+          "$ref": "attempt.schema.json#/properties/environment"
+        },
+        "completed_at": {
+          "$ref": "../core/common.schema.json#/$defs/timestamp"
+        },
+        "result_digest": {
+          "$ref": "attempt.schema.json#/properties/result_digest"
+        },
+        "output_digest": {
+          "$ref": "attempt.schema.json#/properties/data/properties/output_digest"
+        },
+        "evidence": {
+          "$ref": "attempt.schema.json#/properties/evidence"
+        }
+      }
     }
   }
 }

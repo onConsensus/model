@@ -2,13 +2,16 @@
 
 from __future__ import annotations
 
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from typing import Any
 
 import oc_testing
-from oc.core.canonical import digest_object
+from oc.core.canonical import digest_object, pretty
 from oc.editions.decisions import SnapshotRegistry
-from oc.replication.history import history
+from oc.replication.history import history, standing
 from replication import attempts
+from review.ledgers import Ledger, receipt
 
 
 def registry(*decisions: dict[str, Any]) -> SnapshotRegistry:
@@ -49,10 +52,71 @@ class HistoryTest(oc_testing.Case):
             {"subject_digest": attempts.failed().report()["report_digest"]},
             {"identity_ref": attempts.AUTHOR},
             {"identity_ref": attempts.OTHER},
+            {"role": "editor"},
+            {"decided_at": "2026-02-02T00:00:00Z"},
             {"decided_at": "2026-04-01T00:00:00Z"},
         ):
             found = self.standings(report, registry=registry(good | change))
             self.assertEqual(found, {name: waiting}, change)
+
+    def test_source_agent_and_its_controller_cannot_confirm(self) -> None:
+        pair = attempts.pair()
+        pair.source["operator"] = attempts.AGENT
+        report = pair.seal().report()
+        self.assertEqual(report["verdict"], "PASS")
+        self.assertIn(attempts.AGENT["identity_ref"], report["next_reviewer"]["must_not_be"])
+        for name in (attempts.AGENT["identity_ref"], attempts.AUTHOR, attempts.OTHER):
+            decisions = registry(attempts.confirmation(report, name))
+            status, _ = standing(report, decisions, attempts.AS_OF)
+            self.assertEqual(status, "AWAITING_CONFIRMATION", name)
+        decisions = registry(attempts.confirmation(report))
+        self.assertEqual(standing(report, decisions, attempts.AS_OF)[0], "CONFIRMED_REPLICATION")
+
+    def test_old_report_stays_visible_until_compared_again(self) -> None:
+        body = attempts.pair().report()
+        body.pop("report_digest")
+        body.pop("lineage")
+        old = body | {"report_digest": digest_object("replication.report", body)}
+        self.assertEqual(
+            self.standings(old, registry=registry(attempts.confirmation(old))),
+            {"replication-1": "AWAITING_CONFIRMATION"},
+        )
+
+    def test_command_accepts_a_review_ledger_verifier(self) -> None:
+        report = attempts.pair().report()
+        subject, kind, verifier = (
+            report["report_digest"],
+            "replication_confirmation",
+            attempts.REVIEWER,
+        )
+        ledger = Ledger().person(verifier, "verifier").person(attempts.AUTHOR, "author")
+        ledger.subject(subject).contribution(attempts.AUTHOR, "author", digest=subject)
+        ledger.add(
+            "assignment",
+            assignment_id="synthetic-assignment",
+            subject_digest=subject,
+            decision_type=kind,
+            identity_ref=verifier,
+        )
+        at = "2026-02-10T00:00:00Z"
+        decision = receipt(
+            verifier, kind, at=at, subject_digest=subject, evidence=[report["attempt_digest"]]
+        )
+        ledger.add("receipt", at, **decision)
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / "synthetic-review.json"
+            path.write_text(pretty(ledger.document), encoding="utf-8")
+            code, result = oc_testing.run_cli(
+                "replication",
+                "history",
+                str(attempts.FIXTURE / "source.json"),
+                str(attempts.FIXTURE / "agrees/report.json"),
+                "--review-ledger",
+                str(path),
+                "--as-of",
+                attempts.AS_OF,
+            )
+        self.assertEqual((code, result["counts"]), (0, {"CONFIRMED_REPLICATION": 1}))
 
     def test_a_registry_that_answers_for_another_report(self) -> None:
         report = attempts.pair().report()

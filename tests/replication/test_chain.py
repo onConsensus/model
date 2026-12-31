@@ -28,7 +28,17 @@ class ChainTest(oc_testing.Case):
         self.assertEqual(edition["protocol"]["digest"], protocol["digest"])
         self.assertEqual(edition["result"]["digest"], found["4-manifest"]["observation"]["digest"])
         self.assertEqual(source["result_digest"], edition["result"]["digest"])
-        self.assertEqual(source["evidence"], [found["4-manifest"]["manifest_digest"]])
+        self.assertEqual(
+            source["evidence"],
+            [found["4-manifest"]["manifest_digest"], found["5-assessment"]["assessment_digest"]],
+        )
+        cited = {
+            edge["to"]["digest"]
+            for edge in found["10-lineage"]["edges"]
+            if edge["from"]["digest"] == found["10-lineage"]["source_digest"]
+            and edge["relationship"] == "cites"
+        }
+        self.assertEqual(cited, set(source["evidence"]))
         # Eight tosses decide nothing, and publication does not change that.
         self.assertEqual(found["5-assessment"]["outcome"], "INCONCLUSIVE")
         self.assertEqual((edition["state"], edition["label"]["holds"]), ("released", True))
