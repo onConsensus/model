@@ -99,9 +99,17 @@ def preflight(
         raise OcError(R.RUNTIME_CAPABILITY_UNSUPPORTED, "the model lacks a required capability")
     if capability.context_tokens is None or capability.max_output_tokens is None:
         raise OcError(R.RUNTIME_CONTEXT_UNKNOWN, "the context limit is not established")
+    if any(
+        type(value) is not int or value < 1
+        for value in (capability.context_tokens, capability.max_output_tokens)
+    ):
+        raise OcError(R.RUNTIME_CONTEXT_UNKNOWN, "the context limit is invalid")
     if (
         capability.memory_bytes is None
         or available_memory_bytes is None
+        or type(capability.memory_bytes) is not int
+        or type(available_memory_bytes) is not int
+        or min(capability.memory_bytes, available_memory_bytes) < 0
         or capability.memory_bytes > available_memory_bytes
     ):
         raise OcError(R.RUNTIME_MEMORY_UNAVAILABLE, "enough memory is not known to be available")
@@ -109,7 +117,8 @@ def preflight(
     if type(tokens) is not int or tokens < 0:
         raise OcError(R.RUNTIME_RESPONSE_INVALID, "the pinned tokenizer returned an invalid count")
     if (
-        request.max_output_tokens < 1
+        type(request.max_output_tokens) is not int
+        or request.max_output_tokens < 1
         or request.max_output_tokens > capability.max_output_tokens
         or tokens + request.max_output_tokens > capability.context_tokens
     ):
@@ -225,7 +234,7 @@ class MlxLm(_Server):
                 "--decode-concurrency", str(sessions),
                 "--prompt-concurrency", str(sessions),
             ),
-            env=_OFFLINE,
+            env=dict(_OFFLINE),
             after_start=(
                 "GET /health succeeds",
                 "the server has no context flag: preflight is the only limit",
@@ -307,10 +316,12 @@ class Vllm(_Server):
                 "--port", str(port),
                 "--max-model-len", str(context_tokens),
                 "--max-num-seqs", str(sessions),
+                "--load-format", "safetensors",
             ),
-            env=_OFFLINE,
+            env=dict(_OFFLINE),
             after_start=(
                 "recheck every flag against the installed version",
+                "verify the actual KV pool fits the approved CUDA memory allocation",
                 "a prompt one token over the limit is refused, not truncated",
             ),
             accelerator=target,
@@ -378,6 +389,8 @@ def infer(
     """Check, generate and check again. There is no fallback to another adapter."""
     if not adapter.available():
         raise OcError(R.RUNTIME_UNAVAILABLE, "the runtime is not installed")
+    if hardware is not None and hardware.accelerator not in BACKENDS.get(adapter.id, ()):
+        raise OcError(R.RUNTIME_ACCELERATOR_UNAVAILABLE, "the runtime cannot use the supplied pool")
     if capability.accelerator is not None and (
         hardware is None
         or hardware.accelerator != capability.accelerator

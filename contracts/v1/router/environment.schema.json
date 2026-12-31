@@ -73,6 +73,35 @@
           "minimum": 0
         }
       }
+    },
+    "local_measurements": {
+      "type": "array",
+      "items": {
+        "$ref": "../runtime/workload_measurement.schema.json"
+      },
+      "maxItems": 64,
+      "uniqueItems": true
+    },
+    "local_builds": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "fake": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "llama.cpp": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "mlx-lm": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "vllm": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        }
+      }
+    },
+    "machine_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
     }
   }
 }

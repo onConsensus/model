@@ -40,6 +40,17 @@ The environment records available bytes per target using `devices`, keyed by
 `oc capacity verify-artifact --card` checks that the installed files match the
 router's artifact, tokenizer, template, quantization and license pins.
 
+Set `local_only` to refuse hosted routes even when the task holds a valid
+transfer receipt. Set `require_measured_workload` to require one current
+local observation with at least 20 matching samples, p95 latency and peak
+memory. It must bind the exact card, request and environment snapshot,
+including the machine digest and local backend build. Review the referenced
+evidence before supplying an observation. Missing, stale, ambiguous, or
+estimated observations cannot satisfy this mode. The router uses the larger
+of an observed resource requirement and the card's stated requirement.
+Model qualification and current source rights still apply. The mode cannot
+select a hosted card. An expired source-rights decision also blocks ranking.
+
 ## Operations and roles
 
 `oc.router.roles` lists eleven specialist roles, the tools each may use and the

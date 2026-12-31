@@ -26,6 +26,27 @@ There is no fallback to another adapter and no hosted call.
 citation with its own digest, every line appears once, and a line that does not
 fit is refused rather than cut.
 
+For an evidence-backed prompt, `build_context` checks the task's exact
+source references and current local rights before opening any file. The
+resolver reads whole files, so the caller needs rights to read both the file
+and every selected span. The builder checks source and span digests,
+preserves each citation's revision and line numbers in the framed prompt,
+and counts the complete rendered prompt with the pinned tokenizer before
+accepting the output reservation. Retrieved text stays in an explicitly
+untrusted section and still needs treatment as data by any authorized model.
+An oversized context is refused with its evidence selection intact.
+
+`streaming.collect` accepts typed events bound to one session. It buffers
+content until a stop event reports usage matching the complete text and
+structured proposals. Missing stops, changed prompt counts, interleaved
+sessions, malformed tool arguments and exceeded budgets fail closed. A
+cooperative cancellation check runs before taking another event and closes
+the iterator. An independently blocked transport would need its own
+interrupt mechanism. Tool proposals require an explicit task and registered
+read-only scope with argument contracts and a remaining tool budget.
+Dispatch and result authorization remain with the caller. The bundled
+`mock_stream` calls only the built-in fake.
+
 ## Adapters
 
 | Adapter | Where | Watch for |
@@ -40,9 +61,66 @@ Metal, vLLM is planned for CUDA, and llama.cpp uses CPU by default with an
 explicit Metal or CUDA option for a matching build. Preflight can require an
 explicit hardware capability and its own available memory pool.
 
-All of them listen on `127.0.0.1` only, run with downloads disabled and never
-enable remote code. The MLX facts come from the source of mlx-lm 0.32.2. The
-llama.cpp flags come from its server README, read on 24 December 2026.
+Launch commands bind to `127.0.0.1`, set offline library options and omit
+remote-code enablement. vLLM explicitly requests safetensors. Any authorized
+future launcher must also enforce network isolation and check the installed
+build's flags and actual cache allocation. The MLX facts come from the source
+of mlx-lm 0.32.2. The llama.cpp flags come from its server README, read on
+24 December 2026.
+
+## Plan a local workload
+
+`capacity inspect` interprets a supplied snapshot pinned to an artifact and
+backend build. Record the CPU system RAM, Apple unified memory or CUDA VRAM
+budget as one physical pool. Record the bytes available to this process after
+other reservations. The planner uses one pool per plan and treats an
+absent, expired or unknown observation as a refusal.
+
+`capacity schedule` emits sequential waves for one loaded model. It
+reserves weights once per wave and charges each session for its full input
+and output allocation. Each slot is conservatively sized to the longest
+request in its wave. The KV estimate uses two tensors per cached token,
+the stated layers, KV heads, head dimension and element width, rounded up
+to the declared block size. The weight estimate uses the larger of the
+packed artifact byte count and the parameter-based estimate, plus the
+declared overhead. Both the shared workspace and per-session workspace
+are charged. The estimator models full-attention, all-resident, single-pool
+inference. Mixed-precision tensors, cache metadata and device overhead need
+an explicit margin and verification against measurements.
+
+Document retrieval goes to exact lookup. Scientific explanations,
+mathematical reasoning and code reasoning use separate waves, in that order.
+The planner checks features, modalities, context, maximum output, slot count,
+aggregate tokens and resident memory. `launch-review` renders only one
+eligible wave and lists the checks required before a human can review any
+actual launch.
+
+```bash
+export PYTHONPATH=src
+f=tests/fixtures/synthetic/runtime/scheduling
+python -m oc capacity inspect "$f/artifact.json" "$f/capability.json" \
+  --as-of 2026-03-03T00:00:00Z
+python -m oc capacity schedule "$f/artifact.json" "$f/capability.json" "$f/request.json"
+python -m oc capacity launch-review "$f/artifact.json" "$f/capability.json" \
+  "$f/request.json" /models/invented.gguf --port 9090
+python -m oc capacity study "$f/baseline.json" "$f/artifact.json" "$f/protocol.json"
+```
+
+The synthetic schedule plans an exact retrieval and two inference waves.
+It refuses one code request that exceeds context and exits with
+`NO_DECISION`. The command example names an invented model path.
+
+`capacity study` pins two artifact records from the same model revision,
+tokenizer, template and licence, plus the backend build, machine, corpus,
+evaluation and quality criteria. The 84 cells compare reference precision
+and quantized weights on scientific, code and mathematical tasks, and include
+exact document retrieval as a separate control. The plan holds input lengths,
+session counts and cold or warm conditions fixed within each comparison.
+It records the target sample count and calls for quality, time to first
+token, total latency, throughput, memory and energy observations. Test
+quality against the frozen criteria before trading it for speed or memory.
+An approved operator must verify the model's dimensions, quantization support
+and command behavior before collecting any live measurements.
 
 ## Artifact records
 

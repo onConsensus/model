@@ -3,10 +3,11 @@ import json
 import subprocess
 import sys
 import unittest
+from dataclasses import replace
 from typing import Any
 
 from core.test_schema import valid_task
-from oc.core.canonical import digest_object, pretty
+from oc.core.canonical import digest_bytes, digest_object, pretty
 from oc.core.contracts import Task
 from oc.core.errors import Reason
 from oc.core.extensions import known_tools
@@ -20,6 +21,7 @@ from oc.router.routing import (
     hosted_permission_subject,
     route,
     route_event,
+    workload_environment_digest,
 )
 from oc_testing import FIXTURES, ROOT, Case, run_cli, write_tree
 from review.ledgers import Ledger, receipt
@@ -334,6 +336,92 @@ class Hosted(RouteCase):
             local, hosted_card(), environment=environment(offline=False, runtimes=["hosted-api"])
         )
         self.assertEqual(document["kind"], "ABSTAIN")
+
+    def test_explicit_local_scope_refuses_even_an_approved_hosted_card(self) -> None:
+        task = make_task()
+        ask = request(
+            local_only=True,
+            hosted_permission={
+                "task_digest": task.digest,
+                "card_id": "fake-hosted",
+                "decision_digest": "sha256:" + "3" * 64,
+            },
+        )
+        self.assertEqual(self.refusal(task=task, request=ask), ["ROUTER_LOCAL_REQUIRED"])
+
+
+class ScopedMeasurements(RouteCase):
+    def inputs(self, model: dict[str, Any]) -> tuple[dict[str, Any], dict[str, Any]]:
+        ask = request(require_measured_workload=True)
+        host = environment(
+            machine_digest=digest_bytes(b"synthetic machine"),
+            local_builds={"fake": digest_bytes(b"synthetic build")},
+        )
+        observed = {
+            "card_digest": Registry(registry(model)).cards[0].digest,
+            "environment_digest": workload_environment_digest(host),
+            "request_digest": digest_object("route_request", ask),
+            "evidence_digest": digest_bytes(b"synthetic sample receipt"),
+            "basis": "MEASURED",
+            "samples": 20,
+            "recorded_at": "2026-01-01T00:00:00Z",
+            "valid_until": "2099-01-01T00:00:00Z",
+            "peak_memory_bytes": 4 * 1024**3,
+            "p95_latency_ms": 600,
+        }
+        return ask, host | {"local_measurements": [observed]}
+
+    def test_exact_workload_match_and_budget_checks(self) -> None:
+        model = card()
+        ask, host = self.inputs(model)
+        self.assertEqual(self.route(model, request=ask, environment=host)["kind"], "MODEL")
+        for field, value, reason in (
+            ("p95_latency_ms", 1001, "ROUTER_LATENCY_EXCEEDED"),
+            ("peak_memory_bytes", 9 * 1024**3, "ROUTER_MEMORY_EXCEEDED"),
+        ):
+            changed = copy.deepcopy(host)
+            changed["local_measurements"][0][field] = value
+            self.assertRefused(reason, model, request=ask, environment=changed)
+        for changed in (
+            ask | {"input_tokens": ask["input_tokens"] + 1},
+            ask | {"required_capabilities": ["code"]},
+        ):
+            routed = self.route(model, request=changed, environment=host)
+            self.assertIn("ROUTER_WORKLOAD_UNMEASURED", routed["considered"][0]["reason_codes"])
+
+    def test_unknown_stale_mixed_or_moved_samples_cannot_support_a_route(self) -> None:
+        model = card()
+        ask, host = self.inputs(model)
+        for field, value in (
+            ("basis", "UNKNOWN"),
+            ("samples", 19),
+            ("valid_until", "2026-01-02T00:00:00Z"),
+            ("card_digest", digest_bytes(b"some other card")),
+        ):
+            with self.subTest(field=field):
+                changed = copy.deepcopy(host)
+                changed["local_measurements"][0][field] = value
+                result = self.route(model, request=ask, environment=changed)
+                self.assertEqual(result["kind"], "ABSTAIN")
+                self.assertIn("ROUTER_WORKLOAD_UNMEASURED", result["considered"][0]["reason_codes"])
+        profile = host["local_measurements"][0]
+        duplicated = [profile, profile | {"evidence_digest": digest_bytes(b"other sample receipt")}]
+        for changed in (
+            host | {"local_measurements": duplicated},
+            host | {"local_builds": {"fake": digest_bytes(b"mutated backend")}},
+            host | {"machine_digest": digest_bytes(b"other machine")},
+        ):
+            result = self.route(model, request=ask, environment=changed)
+            self.assertEqual(result["kind"], "ABSTAIN")
+            self.assertIn("ROUTER_WORKLOAD_UNMEASURED", result["considered"][0]["reason_codes"])
+
+    def test_expired_rights_do_not_reach_model_ranking(self) -> None:
+        class OldRights(Rights):
+            def evaluate(self, *args: Any, **kwargs: Any) -> RightsDecision:
+                decision = super().evaluate(*args, **kwargs)
+                return replace(decision, expires="2026-01-02T00:00:00Z")
+
+        self.assertRefused("ROUTER_RIGHTS_BLOCKED", rights=OldRights(Action.RETRIEVE_LOCAL))
 
 
 class Properties(RouteCase):

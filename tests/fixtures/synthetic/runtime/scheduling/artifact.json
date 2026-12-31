@@ -1,0 +1,49 @@
+{
+  "card_id": "invented-model",
+  "files": [
+    {
+      "digest": "sha256:c0549eba81e0af46821d2fa5d6190d76cd812fb69a2f9be876b09d88c5f6e554",
+      "path": "model.gguf",
+      "size": 10
+    },
+    {
+      "digest": "sha256:224931eb13f8d2471acd38a4a0d7417d20e8ea340160a467ceaa359d25197b87",
+      "path": "tokenizer.json",
+      "size": 14
+    },
+    {
+      "digest": "sha256:b11c333f5ddf8fd3ae1ca456f20b502ec656c81049adc53c304394635e2a5173",
+      "path": "template.jinja",
+      "size": 14
+    },
+    {
+      "digest": "sha256:c693279643b8cd5d248172d9c22cb7cf4ed163a3c98c8a3f69c2717edd3eacb7",
+      "path": "LICENSE",
+      "size": 7
+    }
+  ],
+  "format": "gguf",
+  "license": {
+    "id": "fixture",
+    "path": "LICENSE"
+  },
+  "quantization": {
+    "bits": 4,
+    "method": "q4_k_m"
+  },
+  "schema_version": "1.0",
+  "source": {
+    "model_card_digest": "sha256:193e24742c3c02608f7ade771b4818e15f4e7eca746619b7dd1357b8b36cb9d0",
+    "repository": "synthetic/invented-model",
+    "revision": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+  },
+  "template": {
+    "path": "template.jinja"
+  },
+  "tokenizer": {
+    "files": [
+      "tokenizer.json"
+    ],
+    "revision": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+  }
+}
