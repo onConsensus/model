@@ -1,3 +1,4 @@
+import dataclasses
 import unittest
 from typing import Any
 
@@ -13,14 +14,15 @@ from gap.bundles import (
     plan,
     result,
 )  # fmt: skip
-from oc.core.canonical import pretty
+from oc.core.canonical import digest_object, pretty
 from oc.core.interfaces import HumanDecision
-from oc.gap.analysis import analyse
-from oc.gap.memo import SCOPE, approved_option, write_memo
+from oc.gap.analysis import analyse, seal
+from oc.gap.comparison import measure
+from oc.gap.memo import SCOPE, approved_option, recorded_scope, scope_subject, write_memo
 from oc.gap.reasons import GapReason as R
 from oc.qualification.documents import seal as seal_qualification
 from oc_testing import Case, read_tree, run_cli
-from qualification.bundles import Reviews
+from qualification.bundles import Reviews, components
 
 
 def verdict(outcome: str = "BELOW_CRITERIA") -> dict[str, Any]:
@@ -42,7 +44,14 @@ class Memo(Case):
         self.analysis = analyse(mixed())
 
     def memo(self, *options: dict[str, Any], review: Any = None, **changes: Any) -> dict[str, Any]:
-        memo = write_memo(self.analysis, plan(self.analysis, list(options), **changes), NOW, review)
+        reviews = changes.pop("reviews", None)
+        memo = write_memo(
+            self.analysis,
+            plan(self.analysis, list(options), **changes),
+            NOW,
+            review,
+            reviews=reviews,
+        )
         self.assertEqual(memo["decision"], "PENDING_OWNER_DECISION")
         self.assertIsNone(memo["approved_scope"])
         kinds = {item["kind"]: item["outcome"] for item in memo["options"]}
@@ -80,9 +89,47 @@ class Memo(Case):
         cheaper.append(option("runtime_upgrade", result=result(15, 15)))
         return [*cheaper, option("model_adaptation", **changes)]
 
+    def qualified(self) -> dict[str, Any]:
+        """Invent a #30-compatible receipt and distinct human decisions for these tests."""
+        frozen = {
+            "schema_version": "1.0", "candidate_id": "invented",
+            "frozen_on": "2026-01-19T00:00:00Z", "readiness_digest": name("readiness"),
+            "components": components() | {
+                "system": name("baseline system"), "policy": name("active policy"),
+                "protocol": name("profile"),
+            },
+            "sealed_suite_digest": name("invented suite"), "implementers": ["implementer-one"],
+        }  # fmt: skip
+        frozen["freeze_digest"] = digest_object("qualification_freeze", frozen)
+        claimed = verdict("PROPOSE_SUPERVISED_USE")
+        body = {key: val for key, val in claimed.items() if key != "verdict_digest"}
+        body |= {
+            "freeze_digest": frozen["freeze_digest"], "as_of": "2026-01-20T11:00:00Z",
+            "report_digest": name("aggregate report"), "baseline_report_digest": name("lookup"),
+            "custody_digest": name("custody"), "run_digest": name("completed run"),
+            "checks": [
+                {"check": check, "scope": "overall", "outcome": "PASS", "reason_codes": []}
+                for check in ("candidate.unchanged", "run.authorized", "run.receipt", "result",
+                              "leakage", "criteria.critical_violations")
+            ],
+        }  # fmt: skip
+        review = body | {"verdict_digest": digest_object("qualification_verdict", body)}
+        binding = {
+            "freeze": frozen, "freeze_digest": frozen["freeze_digest"],
+            "system_digest": name("baseline system"), "verdict_digest": review["verdict_digest"],
+            "run_digest": review["run_digest"], "expires": "2026-02-19T00:00:00Z",
+        }  # fmt: skip
+        reviews = Reviews()
+        reviews.add("qualification_result", review["run_digest"], "evaluator-one", "verifier")
+        reviews.add("supervised_use", review["verdict_digest"], "owner-one", "release_owner")
+        reviews.held[-1] = dataclasses.replace(reviews.held[-1], decided_at="2026-01-20T11:30:00Z")
+        return {"review": review, "qualification": binding, "reviews": reviews}
+
     def test_adaptation_needs_everything(self) -> None:
-        memo = self.memo(*self.adaptation(), review=verdict())
+        scope = self.qualified()
+        memo = self.memo(*self.adaptation(), **scope)
         self.assertEqual(memo["proposed_option_id"], "model-adaptation")
+        self.assertEqual(memo["expires"], scope["qualification"]["expires"])
         for code, changes in (
             (R.GAP_BASELINE_MISSING, {"result": None}),
             (R.GAP_BASELINE_MISSING, {"result": result(basis="SIMULATED")}),
@@ -90,11 +137,34 @@ class Memo(Case):
             (R.GAP_BASELINE_MISSING, {"result": result(comparison_digest=None)}),
             (R.GAP_RIGHTS_UNKNOWN, {"rights": []}),
         ):
-            memo = self.memo(*self.adaptation(**changes), review=verdict())
-            self.assertStopped(memo, "model_adaptation", "BLOCKED", code)
-        for found in (None, verdict("PENDING"), verdict("BLOCKED")):
+            memo = self.memo(*self.adaptation(**changes), **scope)
+            extra = (R.GAP_CONTROLS_MISSING,) if changes.get("rights") == [] else ()
+            self.assertStopped(memo, "model_adaptation", "BLOCKED", code, *extra)
+        for found in (
+            None,
+            verdict("PENDING"),
+            verdict("BLOCKED"),
+            verdict("BELOW_CRITERIA"),
+            verdict("PROPOSE_SUPERVISED_USE"),
+        ):
             memo = self.memo(*self.adaptation(), review=found)
             self.assertStopped(memo, "model_adaptation", "BLOCKED", R.GAP_NOT_QUALIFIED)
+
+    def test_unrelated_or_stale_qualification_cannot_justify_spending(self) -> None:
+        scope = self.qualified()
+        binding = scope["qualification"]
+        for change in (
+            {"system_digest": name("another system")},
+            {"run_digest": name("another run")},
+            {"expires": NOW},
+        ):
+            memo = self.memo(*self.adaptation(), **(scope | {"qualification": binding | change}))
+            self.assertStopped(memo, "model_adaptation", "BLOCKED", R.GAP_NOT_QUALIFIED)
+        memo = self.memo(*self.adaptation(), **(scope | {"reviews": None}))
+        self.assertStopped(memo, "model_adaptation", "BLOCKED", R.GAP_NOT_QUALIFIED)
+        old = {key: value for key, value in binding.items() if key != "freeze"}
+        memo = self.memo(*self.adaptation(), **(scope | {"qualification": old}))
+        self.assertStopped(memo, "model_adaptation", "BLOCKED", R.GAP_NOT_QUALIFIED)
 
     def test_rights_are_separate_for_every_use(self) -> None:
         def right(action: str, answer: str = "ALLOW", digest: str | None = "x") -> dict[str, Any]:
@@ -112,7 +182,7 @@ class Memo(Case):
             ([store, right("train"), right("train", "DENY")], R.GAP_RIGHTS_DENIED),
             ([store, right("train"), right("embed", "UNKNOWN")], R.GAP_RIGHTS_UNKNOWN),
         ):
-            memo = self.memo(*self.adaptation(rights=rights), review=verdict())
+            memo = self.memo(*self.adaptation(rights=rights), **self.qualified())
             self.assertStopped(memo, "model_adaptation", "BLOCKED", code)
 
     def test_cheaper_repairs_come_first(self) -> None:
@@ -198,7 +268,8 @@ class Memo(Case):
             ({"rights": []}, "BLOCKED", R.GAP_RIGHTS_UNKNOWN),
         ):
             memo = self.memo(option("private_storage", **change))
-            self.assertStopped(memo, "private_storage", outcome, code)
+            missing = (R.GAP_CONTROLS_MISSING,) if change.get("rights") == [] else ()
+            self.assertStopped(memo, "private_storage", outcome, code, *missing)
         self.assertEqual(
             self.codes(self.memo(), "private_storage"), ("PENDING", [R.GAP_NOT_ASSESSED])
         )
@@ -246,6 +317,7 @@ class Memo(Case):
         self.assertIsNone(approved(role="implementer"))
         self.assertIsNone(approved(decision_type="supervised_use"))
         self.assertIsNone(approved(decided_at="2026-01-21T00:00:00Z"))
+        self.assertIsNone(approved(decided_at="2026-01-19T00:00:00Z"))
         self.assertIsNone(approved(later="2026-02-01T00:00:00Z"))
         self.assertIsNone(approved(later=memo["expires"], expires=None))
         other = self.memo(option("retrieval_improvement"), budget_microusd=999_999_999)
@@ -266,6 +338,101 @@ class Memo(Case):
         )
         self.assertEqual(code, 4)
         self.assertEqual(pretty(output), (ROOT / "retrieval/memo.json").read_text())
+        code, output = run_cli("gap", "compare", str(ROOT / "retrieval/comparison.json"))
+        self.assertEqual((code, output), (0, measure(result()["comparison"])))
+
+    def test_paired_scope_and_coverage_are_checked(self) -> None:
+        evidence = result()
+        body = {
+            key: val for key, val in evidence["comparison"].items() if key != "comparison_digest"
+        }
+        for edit, code in (
+            ({"split": "qualification"}, R.GAP_HELD_OUT),
+            ({"neither_verified": 59}, R.GAP_DOCUMENT_INVALID),
+            (
+                {"option": body["option"] | {"conditions_digest": name("different budget")}},
+                R.GAP_COMPARISON_MISMATCH,
+            ),
+        ):
+            changed = seal("comparison", body | edit)
+            self.assertReason(code, measure, changed)
+        for field in ("evidence_digest", "system_digest", "cohort_digest"):
+            arms = {
+                side: body[side] | {field: name(f"new {field} {side}")}
+                for side in (
+                    "baseline",
+                    "option",
+                )
+            }
+            if field == "cohort_digest":
+                arms["option"][field] = arms["baseline"][field]
+            comparison = seal("comparison", body | arms)
+            measured = evidence | {
+                "comparison": comparison,
+                "comparison_digest": comparison["comparison_digest"],
+            }
+            memo = self.memo(option("retrieval_improvement", result=measured))
+            self.assertStopped(memo, "retrieval_improvement", "BLOCKED", R.GAP_COMPARISON_MISMATCH)
+        comparison = seal("comparison", body | {"option": body["option"] | {"attempted": 59}})
+        incomplete = evidence | {
+            "comparison": comparison,
+            "comparison_digest": comparison["comparison_digest"],
+        }
+        memo = self.memo(option("retrieval_improvement", result=incomplete))
+        self.assertStopped(memo, "retrieval_improvement", "PENDING", R.GAP_COMPARISON_INCOMPLETE)
+
+    def test_quality_blocks_a_repair_with_a_positive_cost_case(self) -> None:
+        evidence = result()
+        body = {
+            key: val for key, val in evidence["comparison"].items() if key != "comparison_digest"
+        }
+        for edit, code in (
+            ({"supported_citations": 49}, R.GAP_QUALITY_REGRESSION),
+            ({"critical_failures": 1}, R.GAP_CRITICAL_FAILURE),
+        ):
+            comparison = seal("comparison", body | {"option": body["option"] | edit})
+            evidence |= {
+                "comparison": comparison,
+                "comparison_digest": comparison["comparison_digest"],
+            }
+            memo = self.memo(option("retrieval_improvement", result=evidence))
+            self.assertStopped(memo, "retrieval_improvement", "BLOCKED", code)
+
+    def test_controls_expiry_and_verified_data_are_required(self) -> None:
+        base = option("model_adaptation")
+        controls = {
+            key: value for key, value in base["controls"].items() if key != "controls_digest"
+        }
+        for edit, code in (
+            ({"expires": NOW}, R.GAP_CONTROLS_STALE),
+            ({"policy_revision": name("stale policy")}, R.GAP_CONTROLS_STALE),
+            ({"right_receipts": [name("another decision")]}, R.GAP_CONTROLS_STALE),
+            ({"contamination": "UNKNOWN"}, R.GAP_LINEAGE_UNVERIFIED),
+        ):
+            updated = seal("controls", controls | edit)
+            memo = self.memo(*self.adaptation(controls=updated), **self.qualified())
+            self.assertStopped(memo, "model_adaptation", "BLOCKED", code)
+
+    def test_scope_receipt_preserves_one_explicit_owner_choice(self) -> None:
+        storage = option("private_storage")
+        memo = self.memo(storage)
+        option_id = storage["option_id"]
+        subject = scope_subject(memo, option_id)
+        reviews = Reviews()
+        self.assertIsNone(recorded_scope(memo, option_id, reviews, NOW))
+        reviews.add(SCOPE, subject, "owner-one", "release_owner")
+        reviews.held[-1] = dataclasses.replace(reviews.held[-1], decided_at=NOW)
+        receipt = recorded_scope(memo, option_id, reviews, NOW)
+        self.assertIsNotNone(receipt)
+        self.assertEqual(receipt["option_id"], option_id)
+        self.assertEqual(receipt["rollback_owner_ref"], storage["rollback_owner_ref"])
+        self.assertEqual(receipt["controls_digest"], storage["controls"]["controls_digest"])
+        self.assertIs(receipt["grants_execution"], False)
+        self.assertIsNone(recorded_scope(memo, "stop", reviews, NOW))
+        self.assertIsNone(recorded_scope(memo, option_id, reviews, storage["controls"]["expires"]))
+        self.assertIsNone(
+            recorded_scope(self.memo(storage, budget_microusd=0), option_id, reviews, NOW)
+        )
 
 
 if __name__ == "__main__":

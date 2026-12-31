@@ -1,5 +1,5 @@
 {
-  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "analysis_digest": "sha256:38f44a03ffe02e1c430bd97ce21fb559c124b4b59e255b45b9601906835ce37a",
   "budget_microusd": 0,
   "expires": "2026-04-19T00:00:00Z",
   "horizon_months": 6,
@@ -17,7 +17,44 @@
       "result": {
         "baseline_verified": 15,
         "basis": "MEASURED",
-        "comparison_digest": "sha256:8f32d73610897e1fa9a1a2f01b3e5c3c3d2d9b9e12ce14351b8532ba76878623",
+        "comparison": {
+          "baseline": {
+            "attempted": 60,
+            "citations": 60,
+            "cohort_digest": "sha256:07ef52b120e4b68210e286a53ee26a0b1ae404cd01d8ac99d4f98d382af1058f",
+            "conditions_digest": "sha256:97daaa82c31b34c06f05f11bb6d8e962d8d24741f7667ef82e40e0e3abb4b5ca",
+            "critical_failures": 0,
+            "evidence_digest": "sha256:f2fb755e9ca13d8d478c29a4304333407a8d10f490d470b88072b6117f91c708",
+            "p95_ms": 200,
+            "peak_memory_bytes": 100000,
+            "supported_citations": 50,
+            "system_digest": "sha256:7bc9118d52d1ac82e8c41bc40b1623aa96e76167c8b327d23d472c5fe6dbf223",
+            "unscorable": 0
+          },
+          "baseline_only_verified": 0,
+          "basis": "MEASURED",
+          "both_verified": 15,
+          "comparison_digest": "sha256:b3bb6e898209d14b96a40ef21c10ea133b342ea394effccf85055bd1810ce302",
+          "neither_verified": 15,
+          "option": {
+            "attempted": 60,
+            "citations": 60,
+            "cohort_digest": "sha256:07ef52b120e4b68210e286a53ee26a0b1ae404cd01d8ac99d4f98d382af1058f",
+            "conditions_digest": "sha256:97daaa82c31b34c06f05f11bb6d8e962d8d24741f7667ef82e40e0e3abb4b5ca",
+            "critical_failures": 0,
+            "evidence_digest": "sha256:d5bf99f35fe1169a5dba1ad2f593b0c3caa75411aa66268d445e0bbdacd0266f",
+            "p95_ms": 170,
+            "peak_memory_bytes": 90000,
+            "supported_citations": 50,
+            "system_digest": "sha256:a656522548f653e3604a231c0094d77afe9675d95adfe2173d18b96195c7366a",
+            "unscorable": 0
+          },
+          "option_only_verified": 30,
+          "schema_version": "1.0",
+          "split": "development",
+          "tasks": 60
+        },
+        "comparison_digest": "sha256:b3bb6e898209d14b96a40ef21c10ea133b342ea394effccf85055bd1810ce302",
         "option_verified": 45,
         "tasks": 60
       },

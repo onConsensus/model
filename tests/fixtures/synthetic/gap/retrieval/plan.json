@@ -1,5 +1,5 @@
 {
-  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "analysis_digest": "sha256:38f44a03ffe02e1c430bd97ce21fb559c124b4b59e255b45b9601906835ce37a",
   "budget_microusd": 1000000000,
   "expires": "2026-04-19T00:00:00Z",
   "horizon_months": 6,
@@ -17,7 +17,44 @@
       "result": {
         "baseline_verified": 15,
         "basis": "MEASURED",
-        "comparison_digest": "sha256:8f32d73610897e1fa9a1a2f01b3e5c3c3d2d9b9e12ce14351b8532ba76878623",
+        "comparison": {
+          "baseline": {
+            "attempted": 60,
+            "citations": 60,
+            "cohort_digest": "sha256:07ef52b120e4b68210e286a53ee26a0b1ae404cd01d8ac99d4f98d382af1058f",
+            "conditions_digest": "sha256:97daaa82c31b34c06f05f11bb6d8e962d8d24741f7667ef82e40e0e3abb4b5ca",
+            "critical_failures": 0,
+            "evidence_digest": "sha256:f2fb755e9ca13d8d478c29a4304333407a8d10f490d470b88072b6117f91c708",
+            "p95_ms": 200,
+            "peak_memory_bytes": 100000,
+            "supported_citations": 50,
+            "system_digest": "sha256:7bc9118d52d1ac82e8c41bc40b1623aa96e76167c8b327d23d472c5fe6dbf223",
+            "unscorable": 0
+          },
+          "baseline_only_verified": 0,
+          "basis": "MEASURED",
+          "both_verified": 15,
+          "comparison_digest": "sha256:b3bb6e898209d14b96a40ef21c10ea133b342ea394effccf85055bd1810ce302",
+          "neither_verified": 15,
+          "option": {
+            "attempted": 60,
+            "citations": 60,
+            "cohort_digest": "sha256:07ef52b120e4b68210e286a53ee26a0b1ae404cd01d8ac99d4f98d382af1058f",
+            "conditions_digest": "sha256:97daaa82c31b34c06f05f11bb6d8e962d8d24741f7667ef82e40e0e3abb4b5ca",
+            "critical_failures": 0,
+            "evidence_digest": "sha256:d5bf99f35fe1169a5dba1ad2f593b0c3caa75411aa66268d445e0bbdacd0266f",
+            "p95_ms": 170,
+            "peak_memory_bytes": 90000,
+            "supported_citations": 50,
+            "system_digest": "sha256:a656522548f653e3604a231c0094d77afe9675d95adfe2173d18b96195c7366a",
+            "unscorable": 0
+          },
+          "option_only_verified": 30,
+          "schema_version": "1.0",
+          "split": "development",
+          "tasks": 60
+        },
+        "comparison_digest": "sha256:b3bb6e898209d14b96a40ef21c10ea133b342ea394effccf85055bd1810ce302",
         "option_verified": 45,
         "tasks": 60
       },
@@ -40,6 +77,22 @@
       ]
     },
     {
+      "controls": {
+        "contamination": "NOT_APPLICABLE",
+        "controls_digest": "sha256:4522986d5236e43ef095ba143e18226c2618c413ce0bab8944ebe639a82bd336",
+        "expires": "2026-03-19T00:00:00Z",
+        "lineage_audit_digest": null,
+        "manifest_digest": "sha256:99d35512273e0bf7ceb7a67b0ec97805a5c6cfb2b30a8852e5c452c6cf6a108f",
+        "option_id": "private-storage",
+        "policy_revision": "sha256:04c6b4d1d060078497b3950c0fc6ab6cb9e9814a8735024d43c2ef0178c4b221",
+        "regression_protocol_digest": "sha256:1f7a504327052e819e74c5014a565084d6806fbf0bf1ed71c217e5524f94bc0f",
+        "right_receipts": [
+          "sha256:0e7e42a29213f9d68d1d4d2f2f4715f7642f604a7847b10b3da0b0eebb331ab3",
+          "sha256:2c4e77f01eacc6e32094487a710a98cccbb4e087812840ad70165f7295c6a4da"
+        ],
+        "rollback_revision": "fixture:rollback",
+        "schema_version": "1.0"
+      },
       "counterevidence": [
         "SMALL_SAMPLE"
       ],

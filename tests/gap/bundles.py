@@ -15,7 +15,7 @@ if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import oc_testing
 from oc.core.canonical import digest_bytes, pretty
-from oc.gap.analysis import REPAIRS, STAGES, USES, analyse
+from oc.gap.analysis import REPAIRS, STAGES, USES, analyse, seal
 from oc.gap.memo import write_memo
 
 ROOT = oc_testing.FIXTURES / "gap"
@@ -47,6 +47,9 @@ def observations(failures: list[dict[str, Any]], **changes: Any) -> dict[str, An
         "split": "development",
         "basis": "MEASURED",
         "evidence_digest": name("report"),
+        "cohort_digest": name("public cohort"),
+        "system_digest": name("baseline system"),
+        "policy_revision": name("active policy"),
         "cases": 60,
         "failures": failures,
     } | changes
@@ -61,9 +64,29 @@ def mixed() -> dict[str, Any]:
 
 
 def result(before: int = 15, after: int = 45, **changes: Any) -> dict[str, Any]:
+    common = {
+        "cohort_digest": name("public cohort"), "conditions_digest": name("public conditions"),
+        "attempted": 60, "supported_citations": 50, "citations": 60, "critical_failures": 0,
+        "unscorable": 0, "p95_ms": 200, "peak_memory_bytes": 100_000,
+    }  # fmt: skip
+    pair = seal("comparison", {
+        "schema_version": "1.0", "split": "development",
+        "basis": changes.get("basis", "MEASURED"), "tasks": 60,
+        "baseline": common | {
+            "evidence_digest": name("report"), "system_digest": name("baseline system"),
+        },
+        "option": common | {
+            "evidence_digest": name("option report"), "system_digest": name("option system"),
+            "p95_ms": 170, "peak_memory_bytes": 90_000,
+        },
+        "both_verified": min(before, after), "baseline_only_verified": max(before - after, 0),
+        "option_only_verified": max(after - before, 0),
+        "neither_verified": max(60 - max(before, after), 0),
+    })  # fmt: skip
     return {
-        "basis": "MEASURED", "comparison_digest": name("comparison"), "tasks": 60,
+        "basis": "MEASURED", "comparison_digest": pair["comparison_digest"], "tasks": 60,
         "baseline_verified": before, "option_verified": after,
+        "comparison": pair,
     } | changes  # fmt: skip
 
 
@@ -71,7 +94,7 @@ def option(kind: str, **changes: Any) -> dict[str, Any]:
     """An option with everything in order."""
     stage = {"workflow_change": "reasoning", "runtime_upgrade": "reasoning"}
     stages = [] if kind == "private_storage" else [stage.get(kind) or sorted(REPAIRS[kind])[0]]
-    return {
+    data = {
         "option_id": kind.replace("_", "-"),
         "kind": kind,
         "stages": stages,
@@ -87,6 +110,21 @@ def option(kind: str, **changes: Any) -> dict[str, Any]:
         "counterevidence": ["SMALL_SAMPLE"],
         "rollback_owner_ref": "owner-one",
     } | changes
+    if kind in ("runtime_upgrade", "model_adaptation", "private_storage"):
+        receipts = sorted(
+            {item["decision_digest"] for item in data["rights"] if item["decision_digest"]}
+        )
+        if receipts:
+            data.setdefault("controls", seal("controls", {
+                "schema_version": "1.0", "option_id": data["option_id"],
+                "policy_revision": name("active policy"), "manifest_digest": name("manifest"),
+                "regression_protocol_digest": name("regression protocol"),
+                "rollback_revision": "fixture:rollback", "right_receipts": receipts,
+                "expires": "2026-03-19T00:00:00Z",
+                "contamination": "CLEAN" if kind == "model_adaptation" else "NOT_APPLICABLE",
+                "lineage_audit_digest": name("audit") if kind == "model_adaptation" else None,
+            }))  # fmt: skip
+    return data
 
 
 def plan(analysis: dict[str, Any], options: list[dict[str, Any]], **changes: Any) -> dict[str, Any]:
@@ -117,7 +155,11 @@ def build() -> dict[str, bytes]:
         "negative_case": plan(analysis, [retrieval], value_per_verified_task_microusd=1_000_000),
         "adaptation": plan(analysis, [adaptation]),
     }
-    files = {"observations.json": held, "analysis.json": analysis}
+    files = {
+        "observations.json": held,
+        "analysis.json": analysis,
+        "retrieval/comparison.json": retrieval["result"]["comparison"],
+    }
     for folder, document in plans.items():
         files[f"{folder}/plan.json"] = document
         files[f"{folder}/memo.json"] = write_memo(analysis, document, NOW)

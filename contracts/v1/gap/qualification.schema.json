@@ -1,0 +1,36 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/qualification.schema.json",
+  "title": "Independent qualification reference",
+  "description": "References only the aggregate verdict and completed run used for expensive proposals.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "freeze_digest",
+    "verdict_digest",
+    "run_digest",
+    "system_digest",
+    "expires"
+  ],
+  "properties": {
+    "freeze_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "verdict_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "run_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "system_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "expires": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "freeze": {
+      "description": "Original sealed #30 freeze binding the evaluated system.",
+      "type": "object"
+    }
+  }
+}

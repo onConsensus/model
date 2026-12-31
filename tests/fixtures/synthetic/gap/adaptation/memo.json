@@ -1,11 +1,11 @@
 {
-  "analysis_digest": "sha256:9a0acd43104fbaa40e37b8104216f72dfbd27aff20b4a1b06a3329005776103c",
+  "analysis_digest": "sha256:38f44a03ffe02e1c430bd97ce21fb559c124b4b59e255b45b9601906835ce37a",
   "approved_scope": null,
   "as_of": "2026-01-20T12:00:00Z",
   "basis": "MEASURED",
   "decision": "PENDING_OWNER_DECISION",
   "expires": "2026-04-19T00:00:00Z",
-  "memo_digest": "sha256:092bf9cc743c97ba8607f3763d2c44adf9afcaeecb9446599b824f8c45538617",
+  "memo_digest": "sha256:e9ec80aad33aa80112689de3f4313be69913b81cde11667fad6db42c53344e67",
   "next_step": "retrieval_improvement",
   "options": [
     {
@@ -92,6 +92,13 @@
           ]
         },
         {
+          "check": "controls",
+          "outcome": "UNKNOWN",
+          "reason_codes": [
+            "GAP_CONTROLS_MISSING"
+          ]
+        },
+        {
           "check": "cost",
           "outcome": "PASS",
           "reason_codes": []
@@ -119,6 +126,8 @@
           "reason_codes": []
         }
       ],
+      "comparison": null,
+      "controls_digest": null,
       "cost_per_additional_task_high_microusd": null,
       "cost_per_additional_task_microusd": null,
       "counterevidence": [
@@ -128,10 +137,12 @@
       "option_id": "model-adaptation",
       "outcome": "BLOCKED",
       "rollback_owner_ref": "owner-one",
+      "rollback_revision": null,
+      "scope_expires": null,
       "total_microusd": 760000000
     }
   ],
-  "plan_digest": "sha256:bd993e4cc50a52a7910c5ffc5c65df238244cc993d8403268a16f2b2803a43bf",
+  "plan_digest": "sha256:28385a5f9f8cd692fe44a301e00ee6372449b62bb1d2f36afa5dfd5a8fd35cac",
   "proposed_option_id": null,
   "reason_codes": [
     "GAP_NO_OPTION_READY"

@@ -1,6 +1,7 @@
 {
   "basis": "MEASURED",
   "cases": 60,
+  "cohort_digest": "sha256:07ef52b120e4b68210e286a53ee26a0b1ae404cd01d8ac99d4f98d382af1058f",
   "evidence_digest": "sha256:f2fb755e9ca13d8d478c29a4304333407a8d10f490d470b88072b6117f91c708",
   "failures": [
     {
@@ -8,6 +9,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -16,7 +18,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:0bfbfc5ce089f445629c11a5bd93b694f9e28bbac4aa0df8d158bf142b48eab4"
     },
@@ -25,6 +28,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -33,7 +37,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:e856911238211079158078aac3d0591ef45aab86003dd7cba6d9ba799068e7a8"
     },
@@ -42,6 +47,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -50,7 +56,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:bf12fabfacac4bdd28e9ffcf85e2af61c8e36b370460cff3a06bc863e02935d0"
     },
@@ -59,6 +66,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -67,7 +75,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:91d9cbcc09ab09f8f301c890efa982d37006ed2c3f7ea7c34920c1d0c7cc4e39"
     },
@@ -76,6 +85,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -84,7 +94,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:89c5b0b84b59b8ed64fe05df70ba97df54f4248e4b8afe4fbe0a5307f257c248"
     },
@@ -93,6 +104,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -101,7 +113,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:c173a72c0309160149c748fd2da61a8ff470b319805783591a669e2114aa913f"
     },
@@ -110,6 +123,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -118,7 +132,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:bd7f1aac7f827dbbaa9a19990a32490d5c75c58a979a29e587d4702986c4404a"
     },
@@ -127,6 +142,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -135,7 +151,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:6723ff41c30a19f7772d88e5507144fbbb9debdd66ad5f7f4d1c04bac0eaa45a"
     },
@@ -144,6 +161,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -152,7 +170,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:de2fa4c35083c7ebba29ad8830c68bbd8916518d684a6ddf9dc3f0d5774007d4"
     },
@@ -161,6 +180,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -169,7 +189,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:89b6ff780628dd2b1e9ea117444de7a395a1323039420daca7b3f611c5f38def"
     },
@@ -178,6 +199,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -186,7 +208,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:d546fc00dcced655aa422944de6ce7d3383a45e2cc6e697885718cdf549110bf"
     },
@@ -195,6 +218,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -203,7 +227,8 @@
         "retrieval": "FAULT",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:b672d92f7f93158454976c51515ccaf09e25e9e82e9a2f11ad62cea43aa70a6a"
     },
@@ -212,6 +237,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -220,7 +246,8 @@
         "retrieval": "OK",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:addec90d23b24395f38ac5043e1154524c14da8289fd58191a4b34717c4aa567"
     },
@@ -229,6 +256,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -237,7 +265,8 @@
         "retrieval": "OK",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:19ff1aa5a836f5fae0da614e94c70f8a7c329ac4f2c498c14f1519774806199f"
     },
@@ -246,6 +275,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -254,7 +284,8 @@
         "retrieval": "OK",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:9e99bcef992e7d4e51224d25a865020df235efe056c5bfafc6e7f2438bc66524"
     },
@@ -263,6 +294,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -271,7 +303,8 @@
         "retrieval": "OK",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:737053d6c24c6689f81807860f215ef5004661c4dbb986830df06867360081ea"
     },
@@ -280,6 +313,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -288,7 +322,8 @@
         "retrieval": "OK",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:50153026b541dde9a14eb4b7560146f76ba546ba4defa755bfa3662f1c54b654"
     },
@@ -297,6 +332,7 @@
       "family": "engineering",
       "outcome": "INCORRECT",
       "stages": {
+        "citation_support": "OK",
         "eligibility": "OK",
         "execution": "OK",
         "missing_source": "OK",
@@ -305,11 +341,14 @@
         "retrieval": "UNKNOWN",
         "review_design": "OK",
         "stale_revision": "OK",
-        "tool_selection": "OK"
+        "tool_selection": "OK",
+        "verification": "OK"
       },
       "study_digest": "sha256:98d6769be86e5283c95db6ac717f1401ceeb054cbafdecfd4f1d9ebd746645c7"
     }
   ],
+  "policy_revision": "sha256:04c6b4d1d060078497b3950c0fc6ab6cb9e9814a8735024d43c2ef0178c4b221",
   "schema_version": "1.0",
-  "split": "development"
+  "split": "development",
+  "system_digest": "sha256:7bc9118d52d1ac82e8c41bc40b1623aa96e76167c8b327d23d472c5fe6dbf223"
 }

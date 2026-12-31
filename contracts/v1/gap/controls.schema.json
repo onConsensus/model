@@ -1,0 +1,70 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/controls.schema.json",
+  "title": "Investment controls",
+  "description": "Exact manifest, guardrails and rollback evidence for an expensive or private plan.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "option_id",
+    "policy_revision",
+    "manifest_digest",
+    "regression_protocol_digest",
+    "rollback_revision",
+    "right_receipts",
+    "expires",
+    "contamination",
+    "lineage_audit_digest",
+    "controls_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "option_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "manifest_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "regression_protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "rollback_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "right_receipts": {
+      "type": "array",
+      "uniqueItems": true,
+      "minItems": 1,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "expires": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "contamination": {
+      "enum": [
+        "CLEAN",
+        "CONTAMINATED",
+        "UNKNOWN",
+        "NOT_APPLICABLE"
+      ]
+    },
+    "lineage_audit_digest": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "controls_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
