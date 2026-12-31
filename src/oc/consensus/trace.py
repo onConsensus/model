@@ -89,14 +89,19 @@ class Configuration:
         known = self.members & names
         return sum((self.weights or dict.fromkeys(known, 1))[name] for name in known)
 
-    def check(self, present: frozenset[str] | set[str], two_thirds: bool) -> dict[str, Any]:
+    def check(
+        self, present: frozenset[str] | set[str], two_thirds: bool, *, inclusive: bool = False
+    ) -> dict[str, Any]:
         """Is `present` a quorum of every set that must agree?"""
         groups = []
         for role, members in (("voters", self.voters), ("outgoing", self.outgoing)):
             if not members:
                 continue
             weights = {name: (self.weights or {}).get(name, 1) for name in members}
-            if two_thirds:
+            if inclusive:
+                enough = quorum.at_least_two_thirds(present, weights)
+                rule = "at least two thirds"
+            elif two_thirds:
                 enough = quorum.more_than_two_thirds(present, weights)
                 rule = "more than two thirds"
             else:
@@ -113,7 +118,10 @@ class Configuration:
                     "enough": enough,
                 }
             )
-        return {"holds": all(group["enough"] for group in groups), "groups": groups}
+        return {
+            "holds": bool(groups) and all(group["enough"] for group in groups),
+            "groups": groups,
+        }
 
 
 @dataclass(frozen=True, slots=True)
@@ -174,7 +182,7 @@ def _invalid(position: int, detail: str) -> OcError:
 
 def _check_event(event: Mapping[str, Any], position: int, chosen: Profile) -> None:
     kind = event["type"]
-    members = event.keys() - {"type", "at"}
+    members = event.keys() - {"type", "at", "source_pointer"}
     if not REQUIRED[kind] <= members <= REQUIRED[kind] | OPTIONAL.get(kind, frozenset()):
         raise _invalid(position, "an event lacks a member it needs or has one it cannot use")
     Configuration.from_dict(event.get("configuration"))

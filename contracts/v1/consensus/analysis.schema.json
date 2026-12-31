@@ -95,6 +95,16 @@
               "object",
               "null"
             ]
+          },
+          "event_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "source_pointer": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
           }
         }
       }
@@ -209,6 +219,13 @@
             "$ref": "../core/common.schema.json#/$defs/reason_code"
           },
           "uniqueItems": true
+        },
+        "kind": {
+          "enum": [
+            "DETERMINISTIC",
+            "ACCOUNTABLE",
+            "PROBABILISTIC"
+          ]
         }
       }
     },
@@ -232,6 +249,27 @@
             "null"
           ],
           "minimum": 0
+        },
+        "maximum_supported": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "required_model": {
+          "enum": [
+            "CRASH",
+            "BYZANTINE",
+            null
+          ]
+        },
+        "reason_codes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          }
         }
       }
     },
@@ -298,6 +336,41 @@
           "statement": {
             "type": "object",
             "description": "A systems facet with its citations."
+          },
+          "card_version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "subject_version": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "source",
+                "role",
+                "locator"
+              ],
+              "properties": {
+                "source": {
+                  "$ref": "../core/source_ref.schema.json"
+                },
+                "role": {
+                  "enum": [
+                    "PRIMARY",
+                    "SECONDARY",
+                    "IMPLEMENTATION",
+                    "EVIDENCE"
+                  ]
+                },
+                "locator": {
+                  "$ref": "../core/common.schema.json#/$defs/locator"
+                }
+              }
+            }
           }
         }
       }
@@ -307,6 +380,12 @@
         "NOT_ASSESSED"
       ],
       "description": "One trace does not show that an implementation follows a protocol."
+    },
+    "catalog_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "evidence_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
     }
   }
 }

@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/consensus/committee_certificate.schema.json",
+  "title": "Synthetic committee certificate observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "tick",
+    "kind",
+    "committee_id",
+    "epoch",
+    "purpose",
+    "subject_digest",
+    "signers"
+  ],
+  "properties": {
+    "event_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "kind": {
+      "const": "certificate"
+    },
+    "committee_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "purpose": {
+      "enum": [
+        "DECISION",
+        "HANDOFF_OLD",
+        "HANDOFF_NEW"
+      ]
+    },
+    "subject_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "signers": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "minItems": 0,
+      "maxItems": 64,
+      "uniqueItems": false
+    },
+    "slot": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    }
+  }
+}

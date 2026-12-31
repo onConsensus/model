@@ -36,6 +36,8 @@ def _document(
             "implementation_version": implementation[1],
             "source": {
                 "source_id": source.source_id,
+                "repository": source.repository,
+                "revision": source.revision,
                 "digest": source.digest,
                 "path": source.path,
             },
@@ -64,14 +66,17 @@ def raft_handover(result: Any, source: SourceRef, case: str) -> dict[str, Any]:
     if not separator:
         raise _unreadable("the engine has no version")
     events = []
-    for at, frame in enumerate(result["cases"][int(case)]["frames"]):
-        for group in frame["node_groups"]:
+    case_index = int(case)
+    for at, frame in enumerate(result["cases"][case_index]["frames"]):
+        for group_index, group in enumerate(frame["node_groups"]):
+            pointer = f"/cases/{case_index}/frames/{at}/node_groups/{group_index}"
             for node in _members(group["members"]):
                 events.append(
                     {
                         "type": "observed",
                         "at": at,
                         "node": node,
+                        "source_pointer": pointer,
                         "online": group["online"],
                         "stored_index": group["stored_index"],
                         "commit_index": group["commit_index"],
@@ -95,8 +100,10 @@ def ffg_example(result: Any, source: SourceRef, case: str) -> dict[str, Any]:
     justified = result["initial_state"]["current_justified"]
     finalized = result["initial_state"]["finalized"]
     events: list[dict[str, Any]] = []
-    for row in result["example_traces"][case]:
+    pointer = case.replace("~", "~0").replace("/", "~1")
+    for index, row in enumerate(result["example_traces"][case]):
         at = row["epoch"]
+        row_pointer = f"/example_traces/{pointer}/{index}"
         for epoch, name in (
             (at - 1, "previous_target_validators"),
             (at, "current_target_validators"),
@@ -108,14 +115,29 @@ def ffg_example(result: Any, source: SourceRef, case: str) -> dict[str, Any]:
                     "epoch": epoch,
                     "weight": row[name],
                     "total_weight": total,
+                    "source_pointer": f"{row_pointer}/{name}",
                 }
             )
         if row["current_justified"] != justified:
             justified = row["current_justified"]
-            events.append({"type": "justified", "at": at, "epoch": justified})
+            events.append(
+                {
+                    "type": "justified",
+                    "at": at,
+                    "epoch": justified,
+                    "source_pointer": f"{row_pointer}/current_justified",
+                }
+            )
         if row["finalized"] != finalized:
             finalized = row["finalized"]
-            events.append({"type": "finalized", "at": at, "epoch": finalized})
+            events.append(
+                {
+                    "type": "finalized",
+                    "at": at,
+                    "epoch": finalized,
+                    "source_pointer": f"{row_pointer}/finalized",
+                }
+            )
     # The result names no version, so the trace carries that gap.
     return _document(
         f"ffg-{case.replace('_', '-')}",

@@ -24,6 +24,14 @@
         },
         "path": {
           "$ref": "../core/common.schema.json#/$defs/path"
+        },
+        "repository": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]*/[A-Za-z0-9._-]+$",
+          "maxLength": 200
+        },
+        "revision": {
+          "$ref": "../core/common.schema.json#/$defs/revision"
         }
       },
       "description": "The exact recorded file. Required for RECORDED."
@@ -182,6 +190,11 @@
         },
         "detail": {
           "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "source_pointer": {
+          "type": "string",
+          "pattern": "^/(?:[^~]|~[01])*$",
+          "maxLength": 2000
         }
       }
     }

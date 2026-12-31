@@ -1,0 +1,76 @@
+{
+  "committees": [
+    {
+      "committee_id": "old",
+      "max_faulty_weight": 3,
+      "threshold": "STRICT_TWO_THIRDS",
+      "weights": {
+        "a": 4,
+        "b": 3,
+        "c": 2,
+        "d": 1
+      }
+    },
+    {
+      "committee_id": "new",
+      "max_faulty_weight": 3,
+      "threshold": "STRICT_TWO_THIRDS",
+      "weights": {
+        "b": 2,
+        "c": 4,
+        "e": 3,
+        "f": 1
+      }
+    }
+  ],
+  "events": [
+    {
+      "committee_id": "old",
+      "epoch": 0,
+      "event_id": "handoff-old",
+      "kind": "certificate",
+      "purpose": "HANDOFF_OLD",
+      "signers": [
+        "a",
+        "b"
+      ],
+      "subject_digest": "sha256:8b4d54444acbf6a009ad22bef10d79b8dab2f7fd2ec9367da6268bb39e09ac76",
+      "tick": 0
+    },
+    {
+      "committee_id": "new",
+      "epoch": 1,
+      "event_id": "handoff-new",
+      "kind": "certificate",
+      "purpose": "HANDOFF_NEW",
+      "signers": [
+        "c",
+        "e"
+      ],
+      "subject_digest": "sha256:8b4d54444acbf6a009ad22bef10d79b8dab2f7fd2ec9367da6268bb39e09ac76",
+      "tick": 1
+    },
+    {
+      "committee_id": "new",
+      "epoch": 1,
+      "event_id": "activate-new",
+      "kind": "handoff",
+      "new_certificate": "handoff-new",
+      "old_certificate": "handoff-old",
+      "tick": 2
+    },
+    {
+      "event_id": "missing",
+      "kind": "gap",
+      "tick": 3
+    }
+  ],
+  "initial": {
+    "committee_id": "old",
+    "epoch": 0
+  },
+  "model_revision": "fixture:joint-committee-v1",
+  "recording": "PARTIAL",
+  "schema_version": "1.0",
+  "trace_id": "incomplete-handoff"
+}

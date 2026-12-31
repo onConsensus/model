@@ -1,0 +1,43 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/consensus/committee_handoff.schema.json",
+  "title": "Synthetic joint handoff request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "tick",
+    "kind",
+    "committee_id",
+    "epoch",
+    "old_certificate",
+    "new_certificate"
+  ],
+  "properties": {
+    "event_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "kind": {
+      "const": "handoff"
+    },
+    "committee_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "epoch": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "old_certificate": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "new_certificate": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    }
+  }
+}

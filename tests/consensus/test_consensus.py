@@ -1,11 +1,15 @@
+import shutil
+import subprocess
+
 import oc_testing
 from consensus import traces
 from consensus.traces import FOUR, cast, commit, elect, ev, link, members, replicate, trace
 from oc.consensus.analyze import analyze
 from oc.consensus.membership import explain_change
-from oc.consensus.profiles import PROFILES, protocol_index
+from oc.consensus.profiles import PROFILES, compare_protocols, protocol_index
 from oc.consensus.recordings import read
 from oc.consensus.trace import Trace
+from oc.core.canonical import digest_object, pretty
 from oc.core.contracts import SourceRef
 from oc.core.schema import validate
 from oc.systems.catalog import catalog
@@ -261,12 +265,19 @@ class ReviewCases(Base):
         ]
         for model, state in (
             ({}, "DISAGREEMENT_OUTSIDE_MODEL"),
-            ({"fault_model": "BYZANTINE"}, "NO_VIOLATION_OBSERVED"),
+            ({"fault_model": "BYZANTINE"}, "UNRESOLVED"),
         ):
             for order in ([*double, *reports], [*reports, *double]):
                 votes = [e | ({"phase": "ACCEPT"} if e["type"] == "vote" else {}) for e in order]
                 result = events("paxos", votes, model=model, recording="PARTIAL")
                 self.assertEqual(result["safety"]["state"], state)
+                self.assertEqual(result["faults"]["conflicting_voters"], ["a"])
+                if model:
+                    self.assertIn("CONSENSUS_FAULT_MODEL_UNSUPPORTED", self.points(result))
+        for order in ([*double, *reports], [*reports, *double]):
+            supported = events("pbft", order, model=FOUR, recording="PARTIAL")
+            self.assertEqual(supported["safety"]["state"], "NO_VIOLATION_OBSERVED")
+            self.assertEqual(supported["faults"]["conflicting_voters"], ["a"])
 
     def test_missing_entries_could_change_the_members(self):
         late = [*replicate("a", 1, 5, "red", "b"), commit("a", 1, 5, "red")]
@@ -337,6 +348,7 @@ class Finality(Base):
         result = self.named("included-only")
         self.assertEqual(result["finality"]["state"], "INCLUDED_ONLY")
         self.assertEqual(result["finality"]["reason_codes"], ["CONSENSUS_NOT_FINALITY"])
+        self.assertEqual(result["finality"]["kind"], "PROBABILISTIC")
         ffg = traces.documents()["ffg-finality"]
         self.assertEqual(
             events("casper-ffg", ffg["events"][:4], model=FOUR)["finality"]["state"],
@@ -346,6 +358,7 @@ class Finality(Base):
     def test_a_link_to_the_direct_child_finalizes(self):
         result = self.named("ffg-finality")
         self.assertEqual(result["finality"]["state"], "FINAL_UNDER_MODEL")
+        self.assertEqual(result["finality"]["kind"], "ACCOUNTABLE")
         skipped = [*link("abc", 0, 1), *link("abc", 1, 3)]
         self.assertEqual(
             events("casper-ffg", skipped, model=FOUR)["finality"]["state"], "NOT_OBSERVED"
@@ -364,6 +377,61 @@ class Finality(Base):
         ):
             result = events("casper-ffg", items, model=FOUR)
             self.assertEqual(result["faults"]["conflicting_voters"], ["a"])
+
+    def test_quorum_evidence_does_not_override_an_unsupported_fault_envelope(self):
+        controls = (
+            ("pbft-bound-supported", None),
+            ("pbft-bound-unsupported", "CONSENSUS_FAULT_BOUND_UNSUPPORTED"),
+            ("pbft-bound-missing", "CONSENSUS_FAULT_BOUND_UNKNOWN"),
+            ("paxos-unsupported-fault-model", "CONSENSUS_FAULT_MODEL_UNSUPPORTED"),
+            ("raft-unsupported-fault-model", "CONSENSUS_FAULT_MODEL_UNSUPPORTED"),
+            ("ffg-bound-unsupported", "CONSENSUS_FAULT_BOUND_UNSUPPORTED"),
+        )
+        for name, reason in controls:
+            with self.subTest(name):
+                args = ("consensus", "analyze", str(FIXTURE / f"{name}.json"))
+                code, result = oc_testing.run_cli(*args)
+                validate(result, "v1/consensus/analysis.schema.json")
+                self.assertEqual((code, result), oc_testing.run_cli(*args))
+                self.assertEqual(result["progress"]["state"], "DECISION_OBSERVED")
+                self.assertTrue(result["finality"]["positions"])
+                self.assertEqual(result["faults"]["conflicting_voters"], [])
+                self.assertEqual(result["faults"]["maximum_supported"], 1)
+                if reason:
+                    self.assertEqual(code, 4)
+                    self.assertEqual(result["finality"]["state"], "UNRESOLVED")
+                    self.assertEqual(result["safety"]["state"], "UNRESOLVED")
+                    self.assertIn(reason, self.points(result))
+                    self.assertEqual(result["finality"]["reason_codes"], [reason])
+                else:
+                    self.assertEqual(code, 0)
+                    self.assertEqual(result["finality"]["state"], "FINAL_UNDER_MODEL")
+
+    def test_weighted_fault_bound_is_strictly_less_than_one_third(self):
+        configuration = members("abc", a=5, b=2, c=2)
+        for bound, state in ((2, "FINAL_UNDER_MODEL"), (3, "UNRESOLVED")):
+            result = events(
+                "tendermint", cast("ab", "red"),
+                model=FOUR | {"max_faulty": bound, "initial_configuration": configuration},
+            )  # fmt: skip
+            self.assertEqual(result["faults"]["maximum_supported"], 2)
+            self.assertEqual(result["finality"]["state"], state)
+
+    def test_fixed_membership_profile_abstains_when_observations_change_the_voters(self):
+        report = ev("observed", "a", configuration=members("abcde"))
+        result = events("pbft", [*cast("abc", "red"), report], model=FOUR)
+        self.assertEqual(result["finality"]["state"], "UNRESOLVED")
+        point = next(
+            i for i in result["unresolved"] if i["code"] == "CONSENSUS_MEMBERSHIP_UNSUPPORTED"
+        )
+        self.assertEqual(point["position"], 3)
+
+    def test_checkpoint_progress_uses_an_inclusive_two_thirds_quorum(self):
+        model = FOUR | {"max_faulty": 0, "initial_configuration": members("abc")}
+        with_two = events("casper-ffg", [ev("down", "a")], model=model)
+        with_one = events("casper-ffg", [ev("down", "a"), ev("down", "b")], model=model)
+        self.assertNotIn("CONSENSUS_QUORUM_UNAVAILABLE", with_two["progress"]["reason_codes"])
+        self.assertIn("CONSENSUS_QUORUM_UNAVAILABLE", with_one["progress"]["reason_codes"])
 
 
 class Recordings(Base):
@@ -400,6 +468,54 @@ class Recordings(Base):
         )  # fmt: skip
         self.assertEqual(code, 0)
         self.assertEqual(document["provenance"]["implementation_version"], "v0.0.1")
+        self.assertEqual(document["provenance"]["source"]["revision"], self.source.revision)
+        result = run(document)
+        self.assertEqual(result["timeline"][0]["source_pointer"], "/cases/0/frames/0/node_groups/0")
+        self.assertEqual(
+            result["timeline"][0]["event_digest"],
+            digest_object("consensus.event", document["events"][0]),
+        )
+
+    def test_git_conversion_uses_the_pinned_blob(self):
+        root = self.tempdir()
+        executable = shutil.which("git")
+        self.assertIsNotNone(executable)
+
+        def git(*args):
+            return (
+                subprocess.check_output(
+                    [
+                        executable,
+                        "-C",
+                        str(root),
+                        "-c",
+                        "user.name=Fixture",
+                        "-c",
+                        "user.email=fixture@example.invalid",
+                        *args,
+                    ],
+                )
+                .decode()
+                .strip()
+            )
+
+        git("init", "--quiet")
+        (root / self.source.path).write_bytes(self.data)
+        git("add", self.source.path)
+        git("commit", "--quiet", "-m", "Synthetic recording")
+        source = self.source.to_dict() | {"revision": f"git:{git('rev-parse', 'HEAD')}"}
+        (root / self.source.path).write_bytes(b"{}")
+        ref = root / "source.json"
+        ref.write_text(pretty(source))
+        args = ("consensus", "convert", "raft-handover", str(root), "--source", str(ref),
+                "--case", "0")  # fmt: skip
+        code, result = oc_testing.run_cli(*args)
+        self.assertEqual(code, 0)
+        self.assertEqual(result["provenance"]["source"]["revision"], source["revision"])
+        ref.write_text(pretty(source | {"revision": "git:" + "0" * 40}))
+        code, error = oc_testing.run_cli(*args)
+        self.assertEqual(code, 3)
+        self.assertEqual(error["error"]["code"], "ENGINEERING_REPOSITORY_UNAVAILABLE")
 
 
 class Contract(Base):
@@ -440,6 +556,34 @@ class Contract(Base):
                 for row in events(name, [])["guarantees"]:
                     cited = row["statement"]["citations"]
                     self.assertTrue(cited or row["reason_codes"])
+                    for citation, bound_source in zip(cited, row["sources"], strict=True):
+                        source = SourceRef.from_dict(bound_source["source"])
+                        self.assertEqual(source.source_id, citation["source_id"])
+                        self.assertEqual(bound_source["locator"], citation["locator"])
+                        self.assertEqual(
+                            source.revision,
+                            catalog().sources.entries[source.source_id].source.revision,
+                        )
                     if row["evidence"] != "PRIMARY":
                         self.assertIn("CONSENSUS_GUARANTEE_WITHOUT_PRIMARY", row["reason_codes"])
         self.assertGreaterEqual(len(protocol_index(catalog())), 20)
+
+    def test_protocol_comparison_keeps_the_profile_and_published_description_apart(self):
+        first = oc_testing.run_cli("consensus", "compare", "raft-joint", "etcd-raft")
+        self.assertEqual(first[0], 0)
+        self.assertEqual(
+            first, oc_testing.run_cli("consensus", "compare", "raft-joint", "etcd-raft")
+        )
+        comparison = first[1]
+        validate(comparison, "v1/consensus/comparison.schema.json")
+        self.assertEqual(
+            [
+                side["trace_profile"]["membership_takes_effect"]
+                for side in comparison["protocols"].values()
+            ],
+            ["STORED", "APPLIED"],
+        )
+        found = compare_protocols(catalog(), "hotstuff", "pbft")
+        self.assertIsNone(found["protocols"]["left"]["trace_profile"])
+        self.assertIn("cost", {row["facet"] for row in found["assumption_delta"]["facets"]})
+        self.assertTrue(found["sources"])

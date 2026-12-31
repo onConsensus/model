@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/consensus/committee_trace.schema.json",
+  "title": "Synthetic weighted committee trace",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "trace_id",
+    "model_revision",
+    "recording",
+    "initial",
+    "committees",
+    "events"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "trace_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "model_revision": {
+      "const": "fixture:joint-committee-v1"
+    },
+    "recording": {
+      "enum": [
+        "COMPLETE",
+        "PARTIAL",
+        "UNKNOWN"
+      ]
+    },
+    "initial": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "committee_id",
+        "epoch"
+      ],
+      "properties": {
+        "committee_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "epoch": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 2147483647
+        }
+      }
+    },
+    "committees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "committee_id",
+          "threshold",
+          "max_faulty_weight",
+          "weights"
+        ],
+        "properties": {
+          "committee_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "threshold": {
+            "enum": [
+              "MAJORITY",
+              "STRICT_TWO_THIRDS",
+              "AT_LEAST_TWO_THIRDS"
+            ]
+          },
+          "max_faulty_weight": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "weights": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2147483647
+            }
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "event_id",
+          "tick",
+          "kind"
+        ],
+        "properties": {
+          "event_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "tick": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483647
+          },
+          "kind": {
+            "enum": [
+              "certificate",
+              "handoff",
+              "gap"
+            ]
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": false
+    }
+  }
+}

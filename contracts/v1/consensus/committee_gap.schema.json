@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/consensus/committee_gap.schema.json",
+  "title": "Unrecorded committee trace interval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "event_id",
+    "tick",
+    "kind"
+  ],
+  "properties": {
+    "event_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "tick": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 2147483647
+    },
+    "kind": {
+      "const": "gap"
+    }
+  }
+}
