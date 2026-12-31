@@ -13,6 +13,7 @@ from typing import Any
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import oc_testing
+from consensus.architecture_cases import files as architecture_files
 from oc.core.canonical import digest_bytes, pretty
 
 type Event = dict[str, Any]
@@ -281,10 +282,14 @@ def recording() -> tuple[bytes, dict[str, Any]]:
 def committed() -> dict[str, bytes]:
     data, source = recording()
     files = {f"{name}.json": pretty(document).encode() for name, document in documents().items()}
-    return files | {
-        "recording/recording.json": data,
-        "recording/source.json": pretty(source).encode(),
-    }
+    return (
+        files
+        | architecture_files()
+        | {
+            "recording/recording.json": data,
+            "recording/source.json": pretty(source).encode(),
+        }
+    )
 
 
 if __name__ == "__main__":

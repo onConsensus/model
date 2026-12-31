@@ -1,0 +1,1771 @@
+{
+ "citations": [
+  {
+   "citation": {
+    "locator": {
+     "end_line": 89,
+     "span_digest": "sha256:b1b24132ba52b21628d0d4fddac773e8f07261fd6a840514f0ff218bb6920d5b",
+     "start_line": 89
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.failure-boundary.0",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 191,
+     "span_digest": "sha256:b43a329b9f8fafc3f5dbd7bd7818a2e483c15c919b4c92a832f20b9bdb926284",
+     "start_line": 189
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.finality.0",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 297,
+     "span_digest": "sha256:b509e4708b84c598901291b1fdc3b081c3f8f22412d5e7c2d7e3a62a339ed4cd",
+     "start_line": 294
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.membership.0",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 73,
+     "span_digest": "sha256:30e402392d246e83ee58b92655878b3a0e601f5eff919cc35f23a466f7d83665",
+     "start_line": 73
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.problem.0",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 89,
+     "span_digest": "sha256:b1b24132ba52b21628d0d4fddac773e8f07261fd6a840514f0ff218bb6920d5b",
+     "start_line": 89
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.problem.1",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 89,
+     "span_digest": "sha256:b1b24132ba52b21628d0d4fddac773e8f07261fd6a840514f0ff218bb6920d5b",
+     "start_line": 89
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.progress-timing.0",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 185,
+     "span_digest": "sha256:76d956a9c5cb2a0ba1234ec25f75c93b494e9f450531e4423c5ee2e6203a0667",
+     "start_line": 185
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.quorum.0",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 242,
+     "span_digest": "sha256:5466723a70b88d07d3efba46378b41315853cfbd7eeb5d09a234f3c10c2dcf36",
+     "start_line": 240
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.safety.0",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 259,
+     "span_digest": "sha256:798916eba6cb52d1ee2ebcae259b80ce0c9268995582360446c7fda6bd58042c",
+     "start_line": 257
+    },
+    "source_id": "src.casper.paper"
+   },
+   "citation_id": "casper-ffg.safety.1",
+   "source_digest": "sha256:1e8d6fbe7ac9532ae7963261651348b56c8bd7aa7f987500dec1ae3cebd40754",
+   "source_revision": "git:c003fe1c1a785797e7b53e3cbf9569b989be6e93"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 16,
+     "span_digest": "sha256:445bab9bee469ce632b294e60bf0a2414c285fc680e1222b8274be4dee2ec71f",
+     "start_line": 10
+    },
+    "source_id": "src.arch.celestia-node"
+   },
+   "citation_id": "celestia.da-client",
+   "source_digest": "sha256:b3a81032be19e20a7d9d4a0ef2ed5e357ba2c2cb6176fc5283e8740cf01641fc",
+   "source_revision": "git:fc496fd3b90e91062c01d81ea991055772807d7b"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 82,
+     "span_digest": "sha256:525740e326598f47b4eeee2b95ec41eeb5902f5d1db7ddf7f4ef0ec787875b27",
+     "start_line": 80
+    },
+    "source_id": "src.arch.celestia-node"
+   },
+   "citation_id": "celestia.roles",
+   "source_digest": "sha256:b3a81032be19e20a7d9d4a0ef2ed5e357ba2c2cb6176fc5283e8740cf01641fc",
+   "source_revision": "git:fc496fd3b90e91062c01d81ea991055772807d7b"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 38,
+     "span_digest": "sha256:6113eecd5c70d7cf4e280f0a561b1b98cbfeb1ee6d7a735b0ab125a7f02cceb2",
+     "start_line": 34
+    },
+    "source_id": "src.note.hotstuff"
+   },
+   "citation_id": "hotstuff.authenticators",
+   "source_digest": "sha256:465dedad03daf5c3b503efa7a9527e9da6d67aeb3eaae592cbdb9ad0c9c2a099",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 32,
+     "span_digest": "sha256:524a3e1ef5dad8bba567b3fce5188ffb52a1d19822a0e264af2e9acc4e3a681e",
+     "start_line": 28
+    },
+    "source_id": "src.note.hotstuff"
+   },
+   "citation_id": "hotstuff.chain",
+   "source_digest": "sha256:465dedad03daf5c3b503efa7a9527e9da6d67aeb3eaae592cbdb9ad0c9c2a099",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 26,
+     "span_digest": "sha256:e3c7d2449cee2f80e0167b37c80f7e6857ed6c00eb9866354a9bf41a3e6c312a",
+     "start_line": 26
+    },
+    "source_id": "src.note.hotstuff"
+   },
+   "citation_id": "hotstuff.phase",
+   "source_digest": "sha256:465dedad03daf5c3b503efa7a9527e9da6d67aeb3eaae592cbdb9ad0c9c2a099",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 14,
+     "span_digest": "sha256:8feecfd04a34a3f9ff2ef72f2b71d9e6e2419935099dc6f26c09410724c2acc9",
+     "start_line": 14
+    },
+    "source_id": "src.note.hotstuff"
+   },
+   "citation_id": "hotstuff.progress-timing.0",
+   "source_digest": "sha256:465dedad03daf5c3b503efa7a9527e9da6d67aeb3eaae592cbdb9ad0c9c2a099",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 38,
+     "span_digest": "sha256:d2d964c0a22b31753c31a175abf2b8257d91753e22cb231a6354edc261964c4b",
+     "start_line": 38
+    },
+    "source_id": "src.note.hotstuff"
+   },
+   "citation_id": "hotstuff.progress-timing.1",
+   "source_digest": "sha256:465dedad03daf5c3b503efa7a9527e9da6d67aeb3eaae592cbdb9ad0c9c2a099",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 29,
+     "span_digest": "sha256:ad039a2bc1c2bbd4ba1bc70c31e17854025205d1ebc5f3ce2df1dc0c74f89f5d",
+     "start_line": 20
+    },
+    "source_id": "src.arch.ibc-client"
+   },
+   "citation_id": "ibc.client",
+   "source_digest": "sha256:f60c4c24be1baeed530a68612f5bb8e9057c791ef520c2d5d9cc42b8cb756f27",
+   "source_revision": "git:88ffc05c25168dc19d630fd8e1b3296b5b3eb056"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 584,
+     "span_digest": "sha256:697fc3b016d52b3032e57c88e248c6eb0dc4860483f0101ed379515efcbe6c3e",
+     "start_line": 571
+    },
+    "source_id": "src.arch.ibc-client"
+   },
+   "citation_id": "ibc.expiry",
+   "source_digest": "sha256:f60c4c24be1baeed530a68612f5bb8e9057c791ef520c2d5d9cc42b8cb756f27",
+   "source_revision": "git:88ffc05c25168dc19d630fd8e1b3296b5b3eb056"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 53,
+     "span_digest": "sha256:25fc9e182b408cd86608884eb013968f14151aa7a8e554dc698e15379bebc94c",
+     "start_line": 40
+    },
+    "source_id": "src.arch.ibc-client"
+   },
+   "citation_id": "ibc.thresholds",
+   "source_digest": "sha256:f60c4c24be1baeed530a68612f5bb8e9057c791ef520c2d5d9cc42b8cb756f27",
+   "source_revision": "git:88ffc05c25168dc19d630fd8e1b3296b5b3eb056"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 14,
+     "span_digest": "sha256:b99cbd668ee0508feacd0a8fb70ba401b10c59a20e91435c692facf78984d81a",
+     "start_line": 14
+    },
+    "source_id": "src.note.bitcoin-a-peer-to-peer-electronic-cash-system"
+   },
+   "citation_id": "nakamoto-work.fault-model.0",
+   "source_digest": "sha256:21b02e3d6537c76ba224d0ce37ca5d3e6923acc9799a076e2a03900d71ea446d",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 16,
+     "span_digest": "sha256:7731cca41c726eaa95eddf4e9ba5d607e178ce0398f6e5372238d120c0d04880",
+     "start_line": 15
+    },
+    "source_id": "src.note.the-bitcoin-backbone-protocol"
+   },
+   "citation_id": "nakamoto-work.fault-model.1",
+   "source_digest": "sha256:03c05f259c01907b465ab3e7fb5002ea18a8e72644dca1dd4514f72f15692d1f",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 14,
+     "span_digest": "sha256:b99cbd668ee0508feacd0a8fb70ba401b10c59a20e91435c692facf78984d81a",
+     "start_line": 14
+    },
+    "source_id": "src.note.bitcoin-a-peer-to-peer-electronic-cash-system"
+   },
+   "citation_id": "nakamoto-work.finality.0",
+   "source_digest": "sha256:21b02e3d6537c76ba224d0ce37ca5d3e6923acc9799a076e2a03900d71ea446d",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 83,
+     "span_digest": "sha256:50837eb3743615c3bfdb304899e616679b5ed7173396853ce772e98847eb252c",
+     "start_line": 78
+    },
+    "source_id": "src.glossary"
+   },
+   "citation_id": "nakamoto-work.finality.1",
+   "source_digest": "sha256:3e24e9677f0147e5e890dce6275a73b79375db600ce2937bc5b7de7e0282911c",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 16,
+     "span_digest": "sha256:77b08ef05a4e2a04d5bebe7ef1402fd4a61f9c4debeb1556c5dc235b479e4ace",
+     "start_line": 16
+    },
+    "source_id": "src.note.the-bitcoin-backbone-protocol"
+   },
+   "citation_id": "nakamoto-work.safety-timing.0",
+   "source_digest": "sha256:03c05f259c01907b465ab3e7fb5002ea18a8e72644dca1dd4514f72f15692d1f",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 55,
+     "span_digest": "sha256:c5ae223c531b17933bb462fd90638cb39c2a707e8b79a33ad6171fff836bc4b6",
+     "start_line": 53
+    },
+    "source_id": "src.narwhal.readme"
+   },
+   "citation_id": "narwhal.dag",
+   "source_digest": "sha256:dc2c851ad11d67b1bf796c1318095773e871f77f81c146f1edde83319dd37cf1",
+   "source_revision": "git:727530cc4392837cf085be552763ec886fef56e1"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 83,
+     "span_digest": "sha256:4ca62b88aa498cda07a7331d68e5a94bfd71df0f1c50d3ba76849b9b25b5a214",
+     "start_line": 74
+    },
+    "source_id": "src.arch.op-withdrawals"
+   },
+   "citation_id": "op.challenge",
+   "source_digest": "sha256:6cb3f835158bbecab9a90c2e8561779662530d3bc88a14e839198ee03726630d",
+   "source_revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 205,
+     "span_digest": "sha256:be12e96e2a7f8d3213362bb8d3f42b622513707c823a236f49cd845b8a60726b",
+     "start_line": 195
+    },
+    "source_id": "src.arch.op-derivation"
+   },
+   "citation_id": "op.da",
+   "source_digest": "sha256:5b43f399466c8ecf39ab2b3851b9f162e6a19382390899cf2939e2abdb374738",
+   "source_revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 43,
+     "span_digest": "sha256:77eccd6f74f86efdfa7cfc1edd8ea9a054cd1fec104a2c5e73283ec7928bfa4a",
+     "start_line": 34
+    },
+    "source_id": "src.arch.op-overview"
+   },
+   "citation_id": "op.execution",
+   "source_digest": "sha256:bd6b710b036fadc4666e334e6464721fe0f7ad01b6655cd94b4f192ba0a44993",
+   "source_revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 487,
+     "span_digest": "sha256:aee0720e6c8d32c0e9758420d488f0ce7bd7fe4eb40b1a2e6488fa5bc18b9822",
+     "start_line": 483
+    },
+    "source_id": "src.arch.op-derivation"
+   },
+   "citation_id": "op.l1-forkchoice",
+   "source_digest": "sha256:5b43f399466c8ecf39ab2b3851b9f162e6a19382390899cf2939e2abdb374738",
+   "source_revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 450,
+     "span_digest": "sha256:29200c2564e0d618513587eee41b2d9a82892cd800710f1a9bb451e4a749ab09",
+     "start_line": 432
+    },
+    "source_id": "src.arch.op-overview"
+   },
+   "citation_id": "op.sequencer-path",
+   "source_digest": "sha256:bd6b710b036fadc4666e334e6464721fe0f7ad01b6655cd94b4f192ba0a44993",
+   "source_revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 53,
+     "span_digest": "sha256:d73e0a69b6b5e72f38bf49db496eb9fe6371c90c2f4dbd2c8d9c3f2f8285221f",
+     "start_line": 31
+    },
+    "source_id": "src.arch.op-withdrawals"
+   },
+   "citation_id": "op.withdrawal",
+   "source_digest": "sha256:6cb3f835158bbecab9a90c2e8561779662530d3bc88a14e839198ee03726630d",
+   "source_revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 16,
+     "span_digest": "sha256:f94894303bf4c9e493f2a6fe0a496e37259d17a70c73807e4bb3235954c642bd",
+     "start_line": 16
+    },
+    "source_id": "src.note.ouroboros"
+   },
+   "citation_id": "ouroboros.failure-boundary.0",
+   "source_digest": "sha256:981db6e8c23cf64e0e67af5a4ede3bd0c8e991efd62a836b32b6deed9cfeb3bc",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 14,
+     "span_digest": "sha256:8f8bde2bc4fa4791f8179ed7fd2db48333b9965ee8508b513ce0f68096a669f0",
+     "start_line": 14
+    },
+    "source_id": "src.note.ouroboros"
+   },
+   "citation_id": "ouroboros.membership.0",
+   "source_digest": "sha256:981db6e8c23cf64e0e67af5a4ede3bd0c8e991efd62a836b32b6deed9cfeb3bc",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 16,
+     "span_digest": "sha256:f94894303bf4c9e493f2a6fe0a496e37259d17a70c73807e4bb3235954c642bd",
+     "start_line": 16
+    },
+    "source_id": "src.note.ouroboros"
+   },
+   "citation_id": "ouroboros.membership.1",
+   "source_digest": "sha256:981db6e8c23cf64e0e67af5a4ede3bd0c8e991efd62a836b32b6deed9cfeb3bc",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 15,
+     "span_digest": "sha256:6d148047d3e29e91683252e4ac30ef79ed3bf19c10705eeaa826b853608f4cc0",
+     "start_line": 14
+    },
+    "source_id": "src.note.ouroboros"
+   },
+   "citation_id": "ouroboros.problem.0",
+   "source_digest": "sha256:981db6e8c23cf64e0e67af5a4ede3bd0c8e991efd62a836b32b6deed9cfeb3bc",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 15,
+     "span_digest": "sha256:9c7bd3616d4ab489884033c2ac0aca9433665fe80c17bf92f7cf4aaf950c7bec",
+     "start_line": 15
+    },
+    "source_id": "src.note.ouroboros"
+   },
+   "citation_id": "ouroboros.safety.0",
+   "source_digest": "sha256:981db6e8c23cf64e0e67af5a4ede3bd0c8e991efd62a836b32b6deed9cfeb3bc",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 91,
+     "span_digest": "sha256:d37e505e53674b97b35f678c7bdf3c85e5eebe41e28c23d6f60b18126a701bdc",
+     "start_line": 89
+    },
+    "source_id": "src.note.practical-byzantine-fault-tolerance"
+   },
+   "citation_id": "pbft.communication",
+   "source_digest": "sha256:147fda4fc7039d5bacc0216abef8fa2801ef75b7965e678d3a8dc2bfa7800103",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 41,
+     "span_digest": "sha256:f090003cfc736826e5fffeb7a859c95817e886febc06fde19e588a63f701f6f6",
+     "start_line": 37
+    },
+    "source_id": "src.note.practical-byzantine-fault-tolerance"
+   },
+   "citation_id": "pbft.group",
+   "source_digest": "sha256:147fda4fc7039d5bacc0216abef8fa2801ef75b7965e678d3a8dc2bfa7800103",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 67,
+     "span_digest": "sha256:c780c8fb463ba32d14b88f7fe31ca58da3a7388bca75c4a8a9eaa3113dff702f",
+     "start_line": 59
+    },
+    "source_id": "src.note.practical-byzantine-fault-tolerance"
+   },
+   "citation_id": "pbft.normal",
+   "source_digest": "sha256:147fda4fc7039d5bacc0216abef8fa2801ef75b7965e678d3a8dc2bfa7800103",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 79,
+     "span_digest": "sha256:44fbe965271c1bbfeb0a9249ec352391406eac8646aacb5af16eecd70b94c7c1",
+     "start_line": 73
+    },
+    "source_id": "src.note.practical-byzantine-fault-tolerance"
+   },
+   "citation_id": "pbft.recovery",
+   "source_digest": "sha256:147fda4fc7039d5bacc0216abef8fa2801ef75b7965e678d3a8dc2bfa7800103",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 87,
+     "span_digest": "sha256:8ef9d630d6b5eeb51f745d1a72782df3dc6d000f2a6b8c047d1c3922217bfb37",
+     "start_line": 83
+    },
+    "source_id": "src.note.practical-byzantine-fault-tolerance"
+   },
+   "citation_id": "pbft.timing",
+   "source_digest": "sha256:147fda4fc7039d5bacc0216abef8fa2801ef75b7965e678d3a8dc2bfa7800103",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 13,
+     "span_digest": "sha256:4fb30dfee9f5288c0d4e9cbd180e5cdb434b73ca61cf14b24a5f6ad7bcdd812b",
+     "start_line": 13
+    },
+    "source_id": "src.tla.sailfish"
+   },
+   "citation_id": "sailfish.fault-model.0",
+   "source_digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+   "source_revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 25,
+     "span_digest": "sha256:4a7125fe26fd11028f59cbf35ff3d43bc6ae103dbd737b2e4d047e72330f69e5",
+     "start_line": 21
+    },
+    "source_id": "src.tla.sailfish"
+   },
+   "citation_id": "sailfish.fault-model.1",
+   "source_digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+   "source_revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 12,
+     "span_digest": "sha256:74a569c8e25911f0bafeae169f359896990bb8f143aea02edc0483c0e5527f5f",
+     "start_line": 12
+    },
+    "source_id": "src.tla.sailfish"
+   },
+   "citation_id": "sailfish.membership.0",
+   "source_digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+   "source_revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 7,
+     "span_digest": "sha256:fe739a1ef71c9ce088b8db61ddfdf2a065a5d7456b6c028628614ff8a42af108",
+     "start_line": 3
+    },
+    "source_id": "src.tla.sailfish"
+   },
+   "citation_id": "sailfish.problem.0",
+   "source_digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+   "source_revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 245,
+     "span_digest": "sha256:acd73a8f68d1d640bb3a44fb60974ffef81a68fd4e7388731c34c447d13b5937",
+     "start_line": 241
+    },
+    "source_id": "src.tla.sailfish"
+   },
+   "citation_id": "sailfish.problem.1",
+   "source_digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+   "source_revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 18,
+     "span_digest": "sha256:a8fa803abc4600804bfccf281d0bdd1ab6bbf4f7fedf20b2e5b4b9116013655c",
+     "start_line": 18
+    },
+    "source_id": "src.tla.sailfish"
+   },
+   "citation_id": "sailfish.progress-timing.0",
+   "source_digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+   "source_revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 40,
+     "span_digest": "sha256:c2500d68e23986f4b27fda7ecc79605583b366eb2b4b7daa14aa6e39af0109d4",
+     "start_line": 38
+    },
+    "source_id": "src.tla.sailfish"
+   },
+   "citation_id": "sailfish.progress-timing.1",
+   "source_digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+   "source_revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 241,
+     "span_digest": "sha256:72b656fe4ca3706c9a3ec446998e9710a1a9f2ea2b65e976a3e0298a7458b4b1",
+     "start_line": 241
+    },
+    "source_id": "src.tla.sailfish"
+   },
+   "citation_id": "sailfish.safety.0",
+   "source_digest": "sha256:6f8bd572dd3df4671b05e93fbd1ed09baaef6a0c0d8cbe0a429bb4d63c7c35f1",
+   "source_revision": "git:59fd4c8af32d7e4d6787a5547a8955a0e0aa893e"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 192,
+     "span_digest": "sha256:e658616343008a64b95664b4e9d49dbf2c1f2e84e9fd5f5685886e92ffdb3857",
+     "start_line": 191
+    },
+    "source_id": "src.tendermint.spec"
+   },
+   "citation_id": "tendermint.finality.0",
+   "source_digest": "sha256:d0c92013ec522c2cab1e6d874b65a394ab40f1b502bf38f714ebdaa1fb62bcad",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 216,
+     "span_digest": "sha256:c7a11ed378db1d241820e60274416fa505fca503f2ed887b23696763fa6dd8ed",
+     "start_line": 214
+    },
+    "source_id": "src.tendermint.spec"
+   },
+   "citation_id": "tendermint.finality.1",
+   "source_digest": "sha256:d0c92013ec522c2cab1e6d874b65a394ab40f1b502bf38f714ebdaa1fb62bcad",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 51,
+     "span_digest": "sha256:711efc10d062976dcd34fe3ad064fa440443f994a46843be5a82cbb559896c98",
+     "start_line": 44
+    },
+    "source_id": "src.tendermint.intro"
+   },
+   "citation_id": "tendermint.problem.0",
+   "source_digest": "sha256:dc9c15668fbae05e36fa91c2bda621a16d315be40dd7e679c3e6c5c4c4bda962",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 208,
+     "span_digest": "sha256:3d989863434ad7765b58f3f456375d5c2001afc9ac693bc2cd07a4e3e5f8e5a1",
+     "start_line": 187
+    },
+    "source_id": "src.tendermint.spec"
+   },
+   "citation_id": "tendermint.problem.1",
+   "source_digest": "sha256:d0c92013ec522c2cab1e6d874b65a394ab40f1b502bf38f714ebdaa1fb62bcad",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 21,
+     "span_digest": "sha256:2c2a3c056e031fa184adf0e8d0235e7e1536774983c6f5b3a4c75215a1fc7a79",
+     "start_line": 16
+    },
+    "source_id": "src.tendermint.definitions"
+   },
+   "citation_id": "tendermint.progress-timing.0",
+   "source_digest": "sha256:657fb974cc5131e163b6cf397127338e9de2399ff456a1e98fad1ced60260d95",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 42,
+     "span_digest": "sha256:535fcf3ce2d5bb98440fce6e5e5f5400c270d1445c1bc675d34016a539665d59",
+     "start_line": 41
+    },
+    "source_id": "src.tendermint.definitions"
+   },
+   "citation_id": "tendermint.progress-timing.1",
+   "source_digest": "sha256:657fb974cc5131e163b6cf397127338e9de2399ff456a1e98fad1ced60260d95",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 22,
+     "span_digest": "sha256:13922584fe5d69daf30829c73d507752a4613342fb79e65f0d0b0cf5c7a075a1",
+     "start_line": 22
+    },
+    "source_id": "src.tendermint.spec"
+   },
+   "citation_id": "tendermint.quorum.0",
+   "source_digest": "sha256:d0c92013ec522c2cab1e6d874b65a394ab40f1b502bf38f714ebdaa1fb62bcad",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 118,
+     "span_digest": "sha256:433d0f70d3166746a36d796802458a20da2926320449b8772f184281346ae163",
+     "start_line": 117
+    },
+    "source_id": "src.tendermint.definitions"
+   },
+   "citation_id": "tendermint.safety.0",
+   "source_digest": "sha256:657fb974cc5131e163b6cf397127338e9de2399ff456a1e98fad1ced60260d95",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 221,
+     "span_digest": "sha256:0c8c668878fd9aa173f625680ea372ae78d56b7805e3a5ea2cbdcf64e7b4e769",
+     "start_line": 214
+    },
+    "source_id": "src.tendermint.spec"
+   },
+   "citation_id": "tendermint.safety.1",
+   "source_digest": "sha256:d0c92013ec522c2cab1e6d874b65a394ab40f1b502bf38f714ebdaa1fb62bcad",
+   "source_revision": "git:3cab722c416e49ba3354d1ea8e3f0be5a5321344"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 59,
+     "span_digest": "sha256:d5a2a56a068f67bc8bc58c1b67aca9ec1e54c975bed906c91e49963159a35c06",
+     "start_line": 57
+    },
+    "source_id": "src.note.bitcoin-a-peer-to-peer-electronic-cash-system"
+   },
+   "citation_id": "work.chain-selection",
+   "source_digest": "sha256:21b02e3d6537c76ba224d0ce37ca5d3e6923acc9799a076e2a03900d71ea446d",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 74,
+     "span_digest": "sha256:bffa5dc467f529273c2ff801efe4e66eb9e1166751e21968a8e0af1e19eb8b72",
+     "start_line": 61
+    },
+    "source_id": "src.note.bitcoin-a-peer-to-peer-electronic-cash-system"
+   },
+   "citation_id": "work.reorganization",
+   "source_digest": "sha256:21b02e3d6537c76ba224d0ce37ca5d3e6923acc9799a076e2a03900d71ea446d",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  },
+  {
+   "citation": {
+    "locator": {
+     "end_line": 36,
+     "span_digest": "sha256:1f96e32263841cc0a3df1ea1f6dddd2e5a57e421985b777034a3e913f962754a",
+     "start_line": 34
+    },
+    "source_id": "src.note.bitcoin-a-peer-to-peer-electronic-cash-system"
+   },
+   "citation_id": "work.utxo",
+   "source_digest": "sha256:21b02e3d6537c76ba224d0ce37ca5d3e6923acc9799a076e2a03900d71ea446d",
+   "source_revision": "git:407419843836b239379ecd340e358ed49fcc5aee"
+  }
+ ],
+ "profiles": [
+  {
+   "card_id": "casper-ffg",
+   "card_version": 1,
+   "claims": {
+    "faults": null,
+    "finality": {
+     "assumptions": [
+      "Check the source and child checkpoint identity and the applicable voting population."
+     ],
+     "citations": [
+      "casper-ffg.safety.0",
+      "casper-ffg.safety.1",
+      "casper-ffg.finality.0"
+     ],
+     "statement": "An accountable guarantee bounds rule-breaking voting weight if incompatible checkpoints finalize."
+    },
+    "interoperability": null,
+    "membership": {
+     "assumptions": [
+      "Use the two relevant dynasty sets where applicable."
+     ],
+     "citations": [
+      "casper-ffg.membership.0"
+     ],
+     "statement": "The cited design changes voting eligibility through its dynasty rules."
+    },
+    "timing": {
+     "assumptions": [
+      "The base chain must continue to propose checkpoints."
+     ],
+     "citations": [
+      "casper-ffg.progress-timing.0"
+     ],
+     "statement": "The finality gadget inherits proposal progress assumptions from its base mechanism."
+    }
+   },
+   "costs": [],
+   "families": [
+    "PROOF_OF_STAKE",
+    "HYBRID"
+   ],
+   "finality": "ACCOUNTABLE",
+   "layers": {
+    "data_availability": null,
+    "execution": null,
+    "ordering": {
+     "assumptions": [
+      "Identify the underlying proposal mechanism."
+     ],
+     "citations": [
+      "casper-ffg.problem.0",
+      "casper-ffg.problem.1"
+     ],
+     "statement": "A distinct mechanism proposes the chain of checkpoints."
+    },
+    "settlement": {
+     "assumptions": [
+      "Derive the correct voting weight and checkpoint lineage."
+     ],
+     "citations": [
+      "casper-ffg.quorum.0",
+      "casper-ffg.finality.0"
+     ],
+     "statement": "Weighted supermajority checkpoint links underpin the finalization rule."
+    }
+   },
+   "limits": [
+    "Accountability identifies a conditional fault implication. The synthetic replay does not validate deployment membership or checkpoint ancestry."
+   ],
+   "paths": {
+    "optimistic": null,
+    "pessimistic": {
+     "assumptions": [
+      "Treat lack of proposals separately from finality evidence."
+     ],
+     "citations": [
+      "casper-ffg.failure-boundary.0"
+     ],
+     "statement": "Loss of proposal progress can leave the gadget waiting without implying incompatible finalization."
+    }
+   },
+   "profile_id": "casper-ffg",
+   "revision": "paper-registered-v1",
+   "subject_version": "Paper source at the registered revision",
+   "topology": "COMPONENT"
+  },
+  {
+   "card_id": null,
+   "card_version": null,
+   "claims": {
+    "faults": null,
+    "finality": null,
+    "interoperability": null,
+    "membership": null,
+    "timing": null
+   },
+   "costs": [],
+   "families": [
+    "DATA_AVAILABILITY"
+   ],
+   "finality": "NOT_APPLICABLE",
+   "layers": {
+    "data_availability": {
+     "assumptions": [
+      "Sampling assurance depends on the named client, available shares and its sampling model."
+     ],
+     "citations": [
+      "celestia.da-client",
+      "celestia.roles"
+     ],
+     "statement": "Bridge nodes relay consensus blocks to the availability network, and light nodes sample shares."
+    },
+    "execution": null,
+    "ordering": null,
+    "settlement": null
+   },
+   "limits": [
+    "This component description leaves rollup execution, ordering of imported application transactions and settlement to their respective systems."
+   ],
+   "paths": {
+    "optimistic": null,
+    "pessimistic": null
+   },
+   "profile_id": "celestia-da",
+   "revision": "node-fc496fd",
+   "subject_version": null,
+   "topology": "COMPONENT"
+  },
+  {
+   "card_id": "hotstuff",
+   "card_version": 1,
+   "claims": {
+    "faults": null,
+    "finality": {
+     "assumptions": [
+      "Use the chained variant and honor its locking rules."
+     ],
+     "citations": [
+      "hotstuff.chain",
+      "hotstuff.phase"
+     ],
+     "statement": "The chained rule commits the ancestor with the required consecutive certified parent links."
+    },
+    "interoperability": null,
+    "membership": {
+     "assumptions": [
+      "Authenticate replica identities."
+     ],
+     "citations": [
+      "hotstuff.authenticators"
+     ],
+     "statement": "The cited construction uses a fixed set of replicas."
+    },
+    "timing": {
+     "assumptions": [
+      "Enough correct replicas must share a view."
+     ],
+     "citations": [
+      "hotstuff.progress-timing.0",
+      "hotstuff.progress-timing.1"
+     ],
+     "statement": "Responsiveness applies after stabilization with an effective leader."
+    }
+   },
+   "costs": [
+    {
+     "finding": {
+      "assumptions": [
+       "After stabilization.",
+       "Compact certificates."
+      ],
+      "citations": [
+       "hotstuff.authenticators"
+      ],
+      "statement": "The cited count grows linearly in replicas in a successful view."
+     },
+     "metric": "communication",
+     "operation": "successful-view",
+     "order": "LINEAR",
+     "path": "optimistic",
+     "unit": "authenticators"
+    },
+    {
+     "finding": {
+      "assumptions": [
+       "After stabilization.",
+       "Compact certificates.",
+       "Only one failed leader."
+      ],
+      "citations": [
+       "hotstuff.authenticators"
+      ],
+      "statement": "The cited single-failure view-change count is linear in replicas."
+     },
+     "metric": "communication",
+     "operation": "single-leader-failure",
+     "order": "LINEAR",
+     "path": "pessimistic",
+     "unit": "authenticators"
+    }
+   ],
+   "families": [
+    "CLASSICAL_BFT"
+   ],
+   "finality": "DETERMINISTIC",
+   "layers": {
+    "data_availability": null,
+    "execution": null,
+    "ordering": {
+     "assumptions": [
+      "Certificates bind view, block and phase."
+     ],
+     "citations": [
+      "hotstuff.phase"
+     ],
+     "statement": "Leaders propose blocks backed by quorum certificates."
+    },
+    "settlement": null
+   },
+   "limits": [
+    "Authenticator counts exclude payload bytes, signature costs and end-to-end delay."
+   ],
+   "paths": {
+    "optimistic": {
+     "assumptions": [
+      "A correct leader and compact certificates."
+     ],
+     "citations": [
+      "hotstuff.authenticators"
+     ],
+     "statement": "A successful view uses compact quorum certificates to advance."
+    },
+    "pessimistic": {
+     "assumptions": [
+      "The pacemaker and lock state remain applicable."
+     ],
+     "citations": [
+      "hotstuff.authenticators",
+      "hotstuff.phase"
+     ],
+     "statement": "A replacement leader gathers earlier evidence and extends the relevant certificate."
+    }
+   },
+   "profile_id": "hotstuff",
+   "revision": "podc2019",
+   "subject_version": "PODC 2019 paper, as annotated; libhotstuff interface",
+   "topology": "COMPONENT"
+  },
+  {
+   "card_id": null,
+   "card_version": null,
+   "claims": {
+    "faults": null,
+    "finality": {
+     "assumptions": [
+      "Pin the remote consensus protocol, client implementation and threshold."
+     ],
+     "citations": [
+      "ibc.client",
+      "ibc.thresholds"
+     ],
+     "statement": "A light client applies a validity predicate to its trusted remote state, including a finality threshold where the remote protocol is probabilistic."
+    },
+    "interoperability": {
+     "assumptions": [
+      "Identify the trusted checkpoint and update or expiry rule.",
+      "Retain the remote chain’s actual trust assumptions."
+     ],
+     "citations": [
+      "ibc.client",
+      "ibc.expiry"
+     ],
+     "statement": "Verification of remote commitments depends on client state, the validity predicate, and the misbehaviour predicate."
+    },
+    "membership": null,
+    "timing": null
+   },
+   "costs": [],
+   "families": [
+    "CROSS_CHAIN"
+   ],
+   "finality": "INHERITED",
+   "layers": {
+    "data_availability": null,
+    "execution": null,
+    "ordering": null,
+    "settlement": null
+   },
+   "limits": [
+    "The ICS interface does not supply identical trust assumptions to all client implementations or verify execution of all remote transactions."
+   ],
+   "paths": {
+    "optimistic": {
+     "assumptions": [
+      "The client remains fresh and accepts the remote update under its rules."
+     ],
+     "citations": [
+      "ibc.expiry"
+     ],
+     "statement": "Submit and apply a valid update under the current client state."
+    },
+    "pessimistic": {
+     "assumptions": [
+      "Identify the authority and replacement trusted state."
+     ],
+     "citations": [
+      "ibc.expiry"
+     ],
+     "statement": "An expired client can block related packet processing and require a separately authorized reset or migration."
+    }
+   },
+   "profile_id": "ibc-client",
+   "revision": "ics002-88ffc05",
+   "subject_version": null,
+   "topology": "COMPONENT"
+  },
+  {
+   "card_id": "nakamoto-work",
+   "card_version": 1,
+   "claims": {
+    "faults": {
+     "assumptions": [
+      "The source also constrains network delivery."
+     ],
+     "citations": [
+      "nakamoto-work.fault-model.0",
+      "nakamoto-work.fault-model.1"
+     ],
+     "statement": "The relevant adversarial resource is computing power."
+    },
+    "finality": {
+     "assumptions": [
+      "Pin the hashing power and communication assumptions."
+     ],
+     "citations": [
+      "nakamoto-work.finality.0",
+      "nakamoto-work.finality.1"
+     ],
+     "statement": "A confirmation depth can support a probabilistic guarantee in a stated work and network model."
+    },
+    "interoperability": null,
+    "membership": {
+     "assumptions": [
+      "Use cumulative work over valid blocks."
+     ],
+     "citations": [
+      "work.chain-selection"
+     ],
+     "statement": "The open design assigns influence by work rather than identity count."
+    },
+    "timing": {
+     "assumptions": [
+      "Do not infer a delivery bound from a single trace."
+     ],
+     "citations": [
+      "nakamoto-work.safety-timing.0"
+     ],
+     "statement": "The communication-to-production relationship is part of the safety model."
+    }
+   },
+   "costs": [],
+   "families": [
+    "NAKAMOTO"
+   ],
+   "finality": "PROBABILISTIC",
+   "layers": {
+    "data_availability": null,
+    "execution": {
+     "assumptions": [
+      "Execute the consensus rules of the selected chain."
+     ],
+     "citations": [
+      "work.utxo"
+     ],
+     "statement": "Transactions consume and create outputs under spending conditions."
+    },
+    "ordering": {
+     "assumptions": [
+      "Validate proposed blocks independently."
+     ],
+     "citations": [
+      "work.chain-selection"
+     ],
+     "statement": "Full nodes compare cumulative work between valid histories."
+    },
+    "settlement": {
+     "assumptions": [
+      "Use the application’s explicitly scoped confirmation policy."
+     ],
+     "citations": [
+      "work.reorganization"
+     ],
+     "statement": "The integrated chain validates and orders spends. A reorganized history may change their status."
+    }
+   },
+   "limits": [
+    "The annotated design does not specify a separate data availability service or a confidence estimate for a trace."
+   ],
+   "paths": {
+    "optimistic": {
+     "assumptions": [
+      "The observer follows the most-work valid chain visible to it."
+     ],
+     "citations": [
+      "work.chain-selection",
+      "work.reorganization"
+     ],
+     "statement": "A selected valid branch gains further confirmations."
+    },
+    "pessimistic": {
+     "assumptions": [
+      "Competing candidates are valid branches."
+     ],
+     "citations": [
+      "work.reorganization"
+     ],
+     "statement": "A competing stronger branch can cause an observer to reorganize and reconsider spends."
+    }
+   },
+   "profile_id": "nakamoto-work",
+   "revision": "bitcoin-design-v1",
+   "subject_version": "Bitcoin and Backbone papers, as annotated",
+   "topology": "MONOLITHIC"
+  },
+  {
+   "card_id": "narwhal-tusk",
+   "card_version": 1,
+   "claims": {
+    "faults": null,
+    "finality": null,
+    "interoperability": null,
+    "membership": null,
+    "timing": null
+   },
+   "costs": [],
+   "families": [
+    "DAG"
+   ],
+   "finality": "UNRESOLVED",
+   "layers": {
+    "data_availability": {
+     "assumptions": [
+      "A dissemination component needs a separate ordering rule."
+     ],
+     "citations": [
+      "narwhal.dag"
+     ],
+     "statement": "Narwhal is the DAG-based mempool component for dissemination ahead of ordering."
+    },
+    "execution": null,
+    "ordering": {
+     "assumptions": [
+      "Identify the configuration and ordering implementation."
+     ],
+     "citations": [
+      "narwhal.dag"
+     ],
+     "statement": "The reference repository describes Tusk as the ordering protocol using the DAG-based mempool."
+    },
+    "settlement": null
+   },
+   "limits": [
+    "The referenced code documents a research implementation. The profile does not infer a throughput or finality guarantee from DAG topology."
+   ],
+   "paths": {
+    "optimistic": null,
+    "pessimistic": null
+   },
+   "profile_id": "narwhal-tusk",
+   "revision": "reference-727530c",
+   "subject_version": "Reference implementation README",
+   "topology": "COMPONENT"
+  },
+  {
+   "card_id": null,
+   "card_version": null,
+   "claims": {
+    "faults": null,
+    "finality": {
+     "assumptions": [
+      "Pin the L1 fork choice and the deployment’s settlement contracts."
+     ],
+     "citations": [
+      "op.l1-forkchoice",
+      "op.withdrawal"
+     ],
+     "statement": "L2 derived state can track finalization of L1 batch inputs. Withdrawal finalization has separate L1 checks."
+    },
+    "interoperability": {
+     "assumptions": [
+      "Inspect the portal and dispute-game configuration in the actual deployment.",
+      "Assume a live L1 and a usable challenge mechanism."
+     ],
+     "citations": [
+      "op.withdrawal",
+      "op.challenge"
+     ],
+     "statement": "L2-to-L1 withdrawals rely on the L1 portal to check a proof, the challenge condition and the final relay."
+    },
+    "membership": null,
+    "timing": null
+   },
+   "costs": [],
+   "families": [
+    "HYBRID",
+    "CROSS_CHAIN"
+   ],
+   "finality": "INHERITED",
+   "layers": {
+    "data_availability": {
+     "assumptions": [
+      "Record which provider and configuration the deployment actually uses."
+     ],
+     "citations": [
+      "op.da"
+     ],
+     "statement": "The batcher submits transaction data to a designated data availability provider, such as Ethereum calldata."
+    },
+    "execution": {
+     "assumptions": [
+      "Use the pinned execution rules and derived inputs."
+     ],
+     "citations": [
+      "op.execution",
+      "op.da"
+     ],
+     "statement": "The L2 execution engine and rollup node build the L2 chain through the Engine API."
+    },
+    "ordering": {
+     "assumptions": [
+      "Sequencer confirmation precedes independent batch derivation."
+     ],
+     "citations": [
+      "op.da",
+      "op.sequencer-path"
+     ],
+     "statement": "The sequencer accepts L2 transactions and creates L2 blocks and corresponding batches."
+    },
+    "settlement": {
+     "assumptions": [
+      "Verify the chosen dispute game and the on-chain finalization path."
+     ],
+     "citations": [
+      "op.withdrawal",
+      "op.challenge"
+     ],
+     "statement": "L1 contracts adjudicate withdrawals and relay them after the applicable checks."
+    }
+   },
+   "limits": [
+    "The profile documents architecture. It supplies neither deployment-specific challenge durations nor an execution, availability or bridge assurance."
+   ],
+   "paths": {
+    "optimistic": {
+     "assumptions": [
+      "Sequencer view and correct derivation are distinct evidence stages."
+     ],
+     "citations": [
+      "op.sequencer-path"
+     ],
+     "statement": "The sequencer can confirm transactions before submitting their batches."
+    },
+    "pessimistic": {
+     "assumptions": [
+      "Cross-domain state and timing depend on the L1 and portal configuration."
+     ],
+     "citations": [
+      "op.challenge"
+     ],
+     "statement": "A withdrawal may require renewed proof after a root changes and relay after the challenge condition."
+    }
+   },
+   "profile_id": "op-stack",
+   "revision": "spec-a372bef",
+   "subject_version": null,
+   "topology": "MODULAR"
+  },
+  {
+   "card_id": "ouroboros",
+   "card_version": 1,
+   "claims": {
+    "faults": null,
+    "finality": {
+     "assumptions": [
+      "Use the stake and timing model in the cited variant."
+     ],
+     "citations": [
+      "ouroboros.safety.0",
+      "ouroboros.failure-boundary.0"
+     ],
+     "statement": "The recorded result bounds conflicting histories probabilistically."
+    },
+    "interoperability": null,
+    "membership": {
+     "assumptions": [
+      "Pin the stake distribution reference."
+     ],
+     "citations": [
+      "ouroboros.membership.0",
+      "ouroboros.membership.1"
+     ],
+     "statement": "Leader selection depends on stake. The evolving-stake variant uses earlier ledger state."
+    },
+    "timing": null
+   },
+   "costs": [],
+   "families": [
+    "NAKAMOTO",
+    "PROOF_OF_STAKE"
+   ],
+   "finality": "PROBABILISTIC",
+   "layers": {
+    "data_availability": null,
+    "execution": null,
+    "ordering": {
+     "assumptions": [
+      "Apply the variant’s stake-based slot selection rule."
+     ],
+     "citations": [
+      "ouroboros.problem.0"
+     ],
+     "statement": "Scheduled slot leaders extend a chain."
+    },
+    "settlement": null
+   },
+   "limits": [
+    "Later Ouroboros variants may use other timing, bootstrap or membership assumptions."
+   ],
+   "paths": {
+    "optimistic": null,
+    "pessimistic": null
+   },
+   "profile_id": "ouroboros",
+   "revision": "crypto2017",
+   "subject_version": "CRYPTO 2017 paper, as annotated",
+   "topology": "COMPONENT"
+  },
+  {
+   "card_id": "pbft",
+   "card_version": 1,
+   "claims": {
+    "faults": {
+     "assumptions": [
+      "Replica identities and actual failure domains must be established."
+     ],
+     "citations": [
+      "pbft.group"
+     ],
+     "statement": "The standard configuration assumes at most f Byzantine replicas."
+    },
+    "finality": {
+     "assumptions": [
+      "Preparation and matching commits are required."
+     ],
+     "citations": [
+      "pbft.normal"
+     ],
+     "statement": "Local commitment preserves request order under the stated model."
+    },
+    "interoperability": null,
+    "membership": {
+     "assumptions": [
+      "The cited configuration has 3f+1 replicas."
+     ],
+     "citations": [
+      "pbft.group"
+     ],
+     "statement": "The replica identities and authentication credentials are established."
+    },
+    "timing": {
+     "assumptions": [
+      "Account for the timing of the view change."
+     ],
+     "citations": [
+      "pbft.timing"
+     ],
+     "statement": "The cited path needs communication sufficiently timely for progress."
+    }
+   },
+   "costs": [
+    {
+     "finding": {
+      "assumptions": [
+       "Each replica broadcast is counted as a send to each recipient.",
+       "This structural count excludes retries and payload bytes."
+      ],
+      "citations": [
+       "pbft.normal",
+       "pbft.communication"
+      ],
+      "statement": "Counting point-to-point sends in the all-to-all stages gives quadratic growth in the replica count."
+     },
+     "metric": "communication",
+     "operation": "normal-prepare-commit-exchange",
+     "order": "QUADRATIC",
+     "path": "optimistic",
+     "unit": "point-to-point-messages"
+    }
+   ],
+   "families": [
+    "CLASSICAL_BFT"
+   ],
+   "finality": "DETERMINISTIC",
+   "layers": {
+    "data_availability": null,
+    "execution": {
+     "assumptions": [
+      "Replicas start with equivalent state."
+     ],
+     "citations": [
+      "pbft.normal",
+      "pbft.group"
+     ],
+     "statement": "Replicas execute the deterministic service in committed order."
+    },
+    "ordering": {
+     "assumptions": [
+      "View, request digest and sequence number must match."
+     ],
+     "citations": [
+      "pbft.normal"
+     ],
+     "statement": "The primary assigns sequence numbers and replicas commit the order."
+    },
+    "settlement": null
+   },
+   "limits": [
+    "The source is an annotation of the 1999 protocol. The message count is a structural inference."
+   ],
+   "paths": {
+    "optimistic": {
+     "assumptions": [
+      "Working primary and matching evidence."
+     ],
+     "citations": [
+      "pbft.normal"
+     ],
+     "statement": "Normal request processing goes through pre-prepare, prepare and commit."
+    },
+    "pessimistic": {
+     "assumptions": [
+      "Checkpoint and pending request evidence must be retained."
+     ],
+     "citations": [
+      "pbft.recovery"
+     ],
+     "statement": "An unsuccessful view requires moving prior evidence to a replacement primary."
+    }
+   },
+   "profile_id": "pbft",
+   "revision": "paper1999",
+   "subject_version": "1999 paper, as annotated by onConsensus",
+   "topology": "COMPONENT"
+  },
+  {
+   "card_id": "sailfish",
+   "card_version": 1,
+   "claims": {
+    "faults": {
+     "assumptions": [
+      "Preserve the exact model constants."
+     ],
+     "citations": [
+      "sailfish.fault-model.0",
+      "sailfish.fault-model.1",
+      "sailfish.membership.0"
+     ],
+     "statement": "The canonical model has n greater than 3f and a fixed set of nodes."
+    },
+    "finality": null,
+    "interoperability": null,
+    "membership": null,
+    "timing": {
+     "assumptions": [
+      "Progress statements depend on stabilization."
+     ],
+     "citations": [
+      "sailfish.progress-timing.0",
+      "sailfish.progress-timing.1"
+     ],
+     "statement": "The model explicitly names the first synchronous round."
+    }
+   },
+   "costs": [],
+   "families": [
+    "CLASSICAL_BFT",
+    "DAG"
+   ],
+   "finality": "UNRESOLVED",
+   "layers": {
+    "data_availability": null,
+    "execution": null,
+    "ordering": {
+     "assumptions": [
+      "Use the defined rounds and log compatibility predicate."
+     ],
+     "citations": [
+      "sailfish.problem.0",
+      "sailfish.problem.1",
+      "sailfish.safety.0"
+     ],
+     "statement": "The protocol orders vertices of a DAG into logs."
+    },
+    "settlement": null
+   },
+   "limits": [
+    "The model states properties. This profile does not claim that a checker or deployment verified them."
+   ],
+   "paths": {
+    "optimistic": null,
+    "pessimistic": null
+   },
+   "profile_id": "sailfish",
+   "revision": "tla-registered-v1",
+   "subject_version": "TLA+ module Sailfish",
+   "topology": "COMPONENT"
+  },
+  {
+   "card_id": "tendermint",
+   "card_version": 1,
+   "claims": {
+    "faults": null,
+    "finality": {
+     "assumptions": [
+      "Exact validator set and vote phase.",
+      "Less than one third Byzantine voting power."
+     ],
+     "citations": [
+      "tendermint.finality.0",
+      "tendermint.finality.1",
+      "tendermint.safety.0",
+      "tendermint.safety.1"
+     ],
+     "statement": "One round at a height needs precommits for the same block over two thirds of voting power."
+    },
+    "interoperability": null,
+    "membership": {
+     "assumptions": [
+      "Use the intended validator schedule."
+     ],
+     "citations": [
+      "tendermint.quorum.0"
+     ],
+     "statement": "Quorums are weighted in the validator set used at the deciding height."
+    },
+    "timing": {
+     "assumptions": [
+      "Partial synchrony."
+     ],
+     "citations": [
+      "tendermint.progress-timing.0",
+      "tendermint.progress-timing.1"
+     ],
+     "statement": "Termination requires the documented conditions after stabilization."
+    }
+   },
+   "costs": [],
+   "families": [
+    "CLASSICAL_BFT",
+    "PROOF_OF_STAKE"
+   ],
+   "finality": "DETERMINISTIC",
+   "layers": {
+    "data_availability": null,
+    "execution": null,
+    "ordering": {
+     "assumptions": [
+      "Track the same height and round."
+     ],
+     "citations": [
+      "tendermint.problem.0",
+      "tendermint.problem.1"
+     ],
+     "statement": "Agreement orders a sequence of blocks, with separate rounds at each height."
+    },
+    "settlement": null
+   },
+   "limits": [
+    "The current replay profile has fixed membership. A chain may define additional membership rules."
+   ],
+   "paths": {
+    "optimistic": null,
+    "pessimistic": null
+   },
+   "profile_id": "tendermint",
+   "revision": "registered-v1",
+   "subject_version": "CometBFT specification at the registered revision",
+   "topology": "COMPONENT"
+  }
+ ],
+ "schema_version": "1.0",
+ "source_register": {
+  "register_version": "consensus-architecture-v1",
+  "schema_version": "1.0",
+  "sources": [
+   {
+    "edition": "Git revision fc496fd3b90e91062c01d81ea991055772807d7b",
+    "role": "IMPLEMENTATION",
+    "source": {
+     "digest": "sha256:b3a81032be19e20a7d9d4a0ef2ed5e357ba2c2cb6176fc5283e8740cf01641fc",
+     "kind": "repository_file",
+     "path": "README.md",
+     "project": "onconsensus",
+     "repository": "celestiaorg/celestia-node",
+     "revision": "git:fc496fd3b90e91062c01d81ea991055772807d7b",
+     "sensitivity": "public",
+     "source_id": "src.arch.celestia-node"
+    },
+    "title": "celestia"
+   },
+   {
+    "edition": "Git revision 88ffc05c25168dc19d630fd8e1b3296b5b3eb056",
+    "role": "PRIMARY",
+    "source": {
+     "digest": "sha256:f60c4c24be1baeed530a68612f5bb8e9057c791ef520c2d5d9cc42b8cb756f27",
+     "kind": "repository_file",
+     "path": "spec/core/ics-002-client-semantics/README.md",
+     "project": "onconsensus",
+     "repository": "cosmos/ibc",
+     "revision": "git:88ffc05c25168dc19d630fd8e1b3296b5b3eb056",
+     "sensitivity": "public",
+     "source_id": "src.arch.ibc-client"
+    },
+    "title": "ibc"
+   },
+   {
+    "edition": "Git revision a372bef1a8be0bfd3a4c7c73ae956a2288696f07",
+    "role": "PRIMARY",
+    "source": {
+     "digest": "sha256:5b43f399466c8ecf39ab2b3851b9f162e6a19382390899cf2939e2abdb374738",
+     "kind": "repository_file",
+     "path": "specs/protocol/derivation.md",
+     "project": "onconsensus",
+     "repository": "ethereum-optimism/specs",
+     "revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07",
+     "sensitivity": "public",
+     "source_id": "src.arch.op-derivation"
+    },
+    "title": "derive"
+   },
+   {
+    "edition": "Git revision a372bef1a8be0bfd3a4c7c73ae956a2288696f07",
+    "role": "PRIMARY",
+    "source": {
+     "digest": "sha256:bd6b710b036fadc4666e334e6464721fe0f7ad01b6655cd94b4f192ba0a44993",
+     "kind": "repository_file",
+     "path": "specs/protocol/overview.md",
+     "project": "onconsensus",
+     "repository": "ethereum-optimism/specs",
+     "revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07",
+     "sensitivity": "public",
+     "source_id": "src.arch.op-overview"
+    },
+    "title": "op"
+   },
+   {
+    "edition": "Git revision a372bef1a8be0bfd3a4c7c73ae956a2288696f07",
+    "role": "PRIMARY",
+    "source": {
+     "digest": "sha256:6cb3f835158bbecab9a90c2e8561779662530d3bc88a14e839198ee03726630d",
+     "kind": "repository_file",
+     "path": "specs/protocol/withdrawals.md",
+     "project": "onconsensus",
+     "repository": "ethereum-optimism/specs",
+     "revision": "git:a372bef1a8be0bfd3a4c7c73ae956a2288696f07",
+     "sensitivity": "public",
+     "source_id": "src.arch.op-withdrawals"
+    },
+    "title": "opbridge"
+   }
+  ],
+  "works": []
+ }
+}

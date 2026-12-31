@@ -1,0 +1,75 @@
+{
+  "cases": [
+    {
+      "case_id": "messages-versus-authenticators",
+      "expected": "INCOMPARABLE_SCOPE",
+      "left": "pbft@paper1999",
+      "path": [
+        "cost_comparison",
+        "state"
+      ],
+      "rationale": "A per-exchange replica message count is a different quantity from authenticators per successful view.",
+      "right": "hotstuff@podc2019"
+    },
+    {
+      "case_id": "monolithic-versus-modular",
+      "expected": "DOCUMENTED",
+      "left": "nakamoto-work@bitcoin-design-v1",
+      "path": [
+        "right",
+        "layers",
+        "settlement",
+        "state"
+      ],
+      "rationale": "The rollup profile documents settlement on L1 separately from sequenced transaction inclusion.",
+      "right": "op-stack@spec-a372bef"
+    },
+    {
+      "case_id": "sampling-is-not-settlement",
+      "expected": "UNKNOWN",
+      "left": "op-stack@spec-a372bef",
+      "path": [
+        "right",
+        "layers",
+        "settlement",
+        "state"
+      ],
+      "rationale": "A sampling-based availability component supplies no application settlement rule.",
+      "right": "celestia-da@node-fc496fd"
+    },
+    {
+      "case_id": "finality-kind-is-not-a-family",
+      "expected": "ACCOUNTABLE",
+      "left": "ouroboros@crypto2017",
+      "path": [
+        "right",
+        "finality"
+      ],
+      "rationale": "A stake-weighted checkpoint gadget and a selection-by-stake chain have distinct finality models.",
+      "right": "casper-ffg@paper-registered-v1"
+    },
+    {
+      "case_id": "dag-is-not-a-finality-model",
+      "expected": "UNRESOLVED",
+      "left": "sailfish@tla-registered-v1",
+      "path": [
+        "right",
+        "finality"
+      ],
+      "rationale": "The data structure and dissemination component alone do not define a finalization condition.",
+      "right": "narwhal-tusk@reference-727530c"
+    },
+    {
+      "case_id": "ibc-inherits-remote-trust",
+      "expected": "INHERITED",
+      "left": "tendermint@registered-v1",
+      "path": [
+        "right",
+        "finality"
+      ],
+      "rationale": "The exact IBC client and trusted state determine how remote commitments are verified.",
+      "right": "ibc-client@ics002-88ffc05"
+    }
+  ],
+  "schema_version": "1.0"
+}

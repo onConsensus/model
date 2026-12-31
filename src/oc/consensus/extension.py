@@ -9,6 +9,8 @@ EXTENSION = Extension(
     tools=(
         Tool("consensus.analyze", "read", "Annotate one trace with separate safety and progress"),
         Tool("consensus.change", "read", "Compare the majorities of two member sets"),
+        Tool("consensus.architecture", "read", "Compare versioned protocol and layer architecture"),
+        Tool("consensus.committee-audit", "read", "Check synthetic committee handoffs"),
     ),
     commands=COMMANDS,
     reasons=ConsensusReason,

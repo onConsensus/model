@@ -1,0 +1,315 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/consensus/architecture.schema.json",
+  "title": "Pinned consensus architectural profiles",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "source_register",
+    "citations",
+    "profiles"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "source_register": {
+      "$ref": "../systems/evidence.schema.json"
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "citation_id",
+          "source_digest",
+          "source_revision",
+          "citation"
+        ],
+        "properties": {
+          "citation_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "source_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "source_revision": {
+            "$ref": "../core/common.schema.json#/$defs/revision"
+          },
+          "citation": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "source_id",
+              "locator"
+            ],
+            "properties": {
+              "source_id": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "locator": {
+                "$ref": "../core/common.schema.json#/$defs/locator"
+              }
+            }
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 256,
+      "uniqueItems": true
+    },
+    "profiles": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "profile_id",
+          "revision",
+          "card_id",
+          "card_version",
+          "subject_version",
+          "families",
+          "topology",
+          "finality",
+          "claims",
+          "layers",
+          "paths",
+          "costs",
+          "limits"
+        ],
+        "properties": {
+          "profile_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "revision": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "card_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 128
+          },
+          "card_version": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "minimum": 1,
+            "maximum": 2147483647
+          },
+          "subject_version": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 2000
+          },
+          "families": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "CLASSICAL_BFT",
+                "NAKAMOTO",
+                "PROOF_OF_STAKE",
+                "DAG",
+                "HYBRID",
+                "CROSS_CHAIN",
+                "DATA_AVAILABILITY"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 7,
+            "uniqueItems": true
+          },
+          "topology": {
+            "enum": [
+              "MONOLITHIC",
+              "MODULAR",
+              "COMPONENT",
+              "UNRESOLVED"
+            ]
+          },
+          "finality": {
+            "enum": [
+              "DETERMINISTIC",
+              "PROBABILISTIC",
+              "ACCOUNTABLE",
+              "INHERITED",
+              "UNRESOLVED",
+              "NOT_APPLICABLE"
+            ]
+          },
+          "claims": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "finality",
+              "membership",
+              "faults",
+              "timing",
+              "interoperability"
+            ],
+            "properties": {
+              "finality": {
+                "$ref": "#/$defs/finding"
+              },
+              "membership": {
+                "$ref": "#/$defs/finding"
+              },
+              "faults": {
+                "$ref": "#/$defs/finding"
+              },
+              "timing": {
+                "$ref": "#/$defs/finding"
+              },
+              "interoperability": {
+                "$ref": "#/$defs/finding"
+              }
+            }
+          },
+          "layers": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ordering",
+              "data_availability",
+              "settlement",
+              "execution"
+            ],
+            "properties": {
+              "ordering": {
+                "$ref": "#/$defs/finding"
+              },
+              "data_availability": {
+                "$ref": "#/$defs/finding"
+              },
+              "settlement": {
+                "$ref": "#/$defs/finding"
+              },
+              "execution": {
+                "$ref": "#/$defs/finding"
+              }
+            }
+          },
+          "paths": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "optimistic",
+              "pessimistic"
+            ],
+            "properties": {
+              "optimistic": {
+                "$ref": "#/$defs/finding"
+              },
+              "pessimistic": {
+                "$ref": "#/$defs/finding"
+              }
+            }
+          },
+          "costs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "metric",
+                "unit",
+                "operation",
+                "path",
+                "order",
+                "finding"
+              ],
+              "properties": {
+                "metric": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "unit": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "operation": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "path": {
+                  "enum": [
+                    "optimistic",
+                    "pessimistic"
+                  ]
+                },
+                "order": {
+                  "enum": [
+                    "LINEAR",
+                    "QUADRATIC",
+                    "CONSTANT",
+                    "UNQUANTIFIED"
+                  ]
+                },
+                "finding": {
+                  "type": "object",
+                  "$ref": "#/$defs/finding"
+                }
+              }
+            },
+            "minItems": 0,
+            "maxItems": 20,
+            "uniqueItems": true
+          },
+          "limits": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/text"
+            },
+            "minItems": 1,
+            "maxItems": 16,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 32,
+      "uniqueItems": true
+    }
+  },
+  "$defs": {
+    "finding": {
+      "type": [
+        "object",
+        "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+        "statement",
+        "assumptions",
+        "citations"
+      ],
+      "properties": {
+        "statement": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/text"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "minItems": 1,
+          "maxItems": 16,
+          "uniqueItems": true
+        }
+      }
+    }
+  }
+}

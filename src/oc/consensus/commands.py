@@ -6,13 +6,15 @@ import argparse
 from pathlib import Path
 
 from oc.consensus.analyze import analyze
+from oc.consensus.architecture import architectures
+from oc.consensus.committees import audit
 from oc.consensus.membership import explain_change
 from oc.consensus.profiles import PROFILES, compare_protocols, protocol_index
 from oc.consensus.reasons import ConsensusReason
 from oc.consensus.recordings import ADAPTERS, read
 from oc.consensus.trace import Trace
 from oc.core.canonical import load_file
-from oc.core.cli import NO_DECISION, OK, emit
+from oc.core.cli import NO_DECISION, OK, REFUSED, emit
 from oc.core.contracts import SourceRef
 from oc.core.errors import OcError
 from oc.core.extensions import Command
@@ -68,6 +70,30 @@ def _compare(args: argparse.Namespace) -> int:
     return OK
 
 
+def _architecture(args: argparse.Namespace) -> int:
+    found = architectures()
+    if args.right is not None:
+        emit(found.compare(args.left, args.right))
+    else:
+        items = found.items.values() if args.left is None else (found.get(args.left),)
+        emit(
+            {
+                "schema_version": "1.0",
+                "architecture_digest": found.digest,
+                "profiles": [found.describe(item) for item in items],
+            }
+        )
+    return OK
+
+
+def _committee_audit(args: argparse.Namespace) -> int:
+    report = audit(load_file(args.file))
+    emit(report)
+    return {"OBSERVATIONS_CHECKED": OK, "UNRESOLVED": NO_DECISION, "CONFLICT_OBSERVED": REFUSED}[
+        report["state"]
+    ]
+
+
 def configure(parser: argparse.ArgumentParser) -> None:
     actions = parser.add_subparsers(dest="action", required=True, metavar="ACTION")
     sub = actions.add_parser("analyze", help="annotate a trace")
@@ -85,6 +111,13 @@ def configure(parser: argparse.ArgumentParser) -> None:
     sub.add_argument("left")
     sub.add_argument("right")
     sub.set_defaults(_consensus=_compare)
+    sub = actions.add_parser("architecture", help="compare pinned protocol and layer architectures")
+    sub.add_argument("left", nargs="?")
+    sub.add_argument("right", nargs="?")
+    sub.set_defaults(_consensus=_architecture)
+    sub = actions.add_parser("committee-audit", help="check a synthetic weighted handoff trace")
+    sub.add_argument("file", type=Path)
+    sub.set_defaults(_consensus=_committee_audit)
     sub = actions.add_parser("change", help="compare the majorities of two member sets")
     sub.add_argument("old", help="comma-separated members")
     sub.add_argument("new", help="comma-separated members")

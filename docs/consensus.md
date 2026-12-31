@@ -18,6 +18,8 @@ PYTHONPATH=src python -m oc consensus change a,b,c a,b,c,d,e
 | `profiles` | Which protocols are catalogued and which traces can be read |
 | `compare` | Versioned cards, their assumption and cost differences, and trace profile rules |
 | `analyze` | An annotated timeline with safety, progress and finality kept apart |
+| `architecture` | Exact protocol and component profiles, architecture layers, trust boundaries, and cost scopes |
+| `committee-audit` | Weighted certificate and epoch-handoff checks for the bounded synthetic model |
 | `change` | Whether two member sets can decide separately, with the smallest witness |
 | `convert` | A recorded result as a trace |
 
@@ -34,6 +36,83 @@ reports the published card versions and available replay profiles separately.
 For example, the Raft and etcd Raft profiles recognize a configuration at
 different points in the log. HotStuff has a catalog card and no replay
 profile. The comparison reports gaps for unrecorded assumptions and costs.
+
+## Architecture comparison
+
+```bash
+PYTHONPATH=src python -m oc consensus architecture pbft@paper1999 hotstuff@podc2019
+PYTHONPATH=src python -m oc consensus architecture nakamoto-work@bitcoin-design-v1 op-stack@spec-a372bef
+```
+
+[Architecture profiles](../contracts/v1/consensus/architecture.schema.json)
+distinguish classical BFT, Nakamoto-style ordering, proof of stake, DAG
+ordering and hybrid designs. Work and stake name participation or selection
+models. Deterministic, probabilistic, accountable and inherited finality name
+different kinds of claims. A profile identifies the exact edition, the cited
+conditions and the limits of the available evidence. The traces and architecture
+reports use the existing systems catalog and its source register.
+
+Layer roles distinguish ordering, data availability, settlement and execution.
+The Bitcoin design profile describes an integrated chain. The OP Stack profile
+describes modular sequencing, batch availability, L2 execution and L1
+settlement. Celestia's DA node profile covers a component. An availability
+observation supplies evidence about data retrieval. A settlement or execution
+claim needs evidence from its own layer. An IBC client profile records the
+trusted starting state, remote validity predicate and client update or expiry
+condition. Its assurance is specific to the client and the remote protocol.
+
+Optimistic paths describe operation under expected conditions. Pessimistic
+paths describe the relevant view change, reorganization, dispute, expiry or
+waiting behaviour. Where the source establishes neither path, the profile
+leaves it unknown. The catalogued HotStuff bound counts authenticators per
+successful view or single leader failure under the documented conditions.
+The PBFT structural count covers point-to-point messages during normal
+prepare and commit. Cost scopes compare only when metric, unit, work, path
+and stated assumptions agree. The comparison never infers throughput or
+deployment latency from a structural bound.
+
+Each statement names a public pinned source, full-file digest, cited-lines
+digest and evidence role. The profile loader checks that source and linked
+catalog editions still match. These commands read the bundled annotations and
+source metadata. Reading underlying evidence remains subject to local rights
+policy and an authorized snapshot.
+
+## Weighted committee audit
+
+```bash
+PYTHONPATH=src python -m oc consensus committee-audit tests/fixtures/synthetic/consensus/architecture/weighted-handoff.json
+```
+
+The [committee trace](../contracts/v1/consensus/committee_trace.schema.json)
+models a synthetic joint handoff. Each immutable committee binds identities,
+positive integer weights, the threshold rule and a fault-weight cap. A new
+committee becomes active only after each set meets its threshold on the same
+trace-specific handoff digest. The digest includes the run, adjacent epoch
+numbers and both committee records. Old and new approvals carry their own
+epoch, committee and purpose. A decision certificate must name the active
+committee and its slot. The analyzer rejects duplicate or outside signers,
+stale or premature certificates, nonconsecutive transitions and insufficient
+weight. It retains conflicting decision evidence and conflicting handoff
+reports with their precise event digests and JSON Pointers.
+
+The handoff report keeps the intersection of observed signer sets and the
+bounded minimum across eligible quorum pairs distinct. At most nine unique
+identities are enumerated. The enumeration compares inclusion-minimal
+quorums, which suffice for finding minimum intersections with positive
+weights. It reports overlap measured in each committee's weights and a
+disjoint or fault-only witness when one is found. The fault-only interpretation
+assumes a persistent Byzantine fault set, with the supplied weight caps in
+each epoch. Larger memberships retain observed arithmetic and an explicit
+`NOT_ENUMERATED` result. A disjoint witness describes a direct switch and
+does not invalidate the synthetic joint handoff rule.
+
+The audit checks recorded signer declarations and this bounded model. It
+provides no cryptographic signature verification, exact blockchain
+reconfiguration semantics, liveness guarantee or universal safety proof.
+Partial traces and unsupported fault envelopes leave the audit unresolved.
+The public exercise fixtures test distinctions such as message counts versus
+authenticators, probabilistic versus accountable finality, and availability
+versus settlement.
 
 ## A trace
 
@@ -81,7 +160,9 @@ conditions in a deployment requires separate deployment evidence.
   trace only.
 - **Progress.** `OBSERVED` means that the events account for a decision and
   `REPORTED` that a member says so. `liveness` is always `NOT_ESTABLISHED`: a
-  finite trace cannot show that something eventually happens.
+  finite trace cannot show that something eventually happens. A declared
+  timing model weaker than an explicit catalogued progress assumption is
+  flagged while witnessed decisions remain on the timeline.
 - **A stopped trace** is a lack of progress. It is never a safety violation.
 - **Finality.** Inclusion in a block gives `INCLUDED_ONLY`. If the finality rule
   was met but the fault model is missing, broken or contradicted, the state is
@@ -124,9 +205,12 @@ The private P02, E01 and A02 conformance references were unavailable.
 - A committed entry that is later overwritten, a change of several voters at once
   under `raft`, a commit without a recorded election, and two different
   checkpoints at epoch 0 are not flagged.
-- Two finalized checkpoints conflict here only if they share an epoch. Ancestry
-  is not modelled.
-- Vote traces have one fixed member set. Log traces support changes.
+- The checkpoint replay still lacks full ancestry. Conflicting epoch-zero
+  supermajority anchors leave Casper FFG finality unresolved. Phase 0 requires
+  canonical checkpoint roots and justification state, so observed links alone
+  leave finality unresolved.
+- Protocol-specific vote traces have one fixed member set. Log traces support
+  changes. The separate committee audit models a synthetic weighted handoff.
 - There are no trace profiles for Viewstamped Replication, Zab, HotStuff, DAG or
   leaderless protocols. Their cards are catalogued, with gaps.
 - A crash and a late message look the same in a trace. The analysis does not

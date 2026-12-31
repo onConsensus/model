@@ -72,6 +72,7 @@ class Replay:
         self.decisions: list[int] = []
         self.reported: list[int] = []
         self.finals: list[int] = []
+        self.finality_gaps: set[Code] = set()
         self.inclusions: dict[tuple[str, int, str], int] = {}
         self.values_seen = False
         self.rule_broken = False
@@ -607,11 +608,15 @@ class VoteReplay(Replay):
         self.say(event)
         if value not in self.certified.get(index, ()):
             best: set[str] = set()
-            for (at, _, phase), votes in self.votes.items():
-                present = {name for name, values in votes.items() if value in values}
-                if at == index and phase == self.trace.profile.phase and len(present) > len(best):
-                    best = present
-            note.quorum, note.codes = self.quorum(self.trace.initial, best, "the decision")
+            config = self.trace.initial
+            if config is not None:
+                for (at, _, phase), votes in self.votes.items():
+                    if at != index or phase != self.trace.profile.phase:
+                        continue
+                    present = {name for name, values in votes.items() if value in values}
+                    if config.weight(present) > config.weight(best):
+                        best = present
+            note.quorum, note.codes = self.quorum(config, best, "the decision")
             self.reported.append(self.position)
             self.unsupported(note, f"A decision at position {index}")
         return note
@@ -625,7 +630,7 @@ class CheckpointReplay(Replay):
     def __init__(self, trace: Trace) -> None:
         super().__init__(trace)
         self.weights: dict[tuple[int, str, int, str], int] = {}
-        self.strong: dict[tuple[int, str, int, str], None] = {}
+        self.strong: dict[tuple[int, str, int, str], int] = {}
         self.cast: dict[str, set[tuple[int, str, int, str]]] = {}
         self.justified: set[tuple[int, str]] = set()
         self.final: set[tuple[int, str]] = set()
@@ -676,7 +681,7 @@ class CheckpointReplay(Replay):
         self.weights[link] = self.weights.get(link, 0) + share.get(node, 0)
         total = configuration.weight(configuration.voters)
         if link not in self.strong and total > 0 and 3 * self.weights[link] >= 2 * total:
-            self.strong[link] = None
+            self.strong[link] = self.position
             self.settle()
         if link in self.strong:
             source = link[:2]
@@ -689,7 +694,10 @@ class CheckpointReplay(Replay):
 
     def settle(self) -> None:
         """Apply the justification and finalization rules until nothing changes."""
-        skips = self.trace.profile.profile_id == "ethereum-phase0"
+        if self.trace.profile.profile_id == "ethereum-phase0":
+            # Phase 0 uses canonical checkpoint roots and justification bits.
+            # A set of links, even at consecutive epochs, cannot supply that state.
+            return
         changed = True
         while changed:
             changed = False
@@ -700,10 +708,7 @@ class CheckpointReplay(Replay):
                 if target not in self.justified:
                     self.justified.add(target)
                     changed = True
-                between = any(epoch == source[0] + 1 for epoch, _ in self.justified)
-                direct = target[0] == source[0] + 1
-                skipping = skips and target[0] == source[0] + 2 and between
-                if (direct or skipping) and source not in self.final:
+                if target[0] == source[0] + 1 and source not in self.final:
                     self.final.add(source)
                     if source[0] != 0:
                         self.claim(
@@ -711,6 +716,28 @@ class CheckpointReplay(Replay):
                         )
                         self.decisions.append(self.position)
                         self.finals.append(self.position)
+
+    def finish(self) -> None:
+        if self.trace.profile.profile_id == "ethereum-phase0" and (self.strong or self.reported):
+            self.finality_gaps.add(Code.CONSENSUS_CHECKPOINT_CONTEXT_UNKNOWN)
+            self.unresolve(
+                Code.CONSENSUS_CHECKPOINT_CONTEXT_UNKNOWN,
+                "The trace does not establish Phase 0 checkpoint ancestry or justification state.",
+                "the canonical checkpoint roots, justification bits and corresponding state",
+                min((*self.strong.values(), *self.reported)),
+            )
+        roots: dict[str, int] = {}
+        for (epoch, root, _, _), position in self.strong.items():
+            if epoch == 0:
+                roots.setdefault(root, position)
+        if len(roots) > 1:
+            self.finality_gaps.add(Code.CONSENSUS_CHECKPOINT_ANCHOR_CONFLICT)
+            self.unresolve(
+                Code.CONSENSUS_CHECKPOINT_ANCHOR_CONFLICT,
+                "Supermajority links name incompatible epoch-zero anchors.",
+                "the trusted initial checkpoint and which links descend from it",
+                sorted(roots.values())[1],
+            )
 
     def on_tally(self, event: Event) -> Note:
         enough = 3 * event["weight"] >= 2 * event["total_weight"]
@@ -825,10 +852,31 @@ def _safety(replay: Replay, faults: set[Code]) -> dict[str, Any]:
     }
 
 
-def _progress(replay: Replay) -> dict[str, Any]:
+def _timing_gap(replay: Replay, found: Catalog) -> Code | None:
+    timing = replay.trace.model["timing"]
+    if timing is None:
+        replay.unresolve(
+            Code.CONSENSUS_TIMING_UNKNOWN,
+            "The timing model is not stated, so no progress guarantee can be applied.",
+            "the timing assumption and the period in which it held",
+        )
+        return Code.CONSENSUS_TIMING_UNKNOWN
+    levels = {"ASYNCHRONOUS": 0, "PARTIAL_SYNCHRONY": 1, "SYNCHRONOUS": 2}
+    required = found.card(replay.trace.profile.card_id).facets["progress_timing"].values
+    if len(required) == 1 and required[0] in levels and levels[timing] < levels[required[0]]:
+        replay.unresolve(
+            Code.CONSENSUS_TIMING_UNSUPPORTED,
+            "The declared timing is weaker than the catalogued progress assumption.",
+            "evidence for the timing condition and the period where it applies",
+        )
+        return Code.CONSENSUS_TIMING_UNSUPPORTED
+    return None
+
+
+def _progress(replay: Replay, found: Catalog) -> dict[str, Any]:
     codes = {Code.CONSENSUS_FINITE_TRACE}
-    if replay.trace.model["timing"] is None:
-        codes.add(Code.CONSENSUS_TIMING_UNKNOWN)
+    if (gap := _timing_gap(replay, found)) is not None:
+        codes.add(gap)
     members = replay.configuration_now()
     if not replay.decisions:
         codes.add(Code.CONSENSUS_NO_DECISION_RECORDED)
@@ -855,7 +903,15 @@ def _progress(replay: Replay) -> dict[str, Any]:
 def _finality(replay: Replay, faults: set[Code]) -> dict[str, Any]:
     positions: Iterable[int]
     codes: set[Code]
-    if replay.finals and (faults or replay.witnesses or replay.rule_broken):
+    if replay.finality_gaps:
+        state, positions, codes = (
+            "UNRESOLVED",
+            replay.finals or replay.reported,
+            (replay.finality_gaps | faults),
+        )
+        if isinstance(replay, CheckpointReplay):
+            positions = [*positions, *replay.strong.values()]
+    elif replay.finals and (faults or replay.witnesses or replay.rule_broken):
         # The rule was met, but the model that gives it meaning is absent or broken.
         state, positions, codes = "UNRESOLVED", replay.finals, set(faults)
         if replay.rule_broken:
@@ -881,7 +937,6 @@ def _finality(replay: Replay, faults: set[Code]) -> dict[str, Any]:
 
 
 def _missing_assumptions(replay: Replay) -> set[Code]:
-    model = replay.trace.model
     source = replay.trace.document["provenance"]
     missing: set[Code] = set()
     if source["kind"] == "RECORDED" and source["implementation_version"] is None:
@@ -898,12 +953,6 @@ def _missing_assumptions(replay: Replay) -> set[Code]:
             "the source's exact revision",
         )
         missing.add(Code.CONSENSUS_SOURCE_REVISION_UNKNOWN)
-    if model["timing"] is None:
-        replay.unresolve(
-            Code.CONSENSUS_TIMING_UNKNOWN,
-            "The timing model is not stated, so no progress guarantee can be applied.",
-            "the timing assumption and the period in which it held",
-        )
     return missing
 
 
@@ -927,8 +976,8 @@ def analyze(trace: Trace, found: Catalog) -> dict[str, Any]:
         "model": trace.model,
         "recording": trace.document["recording"],
         "timeline": replay.timeline,
-        "safety": _safety(replay, faults),
-        "progress": _progress(replay),
+        "safety": _safety(replay, faults | replay.finality_gaps),
+        "progress": _progress(replay, found),
         "finality": _finality(replay, faults),
         "faults": {
             "conflicting_voters": sorted(replay.conflicting),
