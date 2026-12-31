@@ -170,6 +170,17 @@ def documents() -> dict[str, dict[str, Any]]:
         ),
         trace("duplicate-votes", "pbft", cast("abbb", "red"), model=FOUR),
         trace("bft-decision", "tendermint", cast("abc", "red"), model=FOUR),
+        trace("pbft-bound-supported", "pbft", cast("abc", "red"), model=FOUR),
+        trace("pbft-bound-unsupported", "pbft", cast("abc", "red"), model=FOUR | {"max_faulty": 3}),
+        trace("pbft-bound-missing", "pbft", cast("abc", "red"), model=FOUR | {"max_faulty": None}),
+        trace(
+            "paxos-unsupported-fault-model", "paxos", cast("ab", "red", phase="ACCEPT"),
+            model={"fault_model": "BYZANTINE"},
+        ),
+        trace(
+            "raft-unsupported-fault-model", "raft", transition(),
+            model={"fault_model": "BYZANTINE"},
+        ),
         # b and c vote for both values, which the bound of one does not allow.
         trace(
             "bft-outside-model",
@@ -207,6 +218,10 @@ def documents() -> dict[str, dict[str, Any]]:
                 *link("abc", 1, 2),
             ],
             model=FOUR,
+        ),
+        trace(
+            "ffg-bound-unsupported", "casper-ffg", [*link("abc", 0, 1), *link("abc", 1, 2)],
+            model=FOUR | {"max_faulty": 4},
         ),
     ]  # fmt: skip
     return {document["trace_id"]: document for document in traces}

@@ -1,0 +1,83 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/consensus/comparison.schema.json",
+  "title": "Versioned comparison of protocol descriptions",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "catalog_digest",
+    "evidence_digest",
+    "protocols",
+    "assumption_delta",
+    "sources"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "catalog_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "evidence_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "protocols": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "left",
+        "right"
+      ],
+      "properties": {
+        "left": {
+          "$ref": "comparison.schema.json#/$defs/protocol"
+        },
+        "right": {
+          "$ref": "comparison.schema.json#/$defs/protocol"
+        }
+      }
+    },
+    "assumption_delta": {
+      "type": "object",
+      "description": "Same-kind comparison from the systems catalog, including source locators."
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/source_ref.schema.json"
+      }
+    }
+  },
+  "$defs": {
+    "protocol": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "card_id",
+        "card_version",
+        "subject_version",
+        "trace_profile"
+      ],
+      "properties": {
+        "card_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "card_version": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "subject_version": {
+          "$ref": "../core/common.schema.json#/$defs/text"
+        },
+        "trace_profile": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "description": "The selected offline replay model, if one is registered."
+        }
+      }
+    }
+  }
+}

@@ -7,26 +7,38 @@ from pathlib import Path
 
 from oc.consensus.analyze import analyze
 from oc.consensus.membership import explain_change
-from oc.consensus.profiles import PROFILES, protocol_index
+from oc.consensus.profiles import PROFILES, compare_protocols, protocol_index
+from oc.consensus.reasons import ConsensusReason
 from oc.consensus.recordings import ADAPTERS, read
 from oc.consensus.trace import Trace
 from oc.core.canonical import load_file
 from oc.core.cli import NO_DECISION, OK, emit
 from oc.core.contracts import SourceRef
+from oc.core.errors import OcError
 from oc.core.extensions import Command
 from oc.core.paths import read_below
+from oc.engineering.sources import GitSource
 from oc.systems.catalog import catalog
 
 
 def _analyze(args: argparse.Namespace) -> int:
     result = analyze(Trace.from_dict(load_file(args.file)), catalog())
     emit(result)
-    return NO_DECISION if result["safety"]["state"] == "UNRESOLVED" else OK
+    unresolved = any(result[section]["state"] == "UNRESOLVED" for section in ("safety", "finality"))
+    return NO_DECISION if unresolved else OK
 
 
 def _convert(args: argparse.Namespace) -> int:
     source = SourceRef.from_dict(load_file(args.source))
-    data = read_below(args.checkout, source.path)
+    if source.sensitivity != "public":
+        raise OcError(
+            ConsensusReason.CONSENSUS_PROVENANCE_INVALID,
+            "convert requires a public source from an authorized local snapshot",
+        )
+    if source.revision.startswith("git:"):
+        data = GitSource(args.checkout, source.revision.removeprefix("git:")).read(source.path)
+    else:
+        data = read_below(args.checkout, source.path)
     trace = read(args.adapter, data, source, args.case)
     Trace.from_dict(trace)
     emit(trace)
@@ -34,20 +46,13 @@ def _convert(args: argparse.Namespace) -> int:
 
 
 def _profiles(_: argparse.Namespace) -> int:
+    found = catalog()
     emit(
         {
-            "protocols": protocol_index(catalog()),
-            "profiles": [
-                {
-                    "profile_id": item.profile_id,
-                    "family": item.family,
-                    "card_id": item.card_id,
-                    "epoch_name": item.epoch_name,
-                    "membership_takes_effect": item.takes_effect,
-                    "implementation": item.implementation,
-                }
-                for item in PROFILES.values()
-            ],
+            "catalog_digest": found.digest,
+            "evidence_digest": found.sources.digest,
+            "protocols": protocol_index(found),
+            "profiles": [item.to_dict() for item in PROFILES.values()],
         }
     )
     return OK
@@ -55,6 +60,11 @@ def _profiles(_: argparse.Namespace) -> int:
 
 def _change(args: argparse.Namespace) -> int:
     emit(explain_change(args.old.split(","), args.new.split(",")))
+    return OK
+
+
+def _compare(args: argparse.Namespace) -> int:
+    emit(compare_protocols(catalog(), args.left, args.right))
     return OK
 
 
@@ -71,6 +81,10 @@ def configure(parser: argparse.ArgumentParser) -> None:
     sub.set_defaults(_consensus=_convert)
     sub = actions.add_parser("profiles", help="list protocols and readable traces")
     sub.set_defaults(_consensus=_profiles)
+    sub = actions.add_parser("compare", help="compare two catalog cards or trace profiles")
+    sub.add_argument("left")
+    sub.add_argument("right")
+    sub.set_defaults(_consensus=_compare)
     sub = actions.add_parser("change", help="compare the majorities of two member sets")
     sub.add_argument("old", help="comma-separated members")
     sub.add_argument("new", help="comma-separated members")
