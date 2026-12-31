@@ -42,6 +42,27 @@ def invented(label: str) -> bytes:
     return bytes.fromhex(digest_bytes(f"invented {label}".encode()).removeprefix("sha256:"))
 
 
+SIGNING_TIME = "2026-06-01T12:00:00Z"
+
+
+def signing_record(name: str, end: str = SIGNING_TIME, *, start: str | None = None) -> bytes:
+    return pretty(
+        {
+            "schema_version": "1.0",
+            "key_id": f"key-{name}",
+            "public_key_digest": digest_bytes(invented(f"public key {name}")),
+            "object_digest": digest_bytes(BALLOT),
+            "signature_digest": digest_bytes(invented(f"signature {name}") * 2),
+            "purpose": "vote",
+            "not_before": start or end,
+            "witnessed_at": end,
+        }
+    ).encode()
+
+
+RECORDS.update({f"time-{name}.json": signing_record(name) for name in "abc"})
+
+
 def event(kind: str, at: str | None, cause: str | None = None, of: str = "keys.txt") -> Doc:
     return {"kind": kind, "at": at, "cause": cause, "support": support(of)}
 
@@ -81,9 +102,10 @@ def signature(name: str, **changes: Any) -> Doc:
         "algorithm": "Ed25519",
         "value": (invented(f"signature {name}") * 2).hex(),
         "recorded_outcome": "VALID",
-        "signed_by": "2026-06-01T12:00:00Z",
+        "signed_by": SIGNING_TIME,
         "time_basis": "INDEPENDENT",
         "support": support("receipt.txt"),
+        "time_evidence": support(f"time-{name}.json") if name in "abc" else None,
         **changes,
     }
 
@@ -215,8 +237,14 @@ def committed() -> dict[str, bytes]:
             total={"epsilon": number("0.75"), "delta": "0"},
         ),
         "privacy-incomplete.json": privacy(release("only", number("0.5")), unit=None),
+        "privacy-unknown-epsilon.json": privacy(release("only", {"form": "NUMBER", "value": None})),
+        "threshold-record-only.json": record(signature("a"), card_id="threshold-signature"),
         "proof-other-statement.json": proof(
             checked_statement=digest_bytes(b"Invented: four values add up to two.")
+        ),
+        "proof-contradictory-setup.json": proof(
+            card_id="kzg-commitment",
+            setup={"kind": "TRANSPARENT", "support": support("setup.txt")},
         ),
         "vectors-unverified-rights.json": vectors(
             run(), rights={"state": "UNKNOWN", "licence": None, "support": None}

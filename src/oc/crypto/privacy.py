@@ -9,6 +9,7 @@ from fractions import Fraction
 from typing import Any
 
 from oc.core.canonical import digest_object
+from oc.core.contracts import check_version
 from oc.core.errors import OcError, Reason
 from oc.core.schema import validate
 from oc.crypto.reasons import CryptoReason
@@ -58,6 +59,8 @@ def _write(value: Fraction) -> str | None:
 
 def basic_sum(releases: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
     """Add up epsilon and delta. None if they cannot be written down exactly."""
+    if any(not _epsilon_known(item["epsilon"]) or item["delta"] is None for item in releases):
+        return None
     forms = {item["epsilon"]["form"] for item in releases}
     if len(forms) != 1:
         return None
@@ -76,6 +79,7 @@ def basic_sum(releases: Sequence[Mapping[str, Any]]) -> dict[str, Any] | None:
 def assess_privacy(
     record: Any, use: str | None = None, shelf: Shelf | None = None
 ) -> dict[str, Any]:
+    check_version(record)
     validate(record, "v1/crypto/privacy_record.schema.json")
     shelf = shelf or Shelf()
     codes = primitive(record, "privacy")
@@ -92,7 +96,11 @@ def assess_privacy(
     if record["other_releases"] != "NONE":
         codes.append(CryptoReason.CRYPTO_RELEASES_UNLISTED)
     total = None
-    if releases and not {"epsilon", "delta", "accounting"} & set(missing):
+    if (
+        "accounting" not in missing
+        and releases
+        and all(_epsilon_known(item["epsilon"]) and item["delta"] is not None for item in releases)
+    ):
         total = basic_sum(releases)
         if total is None:
             codes.append(CryptoReason.CRYPTO_PRIVACY_TOTAL_UNRESOLVED)
@@ -133,6 +141,8 @@ def assess_privacy(
 
 def _missing(record: Mapping[str, Any]) -> list[str]:
     releases = record["releases"]
+    published = record["total"]
+    statements = [*releases, *([published] if published is not None else [])]
     absent = {
         "mechanism": record["card_id"] is None,
         "model": record["model"] == "UNKNOWN",
@@ -141,18 +151,22 @@ def _missing(record: Mapping[str, Any]) -> list[str]:
         "contribution_bound": record["contribution_bound"] is None,
         "flip_probability": (record["card_id"] == RESPONSE and record["flip_probability"] is None),
         "releases": not releases,
-        "epsilon": any(item["epsilon"] is None for item in releases),
-        "delta": any(item["delta"] is None for item in releases),
+        "epsilon": any(not _epsilon_known(item["epsilon"]) for item in statements),
+        "delta": any(item["delta"] is None for item in statements),
         "accounting": len(releases) > 1 and record["accounting"] is None,
     }
     return sorted(name for name, gone in absent.items() if gone)
+
+
+def _epsilon_known(value: Mapping[str, Any] | None) -> bool:
+    return value is not None and value["value"] is not None
 
 
 def _contradictions(record: Mapping[str, Any], total: Mapping[str, Any] | None) -> list[str]:
     codes: list[str] = []
     published = record["total"]
     stated = [*record["releases"], *([published] if published else [])]
-    epsilons = [item["epsilon"] for item in stated if item["epsilon"] is not None]
+    epsilons = [item["epsilon"] for item in stated if _epsilon_known(item["epsilon"])]
     deltas = [Fraction(item["delta"]) for item in stated if item["delta"] is not None]
     flip = None if record["flip_probability"] is None else Fraction(record["flip_probability"])
     if (
@@ -167,11 +181,11 @@ def _contradictions(record: Mapping[str, Any], total: Mapping[str, Any] | None) 
         # One report kept with probability 1 - p has a loss of ln((1 - p) / p),
         # and a unit can give several.
         ratio, reports = (1 - flip) / flip, record["contribution_bound"] or 1
-        each = [item["epsilon"] for item in record["releases"] if item["epsilon"] is not None]
+        each = [item["epsilon"] for item in record["releases"] if _epsilon_known(item["epsilon"])]
         if any(_too_low(epsilon, ratio, reports) for epsilon in each):
             codes.append(CryptoReason.CRYPTO_PRIVACY_UNDERSTATED)
     if published and total:
-        low_epsilon = published["epsilon"] is not None and _smaller(
+        low_epsilon = _epsilon_known(published["epsilon"]) and _smaller(
             published["epsilon"], total["epsilon"]
         )
         low_delta = published["delta"] is not None and Fraction(published["delta"]) < Fraction(

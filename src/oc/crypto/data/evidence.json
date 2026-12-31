@@ -1,5 +1,5 @@
 {
- "register_version": "crypto-2026-12-24.1",
+ "register_version": "crypto-2026-12-24.2",
  "schema_version": "1.0",
  "sources": [
   {
@@ -241,6 +241,126 @@
     "source_id": "src.note.the-knowledge-complexity-of-interactive-proof-systems"
    },
    "title": "onConsensus annotation: the knowledge complexity of interactive proof systems"
+  },
+  {
+   "edition": "OpenSSL 3.5.0",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:4e261a316eba74fd08e6a1e01eec0f60960597f858acd636ffc439e4e4f979c3",
+    "kind": "repository_file",
+    "path": "doc/man7/EVP_CIPHER-AES.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.aes"
+   },
+   "title": "OpenSSL 3.5.0 EVP_CIPHER-AES documentation"
+  },
+  {
+   "edition": "OpenSSL 3.5.0",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:89d1200ed97f40fbaaca0353992541bbc5b4f2c2c3bb90ea9ec0a319d24958d9",
+    "kind": "repository_file",
+    "path": "doc/man7/EVP_SIGNATURE-ED25519.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.ed25519"
+   },
+   "title": "OpenSSL 3.5.0 EVP_SIGNATURE-ED25519 documentation"
+  },
+  {
+   "edition": "OpenSSL 3.5.0",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:c1c65a6e0717989fc0bc8cfb6e8ce7389f800fa7ffc95eaa1c6b9173a826fba3",
+    "kind": "repository_file",
+    "path": "doc/man3/EVP_PKEY_encapsulate.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.kem"
+   },
+   "title": "OpenSSL 3.5.0 EVP_PKEY_encapsulate documentation"
+  },
+  {
+   "edition": "OpenSSL 3.5.0",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:428c6a0a0cb9bae2f56e29c5f6db5c70b89ae3d71f170aad9358ae59ced415f4",
+    "kind": "repository_file",
+    "path": "doc/man7/EVP_SIGNATURE-ML-DSA.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.ml-dsa"
+   },
+   "title": "OpenSSL 3.5.0 EVP_SIGNATURE-ML-DSA documentation"
+  },
+  {
+   "edition": "OpenSSL 3.5.0",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:43d96abc6e157dd44d92260331201fa51f45c3869f15f2b713711a2bb1900a28",
+    "kind": "repository_file",
+    "path": "doc/man7/EVP_KEM-ML-KEM.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.ml-kem"
+   },
+   "title": "OpenSSL 3.5.0 EVP_KEM-ML-KEM documentation"
+  },
+  {
+   "edition": "OpenSSL 3.5.0",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:37ed2ba4fd46a0a47c20f360d59769ea841d01db3608c900e8cf603bbec46021",
+    "kind": "repository_file",
+    "path": "doc/man7/EVP_PKEY-ML-KEM.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.ml-kem-key"
+   },
+   "title": "OpenSSL 3.5.0 EVP_PKEY-ML-KEM documentation"
+  },
+  {
+   "edition": "OpenSSL 3.5.0",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:f3cd105d8b6784b0c3af13a62fdde19dfeec8b8c63a47147f74b3c85c5910ccd",
+    "kind": "repository_file",
+    "path": "doc/man3/EVP_PKEY_encrypt.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.pke"
+   },
+   "title": "OpenSSL 3.5.0 EVP_PKEY_encrypt documentation"
+  },
+  {
+   "edition": "OpenSSL 3.5.0",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:0a757d409de0b98b983787e129ed3d7045a72d943dd513a933817c9c3265ed51",
+    "kind": "repository_file",
+    "path": "doc/man3/SSL_CTX_set1_curves.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.tls-groups"
+   },
+   "title": "OpenSSL 3.5.0 SSL_CTX_set1_curves documentation"
   },
   {
    "edition": "Last updated v5.6.0",

@@ -6,16 +6,19 @@ from collections.abc import Mapping
 from typing import Any
 
 from oc.core.canonical import digest_object
+from oc.core.contracts import check_version
 from oc.core.errors import Reason
 from oc.core.schema import validate
 from oc.crypto.reasons import CryptoReason
-from oc.crypto.support import MATCHES, Shelf, primitive
+from oc.crypto.support import MATCHES, Shelf, catalog, primitive
 
 
 def assess_proof(record: Any, shelf: Shelf | None = None) -> dict[str, Any]:
+    check_version(record)
     validate(record, "v1/crypto/proof_record.schema.json")
     shelf = shelf or Shelf()
     codes = primitive(record, "proof", "commitment", "randomness", "integrity")
+    card = catalog().cards.get(record["card_id"])
     provenance, why = shelf.check(record["support"])
     codes += why
     if record["library"] is None:
@@ -42,7 +45,11 @@ def assess_proof(record: Any, shelf: Shelf | None = None) -> dict[str, Any]:
     found, why = shelf.check(record["setup"]["support"])
     codes += why
     kind = record["setup"]["kind"]
-    if kind == "UNKNOWN" or found != MATCHES:
+    required = () if card is None else card.facets["trust_setup"].values
+    if kind != "UNKNOWN" and required and kind not in required:
+        setup = "CONFLICT"
+        codes.append(CryptoReason.CRYPTO_SETUP_CONFLICT)
+    elif kind == "UNKNOWN" or found != MATCHES:
         setup = "UNKNOWN"
         codes.append(CryptoReason.CRYPTO_SETUP_UNKNOWN)
     else:
@@ -51,6 +58,14 @@ def assess_proof(record: Any, shelf: Shelf | None = None) -> dict[str, Any]:
     private, hiding = record["private_witness"], record["zero_knowledge"]
     if private is False:
         disclosure = "NOT_PRIVATE"
+    elif (
+        private
+        and hiding == "CLAIMED"
+        and card is not None
+        and "MAY_DISCLOSE" in card.facets["disclosure"].values
+    ):
+        disclosure = "MAY_DISCLOSE"
+        codes.append(CryptoReason.CRYPTO_DISCLOSURE_UNSUPPORTED)
     elif private and hiding == "CLAIMED":
         disclosure = "CLAIMED_PRIVATE"
     elif private and hiding == "NOT_PROVIDED":
@@ -78,6 +93,7 @@ def assess_proof(record: Any, shelf: Shelf | None = None) -> dict[str, Any]:
 
 def assess_vectors(record: Any, shelf: Shelf | None = None) -> dict[str, Any]:
     """Whether a set of test vectors may be used, and what its recorded run shows."""
+    check_version(record)
     validate(record, "v1/crypto/vector_set.schema.json")
     shelf = shelf or Shelf()
     unknown = primitive(record)

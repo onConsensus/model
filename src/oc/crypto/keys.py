@@ -7,7 +7,7 @@ from collections.abc import Mapping
 from typing import Any
 
 from oc.core.canonical import digest_bytes, digest_object
-from oc.core.contracts import parse_time
+from oc.core.contracts import check_version, parse_time
 from oc.core.errors import OcError, Reason
 from oc.core.schema import validate
 from oc.crypto.reasons import CryptoReason
@@ -19,6 +19,7 @@ def _invalid(detail: str, where: str) -> OcError:
 
 class KeyHistory:
     def __init__(self, document: Any) -> None:
+        check_version(document)
         validate(document, "v1/crypto/key_history.schema.json")
         self.document = document
         self.digest = digest_object("key_history", document)
@@ -73,27 +74,26 @@ class Key:
         """The files behind every event. A key without events has nothing behind it."""
         return [event["support"] for event in self.events.values()] or [None]
 
-    def state_at(self, moment: dt.datetime | None, basis: str) -> tuple[str, list[str]]:
-        """The state of the key at the time by which the signature existed.
-
-        That time is an upper limit. A key that was usable then was usable for
-        the signature; anything recorded at or before it counts against it.
-        """
-        reached = {
-            kind: moment is not None and at is not None and moment >= at
-            for kind, at in self.times.items()
-        }
+    def state_at(
+        self, moment: dt.datetime | None, basis: str, *, earliest: dt.datetime | None = None
+    ) -> tuple[str, list[str]]:
+        """Assess the key throughout an independently recorded signing window."""
+        if moment is None or basis != "INDEPENDENT":
+            return "UNKNOWN", [CryptoReason.CRYPTO_SIGNING_TIME_UNPROVEN]
+        codes: set[str] = set()
         for kind, state, code in (
             ("COMPROMISED", "COMPROMISED", CryptoReason.CRYPTO_KEY_COMPROMISED),
             ("REVOKED", "REVOKED", CryptoReason.CRYPTO_KEY_REVOKED),
             ("EXPIRES", "EXPIRED", CryptoReason.CRYPTO_KEY_EXPIRED),
         ):
-            if reached.get(kind):
+            ending = self.times.get(kind)
+            if ending is not None and earliest is not None and earliest >= ending:
                 return state, [code]
+            if ending is not None and moment >= ending:
+                codes.add(CryptoReason.CRYPTO_KEY_STATE_AT_SIGNING_UNKNOWN)
         start = self.times.get("ACTIVATED")
-        if moment is not None and start is not None and moment < start:
+        if start is not None and moment < start:
             return "NOT_YET_VALID", [CryptoReason.CRYPTO_KEY_NOT_YET_VALID]
-        codes: set[str] = set()
         if start is None or None in self.times.values():
             codes.add(CryptoReason.CRYPTO_EVENT_TIME_UNKNOWN)
         if "REVOKED" in self.events:
@@ -102,8 +102,8 @@ class Key:
                 codes.add(CryptoReason.CRYPTO_REVOCATION_CAUSE_UNKNOWN)
             if cause == "COMPROMISE" and "COMPROMISED" not in self.events:
                 codes.add(CryptoReason.CRYPTO_EVENT_TIME_UNKNOWN)
-        if moment is None or basis != "INDEPENDENT":
+        if earliest is None or (start is not None and earliest < start):
             codes.add(CryptoReason.CRYPTO_SIGNING_TIME_UNPROVEN)
-        if moment is not None and moment > self.known_until:
+        if moment > self.known_until:
             codes.add(CryptoReason.CRYPTO_HISTORY_ENDS_EARLY)
         return ("UNKNOWN", sorted(codes)) if codes else ("VALID", [])

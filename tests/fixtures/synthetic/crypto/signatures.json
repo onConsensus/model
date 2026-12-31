@@ -20,6 +20,10 @@
         "path": "receipt.txt"
       },
       "time_basis": "INDEPENDENT",
+      "time_evidence": {
+        "digest": "sha256:c093d3785bb3a3b9b8b3eafdee73975e8b448c530dcf279d850e900bf98a4014",
+        "path": "time-a.json"
+      },
       "value": "4a536678fcbccccb298d83fd9ae2b021847158db0aa7a90fdec4bc17ca3d06914a536678fcbccccb298d83fd9ae2b021847158db0aa7a90fdec4bc17ca3d0691"
     },
     {
@@ -33,6 +37,10 @@
         "path": "receipt.txt"
       },
       "time_basis": "INDEPENDENT",
+      "time_evidence": {
+        "digest": "sha256:50703b9e6edfe84c58761e755dcccac89cdd04fda1a0716d59b24c114c376aad",
+        "path": "time-b.json"
+      },
       "value": "12f9c37ff75accc79d622fd61f112cc0be0e45f751a21cb814f664e2e2a82d7c12f9c37ff75accc79d622fd61f112cc0be0e45f751a21cb814f664e2e2a82d7c"
     },
     {
@@ -46,6 +54,10 @@
         "path": "receipt.txt"
       },
       "time_basis": "INDEPENDENT",
+      "time_evidence": {
+        "digest": "sha256:7fc0506876b6a9333190483755d4323f137093579f1bdebef239f7281ac9edba",
+        "path": "time-c.json"
+      },
       "value": "6067807937f96142644698d07849633042a289c316e794f6b05848fa22114ece6067807937f96142644698d07849633042a289c316e794f6b05848fa22114ece"
     }
   ],

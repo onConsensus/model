@@ -37,6 +37,7 @@ LISTED = (
     "verifiable-secret-sharing multiparty-computation zero-knowledge-proof snark stark "
     "commitment kzg-commitment fri vrf vdf commit-reveal key-rotation forward-secrecy "
     "randomized-response differential-privacy secure-aggregation"
+    " symmetric-encryption asymmetric-encryption ed25519 ml-kem ml-dsa post-quantum-migration"
 ).split()
 
 
@@ -111,6 +112,16 @@ class ObjectIdentity(oc_testing.Case):
 class Signatures(oc_testing.Case):
     def one(self, *events, presented=BALLOT, shelf=SHELF, accepts="a", keys=None, **changes):
         keys = history(key("a", *events)) if keys is None else keys
+        if (
+            changes.get("signed_by") is not None
+            and "time_evidence" not in changes
+            and shelf is SHELF
+        ):
+            data = cases.signing_record("a", changes["signed_by"])
+            root = self.tempdir()
+            oc_testing.write_tree(root, {**cases.RECORDS, "time-a.json": data})
+            changes["time_evidence"] = {"path": "time-a.json", "digest": digest_bytes(data)}
+            shelf = Shelf(root)
         result = assess(record(signature("a", **changes)), keys, presented, shelf, accepts)
         return result, result["signatures"][0]
 
@@ -147,6 +158,57 @@ class Signatures(oc_testing.Case):
         self.assertEqual(row["authenticity"], "RECORDED_ONLY")
         self.assertIsNone(result["checked_with"])
         self.refused((result, row), "UNKNOWN", "CRYPTO_SIGNATURE_NOT_CHECKED")
+
+    def test_threshold_and_aggregate_metadata_never_use_the_ordinary_adapter(self):
+        for card_id in ("threshold-signature", "bls-aggregate"):
+            with (
+                self.subTest(card_id),
+                mock.patch.object(
+                    Accepting, "verify", side_effect=AssertionError("ordinary verifier called")
+                ),
+            ):
+                result = assess(record(signature("a"), card_id=card_id), history(key("a")))
+                row = result["signatures"][0]
+                self.assertEqual(row["authenticity"], "RECORDED_ONLY")
+                self.assertIsNone(result["checked_with"])
+                self.refused((result, row), "UNKNOWN", "CRYPTO_SIGNATURE_SCHEME_UNSUPPORTED")
+
+    def test_a_named_ed25519_card_requires_ed25519_metadata(self):
+        result = assess(
+            record(signature("a", algorithm="Ed448"), card_id="ed25519"),
+            history(key("a", algorithm="Ed448")),
+        )
+        self.assertIsNone(result["checked_with"])
+        self.refused((result, result["signatures"][0]), "NOT_MET", "CRYPTO_ALGORITHM_MISMATCH")
+
+    def test_an_upper_bound_alone_does_not_establish_key_validity(self):
+        result, row = self.one(time_evidence=None)
+        self.assertEqual(row["authenticity"], "VERIFIED")
+        self.assertEqual(row["key_state"], "UNKNOWN")
+        self.assertIsNone(row["signing_window"])
+        self.refused((result, row), "UNKNOWN", "CRYPTO_SIGNING_TIME_UNPROVEN")
+
+    def test_a_record_for_another_signature_does_not_supply_its_signing_time(self):
+        result, row = self.one(time_evidence=cases.support("time-b.json"))
+        self.assertEqual(row["authenticity"], "VERIFIED")
+        self.assertEqual(row["provenance"], "INVALID")
+        self.refused((result, row), "NOT_MET", "CRYPTO_SIGNING_EVIDENCE_DIFFERS")
+
+    def test_a_signing_window_that_crosses_rotation_leaves_key_validity_unknown(self):
+        data = cases.signing_record("a", start="2026-05-01T00:00:00Z")
+        root = self.tempdir()
+        oc_testing.write_tree(root, {**cases.RECORDS, "range.json": data})
+        found = self.one(
+            event("REVOKED", "2026-05-15T00:00:00Z", "ROTATION"),
+            shelf=Shelf(root), time_evidence={"path": "range.json", "digest": digest_bytes(data)},
+        )  # fmt: skip
+        self.assertEqual(found[1]["key_state"], "UNKNOWN")
+        self.refused(found, "UNKNOWN", "CRYPTO_KEY_STATE_AT_SIGNING_UNKNOWN")
+
+    def test_a_stale_signing_window_file_is_refused(self):
+        root = self.tempdir()
+        oc_testing.write_tree(root, {**cases.RECORDS, "time-a.json": b"changed"})
+        self.refused(self.one(shelf=Shelf(root)), "NOT_MET", "CRYPTO_SUPPORT_CHANGED")
 
     def test_missing_key_history(self):
         result = assess(record(signature("a")), None)
@@ -373,6 +435,21 @@ class Proofs(oc_testing.Case):
         result = assess_proof(proof(card_id="stark", setup=clear), SHELF)
         self.assertEqual(result["setup"], "NOT_NEEDED")
 
+    def test_catalog_setup_requirements_apply_to_the_documented_constructions(self):
+        transparent = {"kind": "TRANSPARENT", "support": cases.support("setup.txt")}
+        for card_id in ("kzg-commitment", "snark"):
+            with self.subTest(card_id):
+                self.found(
+                    "setup", "CONFLICT", "CRYPTO_SETUP_CONFLICT", card_id=card_id, setup=transparent
+                )
+        self.found("setup", "CONFLICT", "CRYPTO_SETUP_CONFLICT", card_id="stark")
+
+    def test_a_privacy_claim_is_flagged_for_the_documented_stark_library(self):
+        self.found(
+            "disclosure", "MAY_DISCLOSE", "CRYPTO_DISCLOSURE_UNSUPPORTED", card_id="stark",
+            setup={"kind": "TRANSPARENT", "support": cases.support("setup.txt")},
+        )  # fmt: skip
+
     def test_disclosure(self):
         self.found(
             "disclosure", "MAY_DISCLOSE", "CRYPTO_MAY_DISCLOSE", zero_knowledge="NOT_PROVIDED"
@@ -434,6 +511,22 @@ class Privacy(oc_testing.Case):
     def test_unlisted_releases_leave_the_loss_open(self):
         for state in ("EXIST", "UNKNOWN"):
             self.found("INCOMPLETE", "CRYPTO_RELEASES_UNLISTED", other_releases=state)
+
+    def test_null_epsilon_inside_a_number_or_logarithm_is_missing(self):
+        for form in ("NUMBER", "LN"):
+            unknown = {"form": form, "value": None}
+            result = self.found(
+                "INCOMPLETE", "CRYPTO_PRIVACY_INCOMPLETE", release("r", unknown),
+                card_id="randomized-response", flip_probability="1/4",
+            )  # fmt: skip
+            self.assertEqual(result["missing"], ["epsilon"])
+            self.assertIsNone(result["total"])
+            published = self.found(
+                "INCOMPLETE", "CRYPTO_PRIVACY_INCOMPLETE",
+                total={"epsilon": unknown, "delta": "0"},
+            )  # fmt: skip
+            self.assertEqual(published["missing"], ["epsilon"])
+            self.assertEqual(published["total"]["epsilon"]["value"], "0.5")
 
     def test_an_understated_total(self):
         two = (release("a", number("0.5")), release("b", number("0.5"), "0.1"))
@@ -586,6 +679,12 @@ class CommandLine(oc_testing.Case):
         code, shown = self.call("card", "stark")
         self.assertEqual((code, shown["card"]["card_id"]), (0, "stark"))
         self.assertEqual(self.call("compare", "snark", "stark")[0], 0)
+        code, shown = self.call("compare", "ml-kem", "ml-dsa")
+        self.assertEqual(code, 0)
+        self.assertEqual(
+            {entry["source"]["revision"] for entry in shown["sources"]},
+            {"git:636dfadc70ce26f2473870570bfd9ec352806b1d"},
+        )
 
     def test_signatures(self):
         # The values are invented, so an installed library refuses them and
@@ -613,7 +712,9 @@ class CommandLine(oc_testing.Case):
             ("privacy", "privacy.json", use, 4),
             ("privacy", "privacy.json", (*records, "--use", "advertising"), 3),
             ("privacy", "privacy-incomplete.json", (*records, *use), 4),
+            ("privacy", "privacy-unknown-epsilon.json", (*records, *use), 4),
             ("proof", "proof-other-statement.json", records, 3),
+            ("proof", "proof-contradictory-setup.json", records, 3),
             ("vectors", "vectors-unverified-rights.json", records, 4),
         ):
             with self.subTest(file=file, expected=expected):

@@ -136,6 +136,10 @@
           },
           "support": {
             "$ref": "common.schema.json#/$defs/support"
+          },
+          "time_evidence": {
+            "$ref": "common.schema.json#/$defs/support",
+            "description": "A pinned local signing-window record for this exact object and signature."
           }
         }
       }

@@ -52,17 +52,27 @@ because the second name could hide a revocation.
   the result is `SERIALIZATION_DIFFERS` and names the change. The signature is
   not carried over.
 - **Time.** `signed_by` is a time at which the signature already existed. It
-  counts only if someone other than the signer recorded it. An event at that
-  exact time counts as having happened.
-- **Revocation.** A signature from before a rotation stands. If the cause is
-  unknown, or the key was compromised at an unknown time, the state is
-  `UNKNOWN`.
+  bounds the end of the possible signing window. A usable window also needs
+  an independently recorded `not_before` bound. Supply `time_evidence` as a
+  path and digest for a [signing-window record](../contracts/v1/crypto/signing_window.schema.json).
+  It must match the key ID, public-key digest, signature digest, object digest,
+  purpose and `signed_by` time. The assessment exposes the matched bounds.
+- **Revocation.** The whole recorded window must be inside an allowed key
+  interval. A window that crosses rotation, expiry or compromise leaves
+  `key_state` at `UNKNOWN`. A signature wholly after the event cannot count.
+  An uncertain revocation cause or compromise date also leaves validity open.
 - **History.** `known_until` says how far the history reaches. Later events
   cannot be seen.
 
+Evidence files are caller-authorized local records. A digest check establishes
+their byte identity. Independent review must establish the authority of the
+source and how it obtained the signing bounds. A signature can pass the
+library check even when its key state is unresolved.
+
 Verification needs the optional `cryptography` package. It supports Ed25519 and
 uses the public-key call only. Without the package a signature stays
-`RECORDED_ONLY`.
+`RECORDED_ONLY`. The threshold and BLS aggregation cards use recorded metadata
+only. An ordinary signature cannot count towards either requirement.
 
 ## Privacy
 
@@ -76,6 +86,8 @@ rule. Only basic addition is supported.
   a loss of ln((1 - p) / p), and several reports of one unit add up. Rounding a
   limit down is reported.
 - Values are exact decimals, fractions or logarithms. Floats are refused.
+- A null epsilon value leaves the stated parameters incomplete, including
+  when the surrounding record names a numeric or logarithmic form.
 - A use is `PERMITTED` only if it is listed, the statement is complete and its
   supporting file matches.
 
@@ -83,7 +95,10 @@ rule. Only basic addition is supported.
 
 A proof record compares the reported statement with the one that the
 verification key and public inputs encode. It also reports the setup and whether
-a private witness might be disclosed.
+a private witness might be disclosed. The setup check uses the chosen catalog
+entry's documented construction, such as Groth16 or KZG. It flags incompatible
+setup metadata and unsupported witness-privacy claims for the documented
+Winterfell implementation.
 
 Test vectors are described, never copied. They are `ADMITTED` only with recorded
 rights, a recorded human approval, a fixed specification and no private keys in
@@ -93,16 +108,20 @@ proof.
 
 ## Catalog
 
-`src/oc/crypto/data` holds 23 primitives in the format of the
+`src/oc/crypto/data` holds 29 entries in the format of the
 [systems catalog](systems.md). Every field has exact source lines or a named gap.
 A card describes a published primitive. It does not say that onConsensus uses it.
+
+The symmetric and public-key encryption, Ed25519, ML-KEM, ML-DSA and hybrid TLS
+migration entries include pinned OpenSSL documentation. The card and comparison
+commands include source revisions, content digests and evidence roles.
 
 ## Known gaps
 
 - **No approved vectors.** No signature has been verified with a real library.
   The adapter is tested against a stand-in. A person has to approve a public
   vector set first.
-- **Sources not reached.** The hash standards, RFC 9381, RFC 8032 and the
+- **Sources not reached.** The primary hash standards, RFC 9381, RFC 8032 and the
   original papers of Shamir, Pedersen, Kate and others, Groth, and Dwork and
   others were not retrieved. The cards rest on annotations or drafts.
 - **Verifiable delay functions** have two sourced fields out of ten.
@@ -110,3 +129,4 @@ A card describes a published primitive. It does not say that onConsensus uses it
   signature by hand and leave unknown fields empty.
 - Only Ed25519 can be checked. Threshold and aggregate signatures stay
   `RECORDED_ONLY`.
+- The private P05, A05 continuity and P04 privacy references were unavailable.

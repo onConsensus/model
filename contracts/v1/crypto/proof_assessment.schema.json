@@ -47,7 +47,8 @@
       "enum": [
         "DOCUMENTED",
         "NOT_NEEDED",
-        "UNKNOWN"
+        "UNKNOWN",
+        "CONFLICT"
       ]
     },
     "disclosure": {

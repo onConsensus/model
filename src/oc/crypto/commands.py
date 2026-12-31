@@ -16,7 +16,7 @@ from oc.crypto.privacy import assess_privacy
 from oc.crypto.proofs import assess_proof, assess_vectors
 from oc.crypto.signatures import assess_signatures
 from oc.crypto.support import Shelf, catalog
-from oc.systems.catalog import compare
+from oc.systems.catalog import Card, Catalog, compare
 from oc.systems.claims import card_export
 from oc.systems.evidence import verify
 from oc.systems.graph import configure_graph, run_graph
@@ -28,7 +28,14 @@ def _cards(_: argparse.Namespace) -> int:
         {"card_id": c.card_id, "name": c.name, "node_id": c.node_id, "gaps": len(c.gaps)}
         for c in found.cards.values()
     ]
-    emit({"catalog_digest": found.digest, "taxonomy": found.document["taxonomy"], "cards": cards})
+    emit(
+        {
+            "catalog_digest": found.digest,
+            "evidence_digest": found.sources.digest,
+            "taxonomy": found.document["taxonomy"],
+            "cards": cards,
+        }
+    )
     return OK
 
 
@@ -36,13 +43,42 @@ def _card(args: argparse.Namespace) -> int:
     found = catalog()
     card = found.card(args.card)
     works = [found.sources.works[work] for work in card.works]
-    emit({"card": card.to_dict(), "works": works})
+    emit(
+        {
+            "card": card.to_dict(),
+            "works": works,
+            "evidence_digest": found.sources.digest,
+            "sources": _references(found, card),
+        }
+    )
     return OK
 
 
 def _compare(args: argparse.Namespace) -> int:
-    emit(compare(catalog(), args.left, args.right))
+    found = catalog()
+    delta = compare(found, args.left, args.right)
+    emit(
+        delta
+        | {
+            "evidence_digest": found.sources.digest,
+            "sources": _references(found, found.card(args.left), found.card(args.right)),
+        }
+    )
     return OK
+
+
+def _references(found: Catalog, *cards: Card) -> list[dict[str, object]]:
+    source_ids = {
+        citation.source_id
+        for card in cards
+        for facet in card.facets.values()
+        for citation in facet.citations
+    }
+    return [
+        {"source": entry.source.to_dict(), "role": entry.role}
+        for source_id in sorted(source_ids)
+        for entry in (found.sources.entries[source_id],)
+    ]
 
 
 def _signatures(args: argparse.Namespace) -> int:
@@ -74,6 +110,7 @@ def _proof(args: argparse.Namespace) -> int:
     if (
         result["outcome"] == "RECORDED_INVALID"
         or result["statement"] == "DIFFERS"
+        or result["setup"] == "CONFLICT"
         or result["disclosure"] == "MAY_DISCLOSE"
         or result["provenance"] == "INVALID"
     ):
