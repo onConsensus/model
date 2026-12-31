@@ -234,6 +234,24 @@ class Signatures(oc_testing.Case):
                 self.assertEqual(found[1]["key_state"], state)
                 self.refused(found, "UNKNOWN" if state == "UNKNOWN" else "NOT_MET", code)
 
+    def test_activation_and_rotation_boundary_for_exact_and_bounded_times(self):
+        activation = cases.ACTIVE["at"]
+        self.assertEqual(self.one(signed_by=activation)[1]["key_state"], "VALID")
+        lower = "2026-05-01T00:00:00Z"
+        upper = cases.SIGNING_TIME
+        data = cases.signing_record("a", end=upper, start=lower)
+        root = self.tempdir()
+        oc_testing.write_tree(root, {**cases.RECORDS, "range.json": data})
+        time_evidence = {"path": "range.json", "digest": digest_bytes(data)}
+        for rotation, state in ((lower, "REVOKED"), (upper, "UNKNOWN")):
+            with self.subTest(rotation=rotation):
+                _, row = self.one(
+                    event("REVOKED", rotation, "ROTATION"),
+                    shelf=Shelf(root),
+                    time_evidence=time_evidence,
+                )
+                self.assertEqual(row["key_state"], state)
+
     def test_events_after_signing_that_do_not_matter(self):
         for item in (
             event("REVOKED", "2026-07-01T00:00:00Z", "ROTATION"),

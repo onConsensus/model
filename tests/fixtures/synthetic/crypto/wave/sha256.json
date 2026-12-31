@@ -1,0 +1,20 @@
+{
+  "cases": [
+    {
+      "case_id": "empty",
+      "digest_hex": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "message_hex": ""
+    },
+    {
+      "case_id": "crlf-and-binary",
+      "digest_hex": "3552be465aca40f00c50999253cf6a84c7c65cfee1808143b56fdf2711637b49",
+      "message_hex": "4f430d0a00ff"
+    },
+    {
+      "case_id": "lf-and-binary",
+      "digest_hex": "8861644e27360e0d096f5cf365d8e1e33472cf04f719060b675a69c0d88bf643",
+      "message_hex": "4f430a00ff"
+    }
+  ],
+  "schema_version": "1.0"
+}

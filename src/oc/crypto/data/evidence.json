@@ -1,7 +1,37 @@
 {
- "register_version": "crypto-2026-12-24.2",
+ "register_version": "crypto-2026-12-24.3",
  "schema_version": "1.0",
  "sources": [
+  {
+   "edition": "Implementation documentation at 8f0904a7d7a2c8945bf770bdd3c2081e0be1941a",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:d5bfe579eb73b8deff348409c24e267256ef9fc67919ece7ef6f1372596d9326",
+    "kind": "repository_file",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "arkworks-rs/groth16",
+    "revision": "git:8f0904a7d7a2c8945bf770bdd3c2081e0be1941a",
+    "sensitivity": "public",
+    "source_id": "src.ark.groth16"
+   },
+   "title": "ark-groth16 library documentation"
+  },
+  {
+   "edition": "Implementation documentation at f76d7592fa0f1e0ef3240969c9fee3de06c080e3",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:32c4a766760d7e8cbea213e9dd8e398392bdfb5dc63de680ad2575a9d9757745",
+    "kind": "repository_file",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "filecoin-project/bellperson",
+    "revision": "git:f76d7592fa0f1e0ef3240969c9fee3de06c080e3",
+    "sensitivity": "public",
+    "source_id": "src.bellperson.readme"
+   },
+   "title": "Bellperson library documentation"
+  },
   {
    "edition": "draft-irtf-cfrg-bls-signature-07, expires 7 January 2027",
    "role": "PRIMARY",
@@ -243,6 +273,21 @@
    "title": "onConsensus annotation: the knowledge complexity of interactive proof systems"
   },
   {
+   "edition": "Implementation documentation at 01b1e2d662a847ed7029770ecbaf6687398899dd",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:046165b640795db1ae33b6db2b5fae7c2a1fdf763c8cb7f10415dda266c19ba2",
+    "kind": "repository_file",
+    "path": "README.md",
+    "project": "onconsensus",
+    "repository": "microsoft/Nova",
+    "revision": "git:01b1e2d662a847ed7029770ecbaf6687398899dd",
+    "sensitivity": "public",
+    "source_id": "src.nova.readme"
+   },
+   "title": "Nova library documentation"
+  },
+  {
    "edition": "OpenSSL 3.5.0",
    "role": "IMPLEMENTATION",
    "source": {
@@ -346,6 +391,21 @@
     "source_id": "src.openssl.pke"
    },
    "title": "OpenSSL 3.5.0 EVP_PKEY_encrypt documentation"
+  },
+  {
+   "edition": "Implementation documentation at 636dfadc70ce26f2473870570bfd9ec352806b1d",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:3812e8c22da7551ea9a29325ac5cad04b5d84c5345313eb783418820e76e8143",
+    "kind": "repository_file",
+    "path": "doc/man7/EVP_SIGNATURE-SLH-DSA.pod",
+    "project": "onconsensus",
+    "repository": "openssl/openssl",
+    "revision": "git:636dfadc70ce26f2473870570bfd9ec352806b1d",
+    "sensitivity": "public",
+    "source_id": "src.openssl.slh-dsa"
+   },
+   "title": "OpenSSL SLH-DSA provider documentation"
   },
   {
    "edition": "OpenSSL 3.5.0",
@@ -511,6 +571,21 @@
     "source_id": "src.vrf.draft"
    },
    "title": "Verifiable Random Functions (Internet-Draft)"
+  },
+  {
+   "edition": "Implementation documentation at 2fcb787c2d4075d087a5b4e63a43760d744f03cb",
+   "role": "IMPLEMENTATION",
+   "source": {
+    "digest": "sha256:6b1239e55903125f9f69a43fe2febdde305f755dc4746e968eb24b4778d84bb0",
+    "kind": "repository_file",
+    "path": "book/src/tutorial/dkg.md",
+    "project": "onconsensus",
+    "repository": "ZcashFoundation/frost",
+    "revision": "git:2fcb787c2d4075d087a5b4e63a43760d744f03cb",
+    "sensitivity": "public",
+    "source_id": "src.zf.frost-dkg"
+   },
+   "title": "ZF FROST distributed key generation documentation"
   }
  ],
  "works": [

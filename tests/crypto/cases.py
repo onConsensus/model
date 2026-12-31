@@ -14,6 +14,7 @@ from typing import Any
 if __name__ == "__main__":
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import oc_testing
+from crypto.wave_cases import wave_files
 from oc.core.canonical import canonical_bytes, digest_bytes, pretty
 
 type Doc = dict[str, Any]
@@ -253,7 +254,7 @@ def committed() -> dict[str, bytes]:
     files = {name: pretty(document).encode() for name, document in documents.items()}
     files["ballot.json"] = BALLOT
     files.update({f"records/{name}": data for name, data in RECORDS.items()})
-    return files
+    return files | wave_files()
 
 
 if __name__ == "__main__":
