@@ -14,11 +14,13 @@ from typing import Any
 
 from oc.core.canonical import digest_object
 from oc.core.contracts import SCHEMA_VERSION, Task, check_version, parse_time
+from oc.core.errors import OcError
 from oc.core.interfaces import Action, ReviewRegistry, RightsEvaluator, RightsResult
 from oc.core.schema import validate
 from oc.router.reasons import RouterReason as R
-from oc.router.registry import ModelCard, Registry, is_qualified
+from oc.router.registry import ModelCard, Registry, correlation_groups, is_qualified
 from oc.router.roles import CAPABILITIES, OPERATIONS, ROLES, Mode, Operation
+from oc.runtime.hardware import BACKENDS
 
 AUDIENCE = "operator"
 HOSTED_DECISION = "hosted_transfer"
@@ -36,6 +38,7 @@ class Context:
     rights: RightsEvaluator
     reviews: ReviewRegistry
     tools: Collection[str]
+    excluded_cards: frozenset[str]
 
 
 def _rights_allow(context: Context, action: Action) -> bool:
@@ -67,6 +70,7 @@ def _hosted_permitted(context: Context, card: ModelCard) -> bool:
         decision.receipt_digest == permission["decision_digest"]
         and decision.subject_digest == subject
         and decision.decision_type == HOSTED_DECISION
+        and decision.role == "release_owner"
         and parse_time(decision.decided_at) <= now
         and (decision.expires is None or parse_time(decision.expires) > now)
         for decision in context.reviews.decisions(subject, task.as_of)
@@ -76,6 +80,11 @@ def _hosted_permitted(context: Context, card: ModelCard) -> bool:
 def hosted_permission_subject(task_digest: str, card: ModelCard) -> str:
     """The digest a human hosted-transfer decision has to name."""
     return digest_object("hosted_transfer", {"task": task_digest, "card": card.digest})
+
+
+def _known_capacity(measurement: dict[str, Any]) -> int | None:
+    value: int | None = measurement["value"] if measurement["basis"] != "UNKNOWN" else None
+    return value
 
 
 def _refusals(context: Context, operation: Operation, card: ModelCard) -> list[str]:
@@ -104,9 +113,10 @@ def _refusals(context: Context, operation: Operation, card: ModelCard) -> list[s
         R.ROUTER_UNQUALIFIED,
     )
     needed = operation.capabilities | set(request["required_capabilities"])
-    need(needed <= set(data["capabilities"]), R.ROUTER_CAPABILITY_MISSING)
+    tools_match = "tool_use" not in needed or operation.tool in data.get("supported_tools", ())
+    need(needed <= set(data["capabilities"]) and tools_match, R.ROUTER_CAPABILITY_MISSING)
     need(set(request["modalities"]) <= set(data["input_modalities"]), R.ROUTER_MODALITY_UNSUPPORTED)
-    need(card.family not in request["exclude_families"], R.ROUTER_CORRELATED_REVIEWER)
+    need(card.id not in context.excluded_cards, R.ROUTER_CORRELATED_REVIEWER)
 
     tokens_in, tokens_out = request["input_tokens"], request["output_tokens"]
     need(
@@ -121,18 +131,30 @@ def _refusals(context: Context, operation: Operation, card: ModelCard) -> list[s
     need(_rights_allow(context, Action.RETRIEVE_LOCAL), R.ROUTER_RIGHTS_BLOCKED)
     need(data["runtime"] in environment["runtimes"], R.ROUTER_RUNTIME_UNAVAILABLE)
     if card.hosted:
+        need(data["runtime"] == "hosted-api", R.ROUTER_RUNTIME_UNAVAILABLE)
+        need(sensitivity == "public", R.ROUTER_SENSITIVITY_BLOCKED)
         need(not environment["offline"], R.ROUTER_OFFLINE)
         need(_rights_allow(context, Action.TRANSFER_HOSTED), R.ROUTER_RIGHTS_BLOCKED)
         need(_hosted_permitted(context, card), R.ROUTER_HOSTED_NOT_PERMITTED)
     else:
+        accelerator = data.get("accelerator")
+        backend = BACKENDS.get(data["runtime"], frozenset())
+        need(bool(backend), R.ROUTER_RUNTIME_UNAVAILABLE)
         need(card.id in environment["installed_cards"], R.ROUTER_NOT_INSTALLED)
-        memory, available = data["memory_bytes"]["value"], environment["available_memory_bytes"]
+        memory = _known_capacity(data["memory_bytes"])
+        available = environment["available_memory_bytes"]
+        if accelerator is not None:
+            devices = environment.get("devices", {})
+            need(
+                accelerator in backend and accelerator in devices, R.ROUTER_ACCELERATOR_UNAVAILABLE
+            )
+            available = devices.get(accelerator)
         need(
             memory is not None and available is not None and memory <= available,
             R.ROUTER_MEMORY_EXCEEDED,
         )
 
-    latency = data["p95_latency_ms"]["value"]
+    latency = _known_capacity(data["p95_latency_ms"])
     need(latency is not None and latency <= task.budget.max_wall_ms, R.ROUTER_LATENCY_EXCEEDED)
     cost = card.cost_microusd(tokens_in, tokens_out)
     need(
@@ -152,11 +174,12 @@ def _rank(context: Context, card: ModelCard) -> tuple[Any, ...]:
     model has no advantage. The ID makes the order total.
     """
     request = context.request
+    data = card.data
     return (
         card.hosted,
         card.cost_microusd(request["input_tokens"], request["output_tokens"]),
-        card.data["memory_bytes"]["value"] or 0,
-        card.data["p95_latency_ms"]["value"],
+        _known_capacity(data["memory_bytes"]) or 0,
+        _known_capacity(data["p95_latency_ms"]),
         card.id,
     )
 
@@ -175,7 +198,14 @@ def route(
     for name, document in (("request", request), ("environment", environment)):
         check_version(document)
         validate(document, f"v1/router/{name}.schema.json")
-    context = Context(task, request, environment, registry, rights, reviews, tools)
+    excluded = set(request["exclude_families"])
+    blocked = frozenset(
+        card.id
+        for group in correlation_groups(registry.cards)
+        if excluded and any(member.family in excluded for member in group)
+        for card in group
+    )
+    context = Context(task, request, environment, registry, rights, reviews, tools, blocked)
     operation = OPERATIONS.get(request["operation"])
     considered: list[dict[str, Any]] = []
     kind, tool, chosen, code = "ABSTAIN", None, None, R.ROUTER_NO_ELIGIBLE_ROUTE
@@ -232,7 +262,7 @@ def route(
 
 
 def route_event(route_document: dict[str, Any]) -> dict[str, Any]:
-    """The telemetry form of a route: digests, codes and counts, never content."""
+    """A compact route summary. Use operations.event_for for an EventSink event."""
     return {
         "event": "route",
         "route_digest": route_document["route_digest"],
@@ -243,3 +273,34 @@ def route_event(route_document: dict[str, Any]) -> dict[str, Any]:
         "reason_codes": route_document["reason_codes"],
         "considered": len(route_document["considered"]),
     }
+
+
+@dataclass(frozen=True, slots=True)
+class EnsembleOptions:
+    route_digest: str
+    correlation_groups: tuple[tuple[str, ...], ...]
+
+    @property
+    def independent_verification(self) -> bool:
+        return False
+
+
+def ensemble_options(route_document: dict[str, Any], registry: Registry) -> EnsembleOptions:
+    """Group individually eligible local candidates without scheduling or authorizing calls."""
+    validate(route_document, "v1/router/route.schema.json")
+    body = {key: value for key, value in route_document.items() if key != "route_digest"}
+    digest = digest_object("route", body)
+    if (
+        route_document["route_digest"] != digest
+        or route_document["registry_digest"] != registry.digest
+    ):
+        raise OcError(R.ROUTER_ROUTE_MISMATCH, "the route or its registry changed")
+    if route_document["kind"] != "MODEL":
+        return EnsembleOptions(digest, ())
+    eligible = {entry["card_id"] for entry in route_document["considered"] if entry["eligible"]}
+    groups = tuple(
+        local
+        for group in correlation_groups(registry.cards)
+        if (local := tuple(card.id for card in group if card.id in eligible and not card.hosted))
+    )
+    return EnsembleOptions(digest, groups)

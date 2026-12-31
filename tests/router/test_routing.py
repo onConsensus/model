@@ -6,15 +6,23 @@ import unittest
 from typing import Any
 
 from core.test_schema import valid_task
+from oc.core.canonical import digest_object, pretty
 from oc.core.contracts import Task
 from oc.core.errors import Reason
 from oc.core.extensions import known_tools
 from oc.core.interfaces import Action, RightsDecision, RightsResult
 from oc.router.reasons import RouterReason
-from oc.router.registry import Registry, independent_families
+from oc.router.registry import DECISION_TYPE, Registry, independent_families, qualification_subject
 from oc.router.roles import CAPABILITIES, OPERATIONS, ROLES, Mode
-from oc.router.routing import HOSTED_DECISION, hosted_permission_subject, route, route_event
-from oc_testing import FIXTURES, ROOT, Case
+from oc.router.routing import (
+    HOSTED_DECISION,
+    ensemble_options,
+    hosted_permission_subject,
+    route,
+    route_event,
+)
+from oc_testing import FIXTURES, ROOT, Case, run_cli, write_tree
+from review.ledgers import Ledger, receipt
 from router import bundles
 from router.bundles import (
     Reviews,
@@ -141,12 +149,20 @@ class Routes(RouteCase):
             {"artifact": original["artifact"] | {"revision": "1" * 40}},
             {"quantization": {"method": "none", "bits": 4}},
             {"context_tokens": 16384},
+            {"allowed_sensitivity": ["public", "internal", "restricted"]},
+            {"family": "synthetic-different"},
+            {"input_modalities": ["text", "image"]},
+            {"capabilities": ["citations", "code", "tool_use"]},
+            {"max_output_tokens": 1025},
+            {"license": original["license"] | {"id": "another-license"}},
+            {"p95_latency_ms": {"value": 10, "basis": "ESTIMATED"}},
         ):
             with self.subTest(change=change):
                 self.assertRefused("ROUTER_UNQUALIFIED", card(**change), reviews=reviews)
         for change in (
             {"expires": bundles.AS_OF},
             {"decision_type": "editorial"},
+            {"role": "release_owner"},
             {"receipt_digest": "sha256:" + "2" * 64},
             {"decided_at": "2026-02-01T00:00:00Z"},
         ):
@@ -186,6 +202,8 @@ class Routes(RouteCase):
         unknown = {"value": None, "basis": "UNKNOWN"}
         self.assertRefused("ROUTER_MEMORY_EXCEEDED", card(memory_bytes=unknown))
         self.assertRefused("ROUTER_LATENCY_EXCEEDED", card(p95_latency_ms=unknown))
+        self.assertRefused("ROUTER_LATENCY_EXCEEDED", card(p95_latency_ms=unknown | {"value": 1}))
+        self.assertRefused("ROUTER_MEMORY_EXCEEDED", card(memory_bytes=unknown | {"value": 1}))
         self.assertRefused("ROUTER_MODALITY_UNSUPPORTED", request=request(modalities=["image"]))
         self.assertRefused("ROUTER_CAPABILITY_MISSING", card(capabilities=["code"]))
         self.assertRefused("ROUTER_RUNTIME_UNAVAILABLE", environment=environment(runtimes=[]))
@@ -196,6 +214,44 @@ class Routes(RouteCase):
         self.assertRefused("ROUTER_CORRELATED_REVIEWER", request=ask)
         same = Registry(registry(card(), card("fake-small"))).cards
         self.assertEqual(independent_families(same), 1)
+
+    def test_explicit_accelerator_uses_its_own_memory_pool(self) -> None:
+        model = card(accelerator="cuda")
+        exact = environment(devices={"cuda": 4 * bundles.GIB})
+        self.assertEqual(self.route(model, environment=exact)["kind"], "MODEL")
+        self.assertRefused(
+            "ROUTER_MEMORY_EXCEEDED", model, environment=environment(devices={"cuda": None})
+        )
+        refused = self.route(model, environment=environment(devices={"cpu": 64 * bundles.GIB}))
+        self.assertEqual(refused["kind"], "ABSTAIN")
+        self.assertIn("ROUTER_ACCELERATOR_UNAVAILABLE", refused["considered"][0]["reason_codes"])
+
+    def test_correlated_artifact_aliases_stay_in_one_group(self) -> None:
+        first = card()
+        alias = card("fake-small", family="synthetic-other", artifact=first["artifact"])
+        third = card("fake-third", family="synthetic-third")
+        models = Registry(registry(first, alias, third))
+        env = environment(installed_cards=["fake-local", "fake-small", "fake-third"])
+        report = self.route(first, alias, third, environment=env)
+        plan = ensemble_options(report, models)
+        self.assertEqual(plan.correlation_groups, (("fake-local", "fake-small"), ("fake-third",)))
+        self.assertFalse(plan.independent_verification)
+        filtered = self.route(
+            first, alias, third, environment=env, request=request(exclude_families=["synthetic-a"])
+        )
+        self.assertEqual(filtered["card_id"], "fake-third")
+        self.assertEqual(ensemble_options(filtered, models).correlation_groups, (("fake-third",),))
+        self.assertReason(
+            "ROUTER_ROUTE_MISMATCH", ensemble_options, report | {"card_id": "fake-third"}, models
+        )
+
+    def test_a_tool_using_model_needs_registered_tool_support(self) -> None:
+        model = card(capabilities=["citations", "tool_use"])
+        asked = request(required_capabilities=["tool_use"])
+        self.assertRefused("ROUTER_CAPABILITY_MISSING", model, request=asked)
+        self.assertEqual(
+            self.route(model | {"supported_tools": ["retrieve"]}, request=asked)["kind"], "MODEL"
+        )
 
     def test_cheapest_adequate_local_model_wins(self) -> None:
         small = card("fake-small", memory_bytes={"value": bundles.GIB, "basis": "ESTIMATED"})
@@ -243,6 +299,7 @@ class Hosted(RouteCase):
         document = self.hosted()
         self.assertEqual(document["card_id"], "fake-hosted")
         self.assertEqual(document["reason_codes"], ["ROUTER_HOSTED_PERMITTED"])
+        self.assertEqual(self.refusal(task=make_task("internal")), ["ROUTER_SENSITIVITY_BLOCKED"])
 
     def test_refused(self) -> None:
         offline = environment(offline=True, runtimes=["hosted-api"])
@@ -341,9 +398,59 @@ class Properties(RouteCase):
         self.assertReason(RouterReason.ROUTER_REGISTRY_INVALID, Registry, registry(card(), card()))
         self.assertReason(Reason.SCHEMA_INVALID, Registry, registry(card(owner="x")))
         self.assertReason(Reason.UNSUPPORTED_VERSION, Registry, {"schema_version": "2.0"})
+        original = card()
+        loaded = Registry(registry(original)).cards[0]
+        original["artifact"]["revision"] = "1" * 40
+        loaded.data["artifact"]["revision"] = "2" * 40
+        self.assertEqual(loaded.data["artifact"]["revision"], "0" * 40)
 
 
 class CommandLine(Case):
+    def test_local_review_ledger_can_qualify_the_fake_card(self) -> None:
+        folder = self.tempdir()
+        model = card()
+        data = make_task().to_dict()
+        reference = FIXTURES / "router" / "exact" / "policy.json"
+        policy = json.loads(reference.read_text())
+        policy["rules"] = [
+            policy["rules"][0] | {"source_id": item["source_id"]} for item in data["source_refs"]
+        ]
+        data["policy_revision"] = digest_object("policy_snapshot", policy)
+        write_tree(
+            folder,
+            {
+                "task.json": pretty(data).encode(),
+                "request.json": pretty(request()).encode(),
+                "environment.json": pretty(environment()).encode(),
+                "registry.json": pretty(registry(model)).encode(),
+                "policy.json": pretty(policy).encode(),
+            },
+        )
+        subject = qualification_subject(model, model["qualifications"][0])
+        verifier = "synthetic-reviewer"
+        ledger = Ledger().person(verifier, "verifier").person("synthetic-author", "author")
+        ledger.subject(subject).contribution("synthetic-author", "author", digest=subject)
+        ledger.add(
+            "assignment",
+            assignment_id="synthetic-model-review",
+            identity_ref=verifier,
+            subject_digest=subject,
+            decision_type=DECISION_TYPE,
+        )
+        ledger.add(
+            "receipt",
+            "2026-01-02T00:00:00Z",
+            **receipt(verifier, DECISION_TYPE, subject_digest=subject, role="verifier"),
+        )
+        decision = ledger.document["entries"][-1]["body"]
+        model["qualifications"][0]["decision_digest"] = digest_object("review.receipt", decision)
+        (folder / "registry.json").write_text(pretty(registry(model)), encoding="utf-8")
+        reviews = folder / "local-reviews.json"
+        reviews.write_text(pretty(ledger.document), encoding="utf-8")
+        self.assertEqual(run_cli("route", str(folder))[0], 4)
+        status, chosen = run_cli("route", str(folder), "--review-ledger", str(reviews))
+        self.assertEqual((status, chosen.get("card_id")), (0, "fake-local"), chosen)
+
     def test_committed_fixtures(self) -> None:
         for name, files in bundles.committed().items():
             for path, data in files.items():

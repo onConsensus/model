@@ -45,6 +45,34 @@
         "$ref": "../core/common.schema.json#/$defs/id"
       },
       "uniqueItems": true
+    },
+    "devices": {
+      "description": "Memory available to each declared execution target. Unknown memory is null.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpu": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "metal": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "cuda": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
     }
   }
 }

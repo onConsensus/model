@@ -17,6 +17,7 @@ from oc.runtime.reasons import RuntimeReason as R
 # files run code when they are loaded, so a record that lists one is refused.
 DATA_SUFFIXES = frozenset({".gguf", ".jinja", ".json", ".md", ".model", ".safetensors", ".txt"})
 WEIGHTS = {"gguf": ".gguf", "mlx": ".safetensors", "safetensors": ".safetensors"}
+FORMATS = {"fake": "fake", "llama.cpp": "gguf", "mlx-lm": "mlx", "vllm": "safetensors"}
 
 
 def check_record(record: Any) -> str:
@@ -32,8 +33,9 @@ def check_record(record: Any) -> str:
             R.RUNTIME_ARTIFACT_INVALID, "the tokenizer, template and licence must be listed files"
         )
     for path in paths:
-        suffix = Path(path).suffix.lower()
-        if suffix not in DATA_SUFFIXES and path != record["license"]["path"]:
+        suffix = safe_relpath(path).suffix.lower()
+        plain_license = path == record["license"]["path"] and not suffix
+        if suffix not in DATA_SUFFIXES and not plain_license:
             raise OcError(R.RUNTIME_ARTIFACT_INVALID, "a listed file may contain code", where=path)
     needed = WEIGHTS.get(record["format"])
     if needed and not any(path.lower().endswith(needed) for path in paths):
@@ -41,9 +43,37 @@ def check_record(record: Any) -> str:
     return digest_object("model_artifact", record)
 
 
-def verify_files(directory: Path, record: Any) -> str:
-    """Check that `directory` holds exactly the recorded files."""
+def _check_card(record: Any, card: Any, digest: str) -> None:
+    check_version(card)
+    validate(card, "v1/router/model_card.schema.json")
+    files = {item["path"]: item["digest"] for item in record["files"]}
+    artifact = {
+        "repository": record["source"]["repository"],
+        "revision": record["source"]["revision"],
+        "digest": digest,
+        "tokenizer_revision": record["tokenizer"]["revision"],
+        "template_digest": files[record["template"]["path"]],
+    }
+    license_record = {
+        "id": record["license"]["id"],
+        "text_digest": files[record["license"]["path"]],
+    }
+    if (
+        card["hosting"] != "local"
+        or card["card_id"] != record["card_id"]
+        or FORMATS.get(card["runtime"]) != record["format"]
+        or card["artifact"] != artifact
+        or card["quantization"] != record["quantization"]
+        or card["license"] != license_record
+    ):
+        raise OcError(R.RUNTIME_ARTIFACT_INVALID, "the artifact does not match the model card")
+
+
+def verify_files(directory: Path, record: Any, *, card: Any = None) -> str:
+    """Check the exact files and optionally their binding to a router card."""
     digest = check_record(record)
+    if card is not None:
+        _check_card(record, card, digest)
     present = {
         path.relative_to(directory).as_posix()
         for path in directory.rglob("*")

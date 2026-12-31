@@ -4,8 +4,9 @@
 qualified model, or nowhere. It runs no model itself.
 Refers to [#19](https://github.com/onConsensus/model/issues/19).
 
-**No model is qualified today.** On the command line every model is refused, and
-only exact tools are routed. That is the intended state.
+**No candidate model has been qualified.** The command line can take a local
+`--review-ledger` to check exact human decisions. Without a matching review,
+the available routes are exact tools and abstention.
 
 ## Order
 
@@ -15,7 +16,7 @@ only exact tools are routed. That is the intended state.
    may give it. When the tool is missing the router abstains; it never lets a
    model guess instead.
 3. **Qualified local models.**
-4. **A hosted model**, only if the network is on, the policy allows
+4. **A hosted model for public sources**, only if the network is on, the policy allows
    `transfer_hosted` for every source, and a person permitted this exact task to
    go to this exact model.
 5. **Abstain.**
@@ -27,10 +28,17 @@ eligible card is already qualified for the complexity, so size earns nothing.
 ## Qualification
 
 A card can claim a qualification, but the claim counts only if the review
-registry (#6) holds the human decision it names. That decision covers the exact
-artifact, quantization, runtime, context size, role, operations, complexity and
-expiry. Changing any of them withdraws it. So editing the registry file cannot
-qualify a model.
+registry (#6) holds the decision it names from a verifier or scientific reviewer.
+The subject binds the full model card and the specific role, operations,
+complexity, evaluation digest and expiry. Changes to sensitivity, family,
+modalities, tools, license or capacity require a new decision. Receipts for the
+older partial digest need to be reissued after review.
+
+A real local card names a tokenizer revision, template digest and accelerator.
+The environment records available bytes per target using `devices`, keyed by
+`cpu`, `metal` or `cuda`. The router checks that pool for the selected accelerator.
+`oc capacity verify-artifact --card` checks that the installed files match the
+router's artifact, tokenizer, template, quantization and license pins.
 
 ## Operations and roles
 
@@ -57,14 +65,18 @@ If a tool is not installed, its operation abstains with
 
 Models that share training lineage share a `family`. A request for a second
 opinion lists the families that produced the work in `exclude_families`.
-`independent_families` counts how many separate opinions a set of models can
-give at most. Agreement between models is never an approval.
+Known aliases with the same artifact digest also share their group, even when
+the cards use different family labels. `ensemble_options` returns correlation
+groups over individually eligible local candidates from a digest-checked route.
+It schedules no calls and adds no budget or permission. Agreement among their
+outputs carries no independent verification or approval.
 
 ## Unknown facts
 
 A fact nobody has established is `null` on the card, and `null` never satisfies
 a requirement. Memory and latency also record whether they were `MEASURED`,
-`ESTIMATED` or `UNKNOWN`. The capacity protocol (#28) produces the measurements.
+`ESTIMATED` or `UNKNOWN`. A number with `UNKNOWN` basis is ignored. The capacity
+protocol (#28) produces the measurements.
 
 ## Try it
 
@@ -73,5 +85,9 @@ PYTHONPATH=src python -m oc route tests/fixtures/synthetic/router/exact
 ```
 
 The result lists every card considered and each reason it was refused. It
-contains no prompt or source text, and neither does the event that
-`route_event` derives from it.
+contains no prompt or source text. `route_event` produces a compact summary
+for display. Operations telemetry uses `oc.operations.telemetry.event_for`
+with the full route and task to create an `EventSink` event.
+
+The private local model roadmap and P06 authority record were unavailable.
+The route fixtures use invented model cards and review receipts.

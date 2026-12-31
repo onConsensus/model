@@ -12,12 +12,13 @@ from oc.core.contracts import Task
 from oc.core.extensions import Command, known_tools
 from oc.core.interfaces import HumanDecision
 from oc.core.offline import SnapshotPolicy
+from oc.review.ledger import ReviewLedger
 from oc.router.registry import Registry
 from oc.router.routing import route
 
 
 class NoReviews:
-    """Used until the review area (#6) provides a registry. Nothing is qualified."""
+    """The default registry when no review evidence is supplied."""
 
     def decisions(self, subject_digest: str, as_of: str) -> Sequence[HumanDecision]:
         return ()
@@ -28,6 +29,9 @@ def _configure(parser: argparse.ArgumentParser) -> None:
         "bundle",
         type=Path,
         help="directory with task, policy, request, environment and registry .json files",
+    )
+    parser.add_argument(
+        "--review-ledger", type=Path, help="local review ledger for exact decisions"
     )
 
 
@@ -40,7 +44,7 @@ def _run(args: argparse.Namespace) -> int:
         load_file(bundle / "environment.json"),
         Registry(load_file(bundle / "registry.json")),
         rights=SnapshotPolicy.load(bundle / "policy.json"),
-        reviews=NoReviews(),
+        reviews=ReviewLedger(load_file(args.review_ledger)) if args.review_ledger else NoReviews(),
         tools=tools,
     )
     emit(document)

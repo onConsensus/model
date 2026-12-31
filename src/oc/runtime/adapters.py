@@ -12,9 +12,11 @@ import importlib.util
 import shutil
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
+from pathlib import Path
 from typing import Any, Protocol, runtime_checkable
 
 from oc.core.errors import OcError
+from oc.runtime.hardware import BACKENDS, Accelerator, Hardware
 from oc.runtime.reasons import RuntimeReason as R
 
 
@@ -27,6 +29,7 @@ class Capability:
     modalities: frozenset[str]
     features: frozenset[str]
     memory_bytes: int | None
+    accelerator: Accelerator | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -56,6 +59,7 @@ class LaunchPlan:
     argv: tuple[str, ...]
     env: Mapping[str, str]
     after_start: tuple[str, ...]
+    accelerator: Accelerator | None = None
 
 
 @runtime_checkable
@@ -66,7 +70,13 @@ class InferenceAdapter(Protocol):
     def available(self) -> bool: ...
 
     def plan_launch(
-        self, model_path: str, *, context_tokens: int, sessions: int, port: int
+        self,
+        model_path: str,
+        *,
+        context_tokens: int,
+        sessions: int,
+        port: int,
+        accelerator: Accelerator | None = None,
     ) -> LaunchPlan: ...
 
     def generate(self, request: InferenceRequest) -> InferenceResult: ...
@@ -96,6 +106,8 @@ def preflight(
     ):
         raise OcError(R.RUNTIME_MEMORY_UNAVAILABLE, "enough memory is not known to be available")
     tokens = count_tokens(request.prompt)
+    if type(tokens) is not int or tokens < 0:
+        raise OcError(R.RUNTIME_RESPONSE_INVALID, "the pinned tokenizer returned an invalid count")
     if (
         request.max_output_tokens < 1
         or request.max_output_tokens > capability.max_output_tokens
@@ -109,6 +121,10 @@ def preflight(
 
 def check_result(result: InferenceResult, *, sent_tokens: int) -> InferenceResult:
     """Refuse a reply to a prompt other than the one that was sent."""
+    if type(result.prompt_tokens) is not int:
+        raise OcError(
+            R.RUNTIME_RESPONSE_INVALID, "the reported prompt token count is not an integer"
+        )
     if result.prompt_tokens != sent_tokens:
         raise OcError(
             R.RUNTIME_PROMPT_ALTERED, "the server read a different number of prompt tokens"
@@ -131,6 +147,8 @@ def parse_completion(document: Any) -> InferenceResult:
         raise OcError(R.RUNTIME_RESPONSE_INVALID, "a required field is missing") from None
     if not isinstance(text, str) or type(prompt) is not int or type(output) is not int:
         raise OcError(R.RUNTIME_RESPONSE_INVALID, "a field has the wrong type")
+    if prompt < 0 or output < 0:
+        raise OcError(R.RUNTIME_RESPONSE_INVALID, "a token count is negative")
     if document.get("truncated") or choice.get("truncated"):
         raise OcError(R.RUNTIME_PROMPT_ALTERED, "the server reports that it truncated")
     if finish != "stop":
@@ -145,6 +163,30 @@ class _Server:
 
     def generate(self, request: InferenceRequest) -> InferenceResult:
         raise OcError(R.RUNTIME_LIVE_DISABLED, "live inference has not been authorized")
+
+    def _plan_target(
+        self,
+        model_path: str,
+        context_tokens: int,
+        sessions: int,
+        port: int,
+        accelerator: Accelerator,
+    ) -> None:
+        if accelerator not in BACKENDS[self.id]:
+            raise OcError(
+                R.RUNTIME_ACCELERATOR_UNAVAILABLE, "the runtime does not support this target"
+            )
+        if (
+            not Path(model_path).is_absolute()
+            or any(ord(char) < 32 for char in model_path)
+            or any(
+                type(value) is not int or value < 1 for value in (context_tokens, sessions, port)
+            )
+            or port > 65535
+        ):
+            raise OcError(
+                R.RUNTIME_LAUNCH_INVALID, "use an absolute local path and valid launch limits"
+            )
 
 
 # Keeps the Hugging Face libraries from downloading a missing file.
@@ -163,8 +205,16 @@ class MlxLm(_Server):
         return importlib.util.find_spec("mlx_lm") is not None
 
     def plan_launch(
-        self, model_path: str, *, context_tokens: int, sessions: int, port: int
+        self,
+        model_path: str,
+        *,
+        context_tokens: int,
+        sessions: int,
+        port: int,
+        accelerator: Accelerator | None = None,
     ) -> LaunchPlan:
+        target = accelerator or Accelerator.METAL
+        self._plan_target(model_path, context_tokens, sessions, port, target)
         return LaunchPlan(
             argv=(
                 "mlx_lm.server",
@@ -181,6 +231,7 @@ class MlxLm(_Server):
                 "the server has no context flag: preflight is the only limit",
                 f"every request names the model {self.REQUEST_MODEL}",
             ),
+            accelerator=target,
         )  # fmt: skip
 
 
@@ -193,8 +244,16 @@ class LlamaCpp(_Server):
         return shutil.which("llama-server") is not None
 
     def plan_launch(
-        self, model_path: str, *, context_tokens: int, sessions: int, port: int
+        self,
+        model_path: str,
+        *,
+        context_tokens: int,
+        sessions: int,
+        port: int,
+        accelerator: Accelerator | None = None,
     ) -> LaunchPlan:
+        target = accelerator or Accelerator.CPU
+        self._plan_target(model_path, context_tokens, sessions, port, target)
         return LaunchPlan(
             argv=(
                 "llama-server",
@@ -203,6 +262,7 @@ class LlamaCpp(_Server):
                 "--port", str(port),
                 "--ctx-size", str(context_tokens * sessions),
                 "--parallel", str(sessions),
+                "--n-gpu-layers", "0" if target is Accelerator.CPU else "999",
                 "--no-context-shift",
                 "--offline",
                 "--no-ui",
@@ -211,7 +271,9 @@ class LlamaCpp(_Server):
             after_start=(
                 "GET /health returns 200; 503 means the model is still loading",
                 f"GET /props reports {sessions} slots of at least {context_tokens} tokens",
+                f"the binary and process use the declared {target.value} target",
             ),
+            accelerator=target,
         )  # fmt: skip
 
 
@@ -228,8 +290,16 @@ class Vllm(_Server):
         return importlib.util.find_spec("vllm") is not None
 
     def plan_launch(
-        self, model_path: str, *, context_tokens: int, sessions: int, port: int
+        self,
+        model_path: str,
+        *,
+        context_tokens: int,
+        sessions: int,
+        port: int,
+        accelerator: Accelerator | None = None,
     ) -> LaunchPlan:
+        target = accelerator or Accelerator.CUDA
+        self._plan_target(model_path, context_tokens, sessions, port, target)
         return LaunchPlan(
             argv=(
                 "vllm", "serve", model_path,
@@ -243,6 +313,7 @@ class Vllm(_Server):
                 "recheck every flag against the installed version",
                 "a prompt one token over the limit is refused, not truncated",
             ),
+            accelerator=target,
         )  # fmt: skip
 
 
@@ -264,9 +335,15 @@ class Fake:
         return self._present
 
     def plan_launch(
-        self, model_path: str, *, context_tokens: int, sessions: int, port: int
+        self,
+        model_path: str,
+        *,
+        context_tokens: int,
+        sessions: int,
+        port: int,
+        accelerator: Accelerator | None = None,
     ) -> LaunchPlan:
-        return LaunchPlan((), {}, ())
+        return LaunchPlan((), {}, (), accelerator)
 
     def generate(self, request: InferenceRequest) -> InferenceResult:
         if not self._present:
@@ -296,17 +373,34 @@ def infer(
     *,
     count_tokens: Callable[[str], int],
     available_memory_bytes: int | None,
+    hardware: Hardware | None = None,
 ) -> InferenceResult:
     """Check, generate and check again. There is no fallback to another adapter."""
     if not adapter.available():
         raise OcError(R.RUNTIME_UNAVAILABLE, "the runtime is not installed")
+    if capability.accelerator is not None and (
+        hardware is None
+        or hardware.accelerator != capability.accelerator
+        or hardware.accelerator not in BACKENDS.get(adapter.id, ())
+    ):
+        raise OcError(R.RUNTIME_ACCELERATOR_UNAVAILABLE, "the required target is unavailable")
     sent = preflight(
         request,
         capability,
         count_tokens=count_tokens,
-        available_memory_bytes=available_memory_bytes,
+        available_memory_bytes=hardware.available_memory_bytes
+        if hardware
+        else available_memory_bytes,
     )
-    return check_result(adapter.generate(request), sent_tokens=sent)
+    result = check_result(adapter.generate(request), sent_tokens=sent)
+    if (
+        type(result.output_tokens) is not int
+        or not 0 <= result.output_tokens <= request.max_output_tokens
+    ):
+        raise OcError(
+            R.RUNTIME_RESPONSE_INVALID, "the reported output count exceeds the request budget"
+        )
+    return result
 
 
 ADAPTERS: tuple[InferenceAdapter, ...] = (MlxLm(), LlamaCpp(), Vllm())
