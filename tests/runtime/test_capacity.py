@@ -2,54 +2,11 @@ import json
 import unittest
 from typing import Any
 
-from oc.core.canonical import digest_bytes, load_file
+from oc.core.canonical import digest_bytes, load_file, pretty
 from oc.runtime.capacity import percentile, plan_capacity, summarize
 from oc.runtime.cli import CANDIDATES
-from oc_testing import Case, run_cli
-
-
-def candidates(limit: int | None = 16896) -> dict[str, Any]:
-    return {
-        "schema_version": "1.0",
-        "recorded_at": "2026-01-01T00:00:00Z",
-        "candidates": [
-            {
-                "candidate_id": "fake",
-                "kind": "generate",
-                "hosting": "local",
-                "repository": "synthetic/fake",
-                "claimed_license": None,
-                "claimed_context_tokens": limit,
-                "claim_source": "invented",
-                "verified": False,
-            }
-        ],
-    }
-
-
-PLAN = plan_capacity(candidates())
-CELL = "fake.in4096.s1.warm"
-
-
-def sample(**changes: Any) -> dict[str, Any]:
-    return {
-        "schema_version": "1.0",
-        "cell_id": CELL,
-        "plan_digest": PLAN["plan_digest"],
-        "basis": "MEASURED",
-        "artifact_digest": digest_bytes(b"artifact"),
-        "machine": "synthetic-machine",
-        "outcome": "OK",
-        "load_ms": 0,
-        "first_token_ms": 100,
-        "total_ms": 1000,
-        "prompt_tokens": 4096,
-        "output_tokens": 50,
-        "peak_memory_bytes": 1000,
-        "energy_millijoules": None,
-        "cost_microusd": 0,
-        "quality_passed": True,
-    } | changes
+from oc_testing import FIXTURES, Case, run_cli
+from runtime.bundles import CELL, PLAN, candidates, documents, sample
 
 
 def cell(report: dict[str, Any], cell_id: str = CELL) -> dict[str, Any]:
@@ -58,6 +15,17 @@ def cell(report: dict[str, Any], cell_id: str = CELL) -> dict[str, Any]:
 
 
 class Plan(Case):
+    def test_synthetic_files_match_their_generator(self) -> None:
+        fixtures = FIXTURES / "runtime"
+        for name, value in documents().items():
+            self.assertEqual(pretty(value), (fixtures / name).read_text(encoding="utf-8"))
+        first = summarize(PLAN, documents()["synthetic-samples.json"])
+        second = summarize(PLAN, load_file(fixtures / "synthetic-samples.json"))
+        self.assertEqual(pretty(first), pretty(second))
+        result = cell(first, "fake.in16384.s1.warm")
+        self.assertEqual((result["mismatched_samples"], result["simulated"]), (1, 1))
+        self.assertFalse(result["complete"])
+
     def test_matrix(self) -> None:
         support = {c["input_tokens"]: c["support"] for c in PLAN["cells"]}
         # 16384 + 512 = 16896 fits exactly. 32768 does not.
@@ -71,6 +39,16 @@ class Plan(Case):
         self.assertEqual(plan, plan_capacity(load_file(CANDIDATES)))
         self.assertEqual(set(plan["consent"].values()), {False})
         self.assertEqual(len({c["cell_id"] for c in plan["cells"]}), 60)
+        self.assertEqual(plan["baseline"], "exact_retrieval")
+        for kind, workload in (("embedding", "candidate_recall"), ("reranker", "ranking_quality")):
+            cells = [c for c in plan["cells"] if kind in c["candidate_id"]]
+            self.assertEqual({c["workload"] for c in cells}, {workload})
+            self.assertEqual({c["output_limit_tokens"] for c in cells}, {0})
+
+    def test_duplicate_candidate_ids_are_refused(self) -> None:
+        data = candidates()
+        data["candidates"] *= 2
+        self.assertReason("RUNTIME_SAMPLE_INVALID", plan_capacity, data)
 
     def test_percentiles(self) -> None:
         self.assertEqual(percentile(range(1, 21), 95), 19)
@@ -80,6 +58,31 @@ class Plan(Case):
 
 
 class Report(Case):
+    def test_mismatched_prompts_never_complete_a_larger_cell(self) -> None:
+        key = "fake.in16384.s1.warm"
+        wrong = sample(cell_id=key, prompt_tokens=10)
+        valid = sample(cell_id=key, prompt_tokens=16384)
+        over_output = valid | {"output_tokens": 513}
+        report = summarize(PLAN, [wrong] * 20 + [valid] * 19 + [over_output])
+        found = cell(report, key)
+        self.assertEqual(
+            (found["attempts"], found["succeeded"], found["mismatched_samples"]), (40, 19, 21)
+        )
+        self.assertFalse(found["complete"])
+        self.assertIsNone(found["total_ms"]["p95"])
+        self.assertIn(key, report["missing_cells"])
+        self.assertIn("RUNTIME_SAMPLE_SHAPE_MISMATCH", report["reason_codes"])
+        self.assertTrue(cell(summarize(PLAN, [valid] * 20), key)["complete"])
+
+    def test_embedding_has_no_generation_token_budget(self) -> None:
+        data = candidates()
+        data["candidates"][0]["kind"] = "embed"
+        plan = plan_capacity(data)
+        measurement = sample(plan_digest=plan["plan_digest"], output_tokens=0, first_token_ms=None)
+        report = summarize(plan, [measurement] * 20)
+        self.assertTrue(cell(report)["complete"])
+        self.assertEqual(cell(report)["first_token_ms"], {"p50": None, "p95": None})
+
     def test_complete_cell(self) -> None:
         report = summarize(PLAN, [sample(total_ms=1000 + n) for n in range(20)])
         done = cell(report)
@@ -118,7 +121,13 @@ class Report(Case):
 
     def test_cold_and_warm_stay_apart(self) -> None:
         cold = "fake.in4096.s1.cold"
-        report = summarize(PLAN, [sample(total_ms=10), sample(cell_id=cold, total_ms=90)])
+        report = summarize(
+            PLAN,
+            [
+                sample(total_ms=10, first_token_ms=5),
+                sample(cell_id=cold, total_ms=90, first_token_ms=8),
+            ],
+        )
         self.assertEqual(cell(report)["total_ms"]["p50"], 10)
         self.assertEqual(cell(report, cold)["total_ms"]["p50"], 90)
 

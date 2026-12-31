@@ -109,7 +109,7 @@ def human_decision(subject: str, kind: str, receipt: str, **changes: Any) -> Hum
         "receipt_digest": receipt,
         "subject_digest": subject,
         "decision_type": kind,
-        "role": "release_owner",
+        "role": "verifier" if kind == DECISION_TYPE else "release_owner",
         "identity_ref": "synthetic-person",
         "decided_at": "2026-01-01T00:00:00Z",
         "expires": LATER,

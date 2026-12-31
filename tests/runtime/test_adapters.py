@@ -1,7 +1,8 @@
 import unittest
+from dataclasses import replace
 from typing import Any
 
-from oc.core.canonical import digest_bytes
+from oc.core.canonical import digest_bytes, pretty
 from oc.core.contracts import SourceRef
 from oc.core.errors import Reason
 from oc.core.paths import line_span
@@ -18,7 +19,9 @@ from oc.runtime.adapters import (
 )
 from oc.runtime.artifacts import check_record, verify_files
 from oc.runtime.chunks import chunk_source
-from oc_testing import Case, write_tree
+from oc.runtime.hardware import Accelerator, Hardware
+from oc_testing import Case, run_cli, write_tree
+from router.bundles import card as router_card
 
 CAPABILITY = Capability(10, 4, frozenset({"text"}), frozenset({"citations"}), 1000)
 
@@ -28,12 +31,14 @@ class Inference(Case):
         output = options.pop("output", 4)
         capability = options.pop("capability", CAPABILITY)
         memory = options.pop("memory", 1000)
+        hardware = options.pop("hardware", None)
         return infer(
             adapter or Fake({"one two": "a cited answer"}),
             InferenceRequest(prompt, output, **options),
             capability,
             count_tokens=count_words,
             available_memory_bytes=memory,
+            hardware=hardware,
         )
 
     def test_answer_and_abstention(self) -> None:
@@ -66,6 +71,42 @@ class Inference(Case):
             with self.subTest(code=code):
                 self.assertReason(code, self.infer, **options)
 
+    def test_device_memory_and_compatibility(self) -> None:
+        cuda = replace(CAPABILITY, accelerator=Accelerator.CUDA)
+        self.assertReason("RUNTIME_ACCELERATOR_UNAVAILABLE", self.infer, capability=cuda)
+        self.assertReason(
+            "RUNTIME_ACCELERATOR_UNAVAILABLE",
+            self.infer,
+            capability=cuda,
+            hardware=Hardware(Accelerator.METAL, 2000),
+        )
+        self.assertReason(
+            "RUNTIME_MEMORY_UNAVAILABLE",
+            self.infer,
+            capability=cuda,
+            hardware=Hardware(Accelerator.CUDA, None),
+        )
+        self.assertEqual(
+            self.infer(capability=cuda, hardware=Hardware(Accelerator.CUDA, 1000)).output_tokens, 3
+        )
+
+    def test_a_fake_backend_cannot_report_unbudgeted_output(self) -> None:
+        class BadBackend(Fake):
+            def generate(self, request: InferenceRequest) -> InferenceResult:
+                return InferenceResult("untrusted", 2, request.max_output_tokens + 1)
+
+        self.assertReason("RUNTIME_RESPONSE_INVALID", self.infer, adapter=BadBackend())
+        for count in (-1, True):
+            self.assertReason(
+                "RUNTIME_RESPONSE_INVALID",
+                infer,
+                Fake(),
+                InferenceRequest("x", 1),
+                CAPABILITY,
+                count_tokens=lambda _, measured=count: measured,
+                available_memory_bytes=1000,
+            )
+
     def test_silent_truncation_is_detected(self) -> None:
         class Truncating(Fake):
             def generate(self, request: InferenceRequest) -> InferenceResult:
@@ -86,6 +127,7 @@ class Inference(Case):
             {"choices": [good, good], "usage": usage},
             {"choices": [good | {"text": None}], "usage": usage},
             {"choices": [good], "usage": usage | {"prompt_tokens": True}},
+            {"choices": [good], "usage": usage | {"completion_tokens": -1}},
         ):  # fmt: skip
             self.assertReason("RUNTIME_RESPONSE_INVALID", parse_completion, document)
         self.assertReason(
@@ -113,6 +155,28 @@ class Inference(Case):
                 offline = plan.env.get("HF_HUB_OFFLINE") == "1" or "--offline" in plan.argv
                 self.assertTrue(offline)
         self.assertEqual(MlxLm.REQUEST_MODEL, "default_model")
+
+    def test_launch_targets_are_explicit_and_local(self) -> None:
+        expected = (Accelerator.METAL, Accelerator.CPU, Accelerator.CUDA)
+        for adapter, target in zip(ADAPTERS, expected, strict=True):
+            options = {"context_tokens": 4096, "sessions": 1, "port": 8888}
+            self.assertEqual(adapter.plan_launch("/models/demo", **options).accelerator, target)
+            self.assertReason("RUNTIME_LAUNCH_INVALID", adapter.plan_launch, "org/model", **options)
+            self.assertReason(
+                "RUNTIME_LAUNCH_INVALID",
+                adapter.plan_launch,
+                "/models/demo",
+                **(options | {"port": 65536}),
+            )
+        self.assertReason(
+            "RUNTIME_ACCELERATOR_UNAVAILABLE",
+            ADAPTERS[0].plan_launch,
+            "/models/demo",
+            context_tokens=10,
+            sessions=1,
+            port=8001,
+            accelerator=Accelerator.CUDA,
+        )
 
     def test_llama_context_is_per_session(self) -> None:
         plan = ADAPTERS[1].plan_launch("/m.gguf", context_tokens=4096, sessions=2, port=1)
@@ -190,6 +254,46 @@ def record(**changes: Any) -> dict[str, Any]:
 
 
 class Artifacts(Case):
+    def test_explicit_missing_card_is_refused_by_command(self) -> None:
+        root = self.tempdir()
+        files = root / "model"
+        write_tree(files, FILES)
+        manifest, card_file = root / "manifest.json", root / "card.json"
+        manifest.write_text(pretty(record()), encoding="utf-8")
+        card_file.write_text("null", encoding="utf-8")
+        status, response = run_cli(
+            "capacity", "verify-artifact", str(manifest), str(files), "--card", str(card_file)
+        )
+        self.assertEqual(status, 3)
+        self.assertIn("RUNTIME_ARTIFACT_INVALID", str(response))
+
+    def test_card_pins_the_exact_tokenizer_template_and_license(self) -> None:
+        snapshot = record()
+        root = self.tempdir()
+        write_tree(root, FILES)
+        pinned = router_card(
+            runtime="llama.cpp",
+            accelerator="cpu",
+            artifact={
+                "repository": snapshot["source"]["repository"],
+                "revision": "0" * 40,
+                "digest": check_record(snapshot),
+                "tokenizer_revision": "0" * 40,
+                "template_digest": digest_bytes(FILES["template.jinja"]),
+            },
+            quantization=snapshot["quantization"],
+            license={"id": "synthetic", "text_digest": digest_bytes(FILES["LICENSE"])},
+        )
+        self.assertEqual(verify_files(root, snapshot, card=pinned), pinned["artifact"]["digest"])
+        for key, value in (
+            ("template_digest", digest_bytes(b"other")),
+            ("tokenizer_revision", "1" * 40),
+        ):
+            changed = pinned | {"artifact": pinned["artifact"] | {key: value}}
+            self.assertReason(
+                "RUNTIME_ARTIFACT_INVALID", verify_files, root, snapshot, card=changed
+            )
+
     def test_exact_files(self) -> None:
         root = self.tempdir()
         write_tree(root, FILES)
@@ -217,6 +321,14 @@ class Artifacts(Case):
             self.assertReason("RUNTIME_ARTIFACT_INVALID", check_record, record(**changes))
         self.assertReason(
             Reason.SCHEMA_INVALID, check_record, record(license={"id": None, "path": "LICENSE"})
+        )
+        self.assertReason(
+            "RUNTIME_ARTIFACT_INVALID",
+            check_record,
+            record(
+                license={"id": "synthetic", "path": "license.py"},
+                files=files + [{"path": "license.py"} | size],
+            ),
         )
 
 

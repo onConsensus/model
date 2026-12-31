@@ -87,6 +87,13 @@
             "null"
           ],
           "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "tokenizer_revision": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "template_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
         }
       }
     },
@@ -317,6 +324,20 @@
     },
     "valid_until": {
       "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "accelerator": {
+      "enum": [
+        "cpu",
+        "metal",
+        "cuda"
+      ]
+    },
+    "supported_tools": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
     }
   }
 }

@@ -211,6 +211,10 @@
                 "minimum": 0
               }
             }
+          },
+          "mismatched_samples": {
+            "type": "integer",
+            "minimum": 0
           }
         }
       }

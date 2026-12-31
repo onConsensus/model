@@ -1,0 +1,38 @@
+[
+  {
+    "artifact_digest": "sha256:c7c5c1d70c5dec4416ab6158afd0b223ef40c29b1dc1f97ed9428b94d4cadb1c",
+    "basis": "SIMULATED",
+    "cell_id": "fake.in16384.s1.warm",
+    "cost_microusd": 0,
+    "energy_millijoules": null,
+    "first_token_ms": 100,
+    "load_ms": 0,
+    "machine": "synthetic-machine",
+    "outcome": "OK",
+    "output_tokens": 50,
+    "peak_memory_bytes": 1000,
+    "plan_digest": "sha256:25933e1cd0a98b2b1896d15ae0904c637ea1952cbffbc3b6ee77d0f0f6cc0581",
+    "prompt_tokens": 16384,
+    "quality_passed": true,
+    "schema_version": "1.0",
+    "total_ms": 1000
+  },
+  {
+    "artifact_digest": "sha256:c7c5c1d70c5dec4416ab6158afd0b223ef40c29b1dc1f97ed9428b94d4cadb1c",
+    "basis": "MEASURED",
+    "cell_id": "fake.in16384.s1.warm",
+    "cost_microusd": 0,
+    "energy_millijoules": null,
+    "first_token_ms": 100,
+    "load_ms": 0,
+    "machine": "synthetic-machine",
+    "outcome": "OK",
+    "output_tokens": 50,
+    "peak_memory_bytes": 1000,
+    "plan_digest": "sha256:25933e1cd0a98b2b1896d15ae0904c637ea1952cbffbc3b6ee77d0f0f6cc0581",
+    "prompt_tokens": 10,
+    "quality_passed": true,
+    "schema_version": "1.0",
+    "total_ms": 1000
+  }
+]

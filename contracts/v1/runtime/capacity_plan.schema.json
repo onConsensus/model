@@ -96,6 +96,17 @@
               "$ref": "../core/common.schema.json#/$defs/reason_code"
             },
             "uniqueItems": true
+          },
+          "output_limit_tokens": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "workload": {
+            "enum": [
+              "grounded_answers",
+              "candidate_recall",
+              "ranking_quality"
+            ]
           }
         }
       }
@@ -122,6 +133,9 @@
     },
     "plan_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "baseline": {
+      "const": "exact_retrieval"
     }
   }
 }

@@ -24,11 +24,20 @@ METRICS = (
     "output_tokens_per_1000s", "peak_memory_bytes", "quality_passed", "total_ms",
 )  # fmt: skip
 
+WORKLOAD = {
+    "generate": "grounded_answers",
+    "embed": "candidate_recall",
+    "rerank": "ranking_quality",
+}
+
 
 def plan_capacity(candidates: Any) -> dict[str, Any]:
     """The full matrix, including cells that cannot run and why."""
     check_version(candidates)
     validate(candidates, "v1/runtime/candidates.schema.json")
+    ids = {candidate["candidate_id"] for candidate in candidates["candidates"]}
+    if len(ids) != len(candidates["candidates"]):
+        raise OcError(R.RUNTIME_SAMPLE_INVALID, "candidate IDs must be unique")
     cells: list[dict[str, Any]] = []
     for candidate in sorted(candidates["candidates"], key=lambda item: str(item["candidate_id"])):
         name, limit = candidate["candidate_id"], candidate["claimed_context_tokens"]
@@ -50,6 +59,8 @@ def plan_capacity(candidates: Any) -> dict[str, Any]:
                             "input_tokens": tokens,
                             "sessions": sessions,
                             "path": path,
+                            "output_limit_tokens": output,
+                            "workload": WORKLOAD[candidate["kind"]],
                             "support": support,
                             "reason_codes": codes,
                         }
@@ -61,6 +72,7 @@ def plan_capacity(candidates: Any) -> dict[str, Any]:
         "output_tokens": OUTPUT_TOKENS,
         "samples_per_cell": SAMPLES_PER_CELL,
         "metrics": list(METRICS),
+        "baseline": "exact_retrieval",
         "cells": cells,
         "consent": {"download": False, "live_inference": False, "spend": False},
     }
@@ -90,14 +102,21 @@ def summarize(plan: Any, samples: Sequence[Any]) -> dict[str, Any]:
     body = {key: value for key, value in plan.items() if key != "plan_digest"}
     if digest_object("capacity_plan", body) != plan["plan_digest"]:
         raise OcError(R.RUNTIME_SAMPLE_INVALID, "the plan was changed")
-    by_cell: dict[str, list[dict[str, Any]]] = {cell["cell_id"]: [] for cell in plan["cells"]}
-    supported = {cell["cell_id"] for cell in plan["cells"] if cell["support"] != "UNSUPPORTED"}
+    planned = {cell["cell_id"]: cell for cell in plan["cells"]}
+    if len(planned) != len(plan["cells"]) or plan["samples_per_cell"] < SAMPLES_PER_CELL:
+        raise OcError(R.RUNTIME_SAMPLE_INVALID, "invalid cell IDs or minimum sample count")
+    by_cell: dict[str, list[dict[str, Any]]] = {name: [] for name in planned}
+    supported = {name for name, cell in planned.items() if cell["support"] != "UNSUPPORTED"}
     for sample in samples:
         check_version(sample)
         validate(sample, "v1/runtime/sample.schema.json")
         if sample["plan_digest"] != plan["plan_digest"] or sample["cell_id"] not in supported:
             raise OcError(R.RUNTIME_SAMPLE_INVALID, "the sample belongs to no runnable cell")
-        needed = ("first_token_ms", "total_ms", "prompt_tokens", "output_tokens")
+        cell = planned[sample["cell_id"]]
+        limit = cell.get("output_limit_tokens", plan["output_tokens"])
+        needed: tuple[str, ...] = ("total_ms", "prompt_tokens", "output_tokens")
+        if limit:
+            needed += ("first_token_ms",)
         if sample["outcome"] == "OK" and any(sample[name] is None for name in needed):
             raise OcError(R.RUNTIME_SAMPLE_INVALID, "a successful sample lacks a measurement")
         by_cell[sample["cell_id"]].append(sample)
@@ -108,7 +127,15 @@ def summarize(plan: Any, samples: Sequence[Any]) -> dict[str, Any]:
         if len({(s["artifact_digest"], s["machine"]) for s in held}) > 1:
             raise OcError(R.RUNTIME_SAMPLE_INVALID, "a cell mixes artifacts or machines")
         measured = [s for s in held if s["basis"] == "MEASURED"]
-        done = [s for s in measured if s["outcome"] == "OK"]
+        completed = [s for s in measured if s["outcome"] == "OK"]
+        limit = cell.get("output_limit_tokens", plan["output_tokens"])
+        done = [
+            s
+            for s in completed
+            if s["prompt_tokens"] == cell["input_tokens"]
+            and s["output_tokens"] <= limit
+            and (s["first_token_ms"] is None or s["first_token_ms"] <= s["total_ms"])
+        ]
         rates = [
             s["output_tokens"] * 1_000_000 // s["total_ms"]
             for s in done
@@ -122,6 +149,7 @@ def summarize(plan: Any, samples: Sequence[Any]) -> dict[str, Any]:
                 "cell_id": cell["cell_id"],
                 "attempts": len(measured),
                 "succeeded": len(done),
+                "mismatched_samples": len(completed) - len(done),
                 "simulated": len(held) - len(measured),
                 "complete": len(done) >= plan["samples_per_cell"],
                 "load_ms": _summary(done, "load_ms"),
@@ -142,13 +170,16 @@ def summarize(plan: Any, samples: Sequence[Any]) -> dict[str, Any]:
             }
         )
     missing = [c["cell_id"] for c in cells if c["cell_id"] in supported and not c["complete"]]
+    codes = [R.RUNTIME_NOT_MEASURED.value] if missing else []
+    if any(cell["mismatched_samples"] for cell in cells):
+        codes.append(R.RUNTIME_SAMPLE_SHAPE_MISMATCH.value)
     report_body = {
         "schema_version": SCHEMA_VERSION,
         "plan_digest": plan["plan_digest"],
         "cells": cells,
         "missing_cells": missing,
         "recommendation": None,
-        "reason_codes": [R.RUNTIME_NOT_MEASURED.value] if missing else [],
+        "reason_codes": codes,
     }
     report = report_body | {"report_digest": digest_object("capacity_report", report_body)}
     validate(report, "v1/runtime/capacity_report.schema.json")
