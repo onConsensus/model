@@ -9,6 +9,9 @@
     "schema_version"
   ],
   "properties": {
+    "runner_image_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
     "schema_version": {
       "$ref": "../core/common.schema.json#/$defs/version"
     },

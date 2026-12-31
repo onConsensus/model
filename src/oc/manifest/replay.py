@@ -14,7 +14,7 @@ from typing import Any
 from oc.core.canonical import digest_object
 from oc.core.contracts import Outcome, check_version
 from oc.core.schema import validate
-from oc.manifest.findings import Findings
+from oc.manifest.findings import Finding, Findings
 from oc.manifest.manifest import verify_manifest
 from oc.manifest.reasons import ManifestReason as R
 
@@ -57,8 +57,15 @@ def replay_plan(manifest: Any, environment: Any = None) -> dict[str, Any]:
 
     if manifest["verdict"] == Outcome.FAIL:
         findings.fail("package", R.MANIFEST_PACKAGE_REJECTED, manifest["package"]["path"])
+    elif manifest["verdict"] == Outcome.UNKNOWN:
+        findings.unknown("package", R.MANIFEST_VERIFICATION_INCOMPLETE, manifest["package"]["path"])
     else:
         findings.ok("package", manifest["package"]["path"])
+    findings.extend(
+        Finding.from_dict(item)
+        for item in manifest["findings"]
+        if item["required"] and item["outcome"] != Outcome.PASS
+    )
 
     tools = env.get("tools")
     for tool in _tools(manifest):
@@ -66,13 +73,24 @@ def replay_plan(manifest: Any, environment: Any = None) -> dict[str, Any]:
         wanted = _version(recorded) if recorded else "any version"
         seen = tools.get(tool) if tools is not None else None
         met = None if tools is None else seen is not None
-        if met and recorded:
+        if wanted is None or (recorded is None and tool != "git"):
+            wanted, met = "a parseable version in the evidence receipt", None
+        elif met and recorded:
             met = _version(str(seen)) == wanted
-        if recorded is None and tool != "git":
-            wanted, met = "a version the receipt does not record", None
         need("tool", tool, str(wanted), seen, met)
     if not manifest["toolchain"]["runtimes"]:
         need("tool", "runtimes", "a recorded toolchain", None, False)
+
+    image_digest = manifest["toolchain"]["image"]["digest"]
+    if image_digest is not None:
+        local_image = env.get("runner_image_digest")
+        need(
+            "tool",
+            "runner image",
+            image_digest,
+            local_image,
+            None if local_image is None else local_image == image_digest,
+        )
 
     staged = env.get("staged_modules")
     have = {(m["path"], m["version"]): m["sum"] for m in staged or []}
@@ -88,7 +106,7 @@ def replay_plan(manifest: Any, environment: Any = None) -> dict[str, Any]:
         )
 
     for item in manifest["inputs"]:
-        placed = item["location"] != "missing"
+        placed = None if item["location"] == "unverified" else item["location"] != "missing"
         need("input", item["path"], item["digest"] or "a recorded digest", item["location"], placed)
         permission = item["permission"]
         allowed = None if permission == "UNKNOWN" else permission == "ALLOW"

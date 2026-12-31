@@ -131,6 +131,10 @@ def _check_receipt(package: Package) -> None:
         findings.fail("package-source", R.MANIFEST_SOURCE_MODIFIED, package.path)
     findings.settle("package-source")
 
+    for field in ("runner_image", "runtimes", "go_dependencies"):
+        if receipt.get(field) is not None and not isinstance(receipt[field], dict):
+            findings.fail("package-records", R.MANIFEST_RECORD_INVALID, field)
+
     inputs = receipt.get("inputs")
     if not isinstance(inputs, dict) or not inputs:
         findings.fail("package-inputs", R.MANIFEST_RECORD_INVALID, "receipt.json")
@@ -145,7 +149,13 @@ def _check_receipt(package: Package) -> None:
 
     results = _results(receipt)
     named_results = {f"results/{entry.get('study')}.json" for entry in results}
-    if not results or len(named_results) != len(results):
+    raw_results = receipt.get("results")
+    if (
+        not isinstance(raw_results, list)
+        or not results
+        or len(results) != len(raw_results)
+        or len(named_results) != len(results)
+    ):
         findings.fail("package-results", R.MANIFEST_RECORD_INVALID, "receipt.json")
     for entry in results:
         study = str(entry.get("study"))

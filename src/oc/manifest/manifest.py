@@ -19,6 +19,7 @@ from oc.core.canonical import canonical_bytes, digest_bytes, digest_object, pret
 from oc.core.contracts import Outcome, SourceRef, check_version
 from oc.core.errors import OcError, Reason
 from oc.core.interfaces import Action, RightsEvaluator, RightsResult
+from oc.core.paths import safe_relpath
 from oc.core.schema import validate
 from oc.manifest.findings import Findings
 from oc.manifest.package import Package
@@ -31,7 +32,7 @@ from oc.manifest.records import (
     parse_object,
     text_or_none,
 )
-from oc.manifest.runs import INTERRUPTED, Ledger, RunRecord, settle_attempt
+from oc.manifest.runs import INTERRUPTED, Ledger, RunRecord, bind_ledger, settle_attempt
 
 CONTRACT = "v1/manifest/reproducibility.schema.json"
 KIND = "manifest.reproducibility"
@@ -96,7 +97,8 @@ def _protocol(
         findings.refused("protocol", error, path)
         return None, {}
     digest = package.files[name].digest
-    if document.get("study") != study or document.get("version") != version:
+    valid = _valid_protocol(document)
+    if document.get("study") != study or document.get("version") != version or not valid:
         findings.fail("protocol", R.MANIFEST_RECORD_INVALID, path)
     # A registered protocol never changes, so today's copy must be the same file.
     try:
@@ -112,7 +114,34 @@ def _protocol(
         "class": text_or_none(document.get("class")),
         "data_exposure": text_or_none(document.get("data_exposure")),
     }
-    return record, document
+    return record, document if valid else {}
+
+
+def _valid_protocol(document: Mapping[str, Any]) -> bool:
+    for key in ("software", "inclusion", "seed_derivation"):
+        if document.get(key) is not None and not isinstance(document[key], dict):
+            return False
+    inclusion = document.get("inclusion") or {}
+    planned = inclusion.get("planned_cases")
+    if planned is not None and (type(planned) is not int or planned < 0):
+        return False
+    runtimes = (document.get("software") or {}).get("runtimes")
+    dependencies = (document.get("seed_derivation") or {}).get("depends_on")
+    inputs = document.get("inputs")
+    return (
+        (runtimes is None or isinstance(runtimes, dict))
+        and (dependencies is None or isinstance(dependencies, list))
+        and (
+            inputs is None
+            or (
+                isinstance(inputs, list)
+                and all(
+                    isinstance(item, dict) and isinstance(item.get("path"), str) for item in inputs
+                )
+                and len({item["path"] for item in inputs}) == len(inputs)
+            )
+        )
+    )
 
 
 def _article(
@@ -160,9 +189,18 @@ def _confirmed_licences(files: EvidenceFiles, findings: Findings) -> dict[str, b
         findings.refused("input-rights", error, LICENCES)
         return {}
     confirmed: dict[str, bool] = {}
-    for module in modules if isinstance(modules, list) else []:
-        for item in (module.get("files") or {}).values():
-            path = f"_third_party/go-modules/{item.get('path')}"
+    if not isinstance(modules, list):
+        findings.fail("input-rights", R.MANIFEST_RECORD_INVALID, LICENCES)
+        return confirmed
+    for module in modules:
+        if not isinstance(module, dict) or not isinstance(module.get("files"), dict):
+            findings.fail("input-rights", R.MANIFEST_RECORD_INVALID, LICENCES)
+            continue
+        for item in module["files"].values():
+            if not isinstance(item, dict) or not isinstance(item.get("path"), str):
+                findings.fail("input-rights", R.MANIFEST_RECORD_INVALID, LICENCES)
+                continue
+            path = f"_third_party/go-modules/{item['path']}"
             confirmed[path] = bool(module.get("confirmed_by"))
     return confirmed
 
@@ -182,18 +220,11 @@ def _declared_inputs(
     for entry in protocol.get("inputs") or []:
         path, promised = str(entry.get("path")), str(entry.get("sha256"))
         digest = f"sha256:{promised}" if HEX64.fullmatch(promised) else None
-        copy = package.files.get(f"inputs/{path}")
-        location, observed = "package", copy.digest if copy else None
-        if copy is None:
-            try:
-                observed, location = digest_bytes(files.read(path)), "repository"
-            except OcError:
-                location = "missing"
-        if location == "missing":
-            findings.fail("declared-inputs", R.MANIFEST_INPUT_MISSING, path)
-        elif digest is None or observed != digest:
-            findings.fail("declared-inputs", R.MANIFEST_INPUT_CHANGED, path)
-
+        try:
+            safe_relpath(path)
+        except OcError:
+            findings.fail("declared-inputs", R.MANIFEST_PATH_UNSAFE, "protocol input")
+            continue
         permission = RightsResult.UNKNOWN
         if rights is not None and digest is not None and commit:
             decision = rights.evaluator.evaluate(
@@ -204,8 +235,24 @@ def _declared_inputs(
                 rights.as_of,
                 rights.policy_revision,
             )
-            if decision.policy_revision == rights.policy_revision:
+            if decision.policy_revision == rights.policy_revision and (
+                decision.expires is None or rights.as_of < decision.expires
+            ):
                 permission = decision.result
+        copy = package.files.get(f"inputs/{path}")
+        location, observed = "unverified", None
+        if copy is not None:
+            location, observed = "package", copy.digest
+        elif permission is RightsResult.ALLOW:
+            try:
+                observed, location = digest_bytes(files.read(path)), "repository"
+            except OcError:
+                location = "missing"
+        if location == "missing":
+            findings.fail("declared-inputs", R.MANIFEST_INPUT_MISSING, path)
+        elif observed is not None and observed != digest:
+            findings.fail("declared-inputs", R.MANIFEST_INPUT_CHANGED, path)
+
         if permission is RightsResult.DENY:
             findings.fail("input-rights", R.MANIFEST_RIGHTS_DENIED, path)
         elif permission is RightsResult.UNKNOWN:
@@ -227,8 +274,23 @@ def _declared_inputs(
     for name in sorted(package.files):
         path = name.removeprefix("inputs/")
         # A dataset the protocol does not name has no recorded licence at all.
-        if path.startswith(f"methodology/{study}/") and _DATA.fullmatch(path) and path not in named:
+        if (
+            name.startswith(f"inputs/methodology/{study}/")
+            and _DATA.fullmatch(path)
+            and path not in named
+        ):
             findings.unknown("input-rights", R.MANIFEST_RIGHTS_UNKNOWN, path)
+            declared.append(
+                {
+                    "path": path,
+                    "source_id": source_id(path),
+                    "digest": package.files[name].digest,
+                    "location": "package",
+                    "stated_licence": None,
+                    "stated_redistributable": False,
+                    "permission": RightsResult.UNKNOWN.value,
+                }
+            )
     if not protocol:  # nothing was declared, which is not the same as needing nothing
         findings.unknown("declared-inputs", R.MANIFEST_PROTOCOL_MISSING, study)
         findings.unknown("input-rights", R.MANIFEST_RIGHTS_UNKNOWN, study)
@@ -256,12 +318,22 @@ def _toolchain(
             findings.fail("toolchain", R.MANIFEST_TOOLCHAIN_MISMATCH, tool)
     modules: dict[tuple[str, str], str] = {}
     folder = f"methodology/{study}"
-    for directory, record in (receipt.get("go_dependencies") or {}).items():
+    dependencies = receipt.get("go_dependencies")
+    for directory, record in dependencies.items() if isinstance(dependencies, dict) else ():
         if directory != folder and not directory.startswith(folder + "/"):
             continue
-        for module in record.get("modules") or []:
+        if not isinstance(record, dict) or not isinstance(record.get("modules"), list):
+            findings.fail("toolchain", R.MANIFEST_RECORD_INVALID, "go_dependencies")
+            continue
+        for module in record["modules"]:
+            if not isinstance(module, dict) or not isinstance(module.get("path"), str):
+                findings.fail("toolchain", R.MANIFEST_RECORD_INVALID, "go_dependencies")
+                continue
             if module.get("version"):  # the study's own module has none
-                modules[(str(module["path"]), str(module["version"]))] = str(module.get("sum"))
+                key = (module["path"], str(module["version"]))
+                total = text_or_none(module.get("sum")) or ""
+                if modules.setdefault(key, total) != total:
+                    findings.fail("toolchain", R.MANIFEST_TOOLCHAIN_MISMATCH, key[0])
     lockfiles = [
         {"path": name.removeprefix("inputs/"), "digest": item.digest}
         for name, item in sorted(package.files.items())
@@ -270,10 +342,14 @@ def _toolchain(
     ]
     if modules and not any(item["path"].endswith("go.sum") for item in lockfiles):
         findings.unknown("toolchain", R.MANIFEST_TOOLCHAIN_MISSING, "go.sum")
-    # Receipts name a runner image and its version, not a digest of its content.
-    findings.unknown("environment", R.MANIFEST_IMAGE_UNPINNED, "runner_image", required=False)
+    raw_image = receipt.get("runner_image")
+    image = raw_image if isinstance(raw_image, dict) else {}
+    image_digest = _bare(image.get("sha256"))
+    if image_digest is None:
+        findings.unknown("environment", R.MANIFEST_IMAGE_UNPINNED, "runner_image", required=False)
+    else:
+        findings.ok("environment", "runner_image")
     findings.settle("toolchain")
-    image = receipt.get("runner_image") or {}
     return {
         "runtimes": runtimes,
         "platform": text_or_none(receipt.get("platform")),
@@ -281,7 +357,7 @@ def _toolchain(
         "image": {
             "name": text_or_none(image.get("os")),
             "version": text_or_none(image.get("version")),
-            "digest": None,
+            "digest": image_digest,
         },
         "lockfiles": lockfiles,
         "modules": [
@@ -312,7 +388,9 @@ def _seeds(
     }
 
 
-def _state(findings: Findings, conclusion: str | None, ledger: Ledger | None) -> RunState:
+def _state(
+    findings: Findings, conclusion: str | None, ledger: Ledger | None, ledger_bound: bool
+) -> RunState:
     """What happened to the run. Good results do not hide a stopped or failed execution."""
     if conclusion in INTERRUPTED:
         return RunState.PARTIAL
@@ -320,7 +398,7 @@ def _state(findings: Findings, conclusion: str | None, ledger: Ledger | None) ->
         return RunState.FAILED
     if any(i.code == R.MANIFEST_CONTROL_FAILED for i in findings.items):
         return RunState.FAILED
-    if ledger and (ledger.interrupted or ledger.counts["missing"] or ledger.counts["failed"]):
+    if ledger and (not ledger_bound or ledger.counts["failed"]):
         return RunState.PARTIAL
     if conclusion is None:
         return RunState.UNKNOWN
@@ -335,8 +413,13 @@ def build_manifest(
     run: RunRecord | None = None,
     ledger: Ledger | None = None,
     rights: RightsContext | None = None,
+    include_record_digests: bool = False,
 ) -> dict[str, Any]:
-    """Describe one study of one package. Raises only if the study is not in it."""
+    """Describe one study of one package.
+
+    Callers that digest legacy manifests can keep their existing representation.
+    Set include_record_digests to bind the original run record and ledger bytes.
+    """
     entry = package.result(study)
     if entry is None:
         raise OcError(R.MANIFEST_STUDY_UNKNOWN, "the package has no single result for this study")
@@ -363,18 +446,22 @@ def build_manifest(
         if verdict is not True:
             findings.fail("controls", R.MANIFEST_CONTROL_FAILED, name)
     findings.settle("controls")
-    seeds = _seeds(document, result, ledger, findings)
     attempt, attempts = settle_attempt(package.receipt, run, findings)
 
     receipt, observed = package.receipt, package.files.get(result_name)
     folder = f"inputs/methodology/{study}/"
     inclusion = document.get("inclusion") or {}
+    planned = inclusion.get("planned_cases")
+    ledger_bound = ledger is not None and bind_ledger(ledger, receipt, planned, findings)
+    seeds = _seeds(document, result, ledger if ledger_bound else None, findings)
     ceiling = document.get("compute_ceiling")
-    body = {
+    body: dict[str, Any] = {
         "schema_version": "1.0",
         "study": study,
         "evidence_class": (protocol or {}).get("class") or "unregistered",
-        "run_state": _state(findings, attempt.conclusion if attempt else None, ledger).value,
+        "run_state": _state(
+            findings, attempt.conclusion if attempt else None, ledger, ledger_bound
+        ).value,
         "protocol": protocol,
         "article": article,
         "implementation": {
@@ -427,6 +514,9 @@ def build_manifest(
         "verdict": findings.verdict.value,
         "establishes_reproduction": False,
     }
+    if include_record_digests:
+        body["execution"]["run_record_digest"] = run.digest if run else None
+        body["observation"]["ledger_digest"] = ledger.digest if ledger else None
     manifest = body | {"manifest_digest": digest_object(KIND, body)}
     validate(manifest, CONTRACT)
     return manifest
@@ -440,7 +530,7 @@ def verify_manifest(data: Any) -> dict[str, Any]:
     """Check a stored manifest: contract, digest, and that its verdict follows its findings."""
     check_version(data)
     validate(data, CONTRACT)
-    body = {key: value for key, value in data.items() if key != "manifest_digest"}
+    body: dict[str, Any] = {key: value for key, value in data.items() if key != "manifest_digest"}
     if digest_object(KIND, body) != data["manifest_digest"]:
         raise OcError(Reason.DIGEST_MISMATCH, "the manifest was changed", where="/manifest_digest")
     outcomes = {i["outcome"] for i in data["findings"] if i["required"]}

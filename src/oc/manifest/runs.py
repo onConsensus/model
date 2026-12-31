@@ -6,17 +6,18 @@ stay in the output; nothing is dropped because a later attempt succeeded.
 
 from __future__ import annotations
 
-import json
 import re
 from collections import Counter
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field
 from typing import Any
 
+from oc.core.canonical import digest_bytes
+from oc.core.contracts import Outcome, parse_time
 from oc.core.errors import OcError
 from oc.manifest.findings import Findings
 from oc.manifest.reasons import ManifestReason as R
-from oc.manifest.records import parse_object
+from oc.manifest.records import HEX40, HEX64, parse_object
 
 RUN_ID = re.compile(r"[1-9][0-9]*")
 CASE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}")
@@ -51,6 +52,7 @@ class Attempt:
 class RunRecord:
     run_id: str
     attempts: tuple[Attempt, ...]
+    digest: str
 
 
 def _invalid(where: str, detail: str) -> OcError:
@@ -63,7 +65,7 @@ def read_run(data: bytes, where: str) -> RunRecord:
     run_id, attempts = str(record.get("run_id")), record.get("attempts")
     if not RUN_ID.fullmatch(run_id) or not isinstance(attempts, dict) or not attempts:
         raise _invalid(where, "not the record of one run")
-    if any(not RUN_ID.fullmatch(key) for key in attempts):
+    if any(not RUN_ID.fullmatch(key) or len(key) > 10 for key in attempts):
         raise _invalid(where, "an attempt has no number")
     numbers = sorted(int(key) for key in attempts)
     if numbers != list(range(1, len(numbers) + 1)):
@@ -73,7 +75,24 @@ def read_run(data: bytes, where: str) -> RunRecord:
         entry = attempts[str(number)]
         if not isinstance(entry, dict) or str(entry.get("id")) != run_id:
             raise _invalid(where, "an attempt belongs to another run")
+        if str(entry.get("run_attempt")) != str(number):
+            raise _invalid(where, "the recorded attempt number does not match its slot")
         actor = entry.get("actor")
+        if actor is not None and (
+            not isinstance(actor, dict) or not isinstance(actor.get("login"), str)
+        ):
+            raise _invalid(where, "the run actor is invalid")
+        optional = ("conclusion", "event", "head_sha", "run_started_at", "updated_at")
+        if any(entry.get(key) is not None and not isinstance(entry[key], str) for key in optional):
+            raise _invalid(where, "an attempt has malformed metadata")
+        if entry.get("head_sha") is not None and not HEX40.fullmatch(entry["head_sha"]):
+            raise _invalid(where, "the recorded source commit is invalid")
+        for key in ("run_started_at", "updated_at"):
+            if entry.get(key) is not None:
+                parse_time(entry[key], where)
+        if entry.get("run_started_at") and entry.get("updated_at"):
+            if entry["run_started_at"] > entry["updated_at"]:
+                raise _invalid(where, "the attempt ends before it starts")
         found.append(
             Attempt(
                 number=number,
@@ -85,7 +104,7 @@ def read_run(data: bytes, where: str) -> RunRecord:
                 completed_at=entry.get("updated_at"),
             )
         )
-    return RunRecord(run_id, tuple(found))
+    return RunRecord(run_id, tuple(found), digest_bytes(data))
 
 
 @dataclass(frozen=True, slots=True)
@@ -97,6 +116,7 @@ class Ledger:
     duplicates: tuple[str, ...]
     interrupted: bool
     findings: Findings = field(compare=False)
+    digest: str
 
     @property
     def planned(self) -> int:
@@ -111,19 +131,11 @@ class Ledger:
         }
 
 
-def _row(line: str) -> dict[str, Any] | None:
-    try:
-        value = json.loads(line)
-    except (ValueError, RecursionError):
-        return None
-    return value if isinstance(value, dict) else None
-
-
 def _consistent(row: Mapping[str, Any]) -> bool:
     """Whether the row's state agrees with the evidence it carries."""
     state, output, failure = row.get("status"), row.get("output_sha256"), row.get("failure")
     if state in ("completed", "censored"):
-        return isinstance(output, str) and failure is None
+        return isinstance(output, str) and HEX64.fullmatch(output) is not None and failure is None
     if state == "failed":
         return output is None and isinstance(failure, dict)
     return state == "missing" and output is None and failure is None
@@ -136,9 +148,8 @@ def read_ledger(data: bytes, where: str) -> Ledger:
     reported as an interruption even if it happens to parse.
     """
     findings = Findings()
-    text = data.decode("utf-8", "replace")
-    interrupted = not text.endswith("\n")
-    lines = text.split("\n")
+    interrupted = not data.endswith(b"\n")
+    lines = data.split(b"\n")
     tail = lines.pop()
     if interrupted:
         findings.fail("ledger-complete", R.MANIFEST_LEDGER_INTERRUPTED, where)
@@ -146,8 +157,12 @@ def read_ledger(data: bytes, where: str) -> Ledger:
     for number, line in enumerate(lines + ([tail] if interrupted else []), 1):
         if not line.strip():
             continue
-        row = _row(line)
-        if row is None or not CASE_ID.fullmatch(str(row.get("case_id"))) or not _consistent(row):
+        try:
+            row = parse_object(line, where)
+        except OcError:
+            row = {}
+        case = row.get("case_id")
+        if not isinstance(case, str) or not CASE_ID.fullmatch(case) or not _consistent(row):
             if not (interrupted and number == len(lines) + 1):
                 findings.fail("ledger-rows", R.MANIFEST_LEDGER_INVALID, f"line {number}")
             continue
@@ -161,7 +176,21 @@ def read_ledger(data: bytes, where: str) -> Ledger:
         findings.fail("ledger-complete", R.MANIFEST_LEDGER_INCOMPLETE, where)
     findings.settle("ledger-rows")
     findings.settle("ledger-complete")
-    return Ledger(tuple(rows), counts, duplicates, interrupted, findings)
+    return Ledger(tuple(rows), counts, duplicates, interrupted, findings, digest_bytes(data))
+
+
+def bind_ledger(
+    ledger: Ledger, receipt: Mapping[str, Any], planned: int | None, findings: Findings
+) -> bool:
+    """Check that the reviewed rows belong to the selected run and attempt."""
+    key = (str(receipt.get("run_id")), str(receipt.get("attempt")))
+    if any((str(row.get("run_id")), str(row.get("attempt"))) != key for row in ledger.rows):
+        findings.fail("ledger-binding", R.MANIFEST_LEDGER_RUN_MISMATCH, "run_id and attempt")
+    if planned is not None and ledger.planned != planned:
+        findings.fail("ledger-coverage", R.MANIFEST_LEDGER_INCOMPLETE, "planned_cases")
+    return not any(
+        item.outcome is Outcome.FAIL and item.check.startswith("ledger-") for item in findings.items
+    )
 
 
 def settle_attempt(
@@ -184,8 +213,11 @@ def settle_attempt(
     if chosen is None:
         findings.fail("run-attempt", R.MANIFEST_ATTEMPT_AMBIGUOUS, run_id)
         return None, record.attempts
-    if chosen.head_sha != receipt.get("source_commit"):
+    if chosen.head_sha != receipt.get("source_commit") or (
+        chosen.event is not None and receipt.get("event") not in (None, chosen.event)
+    ):
         findings.fail("run-record", R.MANIFEST_RUN_MISMATCH, run_id)
+        return None, record.attempts
     if chosen.conclusion != "success":
         findings.fail("run-attempt", R.MANIFEST_RUN_UNSUCCESSFUL, run_id)
     findings.settle("run-record")
