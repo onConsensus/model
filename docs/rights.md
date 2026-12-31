@@ -26,16 +26,25 @@ first group that finds a problem decides:
    what the caller declares and what the policy records.
 4. **Terms.** Line overrides come before the file's rule. If a request touches
    several terms, all of them must allow it.
-5. **Grants.** A grant can supply an exception for exact digests, actions,
-   audiences and dates. The grant and the relevant instrument must name the
-   same holder and `authority_ref`. The latter identifies the release owner
-   whose receipt is required.
+5. **Grants.** Each exception binds the confirmed instrument digest, source
+   digest, repository, revision, path, action, audience and validity window.
+   The grant and instrument must name the same holder and `authority_ref`.
+   The latter identifies the release owner whose receipt is required.
 
 An `ALLOW` in the policy counts only with a `rights_interpretation` receipt
 (see [review.md](review.md)) for the exact terms. A grant needs a
 `rights_grant` receipt and an embargo lift needs an `embargo_lift` receipt
 from its designated `authority_ref`. Editing the confirmed record changes
 its digest. A grant or lift with unrecorded authority remains unresolved.
+
+Positive grants default to `ALLOW`. A span grant covers that exact locator,
+including the span digest. An applicable `DENY` covers an overlapping or
+whole-file request and follows known copies of the restricted source. If an
+approved `ALLOW` overlaps it, the use is denied with
+`RIGHTS_GRANT_CONFLICT`. A pending restrictive grant blocks the use until
+the restriction is resolved. Legacy digest-only grants remain readable.
+To use them as exceptions, the owner must add `instrument_digest` and
+`source_scope` and record a new receipt for the resulting grant digest.
 
 ## Policy details
 
@@ -51,18 +60,54 @@ its digest. A grant or lift with unrecorded authority remains unresolved.
   and `end_line` to exclude a byte-pinned line range. An overlapping query,
   including a whole-file request or a byte-identical copy, inherits that
   exclusion. Older policies must disambiguate bare digest lists before use.
-- **Backdating.** A question about a time before `issued_at` is answered as of
-  `issued_at`, so an earlier `as_of` cannot revive an expired grant.
+- **Backdating.** The current policy cannot permit a use before `issued_at`.
+  Its withdrawals still block backdated requests. Query an authorized,
+  archived policy to investigate the rules in force at an earlier time.
 - **Withdrawal of derived material.** `RightsPolicy.withdrawn_digests()`
   returns whole-source digests for invalidation, including the backing files
   of withdrawn ranges. The retrieval store purges those roots and their
   descendants when an operator submits the withdrawal. Path-only withdrawals
-  need to be resolved against an authorized inventory. A grant-only
-  revocation invalidates the permission and requires cached uses to be
-  checked against the new policy.
+  are resolved by supplying the authorized source inventory, including known
+  copies. A grant-only revocation requires reevaluation before reuse.
 - An evaluation carries digests, clauses and reason codes. Supply
   `policy_revision` in the query and `--review-head` on the CLI to check
   externally trusted policy and ledger digests.
+
+## Derived artifacts and audit commands
+
+`oc rights POLICY QUERY --derived` checks the same action and audience on
+every backing source in the artifact's declared lineage. Supply the active
+policy digest, target artifact digest, and a lineage inventory mapping each
+artifact to exact input digests. Source entries carry an exact source reference
+and an optional line locator. A denied leaf blocks use. Missing provenance
+or a cycle yields `UNKNOWN` when there is no definite denial. Allowed uses
+carry the union of obligations and the earliest expiry.
+
+`oc rights POLICY LINEAGE --revocations` returns the whole-source roots and
+transitive descendants to purge. It lists revoked grant roots and their
+descendants separately for reauthorization. The plan reads metadata and
+leaves deletion to the consuming store. Source rights and review receipts
+must also be checked when reading a derived object. An expired or withdrawn
+human receipt can change effective rights while the policy digest stays the
+same.
+
+`oc rights POLICY QUERY --at UTC_INSTANT` adds a point to the history of the
+pinned policy. Repeat `--at` to compare several instants. This report exits
+with `NO_DECISION` and carries no live authorization. Supply `--reviews`
+and a trusted `--review-head` to any mode that depends on human decisions.
+
+## Consumer audit
+
+| Consumer | Checked boundary |
+|---|---|
+| Retrieval | The gate checks action, evaluator revision and expiry before use. Derived cache reads recheck backing sources. Call `Store.reconcile` after a policy or review change to purge invalid vectors and cached descendants. |
+| Model routing | Source rights are checked for each source at the task time. Hosted transfer also needs a live review receipt bound to the exact task and model card. Dispatch must supply a current task time and current policy and ledger snapshots. |
+| Worker dispatch | `TaskAuthority` checks both local retrieval and storage for the exact task, role and snapshot. The launcher checks again before accepting output. A caller that omits `TaskAuthority` owns the staging authorization. |
+
+Any shared live dispatch contract that pins the current review head and
+supplies trusted time needs agreement across these consumers. Reports bind
+the supplied lineage. Custodians must attest that its inventory includes
+every dependency before using a decision or relying on a purge plan.
 
 ## The website policy in the fixtures
 

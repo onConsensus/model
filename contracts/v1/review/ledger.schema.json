@@ -11,7 +11,8 @@
         "verifier",
         "scientific_reviewer",
         "editor",
-        "release_owner"
+        "release_owner",
+        "research_custodian"
       ]
     },
     "decision_type": {

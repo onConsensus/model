@@ -12,6 +12,11 @@ Exit code `0` means all recorded requirements are approved. Exit code `4`
 means a requirement is unresolved or the ledger lists none. The report
 contains subject digests, roles, reason codes and the ledger head.
 
+Use `--subject-digest SHA256_DIGEST` to inspect receipts for an exact artifact,
+including stale approvals and blocking objections. The report includes the
+decision role, times, receipt digest and reason codes. It omits identities,
+permalinks and decision text. The audit exits with `NO_DECISION`.
+
 ## The ledger
 
 A ledger is an append-only list. Each entry names the digest of the one before.
@@ -51,21 +56,34 @@ and the decision does not count.
 Editorial and scientific decisions have different types and roles. No editorial
 receipt can raise a scientific or replication requirement.
 
+The research custodian records who controls the held sources and review
+records. A `research_custodian` identity has no decision capabilities by
+virtue of that role. The author supplies the work and its provenance.
+Scientific reviewers independently assess scientific claims. Editors decide
+editorial acceptance within the assigned scope.
+
 ## Rules that are easy to miss
 
 - **People, not accounts.** An AI or a second account shares the independence of
   the person who controls it, including through chains of linked accounts.
-  The owner of an AI author is an author.
+  The owner of an AI author is an author. Each human in a controller chain
+  needs the required capability at decision time. Removing it anywhere in
+  the chain invalidates existing approvals, even if it is later restored.
 - **Exact words.** The only accepted statement is
   `oc-decision: APPROVE <type> <subject digest>`, alone. "LGTM", quotations,
   conditions and edited comments are `REVIEW_CONSENT_AMBIGUOUS` or
   `REVIEW_SOURCE_EDITED`. A sole owner adds the website's disclosure line.
+  A collector should record `source.posted_at` and the canonical permalink.
+  A timestamped statement must match the decision time and may be used for
+  only one receipt. Older receipts without capture timestamps remain
+  readable. Their attribution depends on the collector.
 - **Objections block.** A `REJECT` from someone with the role removes all
   approvals of that decision, even when they are not independent. A person
   can replace their own receipt with an explicit reference. A clear
   `WITHDRAW` without a reference ends that person's applicable earlier
   decisions for the same digest and decision type. The original receipts
-  remain in the audit history.
+  remain in the audit history. An expired, conflicted, stale or otherwise
+  ineffective approval cannot clear a recorded objection.
 - **Changed subjects.** A decision covers one digest. A new revision starts with
   every decision pending and `REVIEW_SUBJECT_CHANGED`.
 - **As of.** A query for an earlier time ignores everything recorded later.

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/rights/lineage.schema.json",
+  "title": "Source and derived-artifact lineage inventory",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "sources",
+    "artifacts"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "span"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "span": {
+            "description": "Inclusive line span and the digest of its exact bytes. Locators stand in for quotations.",
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "start_line",
+              "end_line",
+              "span_digest"
+            ],
+            "properties": {
+              "start_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "end_line": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "span_digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              }
+            }
+          }
+        }
+      }
+    },
+    "artifacts": {
+      "type": "array",
+      "maxItems": 10000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "digest",
+          "inputs"
+        ],
+        "properties": {
+          "digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "inputs": {
+            "type": "array",
+            "maxItems": 1000,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      }
+    }
+  }
+}

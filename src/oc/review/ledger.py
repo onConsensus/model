@@ -32,6 +32,7 @@ _VOID = frozenset(
         R.REVIEW_BOT_COMMENT,
         R.REVIEW_POSTED_BY_OTHER,
         R.REVIEW_SOURCE_EDITED,
+        R.REVIEW_SOURCE_REUSED,
         R.REVIEW_CONSENT_AMBIGUOUS,
         R.REVIEW_ROLE_NOT_PERMITTED,
         R.REVIEW_TIME_INVALID,
@@ -90,6 +91,11 @@ def _codes(found: set[R]) -> tuple[R, ...]:
     return tuple(sorted(found))
 
 
+def _check_instant(as_of: str) -> None:
+    if parse_time(as_of).isoformat(timespec="seconds").replace("+00:00", "Z") != as_of:
+        raise OcError(Reason.INVALID_TIMESTAMP, "as_of needs a canonical UTC timestamp")
+
+
 class ReviewLedger:
     """Implements `oc.core.interfaces.ReviewRegistry`."""
 
@@ -99,8 +105,11 @@ class ReviewLedger:
             raise OcError(R.REVIEW_LOG_BROKEN, "the ledger does not match the pinned head")
         self._check_references()
         self._by_kind: dict[str, list[Entry]] = defaultdict(list)
+        self._identity_history: dict[str, list[Entry]] = defaultdict(list)
         for entry in self._entries:
             self._by_kind[entry.kind].append(entry)
+            if entry.kind == "identity":
+                self._identity_history[entry.body["identity_ref"]].append(entry)
         self._history_cache: tuple[str, tuple[Assessment, ...]] | None = None
 
     @property
@@ -159,6 +168,8 @@ class ReviewLedger:
                 for field in ("decided_at", "expires"):
                     if body[field] is not None:
                         parse_time(body[field], f"{where}/{field}")
+                if "posted_at" in body["source"]:
+                    parse_time(body["source"]["posted_at"], f"{where}/source/posted_at")
                 if body["receipt_id"] in receipt_ids:
                     raise OcError(Reason.DUPLICATE_ID, "receipt_id is repeated", where=where)
                 earlier = receipts.get(body["supersedes"]) if body["supersedes"] else None
@@ -193,23 +204,41 @@ class ReviewLedger:
         through: int | None = None,
     ) -> Entry | None:
         found = None
-        for entry in self._of("identity", as_of):
-            if through is not None and entry.index > through:
+        for entry in self._identity_history.get(identity_ref, ()):
+            if entry.at > as_of or (through is not None and entry.index > through):
                 break
-            if entry.body["identity_ref"] == identity_ref:
-                found = entry
+            found = entry
         return found
 
     def _identity(self, identity_ref: str, as_of: str) -> Mapping[str, Any] | None:
         entry = self._identity_entry(identity_ref, as_of)
         return entry.body if entry else None
 
+    def _chain(self, identity_ref: str) -> Iterator[str]:
+        current = identity_ref
+        while current in self._people:
+            yield current
+            controller = self._people[current]["controller"]
+            if current == controller:
+                break
+            current = controller
+
+    def _roles(self, identity_ref: str, as_of: str, *, through: int | None = None) -> set[str]:
+        """Every account in the controller chain must hold the role."""
+        roles: set[str] | None = None
+        for name in self._chain(identity_ref):
+            entry = self._identity_entry(name, as_of, through=through)
+            if entry is None or entry.body["kind"] != "human":
+                return set()
+            stated = set(entry.body["capabilities"])
+            roles = stated if roles is None else roles & stated
+        return roles or set()
+
     def _people_with(self, roles: frozenset[str], as_of: str) -> set[str]:
         names = {e.body["identity_ref"] for e in self._of("identity", as_of)}
         found = set()
         for name in names:
-            identity = self._identity(name, as_of)
-            if identity and identity["kind"] == "human" and roles & set(identity["capabilities"]):
+            if roles & self._roles(name, as_of):
                 found.add(name)
         return found
 
@@ -252,11 +281,12 @@ class ReviewLedger:
         self, subject_digest: str, decision_type: str, identity_ref: str, as_of: str
     ) -> tuple[R, ...]:
         """Why this person cannot be assigned. Empty means they can."""
+        _check_instant(as_of)
         found = set(self.conflicts(subject_digest, decision_type, identity_ref, as_of))
         identity = self._identity(identity_ref, as_of)
         if identity is None or identity["kind"] != "human":
             found.add(R.REVIEW_NOT_HUMAN)
-        elif not DECISIONS[decision_type].roles & set(identity["capabilities"]):
+        elif not DECISIONS[decision_type].roles & self._roles(identity_ref, as_of):
             found.add(R.REVIEW_ROLE_NOT_PERMITTED)
         for body, recused in self._assignments(subject_digest, as_of):
             if self._person(body["identity_ref"]) != self._person(identity_ref):
@@ -301,15 +331,21 @@ class ReviewLedger:
             required.add("release_owner")
         if declaration is None or declaration.body["kind"] != "human":
             found.add(R.REVIEW_NOT_HUMAN)
-        elif required - set(declaration.body["capabilities"]):
+        elif required - self._roles(name, min(decided_at, entry.at), through=entry.index):
             found.add(R.REVIEW_ROLE_NOT_PERMITTED)
-        elif body["outcome"] == "APPROVE" and any(
-            change.index > declaration.index
-            and change.body["identity_ref"] == name
-            and required - set(change.body["capabilities"])
-            for change in self._of("identity", as_of)
-        ):
-            found.add(R.REVIEW_ROLE_REVOKED)
+        elif body["outcome"] == "APPROVE":
+            for controller in self._chain(name):
+                controller_entry = self._identity_entry(
+                    controller, min(decided_at, entry.at), through=entry.index
+                )
+                if controller_entry is not None and any(
+                    change.index > controller_entry.index
+                    and change.at <= as_of
+                    and required - set(change.body["capabilities"])
+                    for change in self._identity_history[controller]
+                ):
+                    found.add(R.REVIEW_ROLE_REVOKED)
+                    break
         if body["role"] not in rule.roles:
             found.add(R.REVIEW_ROLE_NOT_PERMITTED)
         if source["author_type"] != "user":
@@ -335,7 +371,11 @@ class ReviewLedger:
             if {self._person(n) for n in at_decision | at_query} - {self._person(name)}:
                 found.add(R.REVIEW_SECOND_EDITOR_EXISTS)
 
-        if decided_at > entry.at or (body["expires"] is not None and body["expires"] <= decided_at):
+        if (
+            decided_at > entry.at
+            or source.get("posted_at", decided_at) != decided_at
+            or (body["expires"] is not None and body["expires"] <= decided_at)
+        ):
             found.add(R.REVIEW_TIME_INVALID)
         if body["expires"] is not None and body["expires"] <= as_of:
             found.add(R.REVIEW_EXPIRED)
@@ -388,15 +428,16 @@ class ReviewLedger:
         )
 
     def _history(self, as_of: str) -> tuple[Assessment, ...]:
-        parse_time(as_of)
         cached = self._history_cache
         if cached is not None and cached[0] == as_of:
             return cached[1]
+        _check_instant(as_of)
         entries = tuple(self._of("receipt", as_of))
         revisions, subjects = self._subject_revisions(as_of)
         assessments: dict[str, Assessment] = {}
         positions: dict[tuple[str, str, str], list[Assessment]] = defaultdict(list)
         superseded: set[str] = set()
+        observed: dict[str, bool] = {}
         for entry in entries:
             item = self._assess(entry, as_of)
             body = item.receipt
@@ -407,6 +448,17 @@ class ReviewLedger:
             )
             previous = body["supersedes"]
             codes = set(item.codes)
+            if not _UNATTRIBUTABLE.intersection(codes):
+                source = body["source"]
+                permalink = source["permalink"]
+                timestamped = "posted_at" in source
+                if permalink in observed and (timestamped or observed[permalink]):
+                    codes.add(R.REVIEW_SOURCE_REUSED)
+                    observed[permalink] |= timestamped
+                else:
+                    observed[permalink] = timestamped
+            if self._stale(entry, revisions, subjects):
+                codes.add(R.REVIEW_SUBJECT_CHANGED)
             if previous is not None:
                 targets = [assessments[previous]]
             elif body["outcome"] == "WITHDRAW":
@@ -425,7 +477,11 @@ class ReviewLedger:
                 if body["decided_at"] < prior.receipt["decided_at"]:
                     codes.add(R.REVIEW_TIME_INVALID)
                 elif not _UNATTRIBUTABLE.intersection(codes) and (
-                    R.REVIEW_CONSENT_AMBIGUOUS not in codes or prior.receipt["outcome"] == "APPROVE"
+                    prior.receipt["outcome"] == "APPROVE"
+                    or (
+                        R.REVIEW_CONSENT_AMBIGUOUS not in codes
+                        and (body["outcome"] != "APPROVE" or not codes)
+                    )
                 ):
                     superseded.add(prior.receipt_digest)
             item = Assessment(item.receipt_digest, body, _codes(codes))
@@ -434,10 +490,8 @@ class ReviewLedger:
                 positions[scope].append(item)
 
         history = []
-        for entry, item in zip(entries, assessments.values(), strict=True):
+        for item in assessments.values():
             codes = set(item.codes)
-            if self._stale(entry, revisions, subjects):
-                codes.add(R.REVIEW_SUBJECT_CHANGED)
             if item.receipt_digest in superseded:
                 codes.add(R.REVIEW_SUPERSEDED)
             history.append(Assessment(item.receipt_digest, item.receipt, _codes(codes)))
@@ -478,7 +532,7 @@ class ReviewLedger:
 
     def requirements(self, as_of: str) -> tuple[Requirement, ...]:
         """Each decision the current revision of every subject still needs or has."""
-        parse_time(as_of)
+        history = self._history(as_of)
         current: dict[str, Mapping[str, Any]] = {}
         older: dict[str, set[str]] = {}
         for entry in self._of("subject", as_of):
@@ -486,7 +540,6 @@ class ReviewLedger:
             if name in current:
                 older.setdefault(name, set()).add(current[name]["digest"])
             current[name] = entry.body
-        history = self._history(as_of)
         return tuple(
             self._requirement(current[name], kind, older.get(name, set()), history, as_of)
             for name in sorted(current)
@@ -522,6 +575,7 @@ class ReviewLedger:
 
     def eligible(self, subject_digest: str, decision_type: str, as_of: str) -> tuple[str, ...]:
         """People who could make this decision. The caller assigns; this never does."""
+        _check_instant(as_of)
         names = self._people_with(DECISIONS[decision_type].roles, as_of)
         return tuple(
             sorted(

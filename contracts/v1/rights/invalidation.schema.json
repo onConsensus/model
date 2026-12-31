@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/rights/invalidation.schema.json",
+  "title": "Conservative purge and reauthorization plan",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_revision",
+    "lineage_digest",
+    "withdrawn_roots",
+    "purge",
+    "recheck",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "lineage_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "withdrawn_roots": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "purge": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "recheck": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

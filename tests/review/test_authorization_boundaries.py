@@ -77,7 +77,7 @@ class IdentityAndAssignment(Case):
         ledger = with_author().person("alias", controller="author")
         ledger.person("alias-two", "editor", controller="alias")
         ledger.decide("alias-two", "editorial_acceptance")
-        self.assertEqual(codes(ledger), {R.REVIEW_SELF_REVIEW})
+        self.assertEqual(codes(ledger), {R.REVIEW_SELF_REVIEW, R.REVIEW_ROLE_NOT_PERMITTED})
 
     def test_later_role_or_assignment_does_not_authorize_an_earlier_decision(self) -> None:
         ledger = with_author().person("new-editor", "editor", at=T2)

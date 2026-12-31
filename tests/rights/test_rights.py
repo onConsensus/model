@@ -10,7 +10,13 @@ from oc.core.schema import validate
 from oc.review.ledger import ReviewLedger
 from oc.rights.lineage import descendants
 from oc.rights.patterns import matches
-from oc.rights.policy import Evaluation, RightsPolicy, grant_subject, lift_subject
+from oc.rights.policy import (
+    Evaluation,
+    RightsPolicy,
+    grant_subject,
+    instrument_subject,
+    lift_subject,
+)
 from oc.rights.reasons import RightsReason as R
 from oc_testing import FIXTURES, Case, read_tree, run_cli
 from rights import website
@@ -65,12 +71,22 @@ class Policy(Case):
         self.assertEqual((found.result, set(found.reasons)), (result, set(reasons)))
 
     def grant(self, path: str, holder: str = OWNER, **changes: Any) -> dict[str, Any]:
+        target = source(path)
+        instrument_id = (
+            "dataset-terms" if path.endswith(".csv") else
+            "cc-by-sa-4.0" if path.endswith(".md") else "cc0-1.0"
+        )  # fmt: skip
+        instrument = next(
+            item for item in self.document["instruments"] if item["instrument_id"] == instrument_id
+        )
         grant = {
             "grant_id": "synthetic-grant",
             "holder": holder,
             "authority_ref": "fixture-owner",
             "clause": "synthetic letter, item 1",
-            "digests": [source(path)["digest"]],
+            "digests": [target["digest"]],
+            "instrument_digest": instrument_subject(instrument),
+            "source_scope": {key: target[key] for key in ("repository", "revision", "path")},
             "actions": ["train"],
             "audiences": ["operator"],
             "valid_from": "2026-01-01T00:00:00Z",
@@ -288,7 +304,7 @@ class Exclusions(Policy):
         )
         self.confirm("rights_grant", grant_subject(grant))
         found = self.ask(RESULT, Action.TRAIN, as_of="2025-03-01T00:00:00Z")
-        self.assertRights(found, UNKNOWN, R.RIGHTS_NOT_STATED, R.RIGHTS_GRANT_EXPIRED)
+        self.assertRights(found, UNKNOWN, R.RIGHTS_POLICY_NOT_YET_VALID)
         self.assertEqual(found.effective_at, website.ISSUED)
 
 

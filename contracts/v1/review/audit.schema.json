@@ -1,0 +1,95 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/review/audit.schema.json",
+  "title": "Redacted receipt audit for an exact artifact",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "ledger_head",
+    "subject_digest",
+    "receipts",
+    "audit_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "ledger_head": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "subject_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "receipt_digest",
+          "decision_type",
+          "role",
+          "outcome",
+          "decided_at",
+          "expires",
+          "effective_approval",
+          "blocking_objection",
+          "reason_codes"
+        ],
+        "properties": {
+          "receipt_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "decision_type": {
+            "$ref": "ledger.schema.json#/$defs/decision_type"
+          },
+          "role": {
+            "$ref": "ledger.schema.json#/$defs/role"
+          },
+          "outcome": {
+            "enum": [
+              "APPROVE",
+              "REJECT",
+              "WITHDRAW"
+            ]
+          },
+          "decided_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "expires": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9]{2}:[0-9]{2}:[0-9]{2}Z$"
+          },
+          "effective_approval": {
+            "type": "boolean"
+          },
+          "blocking_objection": {
+            "type": "boolean"
+          },
+          "reason_codes": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            }
+          }
+        }
+      }
+    },
+    "audit_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

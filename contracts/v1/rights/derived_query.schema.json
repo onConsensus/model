@@ -1,0 +1,39 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/rights/derived_query.schema.json",
+  "title": "Declared derived use query",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_revision",
+    "artifact_digest",
+    "lineage",
+    "action",
+    "audience",
+    "as_of"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "artifact_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "lineage": {
+      "$ref": "lineage.schema.json"
+    },
+    "action": {
+      "$ref": "policy.schema.json#/$defs/action"
+    },
+    "audience": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    }
+  }
+}

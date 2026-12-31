@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from oc.core.canonical import load_file
+from oc.core.canonical import digest_object, load_file
 from oc.core.cli import DENIED, NO_DECISION, OK, emit
 from oc.core.contracts import Locator, SourceRef, check_version
 from oc.core.errors import OcError, Reason
@@ -13,6 +13,7 @@ from oc.core.extensions import Command, Extension, Tool
 from oc.core.interfaces import Action, RightsResult
 from oc.core.schema import validate
 from oc.review.ledger import ReviewLedger
+from oc.rights.assessment import evaluate_derived, invalidation_plan
 from oc.rights.policy import RightsPolicy
 from oc.rights.reasons import RightsReason
 
@@ -26,6 +27,10 @@ def _configure(parser: argparse.ArgumentParser) -> None:
         "--reviews", type=Path, help="review ledger; without one, nothing is confirmed"
     )
     parser.add_argument("--review-head", help="expected digest of the final review entry")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--derived", action="store_true", help="evaluate an exact artifact lineage")
+    modes.add_argument("--revocations", action="store_true", help="plan invalidation from lineage")
+    modes.add_argument("--at", action="append", help="add a UTC instant to a historical audit")
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -38,19 +43,40 @@ def _run(args: argparse.Namespace) -> int:
     )
     policy = RightsPolicy.load(args.policy, reviews)
     query = load_file(args.query)
+    if args.derived:
+        report = evaluate_derived(policy, query)
+        emit(report)
+        return _EXIT[RightsResult(report["result"])]
+    if args.revocations:
+        emit(invalidation_plan(policy, query))
+        return OK
     check_version(query)
     validate(query, "v1/rights/query.schema.json")
     span = query["span"]
     if span is not None:
         validate(span, "v1/rights/span.schema.json")
-    evaluation = policy.explain(
-        SourceRef.from_dict(query["source"]),
-        Locator.from_dict(span) if span is not None else None,
-        Action(query["action"]),
-        query["audience"],
-        query["as_of"],
-        query.get("policy_revision", policy.revision),
-    )
+    source = SourceRef.from_dict(query["source"])
+    locator = Locator.from_dict(span) if span is not None else None
+    action = Action(query["action"])
+    audience = query["audience"]
+    revision = query.get("policy_revision", policy.revision)
+    if args.at is not None:
+        if len(args.at) > 100:
+            raise OcError(Reason.SCHEMA_INVALID, "at most 100 additional audit instants")
+        body = {
+            "schema_version": "1.0",
+            "policy_revision": policy.revision,
+            "authorizes_live_use": False,
+            "checks": [
+                policy.explain(source, locator, action, audience, instant, revision).to_dict()
+                for instant in sorted({query["as_of"], *args.at})
+            ],
+        }
+        timeline = body | {"timeline_digest": digest_object("rights.timeline", body)}
+        validate(timeline, "v1/rights/timeline.schema.json")
+        emit(timeline)
+        return NO_DECISION
+    evaluation = policy.explain(source, locator, action, audience, query["as_of"], revision)
     result = evaluation.to_dict()
     validate(result, "v1/rights/evaluation.schema.json")
     emit(result)
