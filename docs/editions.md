@@ -17,8 +17,9 @@ PYTHONPATH=src python -m oc edition workflows tests/fixtures/synthetic/editions/
 Exit code `0` means the records agree, `3` that they do not or that `--label` is
 untrue, and `4` that something required is unknown.
 
-Issue #22 calls the command `oc trace edition`. Two other open branches already
-define `trace`, and the program refuses a repeated name, so it is `oc edition trace`.
+The same trace is available as `oc edition-trace`. Use `--revision <full SHA>`
+with a local Git repository to read the exact website snapshot. The shared
+`oc trace` namespace is owned by the website index.
 
 ## States
 
@@ -28,14 +29,17 @@ define `trace`, and the program refuses a repeated name, so it is `oc edition tr
 | `candidate` | Recorded, not published. An outdated article makes the trace fail |
 | `reviewed` | A candidate whose exact digest has a `scientific_review` in the review registry |
 | `released` | Published at or before `--as-of` |
-| `superseded`, `withdrawn` | Replaced by a later edition that was itself published by then |
+| `superseded`, `withdrawn` | Replaced by a later edition that was itself published by then. The successor's relation and the predecessor's recorded link are compared |
 
 The website has no `reviewed` state. `recorded_status` always shows what the
 website's own index says.
 
-`live` is a label and not a state. It holds only for a released edition when the last
-deployment passed its check after publication and the served manifest is the
-recorded one.
+The `live` label requires a released edition, a successful Pages postverify at or
+after its recorded publication, and a matching served digest observed at or
+after that deployment. When the served observation includes a commit, it must
+match the deployment. A verified rollback is recorded separately as
+`publication.state = "rolled_back"`. A released article's published post is used
+for the prose check when it exists, even if a draft copy remains.
 
 ## Two lineages
 
@@ -59,9 +63,15 @@ reports any difference from the workflow files. It starts nothing.
 ## Recorded inputs
 
 - `observations`: tags, releases, deployments and served files that someone saw,
-  each with a time. Anything not observed stays unknown.
-- `decisions`: human decisions, for use until the review registry (#6) is
-  connected. Any `ReviewRegistry` works in its place.
+  each with a time. The newest observation for the expected tag or release
+  controls the verdict. Equal-time contradictory observations cannot establish
+  a release. The observed release must agree on publication time and contain
+  the edition asset's exact digest.
+- `--reviews` reads the #6 human decision ledger. `--decisions` still accepts the
+  older decision snapshot. Python callers may supply a `ReviewRegistry`.
+- Provenance files are parsed as run records. The recorded attempt and source
+  must match the edition entry. The primary run must also match the package
+  receipt and, when supplied, its digest and recorded run dates.
 
 An approval counts for the exact edition digest it names. One for another digest is
 shown and refused. An approver who is also the author is reported as not
@@ -69,8 +79,12 @@ independent. Traces name roles and no people.
 
 ## Limits
 
-- The decisions file is trusted. It checks digest and time, not whether the person
-  was allowed to decide.
-- Dates before `--as-of` come from the records. Files are always read as they are
-  in the checkout, so an old `--as-of` does not restore an old article.
+- The legacy decision snapshot and imported publication observations are trusted
+  inputs. The trace checks agreement between records and does not authenticate
+  the people or services that produced them. Use the #6 ledger for current
+  role and receipt validation.
+- Dates before `--as-of` come from the records. Choose the appropriate Git
+  snapshot to see article bytes from an earlier revision.
+- The newest lineage is based on dated archive receipts. It is not approval for
+  automatic substitution of that package or independent reproduction.
 - Of the workflow files, only job names and `needs` are compared.

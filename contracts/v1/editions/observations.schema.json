@@ -141,6 +141,10 @@
           "observed_at"
         ],
         "properties": {
+          "commit": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{40}$"
+          },
           "path": {
             "$ref": "../core/common.schema.json#/$defs/path"
           },
