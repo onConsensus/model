@@ -139,11 +139,11 @@ def _pointers(entry: Entry) -> tuple[Pointer, ...]:
         locator = entry.body.get("locator")
         return (
             Pointer(
-                SourceRef.from_dict(entry.body["source"]),
+                SourceRef.from_dict(dict(entry.body["source"])),
                 Locator.from_dict(locator) if locator is not None else None,
             ),
         )
     return tuple(
-        Pointer(SourceRef.from_dict(item["source"]), Locator.from_dict(item["locator"]))
+        Pointer(SourceRef.from_dict(dict(item["source"])), Locator.from_dict(item["locator"]))
         for item in entry.body["sources"]
     )
