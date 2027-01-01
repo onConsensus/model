@@ -10,6 +10,7 @@ import time
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import closing
 from dataclasses import dataclass, field
+from datetime import timedelta
 from http.client import HTTPConnection, HTTPException, HTTPResponse
 from pathlib import Path
 from typing import Any
@@ -88,6 +89,19 @@ def _approval(reviews: ReviewRegistry, scope: str, as_of: str) -> HumanDecision:
     raise OcError(
         R.RUNTIME_LIVE_DISABLED, "owner activation for this exact public request is missing"
     )
+
+
+def _refresh(
+    reviews: ReviewRegistry,
+    scope: str,
+    original: HumanDecision,
+    as_of: str,
+    started: float,
+) -> None:
+    now = parse_time(as_of) + timedelta(seconds=max(0.0, time.monotonic() - started))
+    current = _approval(reviews, scope, now.isoformat(timespec="seconds").replace("+00:00", "Z"))
+    if current.receipt_digest != original.receipt_digest:
+        raise OcError(R.RUNTIME_LIVE_DISABLED, "the owner activation changed during the request")
 
 
 def _poll(cancel: threading.Event, deadline: float) -> None:
@@ -242,6 +256,9 @@ def run_public_development(
     cancel: threading.Event,
 ) -> DevelopmentResult:
     """Submit one owner-approved public prompt. Does not launch a server or load a model."""
+    started = time.monotonic()
+    if cancel.is_set():
+        raise OcError(R.RUNTIME_CANCELLED, "local inference was cancelled")
     discovery = discover(artifact, metadata, as_of=as_of)
     if discovery.backend != "llama.cpp":
         raise OcError(R.RUNTIME_UNAVAILABLE, "only the reviewed llama.cpp protocol is supported")
@@ -298,7 +315,9 @@ def run_public_development(
     if not _LIVE_SLOT.acquire(blocking=False):
         raise OcError(R.RUNTIME_UNAVAILABLE, "the local development slot is in use")
     try:
+        _refresh(reviews, scope, approval, as_of, started)
         written, tokens = _request(settings, payload, sent, request.max_output_tokens, cancel)
+        _refresh(reviews, scope, approval, as_of, started)
     finally:
         _LIVE_SLOT.release()
     if count_tokens(written) != tokens:

@@ -224,6 +224,16 @@ class Development(Case):
             )
             self.assertEqual(len(seen), 1)
 
+    def test_expired_activation_during_setup_never_opens_socket(self) -> None:
+        settings = LocalDevelopment(55555, ALIAS, 1000)
+        soon = replace(self.approval(settings), expires="2026-03-03T00:00:01Z")
+        with (
+            patch("oc.runtime.development.time.monotonic", side_effect=[10.0, 12.0]),
+            patch("oc.runtime.development.HTTPConnection") as conn,
+        ):
+            self.assertReason(R.RUNTIME_LIVE_DISABLED, self.run_at, settings, Registry([soon]))
+            conn.assert_not_called()
+
     def test_total_deadline_and_cancellation_interrupt_blocked_read(self) -> None:
         for cancel_early, timeout, reason in (
             (False, 250, R.RUNTIME_TIMEOUT),
