@@ -28,6 +28,22 @@
     },
     "open_reservations": {"$ref": "#/$defs/nullable_count"},
     "consecutive_failures": {"$ref": "#/$defs/nullable_count"},
+    "accounting": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "log_complete", "ready_to_settle", "route_conflicts", "open_without_event",
+        "settled_without_retained_event", "unreserved_events"
+      ],
+      "properties": {
+        "log_complete": {"type": "boolean"},
+        "ready_to_settle": {"type": "integer", "minimum": 0},
+        "route_conflicts": {"type": "integer", "minimum": 0},
+        "open_without_event": {"type": "integer", "minimum": 0},
+        "settled_without_retained_event": {"type": "integer", "minimum": 0},
+        "unreserved_events": {"type": "integer", "minimum": 0}
+      }
+    },
     "health_digest": {"$ref": "../core/common.schema.json#/$defs/digest"}
   },
   "$defs": {

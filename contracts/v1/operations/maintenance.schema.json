@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/operations/maintenance.schema.json",
+  "title": "Local telemetry maintenance report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "applied",
+    "bytes_before",
+    "bytes_after",
+    "redundant_deliveries",
+    "removed_attempts",
+    "remaining_attempts",
+    "loss_markers",
+    "torn_tail",
+    "expiry_as_of",
+    "maintenance_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "applied": {
+      "type": "boolean"
+    },
+    "bytes_before": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "bytes_after": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "redundant_deliveries": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "removed_attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "remaining_attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "loss_markers": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "torn_tail": {
+      "type": "boolean"
+    },
+    "expiry_as_of": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "maintenance_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

@@ -68,6 +68,13 @@ def markdown(summary: Mapping[str, Any]) -> str:
             "Costs are therefore unknown.",
             "",
         ]
+    if latency := summary.get("latency_check"):
+        lines += [
+            f"- Latency: {latency['status'].lower().replace('_', ' ')}, "
+            f"{latency['measured_attempts']} of {latency['attempts']} attempts measured, "
+            f"p95 limit {latency['limit_ms']} ms.",
+            "",
+        ]
     lines += [
         f"- Cost per verified task: {_cost(overall['cost_per_verified_task'])}",
         f"- Cost per accepted change: {_cost(overall['cost_per_accepted_change'])}",

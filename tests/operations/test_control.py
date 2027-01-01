@@ -560,7 +560,7 @@ class Budget(ControlCase):
 
     def test_kill_switch_works_on_a_full_disk(self) -> None:
         class Full(Store):
-            def save(self, *_: Any) -> None:
+            def _write(self, name: str, document: Mapping[str, Any]) -> None:
                 raise OSError("no space left")
 
         self.control._store = Full(self.root)
@@ -569,7 +569,7 @@ class Budget(ControlCase):
 
     def test_a_revocation_that_cannot_be_saved_stops_serving(self) -> None:
         class Full(Store):
-            def save(self, *_: Any) -> None:
+            def _write(self, name: str, document: Mapping[str, Any]) -> None:
                 raise OSError("no space left")
 
         self.control._store = Full(self.root)

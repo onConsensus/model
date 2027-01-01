@@ -19,7 +19,8 @@ reviewer time with explicit missing counts where applicable. Use
 
 ```bash
 PYTHONPATH=src python -m oc operations-health "$state_dir" --limits "$limits_file" \
-  --policy-revision "$policy_digest" --index-revision "$index_revision"
+  --policy-revision "$policy_digest" --index-revision "$index_revision" \
+  --model-revision "$model_revision" --events "$event_log"
 ```
 
 Health reads the persisted snapshot without updating either file. It returns
@@ -27,8 +28,13 @@ Health reads the persisted snapshot without updating either file. It returns
 consistent and service has no stop or pending rollback. A missing, stale,
 corrupt or interrupted snapshot returns `NO_DECISION` with exit 4. The
 report includes only digests, counts and codes. It measures stored control
-state. Use the live controller for request-level authorization and serving
-checks.
+state. Model, index and log arguments are optional checks. With a log,
+health reports counts of open reservations with or without matching telemetry,
+route conflicts, unreserved deliveries, and settled attempts whose event is
+absent from the retained log. That last count can reflect ordinary retention.
+Health leaves settlement and incident decisions to the operator. Accounting
+reads the control and log snapshots separately, so stop dispatch first when
+performing incident reconciliation.
 
 ## Telemetry and retention
 
@@ -65,7 +71,11 @@ owner-writable.
 
 ## Serving and budgets
 
-Use one writer per deployment directory. Before dispatch, call
+Normally use one controller per deployment directory. File locks and snapshot
+version checks reject overlapping writers using the same protected directory.
+A stale controller refuses new serving checks and writes until reopened.
+Threaded callers share the controller's checks and state transition lock.
+Before dispatch, call
 `Controller.require_route` with the policy, index and any model revision the
 caller intends to use and the digests of the relevant sources. Call `reserve`
 with cost and token upper bounds before starting an attempt. The policy checks
@@ -82,6 +92,15 @@ identity and checks at admission through trusted callers.
 | Kill switch | Open a stop |
 | Generation quarantined or withdrawn | Select the last activated generation of the same kind that still passes the policy and withdrawal checks |
 | No permitted fallback | Open a stop |
+
+Optional `max_open_attempts` and `max_reserved_memory_bytes` bound concurrent
+reservations. When the total memory limit is configured, every outstanding
+attempt needs a memory bound. With `require_route_binding`, pass `revisions`
+and `sources` to `reserve`. Revisions are the event's policy, index, model and
+source-set digests. The source set is checked for current withdrawal before
+reservation. A completion must match the persisted binding even if later
+work runs against a new generation. A mismatched completion leaves the
+reservation open for reconciliation.
 
 The worker must enforce time and memory limits during execution. The
 controller checks reservations and measured completion. Settle each
@@ -100,14 +119,22 @@ a registry with scoped fixtures.
 
 ## Recovery and incidents
 
-The writer atomically replaces each file in the control directory. It writes
+The writer holds an exclusive local directory lock, compares the version of
+both files and atomically replaces each file. Health and state loads use a
+shared lock. The controller reads the on-disk version for each new serving
+check. This checks freshness at the gate. The dispatcher must still stop or
+cancel work already admitted when a withdrawal arrives.
+
+The writer saves
 `restrictions.json` first, with revocations, quarantine holds, stops, a control
 digest and a checkpoint covering reservations, charges, policy and the failure
 counter. Reopening the controller finishes a pending rollback and reapplies
 restrictions and committed accounting. A restored control copy outside the
 recorded predecessor opens a stop. A restrictions file older than control is
 refused. Re-exporting the same artifact with a changed manifest carries forward
-the quarantine or withdrawal. A revoked source stays blocked in new generations.
+the quarantine or withdrawal. Recovery of an older control snapshot reapplies
+recorded holds by artifact identity, including where the restored file knows
+the artifact by a different manifest. A revoked source stays blocked in new generations.
 
 For an incident, `Controller.contain` applies containment and returns a
 receipt bound to sanitized attempt digests and the before and after state.
@@ -136,11 +163,15 @@ checks the expected summary on every repetition. Durations inside that fixture
 are invented. Neither the fixture nor the benchmark measures production
 inference, scientific reliability, actual cost or site rollback.
 
-- Keep both control files in a private local directory. Concurrent writers,
-  coordinated restoration of both files, and a writer with access to the
-  entire directory are outside the recovery guarantees. State and log
-  updates use separate files. An interrupted orchestration flow may require
-  the operator to reconcile a reservation and its telemetry.
+- Keep both control files in one protected local directory on a filesystem
+  with POSIX advisory locks, atomic rename, and durable file and directory
+  synchronization. The design covers cooperating workers and interrupted
+  transitions. Coordinated restoration of both files and physical crash
+  behavior on other filesystems remain outside verification. If the first
+  initialization leaves only one file, health refuses the incomplete snapshot.
+  Recover it from a trusted source before restarting. A disk failure before
+  any restrictions write latches only the process that observed it. Stop
+  dispatch through the operator's control before restoring service.
 - The append-only control journal and attempt keys remain for operational
   safety. The telemetry retention period governs the event log. Private
   backups, correlation risk from task digests and cleanup of control history
@@ -150,3 +181,85 @@ inference, scientific reliability, actual cost or site rollback.
   in #27 were unavailable. The website rollback and CI rehearsal references
   came from the issue's pinned revision. The local controller restores model
   and index state.
+
+
+## Log maintenance and performance diagnostics
+
+```bash
+PYTHONPATH=src python -m oc operations-maintain "$event_log"
+PYTHONPATH=src python -m oc operations-maintain "$event_log" --apply
+```
+
+The first command reports the planned byte counts and redundant deliveries.
+The second atomically rewrites a compact, canonical log. Compaction holds
+the same directory lock as append and expiration, and retains amendment
+results and loss markers. A torn tail needs an explicit `--as-of` before
+recovery. To apply the configured retention policy, pass
+`--expire-with "$limits_file" --as-of "$utc_cutoff" --apply`. A malformed
+complete line refuses maintenance. A retained loss marker produces exit 4,
+even when compaction succeeded. A missing log must be reconciled before
+running health with `--events`.
+
+`max_report_bytes` bounds log input to the standard summary and health
+accounting paths. Use maintenance to inspect or compact larger existing
+logs in a controlled local session. `max_p95_duration_ms` adds a diagnostic
+with the observed p95, the threshold and measured and total attempts.
+Degraded performance and unknown measurements return exit 4 from
+`operations`. The existing p95 rule requires at least 20 measurements.
+This is a report over the supplied log window. Select and retain that window
+under the reviewed local policy.
+
+## Scalability rehearsal
+
+```bash
+PYTHONPATH=src:tests python -m operations.scalability --sizes 8 32 128 \
+  --repeats 5 --profile --temp-root /path/to/private/scratch
+```
+
+Use a private scratch root outside Git for the synthetic SQLite fixture.
+The harness generates fixed Git snapshots, lexical sources, graphs, task
+bundles and telemetry. It excludes setup and independently captures median wall
+and CPU time, peak Python allocations, stored fixture bytes and the output
+digest. CPU includes completed Git subprocesses. Python allocation peaks
+exclude native SQLite and subprocess memory. The claim task fixture is reused
+at every size. The retrieval workload measures one successful query over
+the stated corpus size. The other sizes count pages, evidence links, task
+replays or telemetry events respectively.
+
+At 128 units on the local Python 3.12.14 Linux x86-64 environment, output
+digests matched across the baseline and follow-up for all 15 workload and
+size pairs.
+
+| Workload | Baseline wall ms | Follow-up wall ms | Follow-up CPU ms | Peak Python bytes | Stored fixture bytes |
+|---|---:|---:|---:|---:|---:|
+| Site indexing | 52.623 | 53.700 | 55.107 | 682,275 | 53,515 |
+| Lexical retrieval | 260.499 | 297.089 | 297.097 | 870,845 | 466,944 |
+| Claim graph | 46.727 | 50.489 | 50.500 | 302,032 | 154,194 |
+| Claim orchestration | 346.040 | 335.906 | 335.912 | 33,596,758 | 3,182 |
+| Telemetry summary | 54.652 | 31.223 | 31.230 | 509,708 | 111,488 |
+
+The telemetry path now validates local events once and groups families in a
+single pass. Peak Python allocations dropped from 963,574 bytes at 128
+events. The non-telemetry rows are reference measurements for code outside
+this change.
+
+1. Audit fixed-size reads and repeated schema and policy validation in
+   claim orchestration. The tiny repeated bundle produced a roughly
+   32 MiB Python allocation peak. Coordinate any bounded read change with
+   the core maintainer and recheck all byte and rights boundaries.
+2. Profile exact rights and provenance checks in lexical retrieval before
+   optimizing SQLite ranking. Test reusable decisions only with identical
+   policy, source, purpose, audience and cutoff. Coordinate with the
+   retrieval owner and its existing scientific retrieval work.
+3. For sustained telemetry writes, compare local indexed attempt admission
+   with the existing JSONL scan and crash markers. Preserve exact replay,
+   amendment ordering and retention semantics. The implemented optimization
+   addresses reporting.
+4. Measure batched Git process overhead for the index and reuse verified
+   immutable graph snapshots where the digest and cutoff agree. The current
+   profiles mainly show Git waiting and Python schema processing.
+5. Consider a Rust candidate only after profiling a stable CPU-bound pass
+   in isolation and comparing bit-for-bit output, fail-closed behavior,
+   dependency costs and equal workload throughput against optimized Python.
+   The observed profiles give priority to fewer reads, checks and process
+   calls in Python. No matched Rust measurements were made.

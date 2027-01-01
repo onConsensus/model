@@ -16,8 +16,10 @@ import copy
 import os
 import tempfile
 from collections.abc import Callable, Collection, Mapping, Sequence
+from functools import wraps
 from pathlib import Path
-from typing import Any
+from threading import RLock
+from typing import Any, Concatenate
 
 from oc.core.canonical import DIGEST_PATTERN, MAX_SAFE_INTEGER, digest_object, load_file, pretty
 from oc.core.contracts import SCHEMA_VERSION, check_version, parse_time
@@ -25,6 +27,7 @@ from oc.core.errors import OcError
 from oc.core.interfaces import ReviewRegistry
 from oc.core.schema import validate
 from oc.operations.incidents import INCIDENTS, incident_record
+from oc.operations.persistence import FileVersion, directory_lock, file_version
 from oc.operations.reasons import OperationsReason as R
 from oc.operations.telemetry import check_event, day
 
@@ -52,6 +55,22 @@ def check_limits(limits: Any) -> dict[str, Any]:
     return checked
 
 
+type StoreVersion = tuple[FileVersion, FileVersion]
+
+
+def _serialized[**P, T](
+    method: Callable[Concatenate[Controller, P], T],
+) -> Callable[Concatenate[Controller, P], T]:
+    """Keep local checks and the corresponding transition under the same lock."""
+
+    @wraps(method)
+    def locked(controller: Controller, /, *args: P.args, **kwargs: P.kwargs) -> T:
+        with controller._lock:
+            return method(controller, *args, **kwargs)
+
+    return locked
+
+
 class Store:
     """Two files, each replaced atomically. Restrictions are always written first."""
 
@@ -76,20 +95,46 @@ class Store:
         finally:
             fresh.unlink(missing_ok=True)
 
-    def save(self, state: State, restrictions: Mapping[str, Any]) -> None:
-        self._write("restrictions.json", restrictions)
-        self._write("control.json", state)
+    def version(self) -> StoreVersion:
+        with directory_lock(self._root, shared=True):
+            return self._version_unlocked()
+
+    def _version_unlocked(self) -> StoreVersion:
+        return (file_version(self._root / "control.json"),
+                file_version(self._root / "restrictions.json"))  # fmt: skip
+
+    def save(
+        self,
+        state: State,
+        restrictions: Mapping[str, Any],
+        *,
+        expected: StoreVersion,
+    ) -> StoreVersion:
+        with directory_lock(self._root):
+            if self._version_unlocked() != expected:
+                raise OcError(R.OPERATIONS_WRITE_CONFLICT, "the control snapshot changed")
+            self._write("restrictions.json", restrictions)
+            self._write("control.json", state)
+            return self._version_unlocked()
 
     def load(self) -> tuple[State, dict[str, Any]] | None:
-        names = [self._root / name for name in ("control.json", "restrictions.json")]
-        present = [path.exists() for path in names]
-        if not any(present):
-            return None
-        if not all(present):
-            # Without the restrictions nobody knows what must stay blocked.
-            raise OcError(R.OPERATIONS_STATE_INVALID, "one of the two state files is missing")
-        state = _valid(load_file(names[0]), "control")
-        return state, _valid(load_file(names[1]), "restrictions")
+        return self.snapshot()[0]
+
+    def snapshot(self) -> tuple[tuple[State, dict[str, Any]] | None, StoreVersion]:
+        try:
+            with directory_lock(self._root, shared=True):
+                version = self._version_unlocked()
+                if version == (None, None):
+                    return None, version
+                if None in version:
+                    raise OcError(R.OPERATIONS_STATE_INVALID, "a control state file is missing")
+                state = _valid(load_file(self._root / "control.json"), "control")
+                restrictions = _valid(load_file(self._root / "restrictions.json"), "restrictions")
+                return (state, restrictions), version
+        except FileNotFoundError:
+            if not self._root.exists():
+                return None, (None, None)
+            raise OcError(R.OPERATIONS_STATE_INVALID, "the control snapshot disappeared") from None
 
 
 def new_state(policy_revision: str, limits: Mapping[str, Any]) -> State:
@@ -171,6 +216,7 @@ class Controller:
     def __init__(
         self, store: Store, limits: Any, policy_revision: str, reviews: ReviewRegistry
     ) -> None:
+        self._lock = RLock()
         self._store = store
         self._limits = check_limits(limits)
         self._reviews = reviews
@@ -179,7 +225,7 @@ class Controller:
         self._held_artifacts: set[str] = set()
         self._withdrawn_artifacts: set[str] = set()
         self._save_failed = False
-        loaded = store.load()
+        loaded, self._version = store.snapshot()
         if loaded is None:
             self._state = _valid(new_state(policy_revision, limits), "control")
             return
@@ -197,26 +243,38 @@ class Controller:
     # Reading
 
     @property
+    @_serialized
     def state(self) -> State:
         return copy.deepcopy(self._state)
 
+    def _current(self) -> bool:
+        try:
+            return not self._save_failed and self._version == self._store.version()
+        except (OSError, OcError):
+            return False
+
+    @_serialized
     def may_serve(self) -> bool:
         state = self._state
         return (
-            not self._save_failed
+            self._current()
             and not state["stops"]
             and not state["pending"]
             and active_problem(state) is None
         )
 
+    @_serialized
     def may_use_source(self, digest: str) -> bool:
+        return self._current() and self._source_allowed(digest)
+
+    def _source_allowed(self, digest: str) -> bool:
         return bool(
-            not self._save_failed
-            and isinstance(digest, str)
+            isinstance(digest, str)
             and DIGEST_PATTERN.fullmatch(digest)
             and digest not in self._state["revoked_sources"]
         )
 
+    @_serialized
     def require_route(
         self,
         *,
@@ -237,9 +295,10 @@ class Controller:
             active = state["active"][kind]
             if active is None or self._generation(state, active)["revision"] != revision:
                 raise OcError(R.OPERATIONS_GENERATION_STALE, "the route generation is stale")
-        if any(not self.may_use_source(source) for source in sources):
+        if any(not self._source_allowed(source) for source in sources):
             raise OcError(R.OPERATIONS_SOURCE_REVOKED, "the route names a blocked source")
 
+    @_serialized
     def restart_subjects(self) -> dict[str, str]:
         """For each open stop, the digest a restart decision has to name."""
         return {
@@ -290,7 +349,10 @@ class Controller:
             },
         }
         try:
-            self._store.save(state, restrictions)
+            self._version = self._store.save(state, restrictions, expected=self._version)
+        except OcError:
+            self._save_failed = True
+            raise
         except OSError:
             # What cannot be recorded must not keep the system running.
             self._save_failed = True
@@ -343,6 +405,7 @@ class Controller:
                 return found
         raise OcError(R.OPERATIONS_GENERATION_UNKNOWN, "this generation was never admitted")
 
+    @_serialized
     def admit(self, generation: Any) -> str:
         """Record a generation. One that fails or lacks a check is quarantined."""
         _valid(generation, "generation")
@@ -396,6 +459,7 @@ class Controller:
         self._finish_rollback()
         return digest
 
+    @_serialized
     def activate(self, digest: str, as_of: str) -> None:
         """Serve with a generation that a person approved for use."""
         decision = self._decision(ACTIVATION, digest, as_of)
@@ -411,6 +475,7 @@ class Controller:
 
         self._change(edit)
 
+    @_serialized
     def quarantine(self, digest: str, code: str) -> None:
         """Block a generation. If it is in use, roll back to the last permitted one."""
         if code not in R:
@@ -468,6 +533,7 @@ class Controller:
         if self._state["pending"]:
             self._change(edit)
 
+    @_serialized
     def reinstate(self, digest: str, as_of: str) -> None:
         """Lift a quarantine after a person's decision about this quarantine."""
         item = self._generation(self._state, digest)
@@ -486,6 +552,7 @@ class Controller:
 
         self._change(edit)
 
+    @_serialized
     def revoke_source(self, digest: str) -> None:
         """Block a source for good, and every generation that contains it."""
 
@@ -503,6 +570,7 @@ class Controller:
         self._change(edit)
         self._finish_rollback()
 
+    @_serialized
     def change_policy(self, revision: str, as_of: str) -> None:
         """Adopt another policy. Generations made under the old one become stale."""
         decision = self._decision(POLICY, revision, as_of)
@@ -529,15 +597,18 @@ class Controller:
             }
         )
 
+    @_serialized
     def stop(self, code: str, as_of: str) -> None:
         if code not in R:
             raise OcError(R.OPERATIONS_EVENT_REFUSED, "unknown operations code")
         self._change(lambda state: self._stop(state, code, day(as_of)))
 
+    @_serialized
     def kill(self, as_of: str) -> None:
         """The local kill switch. Anyone may use it; restarting takes a decision."""
         self.stop(R.OPERATIONS_KILL_SWITCH.value, as_of)
 
+    @_serialized
     def acknowledge(self, subject: str, as_of: str) -> None:
         """Close one stop after a person decided about exactly that stop."""
         if subject not in self.restart_subjects():
@@ -594,7 +665,9 @@ class Controller:
                 if _artifact(item) in withdrawn:
                     if item["status"] != "WITHDRAWN":
                         self._block(state, item, "WITHDRAWN", R.OPERATIONS_SOURCE_REVOKED.value)
-                elif item["generation_digest"] in blocked and item["status"] == "ELIGIBLE":
+                elif item["status"] == "ELIGIBLE" and (
+                    item["generation_digest"] in blocked or _artifact(item) in self._held_artifacts
+                ):
                     self._block(state, item, "QUARANTINED", R.OPERATIONS_STATE_RESTORED.value)
             self._detach(state)
             state["stops"] += [s for s in restrictions["stops"] if s not in state["stops"]]
@@ -615,10 +688,12 @@ class Controller:
 
     # Budget and breaker
 
+    @_serialized
     def reserve(
         self, task_digest: str, attempt: int, as_of: str, *,
         cost_microusd: int | None, tokens: int | None,
         duration_ms: int | None = None, peak_memory_bytes: int | None = None,
+        revisions: Mapping[str, str | None] | None = None, sources: Collection[str] = (),
     ) -> None:  # fmt: skip
         """Hold budget before an attempt. Nothing may run without a reservation."""
         limits, today = self._limits, day(as_of)
@@ -626,12 +701,31 @@ class Controller:
             raise OcError(R.OPERATIONS_STOPPED, "serving is stopped")
         if cost_microusd is None or tokens is None:
             raise OcError(R.OPERATIONS_COST_UNKNOWN, "an attempt needs an upper bound for its cost")
+        route_binding = None
+        if revisions is not None:
+            policy, index, model = (revisions.get(kind) for kind in ("policy", "index", "model"))
+            if (
+                set(revisions) != {"policy", "index", "model", "sources"}
+                or not isinstance(policy, str)
+                or not isinstance(index, str)
+                or (model is not None and not isinstance(model, str))
+            ):
+                raise OcError(R.OPERATIONS_EVENT_REFUSED, "invalid attempt revision binding")
+            self.require_route(policy_revision=policy, index_revision=index,
+                               model_revision=model, sources=sources)  # fmt: skip
+            if revisions["sources"] != digest_object("operations_sources", sorted(set(sources))):
+                raise OcError(R.OPERATIONS_GENERATION_STALE, "the route source set differs")
+            route_binding = digest_object("operations_attempt_route", dict(revisions))
+        elif limits.get("require_route_binding", False):
+            raise OcError(R.OPERATIONS_GENERATION_STALE, "an exact attempt route is required")
         resources = {"duration_ms": duration_ms, "peak_memory_bytes": peak_memory_bytes}
         bounded: dict[str, int] = {}
         for name, limit in RESOURCE_LIMITS.items():
             amount = resources[name]
             if amount is None:
-                if limit in limits:
+                if limit in limits or (
+                    name == "peak_memory_bytes" and "max_reserved_memory_bytes" in limits
+                ):
                     raise OcError(R.OPERATIONS_RESOURCE_UNKNOWN, "a resource bound is required")
             elif type(amount) is not int or not 0 <= amount <= MAX_SAFE_INTEGER:
                 raise OcError(R.OPERATIONS_EVENT_REFUSED, "invalid resource bound")
@@ -659,6 +753,17 @@ class Controller:
         cost = cost_microusd + (spend["cost_microusd"] if same else 0)
         cost += sum(item["cost_microusd"] for item in held)
         used = tokens + (spend["tokens"] if same else 0) + sum(item["tokens"] for item in held)
+        memory_limit = limits.get("max_reserved_memory_bytes")
+        if memory_limit is not None:
+            if any("peak_memory_bytes" not in reservation for reservation in held):
+                raise OcError(R.OPERATIONS_RESOURCE_UNKNOWN, "an open attempt lacks a memory bound")
+            memory = bounded["peak_memory_bytes"] + sum(r["peak_memory_bytes"] for r in held)
+            if memory > memory_limit:
+                raise OcError(
+                    R.OPERATIONS_BUDGET_EXCEEDED, "open attempts exceed the memory budget"
+                )
+        if len(held) >= limits.get("max_open_attempts", MAX_SAFE_INTEGER):
+            raise OcError(R.OPERATIONS_BUDGET_EXCEEDED, "too many open attempts")
         if (
             cost_microusd > limits["max_cost_microusd_per_attempt"]
             or cost > limits["max_cost_microusd_per_day"]
@@ -677,12 +782,16 @@ class Controller:
                 spend |= {"day": today, "cost_microusd": 0, "tokens": 0}
             entry = {"task_digest": task_digest, "attempt": attempt}
             spend["attempts"].append(entry)
-            spend["reservations"].append(
+            reservation: dict[str, Any] = (
                 entry | {"cost_microusd": cost_microusd, "tokens": tokens} | bounded
             )
+            if route_binding is not None:
+                reservation["route_binding"] = route_binding
+            spend["reservations"].append(reservation)
 
         self._change(edit)
 
+    @_serialized
     def settle(self, event: Any) -> None:
         """Replace a reservation by the real use. Each attempt is charged once."""
         event = check_event(event)
@@ -691,6 +800,13 @@ class Controller:
         held = next((r for r in reserved if (r["task_digest"], r["attempt"]) == key), None)
         if held is None:
             raise OcError(R.OPERATIONS_ATTEMPT_CONFLICT, "nothing is reserved for this attempt")
+        if held.get("route_binding") not in (
+            None,
+            digest_object("operations_attempt_route", event["revisions"]),
+        ):
+            raise OcError(
+                R.OPERATIONS_GENERATION_STALE, "the event route differs from its reservation"
+            )
         limits = self._limits
         resources = {
             "duration_ms": event["duration_ms"],
@@ -736,6 +852,7 @@ class Controller:
 
     # Incidents
 
+    @_serialized
     def contain(self, incident_class: str, events: Sequence[Any], as_of: str) -> dict[str, Any]:
         """Apply what the class requires and return the record of it."""
         before, code = self.state, R.OPERATIONS_INCIDENT.value
