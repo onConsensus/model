@@ -30,9 +30,15 @@ from oc.core.interfaces import (
     RetrievalResult,
     RightsEvaluator,
 )
-from oc.retrieval.counterevidence import CounterEvidence, LegacyCounterEvidence, Pointer
+from oc.retrieval.counterevidence import (
+    CounterEvidence,
+    LegacyCounterEvidence,
+    Pointer,
+    RecordedCounterEvidence,
+)
 from oc.retrieval.gate import Gate
 from oc.retrieval.metadata import Filters, Metadata, identifier, normalized
+from oc.retrieval.question import Question, phrase_in, plan
 from oc.retrieval.ranking import Embedder, Reranker, bm25, cosine, fuse
 from oc.retrieval.reasons import RetrievalReason as R
 from oc.retrieval.store import Chunk, Document, Store, document_key, tokens
@@ -46,6 +52,7 @@ _DENIALS = frozenset({Reason.RIGHTS_DENIED.value, R.RETRIEVAL_WITHDRAWN.value})
 
 # Where a chunk is. It orders ties the same way whatever the insertion order was.
 Place = tuple[str, str, str, str, int]
+Ranked = list[tuple[Place, tuple[str, ...]]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -71,6 +78,16 @@ class Item:
 
 
 @dataclass(frozen=True, slots=True)
+class Pick:
+    place: Place
+    role: str
+    methods: tuple[str, ...]
+    locator: Locator | None = None
+    parent_rank: int | None = None
+    relation: str | None = None
+
+
+@dataclass(frozen=True, slots=True)
 class Found:
     """One retrieval, with what is needed to explain and to invalidate it."""
 
@@ -80,6 +97,7 @@ class Found:
     roles: tuple[str, ...]
     methods: tuple[tuple[str, ...], ...]
     parents: tuple[str, ...]
+    coverage: Mapping[str, Any] | None = None
 
     def to_dict(self) -> dict[str, Any]:
         body = {
@@ -105,6 +123,8 @@ class Found:
                 "sources": list(self.parents),
             },
         }
+        if self.coverage is not None:
+            body["coverage"] = self.coverage
         return body | {"response_digest": digest_object("retrieval.response", body)}
 
     def receipt(self, version: str) -> Receipt:
@@ -172,8 +192,23 @@ class LocalRetriever:
     def retrieve(self, task: Task, query: str, limit: int) -> RetrievalResult:
         return self.find(task, query, limit).result
 
-    def find(self, task: Task, query: str, limit: int, *, filters: Filters = _NO_FILTERS) -> Found:
-        if not query.strip() or len(query) > MAX_QUERY or not 1 <= limit <= MAX_LIMIT:
+    def find(
+        self,
+        task: Task,
+        query: str,
+        limit: int,
+        *,
+        filters: Filters = _NO_FILTERS,
+        scientific: bool = False,
+        hops: int = 0,
+    ) -> Found:
+        if (
+            not query.strip()
+            or len(query) > MAX_QUERY
+            or not 1 <= limit <= MAX_LIMIT
+            or not 0 <= hops <= 3
+            or (hops > 0 and not scientific)
+        ):
             raise OcError(R.RETRIEVAL_QUERY_INVALID, "the query or the limit is out of range")
         scope = self._scope(task, filters.revision)
         codes = set(scope.codes)
@@ -183,10 +218,13 @@ class LocalRetriever:
                 place: item for place, item in scope.items.items() if filters.matches(item.metadata)
             },
         )
-        ranked = self._ranked(task, query, searchable, codes)
-        chosen = [(place, "result", methods) for place, methods in ranked[:limit]]
+        question = plan(query, filters.domain) if scientific else None
+        ranked = self._ranked(task, query, searchable, codes, question)
+        chosen = [Pick(place, "result", methods) for place, methods in ranked[:limit]]
         if scope.items and not ranked:
             codes.add(R.RETRIEVAL_NO_MATCH.value)
+        related, gaps = self._related(scope, chosen, hops, limit)
+        chosen += related
         chosen += self._counterevidence(task, scope, ranked, chosen, codes)
 
         # Decide again just before release: a withdrawal may have come in between.
@@ -194,8 +232,8 @@ class LocalRetriever:
         if current.generation != scope.generation:
             raise OcError(Reason.EVIDENCE_STALE, "the permitted sources changed; ask again")
         hits = tuple(
-            RetrievalHit(scope.items[place].source, scope.items[place].chunk.locator, rank)
-            for rank, (place, _, _) in enumerate(chosen, start=1)
+            RetrievalHit(scope.items[pick.place].source, self._locator(scope, pick), rank)
+            for rank, pick in enumerate(chosen, start=1)
         )
         found = Found(
             task=task,
@@ -210,12 +248,16 @@ class LocalRetriever:
                         "assumptions": filters.assumptions,
                         "evidence_status": filters.evidence_status,
                     },
-                },
+                }
+                | ({"scientific": True, "hops": hops} if scientific else {}),
             ),
             result=RetrievalResult(hits, tuple(sorted(codes)), scope.generation),
-            roles=tuple(role for _, role, _ in chosen),
-            methods=tuple(methods for _, _, methods in chosen),
+            roles=tuple(pick.role for pick in chosen),
+            methods=tuple(pick.methods for pick in chosen),
             parents=tuple(sorted({hit.source.digest for hit in hits})),
+            coverage=self._coverage(question, scope, chosen, hops, gaps, codes)
+            if question
+            else None,
         )
         if self.events is not None:
             self.events.record(
@@ -238,30 +280,62 @@ class LocalRetriever:
         its own permission. One refusal refuses the whole request.
         """
         scope = self._scope(task)
-        items = {(item.source, item.chunk.locator): item for item in scope.items.values()}
+        items: dict[SourceRef, list[Item]] = {}
+        for item in scope.items.values():
+            items.setdefault(item.source, []).append(item)
         released = []
         for hit in hits:
-            item = items.get((hit.source, hit.locator))
-            if item is None:
+            own = items.get(hit.source, [])
+            data = self._span(scope.gate, own, hit.locator)
+            if data is None:
                 raise OcError(Reason.RIGHTS_DENIED, "a hit may not be used for this task now")
             if hosted:
                 refusal = scope.gate.check(
-                    item.document.source, hit.locator, Action.TRANSFER_HOSTED
+                    own[0].document.source, hit.locator, Action.TRANSFER_HOSTED
                 ).refusal
                 if refusal is not None:
                     raise OcError(refusal, "this text may not leave the machine")
-            released.append(self.store.text(item.chunk))
+            released.append(data.decode())
         if self._scope(task).generation != scope.generation:
             raise OcError(Reason.EVIDENCE_STALE, "the permitted sources changed; ask again")
         if hosted and any(
             scope.gate.check(
-                items[hit.source, hit.locator].document.source, hit.locator, Action.TRANSFER_HOSTED
+                items[hit.source][0].document.source, hit.locator, Action.TRANSFER_HOSTED
             ).refusal
             is not None
             for hit in hits
         ):
             raise OcError(Reason.RIGHTS_DENIED, "this text may not leave the machine")
         return tuple(released)
+
+    def context(self, found: Found, max_bytes: int) -> dict[str, Any]:
+        """Reauthorize complete evidence spans and mark them as untrusted data."""
+        if not 1 <= max_bytes <= 1_000_000:
+            raise OcError(R.RETRIEVAL_QUERY_INVALID, "context byte budget is out of range")
+        texts = self.texts(found.task, found.result.hits)
+        passages = []
+        remaining = max_bytes
+        for hit, role, text in zip(found.result.hits, found.roles, texts, strict=True):
+            length = len(text.encode())
+            if length > remaining:
+                continue
+            remaining -= length
+            passages.append(
+                {
+                    "rank": hit.rank,
+                    "role": role,
+                    "source": hit.source.to_dict(),
+                    "locator": hit.locator.to_dict(),
+                    "text": text,
+                    "trust": "untrusted_data",
+                }
+            )
+        return {
+            "response_digest": found.to_dict()["response_digest"],
+            "passages": passages,
+            "omitted_for_budget": len(texts) - len(passages),
+            "text_bytes": max_bytes - remaining,
+        }
 
     def read_locator(self, task: Task, source: SourceRef, locator: Locator) -> bytes:
         """Verify and read a cited line span from an exact held source."""
@@ -380,7 +454,7 @@ class LocalRetriever:
                 codes.update(refused)
                 continue
             bound = tuple(verdict.decision_digest for verdict in decisions)
-            if self.embedder is not None:
+            if self.embedder is not None or self.reranker is not None:
                 embed = gate.check(document.source, chunk.locator, Action.EMBED)
                 bound += (embed.decision_digest if embed.refusal is None else "",)
             items.append(Item(named, document, chunk, bound, metadata))
@@ -399,12 +473,27 @@ class LocalRetriever:
     # Ranking ---------------------------------------------------------------
 
     def _ranked(
-        self, task: Task, query: str, scope: _Scope, codes: set[str]
-    ) -> list[tuple[Place, tuple[str, ...]]]:
-        exact = self._exact(query, scope)
+        self,
+        task: Task,
+        query: str,
+        scope: _Scope,
+        codes: set[str],
+        question: Question | None,
+    ) -> Ranked:
+        exact = self._exact(query, scope, include_titles=question is None)
+        if question is not None and identifier(query.strip()) is not None:
+            # A standalone bibliographic identifier is a request for a held
+            # revision. A title that repeats the identifier is not an alias.
+            identities = set(exact)
+            scope = replace(
+                scope,
+                items={
+                    place: item for place, item in scope.items.items() if place[:4] in identities
+                },
+            )
         cacheable = self.embedder is None and self.reranker is None
         key = digest_object(
-            "retrieval.ranking.v2",
+            "retrieval.ranking.v4",
             {
                 "query": query,
                 "project": task.project,
@@ -414,6 +503,9 @@ class LocalRetriever:
                 "generation": scope.generation,
                 "candidates": sorted(scope.items),
                 "exact": exact,
+                "lexical_plan": None
+                if question is None
+                else [question.terms, question.alternate_phrases],
             },
         )
         places = sorted(scope.items)
@@ -422,7 +514,7 @@ class LocalRetriever:
             return [(places[position], tuple(methods)) for position, methods in cached]
 
         failures: set[str] = set()
-        ranked = self._rank(query, scope, exact, failures)
+        ranked = self._rank(query, scope, exact, failures, question)
         codes |= failures
         # A model is consulted on every model-backed query, so a warm
         # ranking cannot mask an outage or changed model thresholds.
@@ -446,11 +538,18 @@ class LocalRetriever:
         return ranked
 
     def _rank(
-        self, query: str, scope: _Scope, exact: list[tuple[str, str, str, str]], failures: set[str]
-    ) -> list[tuple[Place, tuple[str, ...]]]:
+        self,
+        query: str,
+        scope: _Scope,
+        exact: list[tuple[str, str, str, str]],
+        failures: set[str],
+        question: Question | None,
+    ) -> Ranked:
         items = scope.items
-        terms = tokens(query)
-        found = self.store.matching({item.chunk for item in items.values()}, terms)
+        terms = tokens(query) if question is None else list(question.terms)
+        phrases = () if question is None else question.alternate_phrases
+        alternatives = sorted({word for phrase in phrases for word in phrase})
+        found = self.store.matching({item.chunk for item in items.values()}, terms + alternatives)
         matching = {
             place: self.store.text(item.chunk)
             for place, item in items.items()
@@ -458,8 +557,24 @@ class LocalRetriever:
         }
         lengths = {place: item.chunk.tokens for place, item in items.items()}
         lexical = bm25(terms, matching, lengths)
+        expanded = bm25(
+            alternatives,
+            {
+                place: text
+                for place, text in matching.items()
+                if phrases and any(phrase_in(phrase, tokens(text)) for phrase in phrases)
+            },
+            lengths,
+        )
+        phrases_ranked = []
+        if question is not None and len(question.clauses) == 1 and 2 <= len(terms) <= 8:
+            phrase = tuple(terms)
+            phrases_ranked = [
+                place for place in lexical if phrase_in(phrase, tokens(matching[place]))
+            ]
         vector = self._vector(query, scope, failures)
-        order = self._rerank(query, scope, fuse([lexical, vector]), failures)
+        fused = fuse([lexical, expanded, phrases_ranked, vector])
+        order = self._rerank(query, scope, fused, failures)
 
         # What was asked for by name comes first, at its best matching lines.
         first: list[Place] = []
@@ -467,12 +582,33 @@ class LocalRetriever:
             lines = [place for place in order if place[:4] == document]
             first.append(lines[0] if lines else min(p for p in items if p[:4] == document))
         by_method = {"exact": set(first), "lexical": set(lexical), "vector": set(vector)}
+        if question is not None:
+            titles: dict[tuple[str, str, str, str], Place] = {}
+            for place, item in sorted(items.items()):
+                if item.metadata.title and normalized(query) == normalized(item.metadata.title):
+                    titles.setdefault(place[:4], place)
+            # A title is a discovery hint. It can supply a candidate missing
+            # from the content routes, but does not outrank them.
+            by_method["title"] = set(titles.values())
+            by_method["phrase"] = set(phrases_ranked)
+            by_method["terminology"] = set(expanded)
+            by_method["reranked"] = {
+                new for old, new in zip(fused, order, strict=True) if old != new
+            }
+            seen = {place[:4] for place in (*first, *order)}
+            order += [place for document, place in titles.items() if document not in seen]
         return [
             (place, tuple(name for name, members in by_method.items() if place in members))
             for place in dict.fromkeys(first + order)
         ]
 
-    def _exact(self, query: str, scope: _Scope) -> list[tuple[str, str, str, str]]:
+    def _exact(
+        self,
+        query: str,
+        scope: _Scope,
+        *,
+        include_titles: bool,
+    ) -> list[tuple[str, str, str, str]]:
         """Match exact document identities, without expanding to same-byte copies."""
         named = list(dict.fromkeys([query.strip(), *query.split()]))
         identifiers = [identifier(part) for part in named]
@@ -495,10 +631,16 @@ class LocalRetriever:
             positions = [
                 i for i, name in enumerate(named) if name in names or identifiers[i] in aliases
             ]
-            if item.metadata.title and normalized(query) == normalized(item.metadata.title):
-                positions.append(0)
-            if positions:
-                found[place] = min(positions)
+            if 0 in positions:
+                found[place] = (0, 0)
+            elif (
+                include_titles
+                and item.metadata.title
+                and normalized(query) == normalized(item.metadata.title)
+            ):
+                found[place] = (1, 0)
+            elif positions:
+                found[place] = (2, min(positions))
         return sorted(found, key=lambda place: (found[place], place))
 
     def _differs(self, source: SourceRef) -> bool:
@@ -598,16 +740,112 @@ class LocalRetriever:
             for action in (Action.RETRIEVE_LOCAL, Action.STORE, Action.INDEX, Action.EMBED)
         )
 
+    @staticmethod
+    def _locator(scope: _Scope, pick: Pick) -> Locator:
+        return pick.locator or scope.items[pick.place].chunk.locator
+
+    def _related(
+        self,
+        scope: _Scope,
+        seeds: list[Pick],
+        hops: int,
+        limit: int,
+    ) -> tuple[list[Pick], bool]:
+        if not hops or not seeds:
+            return [], False
+        by_document: dict[str, list[Place]] = {}
+        for place, item in sorted(scope.items.items()):
+            by_document.setdefault(item.document.key, []).append(place)
+        visited = {scope.items[pick.place].document.key for pick in seeds}
+        frontier = list(enumerate(seeds, start=1))
+        added: list[Pick] = []
+        incomplete = False
+        graph = self.claims.references if isinstance(self.claims, RecordedCounterEvidence) else None
+        for _ in range(hops):
+            next_hop = []
+            for rank, pick in frontier:
+                item = scope.items[pick.place]
+                candidates = [
+                    (link.relation, Pointer(link.target, link.locator))
+                    for link in item.metadata.references
+                    if link.recorded_at <= scope.gate.as_of
+                ]
+                if graph is not None:
+                    candidates += [
+                        ("claim_reference", pointer)
+                        for pointer in graph(item.source, scope.gate.as_of)
+                    ]
+                for relation, pointer in candidates:
+                    key = document_key(pointer.source)
+                    if key in visited:
+                        continue
+                    eligible = self._counterpoint(scope, pointer, by_document.get(key, []))
+                    if eligible is None:
+                        incomplete = True
+                        continue
+                    if len(added) == limit:
+                        return added, True
+                    visited.add(key)
+                    found = Pick(
+                        eligible, "related", ("reference",), pointer.locator, rank, relation
+                    )
+                    added.append(found)
+                    next_hop.append((len(seeds) + len(added), found))
+            frontier = next_hop
+            if not frontier:
+                break
+        return added, incomplete
+
+    def _coverage(
+        self,
+        question: Question,
+        scope: _Scope,
+        chosen: Sequence[Pick],
+        hops: int,
+        gaps: bool,
+        codes: set[str],
+    ) -> dict[str, Any]:
+        return {
+            "facets": [
+                {
+                    "facet": facet,
+                    "candidate_ranks": [
+                        rank
+                        for rank, pick in enumerate(chosen, start=1)
+                        if facet in scope.items[pick.place].metadata.facets
+                    ],
+                }
+                for facet in question.facets
+            ],
+            "publications": [
+                {
+                    "rank": rank,
+                    "stage": scope.items[pick.place].metadata.publication_stage or "unknown",
+                }
+                for rank, pick in enumerate(chosen, start=1)
+            ],
+            "routes": [
+                {"rank": rank, "parent_rank": pick.parent_rank, "relation": pick.relation}
+                for rank, pick in enumerate(chosen, start=1)
+                if pick.parent_rank is not None
+            ],
+            "max_hops": hops,
+            "reference_gaps": gaps,
+            "claim_graph_checked": bool(chosen)
+            and isinstance(self.claims, RecordedCounterEvidence),
+            "counterevidence_incomplete": R.RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE.value in codes,
+        }
+
     # Evidence against ------------------------------------------------------
 
     def _counterevidence(
         self,
         task: Task,
         scope: _Scope,
-        ranked: list[tuple[Place, tuple[str, ...]]],
-        chosen: list[tuple[Place, str, tuple[str, ...]]],
+        ranked: Ranked,
+        chosen: list[Pick],
         codes: set[str],
-    ) -> list[tuple[Place, str, tuple[str, ...]]]:
+    ) -> list[Pick]:
         """Known contradictions of the results, which the limit must not cut off.
 
         One that this task cannot use is reported by a code that names nothing.
@@ -621,13 +859,14 @@ class LocalRetriever:
             # This interface could not say whether an objection had no source.
             codes.add(R.RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE.value)
             return []
-        shown = {place for place, _, _ in chosen}
-        selected = {scope.items[place].source for place, _, _ in chosen}
+        shown = {(pick.place, self._locator(scope, pick)) for pick in chosen}
+        shown_docs = {pick.place[:4] for pick in chosen}
+        selected = {scope.items[pick.place].source for pick in chosen}
         candidates = dict.fromkeys([*(place for place, _ in ranked), *sorted(scope.items)])
         by_document: dict[str, list[Place]] = {}
         for place in candidates:
             by_document.setdefault(document_key(scope.items[place].source), []).append(place)
-        added: list[tuple[Place, str, tuple[str, ...]]] = []
+        added: list[Pick] = []
         reports = [report_for(source, task.as_of) for source in sorted(selected, key=document_key)]
         for report in reports:
             if report.incomplete:
@@ -638,11 +877,16 @@ class LocalRetriever:
                 eligible = self._counterpoint(scope, pointer, own)
                 if eligible is None:
                     codes.add(R.RETRIEVAL_COUNTEREVIDENCE_INCOMPLETE.value)
-                elif eligible not in shown and (
-                    pointer.locator is not None or not shown.intersection(own)
-                ):
-                    shown.add(eligible)
-                    added.append((eligible, "counterevidence", ("claims",)))
+                else:
+                    locator = pointer.locator or scope.items[eligible].chunk.locator
+                    if (eligible, locator) not in shown and (
+                        pointer.locator is not None or eligible[:4] not in shown_docs
+                    ):
+                        shown.add((eligible, locator))
+                        shown_docs.add(eligible[:4])
+                        added.append(
+                            Pick(eligible, "counterevidence", ("claims",), pointer.locator)
+                        )
         return added
 
     def _counterpoint(

@@ -53,8 +53,11 @@ class RecordedCounterEvidence:
             evidence_digest(entry.body): entry for entry in self._log.entries("evidence", as_of)
         }
         by_target: dict[str, list[Entry]] = defaultdict(list)
+        outgoing: dict[str, list[Entry]] = defaultdict(list)
         for edge in self._log.entries("edge", as_of):
             by_target[edge.body["target"]].append(edge)
+            if edge.body["relation"] == "contradicts":
+                outgoing[edge.body["source"]].append(edge)
         statuses: dict[str, list[Entry]] = defaultdict(list)
         for status in self._log.entries("status", as_of):
             statuses[status.body["target"]].append(status)
@@ -80,7 +83,11 @@ class RecordedCounterEvidence:
             adverse = self._against(digest, by_target, evidence)
             for edge in adverse:
                 pointers = _pointers(nodes[edge.body["source"]])
-                distinct = [pointer for pointer in pointers if document_key(pointer.source) != key]
+                distinct = [
+                    pointer
+                    for pointer in pointers
+                    if document_key(pointer.source) != key or pointer.locator is not None
+                ]
                 result.update(dict.fromkeys(distinct))
                 if not distinct and not self._resolved(digest, edge.index, statuses, as_of):
                     incomplete = True
@@ -91,7 +98,68 @@ class RecordedCounterEvidence:
                     and not self._resolved(digest, event.index, statuses, as_of)
                 ):
                     incomplete = True
+        # A recorded contradiction has two sides. A search that finds the
+        # objecting record first must still surface the claim it contradicts.
+        for digest, node in nodes.items():
+            if not outgoing[digest] or not any(
+                document_key(pointer.source) == key for pointer in _pointers(node)
+            ):
+                continue
+            for edge in outgoing[digest]:
+                target = edge.body["target"]
+                pointers = (
+                    *_pointers(nodes[target]),
+                    *(
+                        _pointers(evidence[link.body["source"]])[0]
+                        for link in by_target[target]
+                        if link.body["relation"] == "supports"
+                    ),
+                )
+                distinct = [
+                    pointer
+                    for pointer in pointers
+                    if document_key(pointer.source) != key or pointer.locator is not None
+                ]
+                result.update(dict.fromkeys(distinct))
+                if not distinct:
+                    incomplete = True
         return Counterpoints(tuple(result), incomplete)
+
+    def references(self, source: SourceRef, as_of: str) -> tuple[Pointer, ...]:
+        """One claim hop through co-citations or an explicit premise edge."""
+        if source.project != self._log.project:
+            return ()
+        claims = {claim_digest(entry.body): entry for entry in self._log.entries("claim", as_of)}
+        pinned = {digest: _pointers(entry) for digest, entry in claims.items()}
+        key = document_key(source)
+        from_claims = {
+            digest
+            for digest, pointers in pinned.items()
+            if any(document_key(pointer.source) == key for pointer in pointers)
+        }
+        evidence = {
+            evidence_digest(entry.body): entry for entry in self._log.entries("evidence", as_of)
+        }
+        edges = tuple(self._log.entries("edge", as_of))
+        for edge in edges:
+            if edge.body["relation"] != "supports":
+                continue
+            pointer = _pointers(evidence[edge.body["source"]])[0]
+            if document_key(pointer.source) == key:
+                from_claims.add(edge.body["target"])
+        candidates = from_claims | {
+            edge.body["target"]
+            for edge in edges
+            if edge.body["relation"] == "derived_from" and edge.body["source"] in from_claims
+        }
+        return tuple(
+            dict.fromkeys(
+                pointer
+                for digest in sorted(candidates)
+                for pointer in pinned[digest]
+                if document_key(pointer.source) != key
+            )
+        )
 
     @staticmethod
     def _against(

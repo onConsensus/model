@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/retrieval/context.schema.json",
+  "title": "Citation-aware context",
+  "description": "Reauthorized text passages, in rank order, with exactly the supplied citation spans.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["response_digest", "passages", "omitted_for_budget", "text_bytes"],
+  "properties": {
+    "response_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
+    "omitted_for_budget": {"type": "integer", "minimum": 0},
+    "text_bytes": {"type": "integer", "minimum": 0, "maximum": 1000000},
+    "passages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["rank", "role", "source", "locator", "text", "trust"],
+        "properties": {
+          "rank": {"type": "integer", "minimum": 1},
+          "role": {"enum": ["result", "related", "counterevidence"]},
+          "source": {"$ref": "../core/source_ref.schema.json"},
+          "locator": {"$ref": "../core/common.schema.json#/$defs/locator"},
+          "text": {"type": "string"},
+          "trust": {"const": "untrusted_data"}
+        }
+      }
+    }
+  }
+}
