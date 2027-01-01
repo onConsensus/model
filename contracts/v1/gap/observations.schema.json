@@ -167,6 +167,22 @@
                 ]
               }
             }
+          },
+          "symptoms": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "mathematics_unverified",
+                "wrong_recorded_value",
+                "tool_trace_invalid",
+                "tool_receipt_invalid",
+                "tool_action_unauthorized",
+                "assumption_omitted",
+                "contradiction_omitted"
+              ]
+            },
+            "maxItems": 7,
+            "uniqueItems": true
           }
         }
       }

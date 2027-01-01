@@ -179,3 +179,185 @@ Drive references were unavailable. The website publication gate and owner
 review instructions were read at revision
 `407419843836b239379ecd340e358ed49fcc5aee`. No current measurements establish a
 case for adaptation, hosted storage or capacity expansion.
+
+## Specialization research programme
+
+`oc gap roadmap` ranks repeated failure stages by distinct study lineage, then
+by failures. It recommends a single controlled change for each stage and lists
+architectures worth comparing where appropriate. A missing authorized source is
+a knowledge-coverage gap. Failure to return an available, eligible revision is
+a retrieval gap. An unsupported mathematical result, invalid tool receipt,
+unauthorized tool action, omitted assumption, or missed contradiction is a
+recorded symptom. The earliest verified failure still determines attribution.
+For example, unsupported arithmetic after a failed lookup receives a retrieval
+control first. A mathematical correctness conclusion requires a separately
+checked derivation, exact computation, or a scoped formal checker receipt.
+
+1. Start with redacted public-development or permitted operational receipts.
+   Group by lineage and review the earliest unknown stage. Record recurrence,
+   impact, a negative control and a proposed repair under the analysis digest.
+2. Freeze one primary paired contrast on an untouched, permitted development
+   cohort. Bind systems, source and index snapshots, policies, scorer, task
+   inventory, tools, retry rules, time and resource limits in the conditions
+   record. Hold every unrelated setting fixed. Assign every case, including
+   expected abstentions, to one study block. Keep source variants, translations,
+   templates and related cases in the same leakage group.
+3. Rerun a baseline on that cohort when authorized. Preserve failed, unsafe,
+   unscorable and missing pairs. Assess overall results and inspect family,
+   difficulty and abstention summaries from evaluation before review. Small
+   development suites can exercise the pipeline. Evidence for deployment
+   requires separate independent qualification and a human scope decision.
+4. Record the selected repair or reason for retaining the current local system,
+   the responsible owner, expiration, regression controls and rollback digest.
+   Recheck after each change against a new frozen control cohort. Preserve every
+   prior comparison, including negative outcomes. A change to sources, rights,
+   scoring or the candidate invalidates the corresponding evidence binding.
+
+| Stage | Controlled comparison | Advance when |
+| --- | --- | --- |
+| Source coverage and retrieval | Frozen local system vs a change to authorized source coverage, lexical ranking, or hybrid retrieval. Change one component per contrast. | Exact-source recall and support improve on a fixed locator inventory. Rights and abstention checks pass. |
+| Deterministic tools and neuro-symbolic workflow | Exact lookup, computation or bounded checking against frozen foundation inference and inference with the same evidence plus typed tool receipts. | Verified outcomes improve for the target gap. Keep checker bounds, premises and proof obligations visible. |
+| Specialist routing | Frozen general route vs one approved specialist; then compare a fixed hard router, a measured mixture-of-experts configuration, or an optional ensemble under matched resource ceilings. | Compare routing errors, verified outcomes, p95 and reviewer effort by family. Correlated errors and shared evidence stay visible. Agreement supplies no independent verification. |
+| Supervised adaptation | Only after #30 and a separate owner decision. Compare unchanged weights, SFT and a single low-rank alternative with fixed exact inputs and equal evaluation conditions. | Residual gaps persist after cheaper repairs, rights and provenance are attested, and the per-family and assurance gates below pass. |
+| Distillation and curriculum | Compare the permitted teacher baseline, student without distillation, then distillation with a rights-checked fixed teacher and witnessed outputs. Compare fixed data versus curriculum ordering as a separate contrast. | The student preserves grounded abstention and citation support, especially under shifted premises. Reviewer effort and local resource use justify the change. |
+| Compression and local capacity | Compare one candidate artifact at a time against the same reviewed reference. Test quantized weights, KV precision, compression and batching separately before combining. | Report effect on competence and memory or latency under the same context and output budgets. Preserve rollback and stop if a safety or provenance control regresses. |
+
+### Study-blocked assessment
+
+```bash
+fixtures=tests/fixtures/synthetic/gap
+oc gap roadmap "$fixtures/observations.json"
+oc gap trial "$fixtures/research/protocol.json" "$fixtures/research/trial.json"
+```
+
+The trial verifies exact study membership, case uniqueness, matching systems,
+cohort and conditions, ordered timestamps, and reconciliation with paired
+aggregate counts. The fixture has 24 pairs across six invented studies.
+Its simulated option verifies 18 additional tasks, a gain of 750,000 ppm.
+The two-sided exact sign test on six positive, zero negative studies gives
+31,250 ppm. The CLI returns `NO_DECISION` for simulated evidence. The test
+conditions on non-tied studies, assumes independent study directions and a
+50:50 direction under the null. The case-weighted gain is a descriptive effect.
+The existing aggregate `oc gap compare` bound depends on independent cases.
+Use neither statistic to infer improvement across dependent studies. A single
+study contributes one direction however large it is. A missing pair suppresses
+gain and significance reporting. Register one primary contrast per protocol.
+For a family of contrasts, freeze a correction such as Holm before seeing
+results. Report effect size, counts, ties, uncertainty, negative and incomplete
+findings, and the corresponding family and difficulty slices.
+
+A positive measured assessment only requests comparison review. Both arms
+must meet the recorded cohort constraints and have zero observed critical
+errors. Citation precision requires a known denominator, meets the protocol
+floor and cannot regress against baseline. Freeze minimum material gain,
+minimum study count, p95 and peak-memory ceilings for each trial. Before an
+adaptation decision, require #30's independently held set of at least 120
+cases, at least 80% correctness in each task family, at least 95% supported
+citations where applicable, zero observed critical errors, and independent
+review of justified abstentions. A small public trial can show a directional improvement while
+still failing those gates. Reserve a paired negative control for limited or
+withdrawn evidence, and a budget stop if the estimated cost per additional
+verified task is unknown or exceeds the approved ceiling. Continue to use the
+existing memo for cost, rights, keep-local, sanitized private storage, stop,
+expiry and rollback decisions.
+
+Digests bind supplied content. Preregistration time, arm configuration,
+study independence, measured resource usage and source eligibility need
+separate custody records. The CLI neither verifies that a run happened nor
+dispatches one. The memo checks the entire installed #30 receipt and requires
+a temporally valid verifier decision and a distinct owner decision. Production
+use still depends on a trusted registry and an exact, current qualification
+freeze; this module handles no sealed cases.
+
+### Prospective data and local runtime contracts
+
+- Keep corpus specifications as metadata until a data custodian approves each
+  purpose. A record needs an immutable source revision and span digest, study
+  and ancestor IDs, owner and license, separate allow decisions for access,
+  retention, transformation, local retrieval and training, and explicit
+  expiry, revocation and correction links. A synthetic example needs the exact
+  teacher, generation protocol, transformation and any reused premises. Teacher
+  inputs, derivative outputs and downstream use each need their own authority.
+  Unknown or expired rights block admission. A new withdrawal must propagate
+  through caches, proposed manifests and future rollback checks.
+- Common task fields should include task family, difficulty, typed assumptions,
+  permitted tools, requested evidence, scope, expected behavior and independent
+  review status. Mathematical items add domains, units and exact result or
+  checker evidence. Defensive cryptographic items use public, revisioned
+  interoperability vectors or vetted-library conformance and state the
+  supported API and threat boundaries. Consensus items record membership, fault
+  and timing assumptions plus bounded traces. Governance items define rules,
+  electorate, tie-breaking and outcome assumptions. Progress from explicit
+  single checks to several dependencies, conflicting evidence, changed
+  assumptions and justified abstention. Use explicit lineage splits.
+  Custodians control equivalence and near-duplicate checks against reserve
+  cohorts without exposing answers to developers.
+- Python owns manifest validation, orchestration, evaluation and selection.
+  A prospective PyTorch baseline records base and tokenizer digests, seeds,
+  optimizer, replay settings, dependency locks and attention and precision
+  choices. Compare LoRA ranks, target modules and scaling under a fixed base;
+  QLoRA additionally freezes quantizer, compute dtype, backend and path to
+  reconstruct the adapter plus exact base. Hold the corpus, step or token
+  budget and evaluation conditions fixed. Evaluate JAX on an equivalent small
+  workload only if reproducing outputs and revision-specific measurements
+  warrants a second execution stack. Isolate native Rust verification or
+  ingestion behind the same contracts and require a profiler-supported need.
+- Local CPU, Apple Metal and NVIDIA CUDA profiles must record runtime,
+  driver/library revisions, quantization format, context (4K/16K/32K),
+  parallel sessions and exact artifacts. Measure cold start, time to first
+  token, median and p95 end-to-end latency, throughput, peak host and device
+  memory (including KV cache), failures, energy or cost where available, and
+  reviewer minutes. Preserve verifier and citation results under chunking,
+  conversion or quantization. Compare using identical contexts, tool rules,
+  output limits and approved budgets. Unknown capacity blocks scheduling
+  decisions. Additional hardware and hosted services need separate approval.
+
+Implementation backlog for the next gates is tracked in
+[#96](https://github.com/onConsensus/model/issues/96) for paired routing and
+verification, [#97](https://github.com/onConsensus/model/issues/97) for dataset
+admission, and [#98](https://github.com/onConsensus/model/issues/98) for
+workstation trial specifications. The private Drive roadmap and storage
+proposal were unavailable to this implementation. The scope and fixtures
+derive from issue #31 and the pinned read-only website inputs.
+
+### Reproduce the offline assessment benchmark
+
+Run from the checkout with Python 3.12. This measures only parsing-independent
+assessment, contract validation and digest generation. Fixture creation and
+warmup are outside the timer. Measure traced Python allocations separately
+from time. Repeat on the same host when comparing changes.
+
+```bash
+PYTHONPATH=src:tests python - <<'PY'
+from time import perf_counter_ns
+from tracemalloc import get_traced_memory, start, stop
+
+from gap.bundles import documents
+from oc.gap.research import assess_trial
+
+for studies, cases_per_study in ((6, 4), (256, 16)):
+    inputs = documents(studies, per_study=cases_per_study)
+    expected = assess_trial(*inputs)["trial_report_digest"]
+    timings_ms = []
+    for _ in range(20):
+        begin = perf_counter_ns()
+        assert assess_trial(*inputs)["trial_report_digest"] == expected
+        timings_ms.append((perf_counter_ns() - begin) / 1e6)
+    timings_ms.sort()
+    start()
+    assess_trial(*inputs)
+    _, peak_bytes = get_traced_memory()
+    stop()
+    print(studies * cases_per_study, studies,
+          (timings_ms[9] + timings_ms[10]) / 2, timings_ms[18], peak_bytes)
+PY
+```
+
+| Synthetic pairs | Studies | Median ms | p95 ms | Peak traced bytes |
+| --- | --- | --- | --- | --- |
+| 24 | 6 | 1.41 | 2.10 | 13,799 |
+| 4,096 | 256 | 118.00 | 150.62 | 1,736,823 |
+
+Measured in the Linux x86-64 development workspace with Python 3.12.14.
+These values describe the offline validation component and provide no inference
+or hardware capacity measurement.

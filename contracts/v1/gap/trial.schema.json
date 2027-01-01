@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/trial.schema.json",
+  "title": "Paired study comparison evidence",
+  "description": "Paired outcomes from an approved non-held-out cohort. No source text or answer contents.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_digest",
+    "started_at",
+    "finished_at",
+    "comparison",
+    "pairs",
+    "trial_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "started_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "finished_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "comparison": {
+      "$ref": "comparison.schema.json"
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "study_digest",
+          "case_digest",
+          "outcome"
+        ],
+        "properties": {
+          "study_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "case_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "outcome": {
+            "enum": [
+              "both_verified",
+              "baseline_only_verified",
+              "option_only_verified",
+              "neither_verified"
+            ]
+          }
+        }
+      },
+      "maxItems": 20000
+    },
+    "trial_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

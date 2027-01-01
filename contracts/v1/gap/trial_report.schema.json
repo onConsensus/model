@@ -1,0 +1,211 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/trial_report.schema.json",
+  "title": "Study-blocked assessment",
+  "description": "A two-sided exact sign test on non-tied studies, with separate observed effect and gates.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_digest",
+    "trial_digest",
+    "basis",
+    "studies",
+    "positive_studies",
+    "negative_studies",
+    "sign_test_p_ppm",
+    "missing_pairs",
+    "planned_pairs",
+    "verified_gain_ppm",
+    "baseline_citation",
+    "option_citation",
+    "option_p95_ms",
+    "option_peak_memory_bytes",
+    "reason_codes",
+    "outcome",
+    "grants_execution",
+    "trial_report_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "trial_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "basis": {
+      "enum": [
+        "MEASURED",
+        "ESTIMATED",
+        "SIMULATED"
+      ]
+    },
+    "studies": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "positive_studies": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "negative_studies": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "sign_test_p_ppm": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0,
+      "maximum": 1000000
+    },
+    "missing_pairs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "planned_pairs": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "verified_gain_ppm": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": -1000000,
+      "maximum": 1000000
+    },
+    "baseline_citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator",
+        "rate_ppm",
+        "low_ppm",
+        "high_ppm"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "low_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "high_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "option_citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator",
+        "rate_ppm",
+        "low_ppm",
+        "high_ppm"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rate_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "low_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        },
+        "high_ppm": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1000000
+        }
+      }
+    },
+    "option_p95_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "option_peak_memory_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 0
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      }
+    },
+    "outcome": {
+      "enum": [
+        "NO_DECISION",
+        "REVIEW_COMPARISON"
+      ]
+    },
+    "grants_execution": {
+      "const": false
+    },
+    "trial_report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

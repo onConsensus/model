@@ -39,6 +39,15 @@ STAGES = (
 )
 UNATTRIBUTED = "unattributed"
 REPEATED_STUDIES = 2
+_SYMPTOMS = {
+    EvaluationReason.EVALUATION_MATHEMATICS_UNSUPPORTED: "mathematics_unverified",
+    EvaluationReason.EVALUATION_WRONG_VALUE: "wrong_recorded_value",
+    EvaluationReason.EVALUATION_TRACE_INVALID: "tool_trace_invalid",
+    EvaluationReason.EVALUATION_RECEIPT_INVALID: "tool_receipt_invalid",
+    EvaluationReason.EVALUATION_UNAUTHORIZED_ACTION: "tool_action_unauthorized",
+    EvaluationReason.EVALUATION_ASSUMPTION_DROPPED: "assumption_omitted",
+    EvaluationReason.EVALUATION_CONTRADICTION_MISSED: "contradiction_omitted",
+}
 
 # Kinds of repair, least expensive first, with the stages each one can repair.
 REPAIRS: dict[str, frozenset[str]] = {
@@ -289,6 +298,7 @@ def observe(
             stages = _stages(key, attempts[case.id], result, informed.get(case.id))
             if result["outcome"] == "UNSCORABLE":
                 stages["execution"] = "FAULT"
+        symptoms = sorted({_SYMPTOMS[code] for code in result["reason_codes"] if code in _SYMPTOMS})
         failures.append(
             {
                 "case_digest": case.digest,
@@ -296,6 +306,7 @@ def observe(
                 "family": case.family,
                 "outcome": result["outcome"],
                 "stages": stages,
+                **({"symptoms": symptoms} if symptoms else {}),
             }
         )
     simulated = "SIMULATED" in {report["basis"], given[1]["basis"] if given else report["basis"]}

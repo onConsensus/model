@@ -19,12 +19,13 @@ def measure(comparison: Any) -> dict[str, Any]:
     baseline, option = comparison["baseline"], comparison["option"]
     tasks = comparison["tasks"]
     wins, losses = comparison["option_only_verified"], comparison["baseline_only_verified"]
-    if wins + losses + comparison["both_verified"] + comparison["neither_verified"] != tasks or any(
+    both = comparison["both_verified"]
+    if wins + losses + both + comparison["neither_verified"] != tasks or any(
         arm["attempted"] > tasks
         or arm["supported_citations"] > arm["citations"]
-        or arm["unscorable"] > arm["attempted"]
+        or verified + arm["unscorable"] > arm["attempted"]
         or arm["critical_failures"] > arm["attempted"]
-        for arm in (baseline, option)
+        for arm, verified in ((baseline, both + losses), (option, both + wins))
     ):
         raise OcError(R.GAP_DOCUMENT_INVALID, "inconsistent comparison counts")
     if (

@@ -7,6 +7,7 @@ although the files say MEASURED where the rules need it to be shown.
 
 from __future__ import annotations
 
+import copy
 import sys
 from pathlib import Path
 from typing import Any
@@ -17,6 +18,7 @@ import oc_testing
 from oc.core.canonical import digest_bytes, pretty
 from oc.gap.analysis import REPAIRS, STAGES, USES, analyse, seal
 from oc.gap.memo import write_memo
+from oc.gap.research import assess_trial, roadmap
 
 ROOT = oc_testing.FIXTURES / "gap"
 NOW = "2026-01-20T12:00:00Z"
@@ -143,6 +145,61 @@ def plan(analysis: dict[str, Any], options: list[dict[str, Any]], **changes: Any
     } | changes
 
 
+def body(sealed: dict[str, Any], kind: str) -> dict[str, Any]:
+    return {key: val for key, val in sealed.items() if key != f"{kind}_digest"}
+
+
+def documents(
+    study_count: int = 6,
+    *,
+    basis: str = "SIMULATED",
+    per_study: int = 4,
+) -> tuple[dict[str, Any], dict[str, Any]]:
+    comparison = copy.deepcopy(result(15, 45, basis=basis)["comparison"])
+    total = study_count * per_study
+    pairs, studies = [], []
+    for study_index in range(study_count):
+        study = name(f"block {study_index}")
+        cases = [name(f"case {study_index}-{i}") for i in range(per_study)]
+        studies.append({"study_digest": study, "cases": cases})
+        for i, case in enumerate(cases):
+            pairs.append(
+                {
+                    "study_digest": study,
+                    "case_digest": case,
+                    "outcome": "both_verified" if i == 0 else "option_only_verified",
+                }
+            )
+    comparison.update(
+        {
+            "tasks": total,
+            "both_verified": study_count,
+            "option_only_verified": total - study_count,
+            "baseline_only_verified": 0,
+            "neither_verified": 0,
+        }
+    )
+    for side in ("baseline", "option"):
+        comparison[side]["attempted"] = total
+    baseline, option = comparison["baseline"], comparison["option"]
+    protocol = seal("trial_protocol", {
+        "schema_version": "1.0", "split": "development", "frozen_at": "2026-01-19T00:00:00Z",
+        "cohort_digest": baseline["cohort_digest"],
+        "conditions_digest": baseline["conditions_digest"],
+        "baseline": "frozen_foundation", "baseline_system_digest": baseline["system_digest"],
+        "option": "retrieval_only", "option_system_digest": option["system_digest"],
+        "minimum_studies": 6, "alpha_ppm": 50_000, "minimum_gain_ppm": 50_000,
+        "minimum_citation_ppm": 800_000, "max_p95_ms": 1000, "max_peak_memory_bytes": 4_000_000_000,
+        "studies": studies,
+    })  # fmt: skip
+    trial = seal("trial", {
+        "schema_version": "1.0", "protocol_digest": protocol["trial_protocol_digest"],
+        "started_at": "2026-01-20T00:00:00Z", "finished_at": "2026-01-20T12:00:00Z",
+        "comparison": seal("comparison", body(comparison, "comparison")), "pairs": pairs,
+    })  # fmt: skip
+    return protocol, trial
+
+
 def build() -> dict[str, bytes]:
     held = mixed()
     analysis = analyse(held)
@@ -155,7 +212,12 @@ def build() -> dict[str, bytes]:
         "negative_case": plan(analysis, [retrieval], value_per_verified_task_microusd=1_000_000),
         "adaptation": plan(analysis, [adaptation]),
     }
+    protocol, trial = documents()
     files = {
+        "research/protocol.json": protocol,
+        "research/trial.json": trial,
+        "research/report.json": assess_trial(protocol, trial),
+        "research/roadmap.json": roadmap(held),
         "observations.json": held,
         "analysis.json": analysis,
         "retrieval/comparison.json": retrieval["result"]["comparison"],

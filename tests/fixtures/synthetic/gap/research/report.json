@@ -1,0 +1,35 @@
+{
+  "baseline_citation": {
+    "denominator": 60,
+    "high_ppm": 906869,
+    "low_ppm": 719683,
+    "numerator": 50,
+    "rate_ppm": 833333
+  },
+  "basis": "SIMULATED",
+  "grants_execution": false,
+  "missing_pairs": 0,
+  "negative_studies": 0,
+  "option_citation": {
+    "denominator": 60,
+    "high_ppm": 906869,
+    "low_ppm": 719683,
+    "numerator": 50,
+    "rate_ppm": 833333
+  },
+  "option_p95_ms": 170,
+  "option_peak_memory_bytes": 90000,
+  "outcome": "NO_DECISION",
+  "planned_pairs": 24,
+  "positive_studies": 6,
+  "protocol_digest": "sha256:24ab0dc6bae29b19813b486903250f124a9ef76402e775d4760a540c6de93392",
+  "reason_codes": [
+    "NOT_MEASURED"
+  ],
+  "schema_version": "1.0",
+  "sign_test_p_ppm": 31250,
+  "studies": 6,
+  "trial_digest": "sha256:b71d00a2f30ce591089ce6953aafed931229ad98d361a89c44c6c9833160be6d",
+  "trial_report_digest": "sha256:889f4c248912b553ce2343df2026a467b5705e9fc36f0ef9fbd1aa833b048735",
+  "verified_gain_ppm": 750000
+}

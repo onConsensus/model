@@ -5,14 +5,11 @@ from __future__ import annotations
 from collections.abc import Mapping
 from typing import Any
 
-from oc.core.canonical import DIGEST_PATTERN, digest_object
 from oc.core.contracts import parse_time
 from oc.core.errors import OcError
 from oc.core.interfaces import ReviewRegistry
-from oc.gap.reasons import GapReason as R
 from oc.qualification.documents import check_seal
 
-_RUN_FIELDS = frozenset({"run_digest", "baseline_metrics", "reviewer_corrections"})
 _CHECKS = frozenset(
     {
         "candidate.unchanged",
@@ -26,18 +23,8 @@ _CHECKS = frozenset(
 
 
 def check_verdict(verdict: Any) -> None:
-    """Check the base verdict and the commitment to the additive #30 fields."""
-    if not isinstance(verdict, dict) or not _RUN_FIELDS.intersection(verdict):
-        check_seal("verdict", verdict)
-        return
-    body = {key: value for key, value in verdict.items() if key != "verdict_digest"}
-    if digest_object("qualification_verdict", body) != verdict.get("verdict_digest"):
-        raise OcError(R.GAP_DOCUMENT_INVALID, "the qualification verdict has changed")
-    run = verdict.get("run_digest")
-    if run is not None and (not isinstance(run, str) or not DIGEST_PATTERN.fullmatch(run)):
-        raise OcError(R.GAP_DOCUMENT_INVALID, "the qualification run digest is invalid")
-    base = {key: val for key, val in body.items() if key not in _RUN_FIELDS}
-    check_seal("verdict", base | {"verdict_digest": digest_object("qualification_verdict", base)})
+    """Validate the entire receipt against the installed #30 contract."""
+    check_seal("verdict", verdict)
 
 
 def eligible(
@@ -51,23 +38,20 @@ def eligible(
     if verdict is None or binding is None or reviews is None:
         return False
     frozen = binding.get("freeze")
-    if not isinstance(frozen, dict) or not isinstance(components := frozen.get("components"), dict):
+    try:
+        check_seal("freeze", frozen)
+    except OcError:
         return False
-    protocol = components.get("protocol")
-    if not isinstance(protocol, str) or not DIGEST_PATTERN.fullmatch(protocol):
-        return False
-    body = {key: value for key, value in frozen.items() if key != "freeze_digest"}
-    if digest_object("qualification_freeze", body) != frozen.get("freeze_digest"):
-        return False
-    base = body | {"components": {key: val for key, val in components.items() if key != "protocol"}}
-    check_seal("freeze", base | {"freeze_digest": digest_object("qualification_freeze", base)})
+    components = frozen["components"]
     now = parse_time(as_of)
     issued = parse_time(verdict["as_of"])
+    frozen_on = parse_time(frozen["frozen_on"])
     run = verdict.get("run_digest")
     if (
         verdict["outcome"] != "PROPOSE_SUPERVISED_USE"
+        or not components.get("protocol")
         or not run
-        or issued > now
+        or not frozen_on <= issued <= now
         or parse_time(binding["expires"]) <= now
         or binding["freeze_digest"] != verdict["freeze_digest"]
         or frozen["freeze_digest"] != verdict["freeze_digest"]
@@ -81,7 +65,8 @@ def eligible(
             for field in ("report_digest", "baseline_report_digest", "custody_digest")
         )
         or not all(item["outcome"] == "PASS" for item in verdict["checks"])
-        or not _CHECKS <= {item["check"] for item in verdict["checks"]}
+        or not _CHECKS
+        <= {item["check"] for item in verdict["checks"] if item["scope"] == "overall"}
     ):
         return False
 
@@ -95,7 +80,7 @@ def eligible(
             and (
                 issued <= parse_time(item.decided_at)
                 if owner
-                else parse_time(item.decided_at) <= issued
+                else frozen_on <= parse_time(item.decided_at) <= issued
             )
             and parse_time(item.decided_at) <= now
             and (item.expires is None or now < parse_time(item.expires))
@@ -103,4 +88,4 @@ def eligible(
 
     evaluators = signers("qualification_result", "verifier", run)
     owners = signers("supervised_use", "release_owner", verdict["verdict_digest"], owner=True)
-    return bool(evaluators and owners - evaluators)
+    return bool(evaluators - set(frozen["implementers"]) and owners - evaluators)

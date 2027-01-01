@@ -15,6 +15,7 @@ from gap.bundles import (
     result,
 )  # fmt: skip
 from oc.core.canonical import digest_object, pretty
+from oc.core.errors import Reason
 from oc.core.interfaces import HumanDecision
 from oc.gap.analysis import analyse, seal
 from oc.gap.comparison import measure
@@ -165,6 +166,29 @@ class Memo(Case):
         old = {key: value for key, value in binding.items() if key != "freeze"}
         memo = self.memo(*self.adaptation(), **(scope | {"qualification": old}))
         self.assertStopped(memo, "model_adaptation", "BLOCKED", R.GAP_NOT_QUALIFIED)
+
+    def test_qualification_requires_an_independent_verifier_after_freeze(self) -> None:
+        for change in (
+            {"identity_ref": "implementer-one"},
+            {"decided_at": "2026-01-18T00:00:00Z"},
+            {"expires": NOW},
+        ):
+            scope = self.qualified()
+            scope["reviews"].held[0] = dataclasses.replace(scope["reviews"].held[0], **change)
+            memo = self.memo(*self.adaptation(), **scope)
+            self.assertStopped(memo, "model_adaptation", "BLOCKED", R.GAP_NOT_QUALIFIED)
+
+    def test_qualification_checks_the_whole_verdict(self) -> None:
+        scope = self.qualified()
+        review = {key: val for key, val in scope["review"].items() if key != "verdict_digest"}
+        review["baseline_metrics"] = "not-aggregate-rates"
+        review["verdict_digest"] = digest_object("qualification_verdict", review)
+        self.assertReason(
+            Reason.SCHEMA_INVALID,
+            self.memo,
+            *self.adaptation(),
+            **(scope | {"review": review}),
+        )
 
     def test_rights_are_separate_for_every_use(self) -> None:
         def right(action: str, answer: str = "ALLOW", digest: str | None = "x") -> dict[str, Any]:

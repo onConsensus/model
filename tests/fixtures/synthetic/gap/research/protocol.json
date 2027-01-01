@@ -1,0 +1,74 @@
+{
+  "alpha_ppm": 50000,
+  "baseline": "frozen_foundation",
+  "baseline_system_digest": "sha256:7bc9118d52d1ac82e8c41bc40b1623aa96e76167c8b327d23d472c5fe6dbf223",
+  "cohort_digest": "sha256:07ef52b120e4b68210e286a53ee26a0b1ae404cd01d8ac99d4f98d382af1058f",
+  "conditions_digest": "sha256:97daaa82c31b34c06f05f11bb6d8e962d8d24741f7667ef82e40e0e3abb4b5ca",
+  "frozen_at": "2026-01-19T00:00:00Z",
+  "max_p95_ms": 1000,
+  "max_peak_memory_bytes": 4000000000,
+  "minimum_citation_ppm": 800000,
+  "minimum_gain_ppm": 50000,
+  "minimum_studies": 6,
+  "option": "retrieval_only",
+  "option_system_digest": "sha256:a656522548f653e3604a231c0094d77afe9675d95adfe2173d18b96195c7366a",
+  "schema_version": "1.0",
+  "split": "development",
+  "studies": [
+    {
+      "cases": [
+        "sha256:afca2d4c8a25532ca6be16b63d55d6e7277e915dd70040c8a7b3f520bfd7d079",
+        "sha256:2e2b5c312f7f94d1e6cb3f8fea3eba114f2d447f7f035ad8dbe79f9f093514b2",
+        "sha256:6244d4229f50b899d50506ce0f4c9f975638accaf1f5e9a86e75ae951014ec2b",
+        "sha256:4fd38ae84298a548669739f2d067b19a11bd32187779db687ea4259e50155fd9"
+      ],
+      "study_digest": "sha256:649216d9498380ea4e1a90b783adfa8b9bedc05bffa9e3f85b74da1310939097"
+    },
+    {
+      "cases": [
+        "sha256:9e9605345edcdb017a09eb5fa2df244ccc83de878d94b10141998875dfec1fad",
+        "sha256:6d00f3f383f244993751abc701cb823d21fb130699071011c190e79c529a9e75",
+        "sha256:37eeec801882b170c9e6bd9ea058dad1b5043eb014439075b63c091912713459",
+        "sha256:309ab04ff18c619e2ac4dc142b6a2897ab18a58525217a6b59ee142c1da4e885"
+      ],
+      "study_digest": "sha256:9a220bbe0566b37845245f61128ebbdd61a37cbc7df7cef4373afafaad9702dd"
+    },
+    {
+      "cases": [
+        "sha256:48d03fdb48ea647a8f6744249d67e8bffe793eef51d20a7839888b9cad960486",
+        "sha256:f52c63ee2ffabe81aaef8ddf2379e315c4192f701e26545f6f9376c3aab70d08",
+        "sha256:738439aeffe8a28923ca98841939a7a09b417be077e7566105e05f8d92cfdc6f",
+        "sha256:b539c1a8bc17dd7b7449240b8ab42be71480809818307c45e885f2cb7a248616"
+      ],
+      "study_digest": "sha256:048e0840865bef2986aa562e96d5c606ef07c3a01d8e82559b0742ddb3680b9a"
+    },
+    {
+      "cases": [
+        "sha256:6f81b475b67614177f322f1cd475df73d3902d24ceae4dcf61c23a89a8fd1305",
+        "sha256:ebf954288040fd7e0dd4eb942daf4d20ef6f19b368bce9b87f4a4a7d752929af",
+        "sha256:a6f42ddeaddf8b77502c8af499f062d93dfce4f5328999c1ce77bb2916a77bdb",
+        "sha256:4ac216d46f745b1f4223c856484380a515610ee20ee2611efd100063eabea41f"
+      ],
+      "study_digest": "sha256:817cf34311d5d846c2627de64cade2cf9b536e1e73afb9989cc49e79d8feb2a7"
+    },
+    {
+      "cases": [
+        "sha256:ca0f167ce03c5cc09b33744b415a7f6f6d4289b2d97f940987dcc7db59ca091b",
+        "sha256:6d69ad3a46bfcb039aec1f2edd3d20f98650326f45308e694967f27f020f6f36",
+        "sha256:04ec4bb8ff14ae68b20bafe1a76ec1dfc1983620dca4d38f2eed34906d9ea5e1",
+        "sha256:2af575879b2f919d15172d7e4832b900a07866f9adab77c6458a8719ddd5511e"
+      ],
+      "study_digest": "sha256:4b486b6e35aca3f0d794196bda8cbde2080a1a6f08ad05d09dbeff4322ae36b6"
+    },
+    {
+      "cases": [
+        "sha256:89ec696b9fe0878259a7955a4883c01a95dc8c8994b1673bae4cd9886fae31c9",
+        "sha256:122d0eccbef6884dba3c58d428dca97df1cf431298b24537ce55f80f3a1a9b09",
+        "sha256:d11149e8bd2b10c0b656e0a0d0a92cbc0017bb196b5a14d0e33e4b5471b39014",
+        "sha256:47d7f326e9cbb1626788965aa1da9ca51f80a02ddd23b884354ed3cd43ea80c8"
+      ],
+      "study_digest": "sha256:b40b0ffa6e2020758b52e587c710e76efa433c3118e18790312f8cda7a5593ed"
+    }
+  ],
+  "trial_protocol_digest": "sha256:24ab0dc6bae29b19813b486903250f124a9ef76402e775d4760a540c6de93392"
+}
