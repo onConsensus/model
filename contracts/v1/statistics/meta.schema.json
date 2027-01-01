@@ -1,0 +1,123 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/meta.schema.json",
+  "title": "Synthetic inverse-variance synthesis case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "case_id",
+    "synthetic",
+    "method",
+    "confidence",
+    "estimand",
+    "unit",
+    "population",
+    "assumptions",
+    "studies"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "case_id": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_-]*$",
+      "maxLength": 48
+    },
+    "synthetic": {
+      "const": true
+    },
+    "method": {
+      "enum": [
+        "common_effect",
+        "random_effects"
+      ]
+    },
+    "confidence": {
+      "type": "string",
+      "pattern": "^(0|1)(\\.[0-9]+)?$",
+      "maxLength": 12
+    },
+    "estimand": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "unit": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "population": {
+      "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "assumptions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "independent",
+        "compatible_estimands",
+        "comparable_populations",
+        "exchangeable_effects"
+      ],
+      "properties": {
+        "independent": {
+          "enum": [
+            "asserted",
+            "violated",
+            "unknown"
+          ]
+        },
+        "compatible_estimands": {
+          "enum": [
+            "asserted",
+            "violated",
+            "unknown"
+          ]
+        },
+        "comparable_populations": {
+          "enum": [
+            "asserted",
+            "violated",
+            "unknown"
+          ]
+        },
+        "exchangeable_effects": {
+          "enum": [
+            "asserted",
+            "violated",
+            "unknown"
+          ]
+        }
+      }
+    },
+    "studies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "study_id",
+          "estimate",
+          "variance"
+        ],
+        "properties": {
+          "study_id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_-]*$",
+            "maxLength": 48
+          },
+          "estimate": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+            "maxLength": 18
+          },
+          "variance": {
+            "type": "string",
+            "pattern": "^-?(0|[1-9][0-9]*)(\\.[0-9]+)?$",
+            "maxLength": 18
+          }
+        }
+      },
+      "minItems": 2,
+      "maxItems": 64
+    }
+  }
+}

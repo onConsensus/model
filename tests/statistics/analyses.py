@@ -13,9 +13,11 @@ from typing import Any
 if __package__ in (None, ""):
     # This folder shares its name with a standard module, so it must not be searched.
     sys.path[0] = str(Path(__file__).resolve().parents[1])
+from statistics import synthetic_cases
+
 import oc_testing
 from design import plans
-from oc.core.canonical import pretty
+from oc.core.canonical import digest_object, pretty
 from oc.design.cases import plan_digest
 from oc.statistics.registration import rule_commitment, rule_specification
 
@@ -207,6 +209,24 @@ def registered_analysis() -> tuple[dict[str, Any], dict[str, Any], dict[str, Any
     return request, plan, history
 
 
+def recorded_execution(target: str | None = None) -> tuple[dict[str, Any], ...]:
+    request, plan, history = registered_analysis()
+    request["planned_units"] = request["accounting"]["planned"]
+    request["target_half_width"] = plan["size"]["target_half_width"] = target
+    plan["analysis_rules"]["H1"] = rule_commitment(rule_specification(request))
+    digest = plan_digest(plan)
+    request["rule"]["plan_digest"] = history["records"][0]["plan_digest"] = digest
+    run = {
+        "schema_version": "1.0",
+        "plan_digest": digest,
+        "analysis_digest": digest_object("statistics.analysis", request),
+        "observed_at": request["rule"]["observed_at"],
+        "interim_looks": 0,
+        "stopped_by": "fixed_target",
+    }
+    return request, plan, history, run
+
+
 def fixture() -> dict[str, bytes]:
     analysis, plan, history = registered_analysis()
     documents = {
@@ -224,6 +244,19 @@ def fixture() -> dict[str, bytes]:
         "registered-history.json": history,
         "proposed-rule.json": rule_specification(analysis),
     }
+    executed, frozen, timings, receipt = recorded_execution()
+    documents.update(
+        {
+            "execution/analysis.json": executed,
+            "execution/plan.json": frozen,
+            "execution/history.json": timings,
+            "execution/record.json": receipt,
+            "execution/outcome-stop.json": receipt | {"interim_looks": 1, "stopped_by": "outcome"},
+        }
+    )
+    documents.update(
+        {f"reference/{name}.json": case for name, case in synthetic_cases.fixture_cases().items()}
+    )
     return {name: pretty(document).encode() for name, document in documents.items()}
 
 

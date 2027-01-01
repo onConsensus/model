@@ -15,13 +15,18 @@ from fractions import Fraction
 from typing import Any
 
 from oc.core.canonical import digest_object
-from oc.core.contracts import Outcome
+from oc.core.contracts import Outcome, parse_time
 from oc.core.errors import OcError
 from oc.core.schema import validate
 from oc.manifest.findings import Findings
 from oc.statistics import reference as ref
 from oc.statistics.reasons import StatisticsReason as R
-from oc.statistics.registration import check_registration, rule_commitment, rule_specification
+from oc.statistics.registration import (
+    check_execution,
+    check_registration,
+    rule_commitment,
+    rule_specification,
+)
 
 ANALYSIS = "v1/statistics/analysis.schema.json"
 ASSESSMENT = "v1/statistics/assessment.schema.json"
@@ -73,6 +78,7 @@ def _shape(data: Mapping[str, Any]) -> None:
         len(data["arms"]) != arms
         or (data["pairs"] is not None) != (data["kind"] == "paired_difference")
         or (data["blocks"] is not None) != (data["kind"] == "mean")
+        or len({arm["name"] for arm in data["arms"]}) != arms
     ):
         raise OcError(R.STATISTICS_DATA_INVALID, "the data do not fit the kind of estimate")
 
@@ -86,6 +92,8 @@ def _counts(request: Mapping[str, Any], f: Findings) -> int:
         f.fail(
             "denominators", R.STATISTICS_DENOMINATOR_MISMATCH, f"{known} of {accounting['planned']}"
         )
+    if "planned_units" in request and request["planned_units"] != accounting["planned"]:
+        f.fail("denominators", R.STATISTICS_DENOMINATOR_MISMATCH, "planned_units")
     for arm in data["arms"]:
         clusters = arm["clusters"]
         if arm["events"] > arm["total"] or (
@@ -103,6 +111,18 @@ def _counts(request: Mapping[str, Any], f: Findings) -> int:
         arm["clusters"] is not None for arm in data["arms"]
     ):
         f.fail("dependence", R.STATISTICS_DEPENDENCE_IGNORED, "clustered_by")
+    dependence = data.get("dependence")
+    clustered = request["unit_of_analysis"]["clustered_by"] is not None
+    if (
+        dependence is not None
+        and not {
+            "independent": not clustered and data["kind"] != "paired_difference",
+            "paired": not clustered and data["kind"] == "paired_difference",
+            "clustered": clustered and data["kind"] in ("proportion", "mean"),
+            "repeated": clustered and data["kind"] == "mean",
+        }[dependence]
+    ):
+        f.fail("dependence", R.STATISTICS_DEPENDENCE_IGNORED, "observation structure")
     if data["kind"] == "mean" and data["bounds"] is not None:
         low, high = (Fraction(data["bounds"][side]) for side in ("low", "high"))
         if low > high or any(not low <= Fraction(value) <= high for value in data["blocks"]):
@@ -173,6 +193,11 @@ def _exact(data: Mapping[str, Any]) -> Fraction:
     return shares[0] if len(shares) == 1 else shares[1] - shares[0]
 
 
+def _unobserved(request: Mapping[str, Any]) -> int:
+    counts = request["accounting"]
+    return int(counts["missing"] + counts["no_response"])
+
+
 def _estimate(
     request: Mapping[str, Any], data: Mapping[str, Any], level: Decimal | None
 ) -> Estimate:
@@ -208,7 +233,11 @@ def _estimate(
     only_first, only_second, total = _pairs(data)
     value, interval = ref.paired_difference(only_first, only_second, total, level)
     # A p-value from the complete pairs alone would present a selection as a test.
-    exact = None if request["accounting"]["missing"] else ref.mcnemar(only_first, only_second)
+    exact = (
+        None
+        if _unobserved(request) or request["error_source"] != "sampling"
+        else ref.mcnemar(only_first, only_second)
+    )
     return Estimate(value, total, total, interval, "Bonett-Price adjusted Wald", exact)
 
 
@@ -218,7 +247,7 @@ def _completions(request: Mapping[str, Any]) -> list[dict[str, Any]] | None:
     Manski's bounds (Am. Econ. Rev. 80, 1990). They need no assumption about why
     units are missing. None if the extremes cannot be listed.
     """
-    data, missing = request["data"], request["accounting"]["missing"]
+    data, missing = request["data"], _unobserved(request)
     if missing == 0:
         return [data]
     if missing > MAX_MISSING:
@@ -259,7 +288,10 @@ def _completions(request: Mapping[str, Any]) -> list[dict[str, Any]] | None:
     if len(data["arms"]) == 1:
         return [data | {"arms": [arm(0, missing, events)]} for events in (0, missing)]
     stated = request["missing_arms"]
-    splits = [stated[0]] if stated is not None else range(missing + 1)
+    if stated is None:
+        splits = range(missing + 1)
+    else:
+        splits = range(stated[0], stated[0] + request["accounting"]["no_response"] + 1)
     # `x` missing units belong to the first arm and the rest to the second.
     return [
         data | {"arms": [arm(0, x, first), arm(1, missing - x, second)]}
@@ -286,7 +318,9 @@ def _rule(request: Mapping[str, Any], f: Findings) -> None:
         f.fail("rule", R.STATISTICS_RULE_INVALID, rule["id"])
     if rule["plan_digest"] is None or rule["frozen_at"] is None:
         f.unknown("rule", R.STATISTICS_RULE_NOT_FROZEN, rule["id"])
-    elif rule["frozen_at"] >= rule["observed_at"]:
+    elif parse_time(rule["frozen_at"], "frozen_at") >= parse_time(
+        rule["observed_at"], "observed_at"
+    ):
         f.fail("rule", R.STATISTICS_RULE_AFTER_RESULT, rule["id"])
     f.settle("rule")
 
@@ -322,11 +356,7 @@ def _decide(
             )
             return "INCONCLUSIVE"
         # The outcome must survive every way the missing units could have turned out.
-        if (
-            request["data"]["kind"] == "mean"
-            and level is not None
-            and request["accounting"]["missing"]
-        ):
+        if request["data"]["kind"] == "mean" and level is not None and _unobserved(request):
             survives = block_sensitivity is not None and _holds(
                 side, block_sensitivity.low, block_sensitivity.high
             )
@@ -344,6 +374,7 @@ def assess(
     *,
     plan: Mapping[str, Any] | None = None,
     registrations: Sequence[Mapping[str, Any]] = (),
+    execution: Mapping[str, Any] | None = None,
 ) -> dict[str, Any]:
     """Check an analysis, estimate its effect and apply the registered rule."""
     validate(request, ANALYSIS)
@@ -358,6 +389,11 @@ def assess(
         if request["rule"] is not None:
             commitment = rule_commitment(rule_specification(request))
         check_registration(request, plan, registrations, commitment, f)
+        if "planned_units" in request and execution is None:
+            f.unknown("execution", R.STATISTICS_STOPPING_UNVERIFIED, "missing run record")
+    if execution is not None and plan is None:
+        raise OcError(R.STATISTICS_PLAN_UNVERIFIED, "an execution record needs its plan")
+    execution_digest = None if execution is None else check_execution(request, execution, f)
     countable = not any(
         i.check in ("denominators", "responses", "dependence", "bounds")
         and i.outcome is Outcome.FAIL
@@ -365,6 +401,9 @@ def assess(
     )
 
     confidence = None if source == "enumeration" else request["confidence"]
+    target = request["target_half_width"]
+    if target is not None and Decimal(target) <= 0:
+        raise OcError(R.STATISTICS_DATA_INVALID, "the precision target must be positive")
     level = Decimal(confidence) if confidence is not None else None
     if family["size"] > 1 and source != "enumeration":
         if family["correction"] == "none":
@@ -389,7 +428,7 @@ def assess(
                 f.unknown("method", R.STATISTICS_VARIANCE_UNRESOLVED, data["kind"], required=False)
             else:
                 f.ok("method")
-            missing = request["accounting"]["missing"]
+            missing = _unobserved(request)
             if data["kind"] == "mean" and level is not None and missing and completions is not None:
                 low, high = (Fraction(data["bounds"][side]) for side in ("low", "high"))
                 block_sensitivity = ref.block_completion_interval(
@@ -399,18 +438,26 @@ def assess(
             if few and (data["kind"] == "mean" or found.independent < found.analysed):
                 count = str(found.independent)
                 f.unknown("dependence", R.STATISTICS_FEW_CLUSTERS, count, required=False)
-    half = None
+    half, imprecise = None, False
     if found is not None and found.interval is not None:
         with localcontext(prec=ref.PRECISION):
             half = (found.interval.high - found.interval.low) / 2
-        target = request["target_half_width"]
         if target is not None and half > Decimal(target):
             f.unknown("precision", R.STATISTICS_PRECISION_MISSED, "half_width", required=False)
+            imprecise = True
 
     rule = request["rule"]
     outcome = "NOT_EVALUABLE"
     if found is not None and rule is not None and f.verdict is Outcome.PASS:
-        outcome = _decide(request, found, completions, level, block_sensitivity, f)
+        if source == "enumeration" and _unobserved(request):
+            f.unknown(
+                "missingness", R.STATISTICS_ENUMERATION_INCOMPLETE, "unobserved", required=False
+            )
+            outcome = "INCONCLUSIVE"
+        elif imprecise and plan is not None:
+            outcome = "INCONCLUSIVE"
+        else:
+            outcome = _decide(request, found, completions, level, block_sensitivity, f)
     interval = found.interval if found else None
     body = {
         "schema_version": "1.0",
@@ -465,6 +512,8 @@ def assess(
         }
     if commitment is not None:
         body["rule_commitment"] = commitment
+    if execution_digest is not None:
+        body["execution_digest"] = execution_digest
     result = body | {"assessment_digest": digest_object("statistics.assessment", body)}
     validate(result, ASSESSMENT)
     return result
@@ -489,9 +538,15 @@ def family_report(request: Any) -> dict[str, Any]:
         raise OcError(R.STATISTICS_DATA_INVALID, "a probability lies between 0 and 1")
     f.settle("family")
     f.settle("multiplicity")
-    sound = f.verdict is Outcome.PASS
     # Tests that were planned but not listed would only make the family larger.
     results = ref.adjusted(p_values, request["correction"])
+    sound = f.verdict is Outcome.PASS
+    if sound:
+        for test, value in zip(tests, results, strict=True):
+            claimed = test.get("claimed_significant")
+            significant = test["p_value"] is not None and value <= alpha
+            if claimed is not None and claimed != significant:
+                f.fail("significance", R.STATISTICS_SIGNIFICANCE_UNSUPPORTED, test["name"])
     report = {
         "schema_version": "1.0",
         "alpha": request["alpha"],

@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/statistics/execution.schema.json",
+  "title": "Recorded statistical execution",
+  "description": "A supplied statement of when and why the fixed-sample data collection stopped. It does not authenticate a run.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "plan_digest", "analysis_digest", "observed_at", "interim_looks", "stopped_by"],
+  "properties": {
+    "schema_version": {"$ref": "../core/common.schema.json#/$defs/version"},
+    "plan_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
+    "analysis_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
+    "observed_at": {"$ref": "../core/common.schema.json#/$defs/timestamp"},
+    "interim_looks": {"type": "integer", "minimum": 0},
+    "stopped_by": {"enum": ["fixed_target", "outcome", "external", "unknown"]}
+  }
+}

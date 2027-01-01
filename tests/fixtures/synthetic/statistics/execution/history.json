@@ -1,0 +1,16 @@
+{
+  "records": [
+    {
+      "first_result_at": "2026-01-10T00:00:00Z",
+      "holdouts": [
+        "days-1-20"
+      ],
+      "plan_digest": "sha256:6294befd33707d0e8aebc9210ef25b2480f30385a9a904559189b854a2c0ea25",
+      "registered_at": "2026-01-05T00:00:00Z",
+      "revision": "git:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+      "study": "synthetic-queue",
+      "version": 1
+    }
+  ],
+  "schema_version": "1.0"
+}

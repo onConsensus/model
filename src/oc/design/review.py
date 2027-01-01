@@ -8,9 +8,10 @@ from __future__ import annotations
 
 from collections.abc import Mapping, Sequence
 from decimal import Decimal
+from itertools import pairwise
 from typing import Any
 
-from oc.core.contracts import Outcome
+from oc.core.contracts import Outcome, parse_time
 from oc.core.errors import OcError
 from oc.core.schema import validate
 from oc.design.cases import case_ledger, plan_digest
@@ -39,10 +40,20 @@ def registration(plan: Mapping[str, Any], records: Records) -> Mapping[str, Any]
     )
 
 
+def first_outcome(record: Mapping[str, Any]) -> str | None:
+    """A look at an outcome can precede the first formal result."""
+    times: list[str] = [
+        record[key] for key in ("first_result_at", "first_outcome_access_at") if record.get(key)
+    ]
+    for time in times:
+        parse_time(time, "outcome access")
+    return min(times, default=None)
+
+
 def _result_seen(records: Records, current: Mapping[str, Any] | None) -> bool:
     return any(
-        row["first_result_at"] is not None
-        and (current is None or row["first_result_at"] <= current["registered_at"])
+        (seen := first_outcome(row)) is not None
+        and (current is None or seen <= current["registered_at"])
         for row in records
     )
 
@@ -76,6 +87,12 @@ def _lineage(
         f.fail("lineage", R.DESIGN_PREDECESSOR_MISMATCH, "supersedes", required=confirming)
     elif len({row["version"] for row in older}) < version - 1:
         f.unknown("lineage", R.DESIGN_PREDECESSOR_UNREGISTERED, "history", required=confirming)
+    revisions = {row["version"]: row for row in older}
+    if any(row != revisions[row["version"]] for row in older) or any(
+        earlier["registered_at"] >= later["registered_at"]
+        for earlier, later in pairwise(revisions[key] for key in sorted(revisions))
+    ):
+        f.fail("lineage", R.DESIGN_PREDECESSOR_MISMATCH, "history", required=confirming)
     if _result_seen(older, current):
         f.fail("lineage", R.DESIGN_AMENDED_AFTER_RESULT, "class", required=confirming)
     f.settle("lineage")
@@ -177,8 +194,10 @@ def _timing(plan: Mapping[str, Any], records: Records, f: Findings) -> None:
 
     if record is None:
         f.unknown("registration", R.DESIGN_UNREGISTERED, plan["study"], required=confirming)
-    elif record["first_result_at"] and record["first_result_at"] <= record["registered_at"]:
-        f.fail("registration", R.DESIGN_POST_HOC, "first_result_at", required=confirming)
+    else:
+        parse_time(record["registered_at"], "registered_at")
+        if (seen := first_outcome(record)) is not None and seen <= record["registered_at"]:
+            f.fail("registration", R.DESIGN_POST_HOC, "outcome access", required=confirming)
     _lineage(plan, records, record, f)
     exposure = plan["exposure"]
     if exposure["data"] == "scored":
@@ -189,7 +208,7 @@ def _timing(plan: Mapping[str, Any], records: Records, f: Findings) -> None:
     used = {
         holdout
         for other in records
-        if other["plan_digest"] != digest and other["first_result_at"] is not None
+        if other["plan_digest"] != digest and first_outcome(other) is not None
         for holdout in other["holdouts"]
     }
     for holdout in exposure["holdouts"]:

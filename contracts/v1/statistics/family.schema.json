@@ -41,6 +41,10 @@
           "p_value"
         ],
         "properties": {
+          "claimed_significant": {
+            "description": "Optional recorded significance claim to check against the whole family.",
+            "type": "boolean"
+          },
           "name": {
             "type": "string",
             "pattern": "^[A-Za-z][A-Za-z0-9_-]{0,63}$"

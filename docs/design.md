@@ -102,3 +102,10 @@ That grid is refused unless it gives the registered count.
 - Registration times come from the record. Nothing here verifies the commit.
 - The private P01, A07 and E03 design briefs were unavailable. The replay fixtures
   contain invented studies and use no registered website protocol for execution.
+
+A registration history can report `first_outcome_access_at` for an interim
+look or informal access that precedes the first formal result. Review and
+amendment checks use the earliest recorded occurrence. A confirmatory
+amendment requires unambiguous predecessor records and cannot follow or
+coincide with recorded outcome access. The supplied timestamps require
+independent verification.

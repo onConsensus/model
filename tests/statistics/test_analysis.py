@@ -342,7 +342,9 @@ class AssessmentTest(oc_testing.Case):
             "no_response": 10,
             "excluded": [{"reason": "duplicate", "count": 2, "depends_on_outcome": False}],
         }
-        report = self.assertOutcome(request, "SUPPORTED", "STATISTICS_SELECTION_UNSETTLED")
+        report = self.assertOutcome(
+            request, "INCONCLUSIVE", "STATISTICS_SELECTION_UNSETTLED", "STATISTICS_MISSING_DECIDES"
+        )
         self.assertEqual(report["missingness"]["excluded"], 2)
 
     def test_cluster_counts_must_add_up(self) -> None:

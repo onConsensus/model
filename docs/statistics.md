@@ -115,3 +115,81 @@ under another name. A missing group or content digest is unknown, not clean.
 - The optional plan check uses the supplied registration metadata. It does
   not authenticate the register or determine whether the prose matches the
   structured plan. The private P03, P04, E03 and E04 references were unavailable.
+
+## Synthetic statistical reference cases
+
+These commands take bounded, explicitly synthetic aggregates and return a
+deterministic report with an input digest, calculation scope, assumptions and
+limitations. A successful calculation does not adjudicate a scientific claim.
+
+| Command | Reference calculation | Example result |
+| --- | --- | --- |
+| `binomial` | One-sided exact binomial test size and prospective power at a fixed alternative, with a worst-case Wilson precision target | Size 1/16 and power 81/256 from four trials |
+| `bayes` | Integer-shape beta-binomial update, posterior and predictive summaries, and equal-tailed credible interval | A uniform prior and one success give Beta(2, 1) and a 3/4 posterior probability above 1/2 |
+| `effect` | Risk difference, risk ratio, odds ratio and Newcombe interval for independent arms | Risk difference 1/5 and risk ratio 4/3 |
+| `sensitivity` | Pattern-mixture bounds over specified missing-outcome risk shifts | The illustrative difference can range from −3/10 to 7/10 |
+| `meta` | Inverse-variance common-effect or DerSimonian–Laird random-effects aggregation, with Q, I² and τ² | Two invented studies give Q = 8, I² = 7/8 and τ² = 7/4 |
+| `identify` | Backdoor adjustment in a supplied finite directed acyclic graph | A common cause must be blocked when it opens a backdoor path |
+
+Run the reference cases from the repository root.
+
+```bash
+export PYTHONPATH=src
+fixtures=tests/fixtures/synthetic/statistics/reference
+for action in binomial bayes effect sensitivity meta identify; do
+  python -m oc statistics "$action" "$fixtures/$action.json"
+done
+python -m oc statistics identify "$fixtures/unadjusted.json"
+```
+
+The power calculation uses the exact one-sided rejection region at the
+specified null boundary and alternative. The Wilson precision calculation
+uses a continuous worst case at probability 1/2. The Bayesian posterior
+uses positive integer beta shapes and reports a prior-only result when no
+trials are observed. Its credible interval describes posterior probability
+under the model. The sensitivity bounds describe a range under the
+specified missing-risk shifts and omit sampling uncertainty.
+
+A candidate adjustment set must contain observed variables, exclude
+post-treatment descendants and block all backdoor paths. A witness uses the
+moralized ancestral graph, where edges can represent shared children.
+Identification is conditional on the submitted graph, consistency, positivity
+and selection assumptions. The command checks neither the truth of the graph
+nor other identification strategies. Heterogeneity summaries assume supplied
+study estimates have comparable effects and independent errors. Pooling
+abstains with missing required assumptions. The random-effects interval is
+a normal approximation that does not propagate uncertainty in estimated τ².
+
+Method references include Greenland, Pearl and Robins, *Causal Diagrams for
+Epidemiologic Research* (1999), and DerSimonian and Laird, *Meta-analysis in
+clinical trials* (1986). [Causal diagrams](https://doi.org/10.1097/00001648-199901000-00008) · [Random-effects method](https://doi.org/10.1016/0197-2456(86)90046-2)
+
+## Audit an observed run
+
+A rule may also pin `planned_units` in the same analysis-unit denominator
+as `accounting.planned`. A registered assessment using that pin needs
+`--execution`. The execution record points to the exact plan digest and the
+digest of the submitted analysis and records the observed time, interim looks
+and stop reason. A registered fixed-sample assessment abstains for an uncertain
+stop, refuses an outcome-dependent stop or a mismatched record, and leaves a
+result inconclusive when it misses a registered precision target. Sequential
+designs need a compatible sequential inference method. The audit checks
+supplied records and does not authenticate when or how the study was performed.
+
+```bash
+export PYTHONPATH=src
+fixtures=tests/fixtures/synthetic/statistics/execution
+python -m oc statistics assess "$fixtures/analysis.json" --plan "$fixtures/plan.json" \
+  --registrations "$fixtures/history.json" --execution "$fixtures/record.json"
+python -m oc statistics assess "$fixtures/analysis.json" --plan "$fixtures/plan.json" \
+  --registrations "$fixtures/history.json" --execution "$fixtures/outcome-stop.json"
+```
+
+The optional observation `dependence` declaration can be pinned with the rule.
+Declare `paired` for matched binary outcomes. For `repeated` observations
+give one aggregate per independent block and name the grouping unit.
+Assessment includes nonresponders in completion bounds, withholds complete-pair
+sampling p-values when outcomes are missing, and marks incomplete enumerations
+inconclusive. Families can check a supplied `claimed_significant` flag against
+the unrounded adjusted p-value and the complete planned family. A missing test
+cannot be called significant.

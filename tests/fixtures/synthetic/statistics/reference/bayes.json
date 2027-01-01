@@ -1,0 +1,11 @@
+{
+  "case_id": "one-success",
+  "credible_mass": "0.95",
+  "exceeds": "0.5",
+  "prior_alpha": 1,
+  "prior_beta": 1,
+  "schema_version": "1.0",
+  "successes": 1,
+  "synthetic": true,
+  "trials": 1
+}
