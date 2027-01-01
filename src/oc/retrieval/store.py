@@ -27,6 +27,7 @@ from oc.core.paths import line_span
 from oc.retrieval.gate import Gate
 from oc.retrieval.metadata import Metadata
 from oc.retrieval.reasons import RetrievalReason as R
+from oc.retrieval.segments import scientific_segments
 from oc.rights.lineage import descendants
 from oc.rights.private import private_directory
 
@@ -111,9 +112,20 @@ def document_key(source: SourceRef) -> str:
 class Store:
     """All partitions of one project. `directory` None keeps everything in memory."""
 
-    def __init__(self, directory: Path | None = None, project: str = "onconsensus") -> None:
+    def __init__(
+        self,
+        directory: Path | None = None,
+        project: str = "onconsensus",
+        *,
+        structured_segments: bool = False,
+    ) -> None:
         if project not in PROJECTS:
             raise OcError(Reason.PROJECT_MISMATCH, "unknown project")
+        if structured_segments and directory is not None:
+            raise OcError(
+                R.RETRIEVAL_STORE_UNSAFE, "structured segmentation requires a fresh index"
+            )
+        self._segment = scientific_segments if structured_segments else _chunks
         self.project = project
         self._directory = (
             private_directory(directory, R.RETRIEVAL_STORE_UNSAFE) if directory else None
@@ -236,7 +248,7 @@ class Store:
 
         codes: set[str] = set()
         kept: list[tuple[Locator, str]] = []
-        for locator, text in _chunks(data):
+        for locator, text in self._segment(data):
             refusals = {
                 gate.check(source, locator, action).refusal
                 for action in (Action.STORE, Action.INDEX)

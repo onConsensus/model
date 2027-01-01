@@ -44,6 +44,11 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     )
     parser.add_argument("--store", type=Path, help="private directory owned by the task audience")
     parser.add_argument(
+        "--structured-segments",
+        action="store_true",
+        help="keep complete scientific Markdown blocks",
+    )
+    parser.add_argument(
         "--reconcile",
         action="store_true",
         help="purge derived material using this bundle's current policy and custodian audience",
@@ -51,7 +56,11 @@ def _configure(parser: argparse.ArgumentParser) -> None:
 
 
 def load_bundle(
-    bundle: Path, *, directory: Path | None = None, reconcile: bool = False
+    bundle: Path,
+    *,
+    directory: Path | None = None,
+    reconcile: bool = False,
+    structured_segments: bool = False,
 ) -> tuple[Task, LocalRetriever]:
     """Index a bundle in memory, as its own task's audience."""
     task = Task.from_dict(load_file(bundle / "task.json"), known_tools=known_tools())
@@ -69,7 +78,7 @@ def load_bundle(
         if log.project != task.project:
             raise OcError(Reason.PROJECT_MISMATCH, "the claim graph belongs to another project")
         claims = RecordedCounterEvidence(log, reviews)
-    store = Store(directory, project=task.project)
+    store = Store(directory, project=task.project, structured_segments=structured_segments)
     resolver = DirectoryResolver(bundle / "sources")
     gate = Gate(rights, task.policy_revision, task.actor_role, task.as_of)
     if reconcile:
@@ -96,7 +105,12 @@ def load_bundle(
 def _run(args: argparse.Namespace) -> int:
     if args.reconcile and args.store is None:
         raise OcError(RetrievalReason.RETRIEVAL_STORE_UNSAFE, "--reconcile needs --store")
-    task, retriever = load_bundle(args.bundle, directory=args.store, reconcile=args.reconcile)
+    task, retriever = load_bundle(
+        args.bundle,
+        directory=args.store,
+        reconcile=args.reconcile,
+        structured_segments=args.structured_segments,
+    )
     try:
         filters = Filters(
             args.revision,
