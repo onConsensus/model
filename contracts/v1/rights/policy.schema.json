@@ -395,6 +395,38 @@
           "authority_ref": {
             "$ref": "../core/common.schema.json#/$defs/id",
             "description": "Ledger identity designated by the rights holder for this exact record."
+          },
+          "effect": {
+            "enum": [
+              "ALLOW",
+              "DENY"
+            ]
+          },
+          "instrument_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "source_scope": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "repository",
+              "revision",
+              "path"
+            ],
+            "properties": {
+              "repository": {
+                "$ref": "../core/source_ref.schema.json#/properties/repository"
+              },
+              "revision": {
+                "$ref": "../core/common.schema.json#/$defs/revision"
+              },
+              "path": {
+                "$ref": "../core/common.schema.json#/$defs/path"
+              },
+              "span": {
+                "$ref": "span.schema.json"
+              }
+            }
           }
         }
       }

@@ -7,7 +7,7 @@ Everything the policy leaves open is UNKNOWN, which permits nothing.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterable, Mapping, Sequence
 from copy import deepcopy
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -22,8 +22,9 @@ from oc.core.contracts import (
     check_version,
     parse_time,
 )
-from oc.core.errors import OcError
+from oc.core.errors import OcError, Reason
 from oc.core.interfaces import Action, ReviewRegistry, RightsDecision, RightsResult
+from oc.core.paths import safe_relpath
 from oc.core.schema import validate
 from oc.rights.patterns import matches
 from oc.rights.reasons import RightsReason as R
@@ -148,6 +149,15 @@ class RightsPolicy:
         self._instruments = _by_id(document["instruments"], "instrument_id")
         self._audiences = _by_id(document["audiences"], "audience")
         self._check()
+        self._revoked_grants = {
+            grant for item in self._policy["withdrawals"] for grant in item["grants"]
+        }
+        self._instrument_digests = {
+            name: instrument_subject(item) for name, item in self._instruments.items()
+        }
+        self._grants_by_holder: dict[str, list[Mapping[str, Any]]] = {}
+        for grant in sorted(self._policy["grants"], key=lambda item: item["grant_id"]):
+            self._grants_by_holder.setdefault(grant["holder"], []).append(grant)
         self.revision = digest_object("rights.policy", document)
 
     @classmethod
@@ -162,6 +172,18 @@ class RightsPolicy:
             raise OcError(R.RIGHTS_POLICY_INVALID, "the policy ends before it starts")
         grants = _by_id(policy["grants"], "grant_id")
         for grant in grants.values():
+            source_scope = grant.get("source_scope")
+            named_instrument = grant.get("instrument_digest")
+            if (source_scope is None) != (named_instrument is None) or (
+                "effect" in grant and source_scope is None
+            ):
+                raise OcError(
+                    R.RIGHTS_POLICY_INVALID, "grant needs both an instrument and source scope"
+                )
+            if source_scope is not None:
+                safe_relpath(source_scope["path"])
+                if "span" in source_scope:
+                    Locator.from_dict(source_scope["span"])
             if parse_time(grant["valid_from"]) >= parse_time(grant["expires"]):
                 raise OcError(R.RIGHTS_POLICY_INVALID, "a grant ends before it starts")
         for embargo in _by_id(policy["embargoes"], "embargo_id").values():
@@ -203,12 +225,37 @@ class RightsPolicy:
 
     # Public interface ------------------------------------------------------
 
-    def withdrawn_digests(self) -> frozenset[str]:
-        """Source digests to invalidate in a cache, including sources with withdrawn ranges."""
+    def withdrawn_digests(self, sources: Iterable[SourceRef] = ()) -> frozenset[str]:
+        """Whole-file invalidation roots, including inventory-matched path exclusions."""
+        withdrawals = self._policy["withdrawals"]
+        found = {
+            digest
+            for item in withdrawals
+            for digest in (*item["digests"], *(s["source_digest"] for s in item.get("spans", ())))
+        }
+        paths = [item for item in withdrawals if item["paths"]]
+        for source in sources:
+            if source.project != self._policy["project"]:
+                continue
+            query = _Query(
+                source,
+                None,
+                Action.STORE,
+                "",
+                self._policy["issued_at"],
+                self._paths(source, self._scope(source)),
+            )
+            if any(self._covers(item, query) for item in paths):
+                found.add(source.digest)
+        return frozenset(found)
+
+    def revoked_grant_digests(self) -> frozenset[str]:
+        """Previously granted sources to recheck against current terms and other grants."""
         return frozenset(
             digest
-            for item in self._policy["withdrawals"]
-            for digest in (*item["digests"], *(s["source_digest"] for s in item.get("spans", ())))
+            for grant in self._policy["grants"]
+            if grant["grant_id"] in self._revoked_grants
+            for digest in grant["digests"]
         )
 
     def evaluate(
@@ -231,7 +278,8 @@ class RightsPolicy:
         as_of: str,
         policy_revision: str,
     ) -> Evaluation:
-        parse_time(as_of)
+        if parse_time(as_of).isoformat(timespec="seconds").replace("+00:00", "Z") != as_of:
+            raise OcError(Reason.INVALID_TIMESTAMP, "as_of needs a canonical UTC timestamp")
         now = max(as_of, self._policy["issued_at"])
         finding = _Finding()
         scope = self._scope(subject)
@@ -246,6 +294,8 @@ class RightsPolicy:
             finding.reasons.add(R.RIGHTS_SPAN_INVALID)
         else:
             self._exclusions(query, finding)
+            if as_of < self._policy["issued_at"] and not finding.denied:
+                finding.reasons.add(R.RIGHTS_POLICY_NOT_YET_VALID)
             if not finding.reasons:
                 self._audience(query, scope, finding)
             if not finding.reasons:
@@ -370,9 +420,22 @@ class RightsPolicy:
                 attempt.refuse(R.RIGHTS_HOSTED_NOT_PUBLIC)
             else:
                 self._instrument(instrument, query, attempt)
-            if attempt.reasons and self._granted(instrument, query, attempt):
+            grants = _Finding()
+            effects = self._grant_effects(instrument, query, grants)
+            if "DENY" in effects:
+                attempt.refuse(
+                    R.RIGHTS_GRANT_CONFLICT if "ALLOW" in effects else R.RIGHTS_GRANT_REFUSED
+                )
+            elif R.RIGHTS_GRANT_REFUSED in grants.reasons:
+                attempt.reasons |= grants.reasons
+            elif "ALLOW" in effects and attempt.reasons:
                 attempt.reasons.clear()
                 attempt.denied = False
+            elif attempt.reasons:
+                attempt.reasons |= grants.reasons
+            attempt.clauses |= grants.clauses
+            attempt.receipts |= grants.receipts
+            attempt.expiries |= grants.expiries
             finding.reasons |= attempt.reasons
             finding.denied |= attempt.denied
             finding.clauses |= attempt.clauses
@@ -427,29 +490,33 @@ class RightsPolicy:
         ):
             finding.reasons.add(R.RIGHTS_NOT_CONFIRMED)
 
-    def _granted(
+    def _grant_effects(
         self,
         instrument: Mapping[str, Any],
         query: _Query,
         finding: _Finding,
-    ) -> bool:
+    ) -> set[str]:
         authority = instrument.get("authority_ref")
-        revoked = {name for item in self._policy["withdrawals"] for name in item["grants"]}
-        for grant in self._policy["grants"]:
+        effects = set()
+        for grant in self._grants_by_holder.get(instrument["holder"], ()):
             if (
-                grant["holder"] != instrument["holder"]
-                or query.subject.digest not in grant["digests"]
+                query.subject.digest not in grant["digests"]
                 or query.action.value not in grant["actions"]
                 or query.audience not in grant["audiences"]
                 or query.now < grant["valid_from"]
             ):
                 continue
-            if grant["grant_id"] in revoked:
+            restrictive = grant.get("effect") == "DENY"
+            if not self._grant_matches(grant, instrument, query, restrictive=restrictive):
+                finding.reasons.add(R.RIGHTS_GRANT_OUT_OF_SCOPE)
+            elif grant["grant_id"] in self._revoked_grants:
                 finding.reasons.add(R.RIGHTS_GRANT_REVOKED)
             elif query.now >= grant["expires"]:
                 finding.reasons.add(R.RIGHTS_GRANT_EXPIRED)
             elif not authority or grant.get("authority_ref") != authority:
                 finding.reasons.add(R.RIGHTS_GRANT_AUTHORITY_UNKNOWN)
+                if restrictive:
+                    finding.reasons.add(R.RIGHTS_GRANT_REFUSED)
             elif not self._confirm(
                 "rights_grant",
                 grant_subject(grant),
@@ -458,11 +525,43 @@ class RightsPolicy:
                 authority=authority,
             ):
                 finding.reasons.add(R.RIGHTS_GRANT_NOT_CONFIRMED)
+                if restrictive:
+                    # An applicable restriction awaiting confirmation cannot permit the use.
+                    finding.reasons.add(R.RIGHTS_GRANT_REFUSED)
             else:
                 finding.clauses.add(grant["clause"])
                 finding.expiries.add(grant["expires"])
-                return True
-        return False
+                effects.add(grant.get("effect", "ALLOW"))
+        return effects
+
+    def _grant_matches(
+        self,
+        grant: Mapping[str, Any],
+        instrument: Mapping[str, Any],
+        query: _Query,
+        *,
+        restrictive: bool,
+    ) -> bool:
+        scope = grant.get("source_scope")
+        # A legacy digest-only receipt cannot identify the authorization boundary.
+        if (
+            scope is None
+            or grant["instrument_digest"] != self._instrument_digests[instrument["instrument_id"]]
+        ):
+            return False
+        subject = query.subject
+        paths = query.paths if restrictive else (subject.path,)
+        if (scope["repository"], scope["revision"]) != (
+            subject.repository,
+            subject.revision,
+        ) or scope["path"] not in paths:
+            return False
+        expected = scope.get("span")
+        if expected is None:
+            return True
+        if restrictive:
+            return query.span is None or _overlaps(expected, query.span)
+        return query.span is not None and expected == query.span.to_dict()
 
     def _confirm(
         self,
@@ -475,6 +574,7 @@ class RightsPolicy:
         authority: str | None = None,
     ) -> bool:
         """Whether a person recorded this decision and it still applies."""
+        confirmed = False
         for decision in self._reviews.decisions(subject, now):
             if (
                 decision.decision_type == kind
@@ -487,8 +587,8 @@ class RightsPolicy:
                 finding.receipts.add(decision.receipt_digest)
                 if decision.expires is not None:
                     finding.expiries.add(decision.expires)
-                return True
-        return False
+                confirmed = True
+        return confirmed
 
 
 def _overlaps(rule: Mapping[str, Any], span: Locator) -> bool:

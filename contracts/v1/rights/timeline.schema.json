@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/rights/timeline.schema.json",
+  "title": "Historical policy audit",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "policy_revision",
+    "authorizes_live_use",
+    "checks",
+    "timeline_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "policy_revision": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "authorizes_live_use": {
+      "const": false
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 101,
+      "items": {
+        "$ref": "evaluation.schema.json"
+      }
+    },
+    "timeline_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

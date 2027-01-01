@@ -135,7 +135,7 @@ class Conflicts(Case):
         ledger = with_author()
         ledger.person("author-other-account", "editor", controller="author")
         ledger.decide("author-other-account", "editorial_acceptance")
-        self.assertEqual(codes(ledger), {R.REVIEW_SELF_REVIEW})
+        self.assertEqual(codes(ledger), {R.REVIEW_SELF_REVIEW, R.REVIEW_ROLE_NOT_PERMITTED})
 
     def test_sole_owner_decision_is_a_separate_type(self) -> None:
         ledger = study().decide("fixture-owner", "editorial_sole_owner")
