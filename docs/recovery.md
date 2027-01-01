@@ -189,3 +189,33 @@ Run the synthetic incremental benchmark with:
 ```bash
 PYTHONPATH=tests:src python -m recovery.benchmark --timing
 ```
+
+### Reconcile a custodian-retained revision
+
+A private capture directory can serve as the read-only Drive connector when
+the custodian supplies an export of an exact workbook revision. This path
+never queries a mutable workbook. It first verifies the register profile and
+the named custodian's confirmation. It then verifies the custodian-supplied
+SHA-256 of `inventory.json` before selecting exactly one revision. The
+`capture_inventory` contract lists the register identifier and, for each
+capture, its revision, export timestamp, Drive capture digest, relative
+`batch.json` path and exact manifest digest. Each batch points to its two
+relative tab exports. All manifest and sheet bytes are verified before the
+existing reconciliation and readback gates are applied.
+
+```bash
+PYTHONPATH=src python -m oc recover-capture /private/retained-captures \
+  --profile /private/register-profile.json --reviews /private/register-reviews.json \
+  --as-of 2026-03-03T00:00:00Z --revision "$APPROVED_REVISION" \
+  --inventory-digest "$CUSTODIAN_INVENTORY_DIGEST" \
+  --state /private/recovery-state --coverage --plan
+```
+
+The terminal receipt contains the revision capture and inventory digests,
+aggregate counts and reason codes. Missing custody, inventory or revision
+leaves the lookup pending. Changed bytes, cross-project data and unsafe paths
+are refused. Historical captures, receipts and even metadata may be private.
+Supply them outside the public checkout. The capture digest establishes
+integrity of the supplied export. The custodian still must authenticate its
+origin and authorize any downstream use. The automated tests use invented
+captures and confer no approval to read the real Drive register.
