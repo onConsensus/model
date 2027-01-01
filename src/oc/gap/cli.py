@@ -18,6 +18,7 @@ from oc.gap.analysis import analyse, observe
 from oc.gap.comparison import measure
 from oc.gap.memo import write_memo
 from oc.gap.reasons import GapReason as R
+from oc.gap.research import assess_trial, roadmap
 
 
 def _configure(parser: argparse.ArgumentParser) -> None:
@@ -30,6 +31,11 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     group.add_argument("observations", type=Path)
     comparison = actions.add_parser("compare", help="summarize paired aggregate measurements")
     comparison.add_argument("comparison", type=Path)
+    queue = actions.add_parser("roadmap", help="plan controlled repairs from observed failures")
+    queue.add_argument("observations", type=Path)
+    trial = actions.add_parser("trial", help="assess a paired comparison by frozen study blocks")
+    trial.add_argument("protocol", type=Path)
+    trial.add_argument("trial", type=Path)
     memo = actions.add_parser("memo", help="compare repairs for an owner decision")
     memo.add_argument("observations", type=Path)
     memo.add_argument("--plan", type=Path, required=True)
@@ -63,6 +69,13 @@ def _execute(args: argparse.Namespace) -> int:
     if args.action == "compare":
         emit(measure(load_file(args.comparison)))
         return OK
+    if args.action == "roadmap":
+        emit(roadmap(load_file(args.observations)))
+        return OK
+    if args.action == "trial":
+        assessment = assess_trial(load_file(args.protocol), load_file(args.trial))
+        emit(assessment)
+        return NO_DECISION if assessment["outcome"] == "NO_DECISION" else OK
     analysis = analyse(load_file(args.observations))
     if args.action == "analyse":
         emit(analysis)

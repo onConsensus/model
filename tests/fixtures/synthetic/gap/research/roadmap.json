@@ -1,0 +1,60 @@
+{
+  "adaptation": "REQUIRES_INDEPENDENT_QUALIFICATION_AND_AUTHORIZATION",
+  "analysis_digest": "sha256:38f44a03ffe02e1c430bd97ce21fb559c124b4b59e255b45b9601906835ce37a",
+  "basis": "MEASURED",
+  "grants_execution": false,
+  "roadmap_digest": "sha256:2ea4665a30534c7ed55bbd1bce51620a688cc703339314c37f538301298e04e5",
+  "schema_version": "1.0",
+  "unknown_stages": [
+    {
+      "failures": 1,
+      "stage": "retrieval"
+    }
+  ],
+  "work": [
+    {
+      "arms": [
+        "frozen_foundation",
+        "retrieval_only"
+      ],
+      "control": "supply_required_local_evidence",
+      "failures": 12,
+      "next": "FREEZE_COMPARISON",
+      "stage": "retrieval",
+      "studies": 12,
+      "symptoms": {}
+    },
+    {
+      "arms": [
+        "deterministic",
+        "frozen_foundation",
+        "typed_verifier",
+        "specialist_router"
+      ],
+      "control": "compare_with_evidence_and_tools",
+      "failures": 4,
+      "next": "FREEZE_COMPARISON",
+      "stage": "reasoning",
+      "studies": 4,
+      "symptoms": {}
+    },
+    {
+      "arms": [],
+      "control": "compare_exact_source_spans",
+      "failures": 1,
+      "next": "INSPECT",
+      "stage": "parsing",
+      "studies": 1,
+      "symptoms": {}
+    },
+    {
+      "arms": [],
+      "control": "inspect_first_unknown_stage",
+      "failures": 1,
+      "next": "INSPECT",
+      "stage": "unattributed",
+      "studies": 1,
+      "symptoms": {}
+    }
+  ]
+}

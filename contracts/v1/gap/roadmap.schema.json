@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/roadmap.schema.json",
+  "title": "Residual-gap roadmap",
+  "description": "Diagnostic symptoms and next controls over non-held-out observations.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "analysis_digest",
+    "basis",
+    "unknown_stages",
+    "work",
+    "adaptation",
+    "grants_execution",
+    "roadmap_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "analysis_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "basis": {
+      "enum": [
+        "MEASURED",
+        "SIMULATED"
+      ]
+    },
+    "unknown_stages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "failures"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "review_design",
+              "execution",
+              "missing_source",
+              "eligibility",
+              "stale_revision",
+              "parsing",
+              "tool_selection",
+              "retrieval",
+              "reasoning",
+              "citation_support",
+              "verification",
+              "unattributed"
+            ]
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      }
+    },
+    "work": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "stage",
+          "studies",
+          "failures",
+          "symptoms",
+          "control",
+          "arms",
+          "next"
+        ],
+        "properties": {
+          "stage": {
+            "enum": [
+              "review_design",
+              "execution",
+              "missing_source",
+              "eligibility",
+              "stale_revision",
+              "parsing",
+              "tool_selection",
+              "retrieval",
+              "reasoning",
+              "citation_support",
+              "verification",
+              "unattributed"
+            ]
+          },
+          "studies": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "failures": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "symptoms": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "control": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "arms": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "deterministic",
+                "frozen_foundation",
+                "retrieval_only",
+                "typed_verifier",
+                "specialist_router",
+                "specialist_ensemble",
+                "supervised_fine_tune",
+                "lora",
+                "qlora",
+                "distilled",
+                "quantized",
+                "current_local"
+              ]
+            }
+          },
+          "next": {
+            "enum": [
+              "INSPECT",
+              "FREEZE_COMPARISON"
+            ]
+          }
+        }
+      }
+    },
+    "adaptation": {
+      "const": "REQUIRES_INDEPENDENT_QUALIFICATION_AND_AUTHORIZATION"
+    },
+    "grants_execution": {
+      "const": false
+    },
+    "roadmap_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

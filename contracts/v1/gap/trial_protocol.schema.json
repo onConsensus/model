@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/gap/trial_protocol.schema.json",
+  "title": "Prospective paired research comparison",
+  "description": "A frozen primary contrast, complete study inventory and review thresholds. Supplied timestamps and digests require external custody evidence.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "split",
+    "frozen_at",
+    "cohort_digest",
+    "conditions_digest",
+    "baseline",
+    "baseline_system_digest",
+    "option",
+    "option_system_digest",
+    "studies",
+    "minimum_studies",
+    "alpha_ppm",
+    "minimum_gain_ppm",
+    "minimum_citation_ppm",
+    "max_p95_ms",
+    "max_peak_memory_bytes",
+    "trial_protocol_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "split": {
+      "enum": [
+        "development",
+        "operations"
+      ]
+    },
+    "frozen_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "cohort_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "conditions_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "baseline": {
+      "enum": [
+        "deterministic",
+        "frozen_foundation",
+        "retrieval_only",
+        "typed_verifier",
+        "specialist_router",
+        "specialist_ensemble",
+        "supervised_fine_tune",
+        "lora",
+        "qlora",
+        "distilled",
+        "quantized",
+        "current_local"
+      ]
+    },
+    "baseline_system_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "option": {
+      "enum": [
+        "deterministic",
+        "frozen_foundation",
+        "retrieval_only",
+        "typed_verifier",
+        "specialist_router",
+        "specialist_ensemble",
+        "supervised_fine_tune",
+        "lora",
+        "qlora",
+        "distilled",
+        "quantized",
+        "current_local"
+      ]
+    },
+    "option_system_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "studies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "study_digest",
+          "cases"
+        ],
+        "properties": {
+          "study_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 1024
+    },
+    "minimum_studies": {
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 1024
+    },
+    "alpha_ppm": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 50000
+    },
+    "minimum_gain_ppm": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "minimum_citation_ppm": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 1000000
+    },
+    "max_p95_ms": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "max_peak_memory_bytes": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "trial_protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
