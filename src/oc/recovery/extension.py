@@ -8,10 +8,11 @@ from typing import Any
 
 from oc.core.canonical import load_file, loads
 from oc.core.cli import NO_DECISION, OK, REFUSED, emit
-from oc.core.errors import OcError
+from oc.core.errors import OcError, Reason
 from oc.core.extensions import Command, Extension, Tool
 from oc.core.paths import read_below
 from oc.recovery.assessment import coverage
+from oc.recovery.captures import stage_retained
 from oc.recovery.reasons import RecoveryReason
 from oc.recovery.reconcile import dry_run, receipt, verify_sheets
 from oc.recovery.register import (
@@ -41,6 +42,17 @@ def _context(args: argparse.Namespace) -> tuple[Any, ReviewLedger | None]:
 
 def _configure_recover(parser: argparse.ArgumentParser) -> None:
     parser.add_argument("export", type=Path, help="directory holding batch.json and its sheets")
+    _reconciliation_options(parser)
+
+
+def _configure_capture(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("export", type=Path, help="private retained capture directory")
+    parser.add_argument("--inventory-digest", required=True)
+    parser.add_argument("--revision", required=True)
+    _reconciliation_options(parser)
+
+
+def _reconciliation_options(parser: argparse.ArgumentParser) -> None:
     parser.add_argument(
         "--state", type=Path, help="private directory for full reports, outside any checkout"
     )
@@ -75,6 +87,54 @@ def _run_recover(args: argparse.Namespace) -> int:
     profile, reviews = _context(args)
     batch = _load_batch(args.export / "batch.json")
     tables = _load_tables(args.export, batch)
+    return _reconcile(args, profile, reviews, batch, tables)
+
+
+def _run_capture(args: argparse.Namespace) -> int:
+    profile, reviews = _context(args)
+    if profile is None:
+        emit(
+            {
+                "status": "PENDING_REGISTER_LOOKUP",
+                "reason_codes": [
+                    RecoveryReason.RECOVERY_PROFILE_MISSING.value,
+                ],
+            }
+        )
+        return NO_DECISION
+    try:
+        staged = stage_retained(
+            args.export,
+            args.inventory_digest,
+            profile,
+            reviews,
+            args.as_of,
+            args.revision,
+        )
+    except OcError as error:
+        if error.code not in (RecoveryReason.RECOVERY_REGISTER_UNCONFIRMED, Reason.SOURCE_MISSING):
+            raise OcError(error.code, "the retained capture was refused") from None
+        emit({"status": "PENDING_REGISTER_LOOKUP", "reason_codes": [str(error.code)]})
+        return NO_DECISION
+    return _reconcile(
+        args,
+        profile,
+        reviews,
+        staged.batch,
+        staged.tables,
+        capture_digest=staged.capture_digest,
+    )
+
+
+def _reconcile(
+    args: argparse.Namespace,
+    profile: Any,
+    reviews: ReviewLedger | None,
+    batch: dict[str, Any],
+    tables: dict[str, bytes],
+    *,
+    capture_digest: str | None = None,
+) -> int:
     previous_profile = (
         check_profile(load_file(args.previous_profile)) if args.previous_profile else None
     )
@@ -103,6 +163,8 @@ def _run_recover(args: argparse.Namespace) -> int:
             )
             state.save(report)
     output = receipt(report)
+    if capture_digest is not None:
+        output |= {"capture_digest": capture_digest, "inventory_digest": args.inventory_digest}
     if args.coverage:
         output["coverage"] = coverage(report)
     if args.plan:
@@ -135,6 +197,12 @@ EXTENSION = Extension(
     tools=(Tool("recovery.dry_run", "scratch", "Reconcile a register export without writing"),),
     commands=(
         Command("recover", "dry-run a register export", _configure_recover, _run_recover),
+        Command(
+            "recover-capture",
+            "dry-run an exact retained revision",
+            _configure_capture,
+            _run_capture,
+        ),
         Command(
             "register", "check which export is the register", _configure_register, _run_register
         ),
