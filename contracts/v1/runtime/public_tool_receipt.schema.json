@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/public_tool_receipt.schema.json",
+  "title": "Deterministic result for an admitted public synthetic call",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "task_digest",
+    "implementation_revision",
+    "position",
+    "tool",
+    "argument_digest",
+    "result_digest",
+    "result",
+    "basis",
+    "receipt_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "task_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "implementation_revision": {
+      "$ref": "tool_revision.schema.json"
+    },
+    "position": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 15
+    },
+    "tool": {
+      "enum": [
+        "formal.evaluate",
+        "consensus.change",
+        "systems.count"
+      ]
+    },
+    "argument_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "result_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "result": {
+      "type": "object"
+    },
+    "basis": {
+      "const": "SYNTHETIC_TOOL_RESULT"
+    },
+    "receipt_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
