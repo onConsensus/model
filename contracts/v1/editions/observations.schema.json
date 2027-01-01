@@ -125,6 +125,10 @@
           },
           "finished_at": {
             "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "attempt": {
+            "type": "integer",
+            "minimum": 1
           }
         }
       }

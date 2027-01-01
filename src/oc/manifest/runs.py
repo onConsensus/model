@@ -161,12 +161,19 @@ def read_ledger(data: bytes, where: str) -> Ledger:
             row = parse_object(line, where)
         except OcError:
             row = {}
-        case = row.get("case_id")
-        if not isinstance(case, str) or not CASE_ID.fullmatch(case) or not _consistent(row):
+        case, failure = row.get("case_id"), row.get("failure")
+        readable = (
+            isinstance(case, str)
+            and CASE_ID.fullmatch(case) is not None
+            and row.get("status") in CASE_STATES
+            and (failure is None or isinstance(failure, dict))
+        )
+        if not readable or not _consistent(row):
             if not (interrupted and number == len(lines) + 1):
                 findings.fail("ledger-rows", R.MANIFEST_LEDGER_INVALID, f"line {number}")
-            continue
-        rows.append(row)
+        if readable:
+            # Keep interpretable rows for downstream diagnostics without clearing the failure.
+            rows.append(row)
     seen = Counter(str(row["case_id"]) for row in rows)
     duplicates = tuple(sorted(case for case, count in seen.items() if count > 1))
     for case in duplicates:
@@ -218,6 +225,22 @@ def settle_attempt(
     ):
         findings.fail("run-record", R.MANIFEST_RUN_MISMATCH, run_id)
         return None, record.attempts
+    for date_field in ("started_at", "completed_at"):
+        recorded = receipt.get(date_field)
+        if recorded is None:
+            continue
+        try:
+            moment = parse_time(recorded, date_field)
+        except (OcError, TypeError):
+            findings.fail("run-record", R.MANIFEST_RUN_MISMATCH, date_field)
+            continue
+        if (
+            chosen.started_at
+            and moment < parse_time(chosen.started_at)
+            or chosen.completed_at
+            and moment > parse_time(chosen.completed_at)
+        ):
+            findings.fail("run-record", R.MANIFEST_RUN_MISMATCH, date_field)
     if chosen.conclusion != "success":
         findings.fail("run-attempt", R.MANIFEST_RUN_UNSUCCESSFUL, run_id)
     findings.settle("run-record")

@@ -24,7 +24,7 @@ MIB = 1024 * 1024
 
 
 def _version(text: str) -> str | None:
-    found = re.search(r"[0-9]+(?:\.[0-9]+)+", text)
+    found = re.search(r"[0-9]+(?:\.[0-9]+)+(?:[A-Za-z+-][A-Za-z0-9.+-]*)?", text)
     return found.group(0) if found else None
 
 
@@ -32,7 +32,8 @@ def _tools(manifest: Mapping[str, Any]) -> list[str]:
     """Git, Python and what this study's own code needs, not every tool of the package."""
     suffixes = {item["path"].rpartition(".")[2] for item in manifest["implementation"]["scripts"]}
     extra = {"mod": "go", "go": "go", "mjs": "node", "js": "node"}
-    return sorted({"git", "python"} | {extra[s] for s in suffixes & extra.keys()})
+    recorded = manifest["toolchain"]["runtimes"] if "provenance" in manifest else ()
+    return sorted({"git", "python"} | {extra[s] for s in suffixes & extra.keys()} | set(recorded))
 
 
 def replay_plan(manifest: Any, environment: Any = None) -> dict[str, Any]:
@@ -93,15 +94,18 @@ def replay_plan(manifest: Any, environment: Any = None) -> dict[str, Any]:
         )
 
     staged = env.get("staged_modules")
-    have = {(m["path"], m["version"]): m["sum"] for m in staged or []}
+    observed_modules: dict[tuple[str, str], set[str]] = {}
+    for module in staged or []:
+        observed_modules.setdefault((module["path"], module["version"]), set()).add(module["sum"])
     for module in manifest["toolchain"]["modules"]:
         key = (module["path"], module["version"])
-        met = None if staged is None or not module["sum"] else have.get(key) == module["sum"]
+        sums = observed_modules.get(key, set())
+        met = None if staged is None or not module["sum"] else sums == {module["sum"]}
         need(
             "module",
             f"{module['path']}@{module['version']}",
             module["sum"] or "a recorded hash",
-            have.get(key),
+            next(iter(sums)) if len(sums) == 1 else None,
             met,
         )
 
@@ -124,6 +128,18 @@ def replay_plan(manifest: Any, environment: Any = None) -> dict[str, Any]:
     )
     network = env.get("network")
     need("isolation", "network", "none", network, None if network is None else network == "none")
+    provenance = manifest.get("provenance")
+    if provenance is not None:
+        for kind, field, staged_field in (
+            ("compiler", "compilers", "compilers"),
+            ("lockfile", "lockfiles", "staged_lockfiles"),
+            ("condition", "operating_conditions", "operating_conditions"),
+        ):
+            staged_values = env.get(staged_field)
+            for name, needed in sorted(provenance[field].items()):
+                observed = staged_values.get(name) if staged_values is not None else None
+                met = None if needed is None or staged_values is None else observed == needed
+                need(kind, name, str(needed), str(observed) if observed is not None else None, met)
     findings.settle("prerequisites")
 
     study, package = manifest["study"], manifest["package"]["path"]
@@ -174,6 +190,8 @@ def replay_plan(manifest: Any, environment: Any = None) -> dict[str, Any]:
         "downloads_allowed": False,
         "findings": findings.to_list(),
     }
+    if provenance is not None:
+        body["workflow"] = provenance["workflow"]
     plan = body | {"plan_digest": digest_object("manifest.replay_plan", body)}
     validate(plan, PLAN)
     return plan

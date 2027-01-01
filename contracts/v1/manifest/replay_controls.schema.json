@@ -1,0 +1,153 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/manifest/replay_controls.schema.json",
+  "title": "Preregistered computational controls",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "workflow",
+    "seed_policy",
+    "expected_cases",
+    "allow_censored",
+    "compilers",
+    "operating_conditions",
+    "lockfiles",
+    "runner_image_digest",
+    "semantic_checks"
+  ],
+  "properties": {
+    "workflow": {
+      "enum": [
+        "deterministic",
+        "stochastic"
+      ]
+    },
+    "seed_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "commit",
+        "reuse"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "none",
+            "recorded"
+          ]
+        },
+        "commit": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^[0-9a-f]{40}$"
+        },
+        "reuse": {
+          "enum": [
+            "unique",
+            "within_pair"
+          ]
+        }
+      }
+    },
+    "expected_cases": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "string",
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$"
+      },
+      "uniqueItems": true
+    },
+    "allow_censored": {
+      "type": "boolean"
+    },
+    "compilers": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string",
+        "maxLength": 128,
+        "pattern": "^[A-Za-z0-9][A-Za-z0-9_.+-]{0,127}$"
+      }
+    },
+    "operating_conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "architecture",
+        "cpu_count",
+        "locale",
+        "memory_bytes",
+        "os",
+        "timezone"
+      ],
+      "properties": {
+        "architecture": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "cpu_count": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "locale": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 9007199254740991
+        },
+        "os": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "timezone": {
+          "type": "string",
+          "maxLength": 128
+        }
+      }
+    },
+    "lockfiles": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "../core/common.schema.json#/$defs/digest"
+      }
+    },
+    "runner_image_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "semantic_checks": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pointer",
+          "absolute_tolerance"
+        ],
+        "properties": {
+          "pointer": {
+            "type": "string",
+            "maxLength": 512,
+            "pattern": "^(?:/(?:[^~/]|~[01])*)*$"
+          },
+          "absolute_tolerance": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 80,
+            "pattern": "^(?:0|[1-9][0-9]*)(?:[.][0-9]+)?$"
+          }
+        }
+      }
+    }
+  }
+}

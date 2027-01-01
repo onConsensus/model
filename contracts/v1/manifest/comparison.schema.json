@@ -1,0 +1,80 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/manifest/comparison.schema.json",
+  "title": "Comparison of supplied artifact bytes",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "manifest_digest",
+    "archive_digest",
+    "candidate_digest",
+    "archive_binding",
+    "exact_bytes",
+    "semantic",
+    "checks",
+    "comparison_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "manifest_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "archive_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "candidate_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "archive_binding": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "exact_bytes": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "semantic": {
+      "enum": [
+        "PASS",
+        "FAIL",
+        "UNKNOWN"
+      ]
+    },
+    "checks": {
+      "type": "array",
+      "maxItems": 100,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "pointer",
+          "outcome"
+        ],
+        "properties": {
+          "pointer": {
+            "type": "string"
+          },
+          "outcome": {
+            "enum": [
+              "PASS",
+              "FAIL",
+              "UNKNOWN"
+            ]
+          }
+        }
+      }
+    },
+    "comparison_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

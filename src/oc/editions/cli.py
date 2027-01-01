@@ -36,6 +36,7 @@ def _configure_trace(trace: argparse.ArgumentParser) -> None:
     decisions.add_argument("--decisions", type=Path, help="recorded decision snapshot")
     decisions.add_argument("--reviews", type=Path, help="review ledger for this edition")
     trace.add_argument("--revision", help="exact commit from a local Git repository")
+    trace.add_argument("--provenance", action="store_true", help="include typed lineage edges")
     trace.add_argument("--label", choices=LABELS, help="check a status shown to readers")
 
 
@@ -65,6 +66,7 @@ def _run_trace(args: argparse.Namespace) -> int:
             observations=load_file(args.observations) if args.observations else None,
             registry=registry,
             label=args.label,
+            include_provenance=args.provenance,
         )
     )
 

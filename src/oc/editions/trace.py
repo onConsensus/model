@@ -25,6 +25,7 @@ from oc.manifest.package import Package, read_package
 from oc.manifest.records import (
     STUDY,
     EvidenceFiles,
+    GitFiles,
     parse_object,
     parse_record,
     sha256_ref,
@@ -161,6 +162,42 @@ def _status(
     return "released"
 
 
+def _check_predecessor(
+    document: Mapping[str, Any],
+    digest: str,
+    editions: Mapping[str, Mapping[str, Any]],
+    state: str,
+    f: Findings,
+) -> None:
+    edition = document["edition"]
+    relation = edition["supersedes"]
+    if relation is None or state not in _RELEASED:
+        return
+    named = sha256_ref(relation["edition_digest"], "supersedes")
+    previous = editions.get(named)
+    if previous is None or previous["release"] is None:
+        f.unknown("release", R.EDITIONS_SUCCESSOR_UNKNOWN, "supersedes")
+        return
+    before, release = previous["edition"], previous["release"]
+    backlink = release["superseded_by"]
+    old_time, new_time = utc(release["published_at"]), utc(document["release"]["published_at"])
+    if (
+        named != sha256_ref(previous["edition_digest"], "predecessor")
+        or before["version"] != relation["version"]
+        or before["rehearsal"] is not False
+        or release["tag"] != f"edition/{before['study']}/v{before['version']}"
+        or _version_key(before["version"]) >= _version_key(edition["version"])
+        or relation["kind"] not in ("correction", "amendment", "withdrawal")
+        or old_time is None
+        or new_time is None
+        or old_time > new_time
+        or not backlink
+        or backlink["version"] != edition["version"]
+        or sha256_ref(backlink["edition_digest"], "superseded_by") != digest
+    ):
+        f.fail("release", R.EDITIONS_SUCCESSOR_CONFLICT, "predecessor")
+
+
 def _version_key(version: str) -> tuple[int, str, int, str]:
     major, minor = version.split(".")
     return len(major), major, len(minor), minor
@@ -179,12 +216,26 @@ def _article(
     ]
     if not path.startswith("_posts/") and (current is None or (state in _RELEASED and posts)):
         current = _digest_of(files, posts[0]) if len(posts) == 1 else None
-    if current != recorded:
-        f.fail("article-current", R.EDITIONS_STALE, path)
     claims = f"methodology/{study}/claims.json"
-    if _digest_of(files, claims) != sha256_ref(article["claims_sha256"], "claims"):
-        f.fail("article-current", R.EDITIONS_STALE, claims)
     in_package = package.files.get(f"inputs/{path}")
+    archived_claims = package.files.get(f"inputs/{claims}")
+    historical = state in ("superseded", "withdrawn")
+    for subject, now, archived, expected in (
+        (path, current, in_package, recorded),
+        (
+            claims,
+            _digest_of(files, claims),
+            archived_claims,
+            sha256_ref(article["claims_sha256"], "claims"),
+        ),
+    ):
+        if now != expected:
+            f.fail(
+                "article-current",
+                R.EDITIONS_STALE,
+                subject,
+                required=not (historical and archived is not None and archived.digest == expected),
+            )
     if in_package is None or in_package.digest != recorded:
         f.unknown("article-at-run", R.EDITIONS_REVISED_AFTER_RUN, path, required=False)
     f.settle("article-current")
@@ -258,7 +309,11 @@ def _lineage(
     undated = [row for row in rows if row["completed_at"] is None]
     then = [row for row in rows if row["completed_at"] is not None and row["completed_at"] <= as_of]
     own = next((row for row in rows if row["package"] == chosen), None)
-    newest = max(then, key=lambda row: (row["completed_at"], row["package"]), default=None)
+    latest_time = max((row["completed_at"] for row in then), default=None)
+    latest = [row for row in then if row["completed_at"] == latest_time]
+    newest = latest[0] if len(latest) == 1 else None
+    if len(latest) > 1:
+        f.unknown("lineage", R.EDITIONS_PACKAGE_ORDER_AMBIGUOUS, str(latest_time), required=False)
     same = newest is not None and newest["package"] == chosen
     if newest is not None and not same:
         f.unknown("lineage", R.EDITIONS_NEWER_EVIDENCE, newest["package"], required=False)
@@ -434,7 +489,14 @@ def _receipts(
 
 
 def _release(
-    document: Mapping[str, Any], state: str, seen: Mapping[str, Any], as_of: str, f: Findings
+    files: EvidenceFiles,
+    path: str,
+    document: Mapping[str, Any],
+    state: str,
+    seen: Mapping[str, Any],
+    as_of: str,
+    f: Findings,
+    digest: str,
 ) -> dict[str, Any]:
     edition, release = document["edition"], document["release"]
     expected = f"edition/{edition['study']}/v{edition['version']}"
@@ -443,6 +505,17 @@ def _release(
     releases = [item for item in seen["releases"] if item["tag"] == expected]
     tag = _latest(tags, "observed_at", as_of, f, "release-tag", expected)
     observed = _latest(releases, "observed_at", as_of, f, "release-tag", expected)
+    tag_commits = {
+        item["commit"] for item in tags if parse_time(item["observed_at"]) <= parse_time(as_of)
+    }
+    release_times = {
+        item["published_at"]
+        for item in releases
+        if not item["draft"] and parse_time(item["observed_at"]) <= parse_time(as_of)
+    }
+    if len(tag_commits) > 1 or len(release_times) > 1:
+        f.fail("release-tag", R.EDITIONS_RELEASE_HISTORY_CONFLICT, expected)
+        tag = None if len(tag_commits) > 1 else tag
     published = utc(release["published_at"]) if release else None
     if release is not None and release["tag"] != expected:
         f.fail("release-tag", R.EDITIONS_TAG_UNRELATED, release["tag"])
@@ -460,6 +533,21 @@ def _release(
             )
         ):
             f.fail("release-tag", R.EDITIONS_RELEASE_OBSERVATION_MISMATCH, expected)
+        if tag is not None and isinstance(files, GitFiles):
+            try:
+                tag_bytes = files.read_at(tag["commit"], path)
+                at_tag = parse_object(tag_bytes, path)
+            except OcError:
+                f.unknown("release-tag", R.EDITIONS_REVISION_UNAVAILABLE, expected)
+            else:
+                release_at_tag = at_tag.get("release")
+                if (
+                    not isinstance(release_at_tag, dict)
+                    or edition_digest(json.loads(tag_bytes).get("edition")) != digest
+                    or release_at_tag.get("tag") != expected
+                    or utc(release_at_tag.get("published_at")) != published
+                ):
+                    f.fail("release-tag", R.EDITIONS_RELEASE_OBSERVATION_MISMATCH, expected)
     elif expected in all_tags:
         f.fail("release-tag", R.EDITIONS_TAG_UNRELATED, expected)
     elif observed is not None and not observed["draft"]:
@@ -504,6 +592,7 @@ def _publication(
     as_of: str,
     published: str | None,
     f: Findings,
+    edition_id: str,
 ) -> tuple[dict[str, Any], bool]:
     """What the public site showed, from the deployments and files someone observed."""
     runs = [
@@ -511,6 +600,14 @@ def _publication(
     ]
     public = [run for run in runs if run["publish"] == "success"]
     current = _latest(public, "finished_at", as_of, f, "deployment", "Pages publishes")
+    if current is not None:
+        identity = (current["run_id"], current.get("attempt", 1))
+        related = [run for run in runs if (run["run_id"], run.get("attempt", 1)) == identity]
+        if any(run != current for run in related):
+            f.fail(
+                "deployment", R.EDITIONS_OBSERVATION_AMBIGUOUS, current["run_id"], required=False
+            )
+            current = None
     if current is None:
         state = "not_observed"
     elif current["postverify"] == "failure":
@@ -530,15 +627,29 @@ def _publication(
     )
     matches = None
     if served is not None:
-        matches = served["digest"] == _digest_of(files, path)
-        if not matches:
+        if served.get("commit") and isinstance(files, GitFiles):
+            try:
+                deployed = files.read_at(served["commit"], path)
+                document = parse_object(deployed, path)
+                recorded = document.get("release")
+                matches = (
+                    digest_bytes(deployed) == served["digest"]
+                    and edition_digest(json.loads(deployed).get("edition")) == edition_id
+                    and isinstance(recorded, dict)
+                    and utc(recorded.get("published_at")) == published
+                )
+            except OcError:
+                f.unknown("served", R.EDITIONS_REVISION_UNAVAILABLE, path, required=False)
+        else:
+            matches = served["digest"] == _digest_of(files, path)
+        if matches is False:
             f.fail("served", R.EDITIONS_SERVED_MISMATCH, path, required=False)
     fresh = (
         published is not None
         and current is not None
         and served is not None
         and published <= current["finished_at"] <= served["observed_at"]
-        and ("commit" not in served or served["commit"] == current["commit"])
+        and served.get("commit") == current["commit"]
     )
     if not fresh and published is not None and current is not None and served is not None:
         f.unknown(
@@ -593,6 +704,7 @@ def trace_edition(
     observations: Any = None,
     registry: ReviewRegistry | None = None,
     label: str | None = None,
+    include_provenance: bool = False,
 ) -> dict[str, Any]:
     """Everything known about one edition at `as_of`, and whether `label` is true of it."""
     parse_time(as_of, "as_of")
@@ -604,9 +716,13 @@ def trace_edition(
     path = f"{EDITIONS}/{study}/v{version}/edition.json"
     if path not in files.below(f"{EDITIONS}/{study}"):
         raise OcError(R.EDITIONS_UNKNOWN, "no such edition", where=path)
-    f, document = Findings(), parse_object(files.read(path), path)
+    raw = files.read(path)
+    f, document = Findings(), parse_object(raw, path)
     try:
-        body, fresh = _trace(files, document, path, as_of, seen, registry, f)
+        digest = edition_digest(json.loads(raw)["edition"])
+        body, fresh = _trace(
+            files, document, path, as_of, seen, registry, f, digest, include_provenance
+        )
     except (KeyError, TypeError, AttributeError, ValueError):
         raise OcError(R.EDITIONS_RECORD_INVALID, "not an edition manifest", where=path) from None
     if (body["study"], body["version"]) != (study, version):
@@ -626,9 +742,10 @@ def _trace(
     seen: Mapping[str, Any],
     registry: ReviewRegistry | None,
     f: Findings,
+    digest: str,
+    include_provenance: bool,
 ) -> tuple[dict[str, Any], bool]:
     edition, release = document["edition"], document["release"]
-    digest = edition_digest(json.loads(files.read(path))["edition"])
     if digest != sha256_ref(document["edition_digest"], path):
         f.fail("edition-digest", R.EDITIONS_DIGEST_MISMATCH, path)
     f.settle("edition-digest")
@@ -639,6 +756,7 @@ def _trace(
     package, protocol, result = _evidence(files, edition, f)
     recorded_state = _status(document, digest, editions, as_of, f)
     state: str | None = recorded_state
+    _check_predecessor(document, digest, editions, recorded_state, f)
     article = _article(files, edition, package, recorded_state, f)
     lineage = _lineage(files, edition, result["digest"], as_of, f)
 
@@ -648,7 +766,7 @@ def _trace(
         item["kind"] == REVIEW and item["source"] == "review_registry" for item in approvals
     ):
         state = "reviewed"
-    published = _release(document, str(state), seen, as_of, f)
+    published = _release(files, path, document, str(state), seen, as_of, f, digest)
     completed = utc(edition["dates"]["run_completed_at"])
     if completed is None or completed > as_of:
         f.unknown("as-of", R.EDITIONS_NOT_YET, as_of)
@@ -657,8 +775,10 @@ def _trace(
         f.fail("release", R.EDITIONS_RELEASE_OBSERVATION_MISMATCH, "release before run completion")
     for check in ("release", "approvals", "as-of"):
         f.settle(check)
-    publication, fresh = _publication(files, path, seen, as_of, published["published_at"], f)
-    return {
+    publication, fresh = _publication(
+        files, path, seen, as_of, published["published_at"], f, digest
+    )
+    body = {
         "schema_version": "1.0",
         "study": edition["study"],
         "version": edition["version"],
@@ -677,7 +797,86 @@ def _trace(
         "release": published,
         "publication": publication,
         "publication_issues": _issues(files, edition["article"]["slug"]),
-    }, fresh
+    }
+    if include_provenance:
+        body["provenance"] = _provenance(files, document, body, package, fresh, f)
+    return body, fresh
+
+
+def _provenance(
+    files: EvidenceFiles,
+    document: Mapping[str, Any],
+    body: Mapping[str, Any],
+    package: Package,
+    fresh: bool,
+    findings: Findings,
+) -> dict[str, Any]:
+    """Bind the selected experiment separately from later packages and publications."""
+    snapshot = getattr(files, "revision", None)
+    root = body["edition_digest"]
+
+    def edge(relation: str, origin: str | None, target: str | None, *checks: str) -> dict[str, Any]:
+        statuses = {item.outcome for item in findings.items if item.check in checks}
+        state = "UNKNOWN"
+        if Outcome.FAIL in statuses:
+            state = "FAIL"
+        elif origin and target and statuses == {Outcome.PASS}:
+            state = "PASS"
+        return {"relation": relation, "from": origin, "to": target, "outcome": state}
+
+    release_revision = body["release"]["tag_commit"]
+    deployment_revision = body["publication"]["commit"]
+    edges = [
+        edge("registers_protocol", root, body["protocol"]["digest"], "protocol"),
+        edge("identifies_article", root, body["article"]["digest"], "article-current"),
+        edge("selects_package", root, package.manifest_digest, "package"),
+        edge("records_result", package.manifest_digest, body["result"]["digest"], "package"),
+        edge(
+            "records_run",
+            package.receipt_digest,
+            f"{package.receipt['run_id']}:{package.receipt['attempt']}",
+            "receipts",
+        ),
+        edge(
+            "release_tag",
+            root,
+            f"git:{release_revision}" if release_revision else None,
+            "release-tag",
+        ),
+    ]
+    edges.append(
+        {
+            "relation": "served_revision",
+            "from": root,
+            "to": f"git:{deployment_revision}" if deployment_revision else None,
+            "outcome": (
+                "FAIL"
+                if body["publication"]["served_matches"] is False
+                else "PASS"
+                if fresh
+                and body["publication"]["served_matches"] is True
+                and body["publication"]["state"] in ("verified", "rolled_back")
+                else "UNKNOWN"
+            ),
+        }
+    )
+    relation = document["edition"]["supersedes"]
+    if body["state"] in _RELEASED and relation is not None:
+        edges.append(
+            edge(
+                f"predecessor_{relation['kind']}",
+                root,
+                sha256_ref(relation["edition_digest"], "supersedes"),
+                "release",
+            )
+        )
+    return {
+        "snapshot_revision": snapshot,
+        "exact_snapshot": isinstance(snapshot, str) and snapshot.startswith("git:"),
+        "package_source_revision": f"git:{package.source_commit}",
+        "package_receipt_digest": package.receipt_digest,
+        "edges": edges,
+    }
 
 
 def _label(label: str, body: Mapping[str, Any], fresh: bool, f: Findings) -> dict[str, Any]:

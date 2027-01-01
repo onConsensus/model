@@ -13,6 +13,7 @@
   "schema_version": "1.0",
   "served": [
     {
+      "commit": "ffffffffffffffffffffffffffffffffffffffff",
       "digest": "sha256:e0db1d832d046169f586e1b7790885307423103f7a4737f76bcae0e45f89038c",
       "observed_at": "2026-02-02T00:00:00Z",
       "path": "methodology/editions/experiment-synthetic-coin/v1.0/edition.json"

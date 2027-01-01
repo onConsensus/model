@@ -12,8 +12,10 @@ from oc.core.contracts import Outcome, parse_time
 from oc.core.extensions import Command
 from oc.core.interfaces import RightsEvaluator
 from oc.core.offline import SnapshotPolicy
+from oc.core.paths import read_below
 from oc.core.schema import validate
 from oc.manifest.catalog import build_catalog, latest_package
+from oc.manifest.dossier import compare_artifacts, dossier
 from oc.manifest.manifest import RightsContext, build_manifest
 from oc.manifest.package import read_package
 from oc.manifest.reasons import ManifestReason
@@ -40,6 +42,8 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     manifest.add_argument("--run-record", help="Actions record of the run, below the root")
     manifest.add_argument("--ledger", help="case ledger, below the root")
     manifest.add_argument("--policy", type=Path, help="policy snapshot that settles rights")
+    manifest.add_argument("--dossier", action="store_true", help="audit registered replay controls")
+    manifest.add_argument("--environment", type=Path, help="staged environment for the dossier")
     manifest.add_argument("--as-of", help="UTC time at which rights are evaluated")
     manifest.add_argument("--reviews", type=Path, help="review ledger for a source-rights policy")
     latest = actions.add_parser("latest", help="show the package the archive calls newest")
@@ -94,6 +98,9 @@ def _run(args: argparse.Namespace) -> int:
             snapshot = SnapshotPolicy(document)
             evaluator, revision = snapshot, snapshot.revision
         rights = RightsContext(evaluator, revision, args.as_of)
+    if args.environment and not args.dossier:
+        print("oc evidence manifest: --environment requires --dossier", file=sys.stderr)
+        return USAGE
     manifest = build_manifest(
         files,
         package,
@@ -102,10 +109,17 @@ def _run(args: argparse.Namespace) -> int:
         ledger=read_ledger(files.read(args.ledger), args.ledger) if args.ledger else None,
         rights=rights,
         include_record_digests=True,
+        include_provenance=args.dossier,
     )
-    emit(manifest)
+    if args.dossier:
+        report = dossier(manifest, load_file(args.environment) if args.environment else None)
+        emit(report)
+    else:
+        emit(manifest)
     if any(item["code"] == ManifestReason.MANIFEST_RIGHTS_DENIED for item in manifest["findings"]):
         return DENIED
+    if args.dossier and report["replay"]["status"] != "READY" and manifest["verdict"] == "PASS":
+        return NO_DECISION
     return EXIT[Outcome(manifest["verdict"])]
 
 
@@ -121,7 +135,34 @@ def _run_plan(args: argparse.Namespace) -> int:
     return OK if plan["status"] == "READY" else NO_DECISION
 
 
+def _configure_compare(parser: argparse.ArgumentParser) -> None:
+    parser.add_argument("manifest", type=Path)
+    parser.add_argument("archived", type=Path)
+    parser.add_argument("candidate", type=Path)
+
+
+def _run_compare(args: argparse.Namespace) -> int:
+    left, right = args.archived, args.candidate
+    report = compare_artifacts(
+        load_file(args.manifest),
+        read_below(left.parent, left.name),
+        read_below(right.parent, right.name),
+    )
+    emit(report)
+    return (
+        EXIT[Outcome(report["exact_bytes"])]
+        if report["archive_binding"] == "PASS"
+        else (EXIT[Outcome(report["archive_binding"])])
+    )
+
+
 COMMANDS = (
+    Command(
+        "evidence-compare",
+        "compare exact bytes and registered semantic checks",
+        _configure_compare,
+        _run_compare,
+    ),
     Command("evidence", "index, verify and describe evidence packages", _configure, _run),
     Command("replay-plan", "list what a replay needs; starts nothing", _configure_plan, _run_plan),
 )
