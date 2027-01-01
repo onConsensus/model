@@ -1,0 +1,136 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/patch_assessment.schema.json",
+  "title": "Read-only assessment of a supplied patch",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "base_revision",
+    "revision",
+    "request_digest",
+    "review_digest",
+    "out_of_scope",
+    "probes",
+    "status",
+    "executed",
+    "grants_approval",
+    "assessment_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "request_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "review_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "out_of_scope": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/path"
+      },
+      "uniqueItems": true
+    },
+    "probes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "target",
+          "path",
+          "before",
+          "after",
+          "matched"
+        ],
+        "properties": {
+          "id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "target": {
+            "type": "boolean"
+          },
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "before": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "result",
+              "digest"
+            ],
+            "properties": {
+              "result": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN"
+                ]
+              },
+              "digest": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          },
+          "after": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "result",
+              "digest"
+            ],
+            "properties": {
+              "result": {
+                "enum": [
+                  "PASS",
+                  "FAIL",
+                  "UNKNOWN"
+                ]
+              },
+              "digest": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          },
+          "matched": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "status": {
+      "enum": [
+        "STATIC_REGRESSION_RESOLVED",
+        "NO_DECISION"
+      ]
+    },
+    "executed": {
+      "const": false
+    },
+    "grants_approval": {
+      "const": false
+    },
+    "assessment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

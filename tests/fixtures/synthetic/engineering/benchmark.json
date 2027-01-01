@@ -1,0 +1,59 @@
+{
+  "cases": [
+    {
+      "bundle": "ci-lane",
+      "expected_path": "scripts/ci_lanes.py",
+      "expected_start": 7,
+      "expected_verdict": "SUPPORTED"
+    },
+    {
+      "bundle": "data-join",
+      "expected_path": "_posts/2026-01-01-demo.md",
+      "expected_start": 4,
+      "expected_verdict": "SUPPORTED"
+    },
+    {
+      "bundle": "include",
+      "expected_path": "index.html",
+      "expected_start": 5,
+      "expected_verdict": "SUPPORTED"
+    },
+    {
+      "bundle": "preview-width",
+      "expected_path": "_sass/_table.scss",
+      "expected_start": 3,
+      "expected_verdict": "SUPPORTED"
+    },
+    {
+      "bundle": "publication-gate",
+      "expected_path": "_layouts/post.html",
+      "expected_start": 8,
+      "expected_verdict": "SUPPORTED"
+    },
+    {
+      "bundle": "python-import",
+      "expected_path": "consumer.py",
+      "expected_start": 1,
+      "expected_verdict": "SUPPORTED"
+    },
+    {
+      "bundle": "stale",
+      "expected_path": "index.html",
+      "expected_start": 5,
+      "expected_verdict": "STALE"
+    },
+    {
+      "bundle": "study",
+      "expected_path": "methodology/demo/study.py",
+      "expected_start": 1,
+      "expected_verdict": "SUPPORTED"
+    },
+    {
+      "bundle": "unsupported",
+      "expected_path": "index.html",
+      "expected_start": 5,
+      "expected_verdict": "UNSUPPORTED"
+    }
+  ],
+  "schema_version": "1.0"
+}

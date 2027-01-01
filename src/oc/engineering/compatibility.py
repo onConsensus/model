@@ -28,6 +28,13 @@ _SCHEMA_COMPOSITIONS = {
     "if",
     "then",
     "else",
+    "dependentSchemas",
+    "dependentRequired",
+    "propertyNames",
+    "contains",
+    "prefixItems",
+    "unevaluatedProperties",
+    "unevaluatedItems",
 }
 _MAPPING_NODES = ("properties", "$defs", "definitions", "patternProperties")
 _LOWER = ("minimum", "exclusiveMinimum", "minLength", "minItems", "minProperties")
@@ -36,10 +43,40 @@ _UPPER = ("maximum", "exclusiveMaximum", "maxLength", "maxItems", "maxProperties
 
 def _python_api(tree: ast.Module | ast.ClassDef, scope: str = "") -> dict[str, str]:
     api: dict[str, str] = {}
+    exported = None
     for node in tree.body:
+        if (
+            isinstance(node, ast.Assign)
+            and any(
+                isinstance(target, ast.Name) and target.id == "__all__" for target in node.targets
+            )
+            and isinstance(node.value, ast.Tuple | ast.List)
+            and all(
+                isinstance(item, ast.Constant) and isinstance(item.value, str)
+                for item in node.value.elts
+            )
+        ):
+            exported = {item.value for item in node.value.elts if isinstance(item, ast.Constant)}
+    for node in tree.body:
+        if isinstance(node, ast.Import | ast.ImportFrom) and exported is not None:
+            for entry in node.names:
+                local = entry.asname or entry.name.split(".")[0]
+                if local in exported:
+                    prefix = (
+                        "." * node.level + (node.module or "")
+                        if isinstance(node, ast.ImportFrom)
+                        else ""
+                    )
+                    api[f"{scope}{local}"] = f"import:{prefix}:{entry.name}"
         if not isinstance(node, ast.FunctionDef | ast.AsyncFunctionDef | ast.ClassDef):
             continue
-        if node.name.startswith("_") and (not scope or node.name != "__init__"):
+        if exported is not None and node.name not in exported:
+            continue
+        if (
+            exported is None
+            and node.name.startswith("_")
+            and (not scope or node.name != "__init__")
+        ):
             continue
         name = f"{scope}{node.name}"
         fields: tuple[ast.AST, ...]
@@ -111,6 +148,18 @@ def _schema_changes(old: Any, new: Any, at: str = "#") -> Iterator[tuple[str, st
         for name in left.keys() - right.keys():
             if key != "properties" or after.get("additionalProperties") is False:
                 yield R.ENGINEERING_SCHEMA_NARROWED, f"{at}/{key}/{_escape(name)}"
+        if key == "properties":
+            for name in right.keys() - left.keys():
+                yield from _schema_changes(
+                    before.get("additionalProperties", True),
+                    right[name],
+                    f"{at}/{key}/{_escape(name)}",
+                )
+    yield from _schema_changes(
+        before.get("additionalProperties", True),
+        after.get("additionalProperties", True),
+        f"{at}/additionalProperties",
+    )
     if "items" in after:
         yield from _schema_changes(before.get("items", True), after["items"], f"{at}/items")
 
@@ -143,18 +192,21 @@ def _breaks(path: str, previous: bytes | None, current: bytes | None) -> set[tup
     return {(R.ENGINEERING_COMPATIBILITY_UNKNOWN, "")}
 
 
-def _workflow_pins(path: str, text: str) -> Iterator[tuple[int, str]]:
+def workflow_dependencies(path: str, text: str) -> Iterator[tuple[int, str]]:
+    """Classify literal action references without returning an external URL."""
     for job in parse_workflow(path, text).jobs:
         dependencies = [(job.line, job.reusable), *((step.line, step.uses) for step in job.steps)]
         for line, reference in dependencies:
-            if not reference or reference.startswith("./"):
+            if not reference:
+                continue
+            if reference.startswith("./"):
+                yield line, "LOCAL_REFERENCE"
                 continue
             _, _, version = reference.rpartition("@")
             pattern = (
                 r"sha256:[0-9a-f]{64}" if reference.startswith("docker://") else r"[0-9a-fA-F]{40}"
             )
-            if not re.fullmatch(pattern, version):
-                yield line, R.ENGINEERING_MUTABLE_DEPENDENCY
+            yield line, "EXACT_PIN" if re.fullmatch(pattern, version) else "UNPINNED"
 
 
 def assess_changes(
@@ -174,8 +226,14 @@ def assess_changes(
         if edge.source in dependencies and (not edge.resolved or graph.missing(edge)):
             dependencies[edge.source].append(edge)
     for path in selected:
-        previous = base.read(path) if path in before else None
-        current = head.read(path) if path in after else None
+        try:
+            previous = base.read(path) if path in before else None
+            current = head.read(path) if path in after else None
+        except OcError:
+            findings.append(
+                {"path": path, "code": R.ENGINEERING_FILE_UNAVAILABLE, "subject": "", "line": None}
+            )
+            continue
         if previous is None and current is None:
             findings.append(
                 {"path": path, "code": R.ENGINEERING_FILE_UNKNOWN, "subject": "", "line": None}
@@ -188,7 +246,13 @@ def assess_changes(
         if current is None:
             continue
         users = graph.users(path)
-        tests = sorted({edge.source for edge in users if graph.kinds.get(edge.source) == "test"})
+        tests = sorted(
+            {
+                edge.source
+                for edge in users
+                if edge.resolved and edge.target == path and graph.kinds.get(edge.source) == "test"
+            }
+        )
         if path in unread:
             findings.append({"path": path, "code": str(unread[path]), "subject": "", "line": None})
         findings.extend(
@@ -205,8 +269,14 @@ def assess_changes(
         if graph.kinds[path] == "workflow" and path not in unread:
             try:
                 findings.extend(
-                    {"path": path, "code": code, "subject": "", "line": line}
-                    for line, code in _workflow_pins(path, current.decode("utf-8"))
+                    {
+                        "path": path,
+                        "code": R.ENGINEERING_MUTABLE_DEPENDENCY,
+                        "subject": "",
+                        "line": line,
+                    }
+                    for line, status in workflow_dependencies(path, current.decode("utf-8"))
+                    if status == "UNPINNED"
                 )
             except (OcError, UnicodeDecodeError):
                 findings.append(

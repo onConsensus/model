@@ -28,6 +28,8 @@ from oc.engineering.languages import (
     NATIVE_SUFFIXES,
     NATIVE_SYMBOLS,
     HtmlAssets,
+    c_family_views,
+    go_imports,
     native_imports,
     ruby_code,
     strict_json,
@@ -67,7 +69,6 @@ _JS_IMPORT = re.compile(r"""(?:\brequire\(|\bimport\(|\bfrom|\bimport)\s*(['"`])
 _JS_DYNAMIC = re.compile(r"\b(?:require|import)\(\s*[^'\"`\s)]")
 _RUBY_IMPORT = re.compile(r"""^\s*(?:require_relative|load)\s*\(?\s*(['"])([^'"\n]+)\1""", re.M)
 _RUBY_DYNAMIC = re.compile(r"^\s*(?:require_relative|load)\s*\(?\s*[^'\"\s(]", re.M)
-_GO_IMPORT = re.compile(r'^\s*(?:import\s+)?(?:[\w.]+\s+)?"([^"\n]+)"\s*$', re.M)
 _LITERAL = re.compile(r"""'([^'\n]*)'|"([^"\n]*)"|`([^`]*)`""")
 _SYMBOLS = {
     ".rb": re.compile(r"^\s*(def|class|module)\s+((?:self\.)?[\w:]+[?!=]?)", re.M),
@@ -80,6 +81,12 @@ _SYMBOLS = {
 }
 for _js in JS_SUFFIXES:
     _SYMBOLS[_js] = _SYMBOLS[".js"]
+for _ts in (".ts", ".tsx", ".mts"):
+    _SYMBOLS[_ts] = re.compile(
+        r"^[ \t]*(?:export\s+)?(?:default\s+)?(?:declare\s+)?(?:async\s+)?"
+        r"(function|class|const|interface|type|enum)\s*\*?\s+(\w+)",
+        re.M,
+    )
 for _native in NATIVE_SUFFIXES:
     _SYMBOLS[_native] = NATIVE_SYMBOLS.get(_native, NATIVE_SYMBOLS["cpp"])
 
@@ -476,20 +483,18 @@ class StaticIndex:
 
     def _script(self, path: str, text: str) -> None:
         end, here = suffix(path), dirname(path)
-        comment = (
-            r"^[ \t]*//[^\n]*|/\*.*?\*/"
-            if end in (*JS_SUFFIXES, *NATIVE_SUFFIXES, ".go")
-            else r"^[ \t]*#[^\n]*"
-        )
-        live = _blank(re.compile(comment, re.M | re.S), text)
-        if end in _SYMBOLS:
+        if end in (*JS_SUFFIXES, *NATIVE_SUFFIXES, ".go"):
+            code, live = c_family_views(text)
+        else:
+            live = _blank(re.compile(r"^[ \t]*#[^\n]*", re.M), text)
             code = ruby_code(text) if end == ".rb" else live
+        if end in _SYMBOLS:
             for match in _SYMBOLS[end].finditer(code):
                 line = line_at(code, match.start(2))
                 self._symbols.append(Symbol(path, match[2], match[1], line))
         if end in JS_SUFFIXES:
             for match in _JS_IMPORT.finditer(live):
-                if match[2].startswith("."):
+                if match[2].startswith(".") and code[match.start() : match.start(2)].strip():
                     self._import(
                         path,
                         match[2],
@@ -497,23 +502,26 @@ class StaticIndex:
                         line_at(live, match.start()),
                     )
             for match in _JS_DYNAMIC.finditer(live):
-                line = line_at(live, match.start())
-                self._add(path, (here or ".") + "/", "imports", line, False)
+                if code[match.start() : match.end()].strip():
+                    line = line_at(live, match.start())
+                    self._add(path, (here or ".") + "/", "imports", line, False)
         elif end == ".rb":
             for match in _RUBY_IMPORT.finditer(live):
-                self._import(path, match[2], (".rb",), line_at(live, match.start(2)))
+                if code[match.start() : match.start(2)].strip():
+                    self._import(path, match[2], (".rb",), line_at(live, match.start(2)))
             for match in _RUBY_DYNAMIC.finditer(live):
-                line = line_at(live, match.end())
-                self._add(path, (here or ".") + "/", "imports", line, False)
+                if code[match.start() : match.end()].strip():
+                    line = line_at(live, match.end())
+                    self._add(path, (here or ".") + "/", "imports", line, False)
         elif end in NATIVE_SUFFIXES:
-            for name, candidates, line in native_imports(path, live):
+            for name, candidates, line in native_imports(path, code, live):
                 self._import(path, name, candidates, line)
         elif end == ".go":
-            for match in _GO_IMPORT.finditer(live):
+            for imported, line in go_imports(code, live):
                 for folder, module in self._modules:
-                    if (match[1] + "/").startswith(module + "/"):
-                        target = normpath(join(folder, match[1][len(module) :].lstrip("/")))
-                        self._add(path, target + "/", "imports", line_at(live, match.start(1)))
+                    if (imported + "/").startswith(module + "/"):
+                        target = normpath(join(folder, imported[len(module) :].lstrip("/")))
+                        self._add(path, target + "/", "imports", line)
         writes = bool(_WRITES.search(live))
         if end == ".sh":
             self._mentions(path, live, self._relation(path), writes)
@@ -526,6 +534,8 @@ class StaticIndex:
 
     def _import(self, path: str, name: str, ends: tuple[str, ...], line: int) -> None:
         target = normpath(join(dirname(path), name))
+        if target == ".." or target.startswith(("../", "/")):
+            return
         found = [target + end for end in ("", *ends) if target + end in self._names]
         self._add(path, (found or [target + ends[0] if not suffix(target) else target])[0],
                   "imports", line)  # fmt: skip

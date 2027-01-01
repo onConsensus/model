@@ -22,6 +22,15 @@ NATIVE_SYMBOLS = {
 }
 _RUST_MOD = re.compile(r"^[ \t]*(?:pub(?:\([^)]*\))?\s+)?mod\s+(\w+)\s*;", re.M)
 _CPP_INCLUDE = re.compile(r'^[ \t]*#[ \t]*include[ \t]+"([^"\n]+)"', re.M)
+_C_LITERALS = re.compile(
+    r'(?P<raw>r(?P<fence>#{0,32})".*?"(?P=fence)|R"(?P<tag>[^()\s]{0,16})\(.*?\)(?P=tag)")'
+    r"""|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\\n])*'|`[^`]*`"""
+    r"|(?P<comment>//[^\n]*|/\*.*?(?:\*/|\Z))",
+    re.S,
+)
+_GO_BLOCK = re.compile(r"^[ \t]*import[ \t]*\(([^)]*)\)", re.M)
+_GO_SINGLE = re.compile(r'^[ \t]*import[ \t]+(?:[\w.]+[ \t]+)?"([^"\n]+)"', re.M)
+_GO_SPEC = re.compile(r'^[ \t]*(?:[\w.]+[ \t]+)?"([^"\n]+)"', re.M)
 _RUBY_HEREDOC = re.compile(
     r"<<[-~]?(?P<quote>['\"`]?)(?P<marker>[A-Za-z_]\w*)(?P=quote)[^\n]*\n"
     r".*?^[ \t]*(?P=marker)[ \t]*$",
@@ -56,17 +65,42 @@ def ruby_code(text: str) -> str:
     return _RUBY_LITERAL.sub(blank, code)
 
 
-def native_imports(path: str, text: str) -> Iterator[tuple[str, tuple[str, ...], int]]:
+def c_family_views(text: str) -> tuple[str, str]:
+    """Keep offsets stable while separating code from supported literal spans."""
+    code = list(text)
+    quotes = list(text)
+    for token in _C_LITERALS.finditer(text):
+        blank = re.sub(r"[^\n]", " ", token[0])
+        code[token.start() : token.end()] = blank
+        if token["comment"] is not None:
+            quotes[token.start() : token.end()] = blank
+    return "".join(code), "".join(quotes)
+
+
+def go_imports(code: str, quoted: str) -> Iterator[tuple[str, int]]:
+    for spec in _GO_SINGLE.finditer(quoted):
+        if code[spec.start() : spec.start(1)].strip():
+            yield spec[1], quoted.count("\n", 0, spec.start(1)) + 1
+    for block in _GO_BLOCK.finditer(quoted):
+        if not code[block.start() : block.start(1)].strip():
+            continue
+        for spec in _GO_SPEC.finditer(block[1]):
+            offset = block.start(1) + spec.start(1)
+            yield spec[1], quoted.count("\n", 0, offset) + 1
+
+
+def native_imports(path: str, code: str, quoted: str) -> Iterator[tuple[str, tuple[str, ...], int]]:
     """Yield literal local native dependencies, with candidates relative to the file."""
     if path.endswith(".rs"):
         stem = splitext(path.rsplit("/", 1)[-1])[0]
         root = "" if stem in {"lib", "main", "mod"} else stem + "/"
-        for item in _RUST_MOD.finditer(text):
+        for item in _RUST_MOD.finditer(code):
             name = root + item[1]
-            yield name, (".rs", "/mod.rs"), text.count("\n", 0, item.start(1)) + 1
+            yield name, (".rs", "/mod.rs"), code.count("\n", 0, item.start(1)) + 1
     else:
-        for item in _CPP_INCLUDE.finditer(text):
-            yield item[1], ("",), text.count("\n", 0, item.start(1)) + 1
+        for item in _CPP_INCLUDE.finditer(quoted):
+            if code[item.start() : item.start(1)].strip():
+                yield item[1], ("",), quoted.count("\n", 0, item.start(1)) + 1
 
 
 class HtmlAssets(HTMLParser):

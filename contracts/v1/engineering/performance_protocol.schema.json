@@ -1,0 +1,64 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/performance_protocol.schema.json",
+  "title": "Frozen matched regression protocol",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "base_revision",
+    "revision",
+    "environment",
+    "workload",
+    "phase",
+    "unit",
+    "frozen_at",
+    "min_pairs",
+    "max_slowdown_ppm",
+    "protocol_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "base_revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "environment": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "workload": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "phase": {
+      "enum": [
+        "cold",
+        "warm"
+      ]
+    },
+    "unit": {
+      "enum": [
+        "duration_us",
+        "peak_memory_bytes"
+      ]
+    },
+    "frozen_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "min_pairs": {
+      "type": "integer",
+      "minimum": 5,
+      "maximum": 128
+    },
+    "max_slowdown_ppm": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

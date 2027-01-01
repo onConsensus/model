@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/performance_report.schema.json",
+  "title": "Descriptive paired performance comparison",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_digest",
+    "unit",
+    "basis",
+    "paired_attempts",
+    "complete_pairs",
+    "base_median",
+    "head_median",
+    "median_paired_change",
+    "status",
+    "grants_approval",
+    "report_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "unit": {
+      "enum": [
+        "duration_us",
+        "peak_memory_bytes"
+      ]
+    },
+    "basis": {
+      "enum": [
+        "SIMULATED",
+        "MEASURED",
+        null
+      ]
+    },
+    "paired_attempts": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "complete_pairs": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "base_median": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4096
+    },
+    "head_median": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4096
+    },
+    "median_paired_change": {
+      "type": [
+        "string",
+        "null"
+      ],
+      "maxLength": 4096
+    },
+    "status": {
+      "enum": [
+        "REGRESSION",
+        "WITHIN_LIMIT",
+        "NO_DECISION"
+      ]
+    },
+    "grants_approval": {
+      "const": false
+    },
+    "report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

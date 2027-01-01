@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/program_graph.schema.json",
+  "title": "Static symbol and reference graph",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "declarations",
+    "references",
+    "call_candidates",
+    "unresolved_python_calls",
+    "unscanned",
+    "test_mapping",
+    "maintenance_leads",
+    "duplicate_bodies",
+    "graph_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "declarations": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "symbol",
+          "line",
+          "end_line",
+          "kind",
+          "basis"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "symbol": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "end_line": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "kind": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "basis": {
+            "enum": [
+              "PYTHON_AST",
+              "STATIC_PATTERN"
+            ]
+          }
+        }
+      }
+    },
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "source",
+          "target",
+          "relation",
+          "line",
+          "resolved"
+        ],
+        "properties": {
+          "source": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "target": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "relation": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "resolved": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "call_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "caller",
+          "line",
+          "target_path",
+          "target_symbol",
+          "basis"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "caller": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "target_path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "target_symbol": {
+            "type": "string",
+            "maxLength": 4096
+          },
+          "basis": {
+            "const": "STATIC_CANDIDATE"
+          }
+        }
+      }
+    },
+    "unresolved_python_calls": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "unscanned": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/path"
+      },
+      "uniqueItems": true
+    },
+    "test_mapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mapped_python_files",
+        "parsed_python_files",
+        "eligible_python_files"
+      ],
+      "properties": {
+        "mapped_python_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "parsed_python_files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "eligible_python_files": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "maintenance_leads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "line",
+          "symbol",
+          "code",
+          "priority"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "line": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "symbol": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4096
+          },
+          "code": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "priority": {
+            "enum": [
+              "LOW",
+              "MEDIUM",
+              "HIGH"
+            ]
+          }
+        }
+      }
+    },
+    "duplicate_bodies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "body_digest",
+          "declarations"
+        ],
+        "properties": {
+          "body_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "declarations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "path",
+                "line",
+                "symbol"
+              ],
+              "properties": {
+                "path": {
+                  "$ref": "../core/common.schema.json#/$defs/path"
+                },
+                "line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "symbol": {
+                  "type": "string",
+                  "maxLength": 4096
+                }
+              }
+            },
+            "minItems": 2
+          }
+        }
+      }
+    },
+    "graph_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

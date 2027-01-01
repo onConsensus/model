@@ -285,7 +285,7 @@ def explain_lines(
     for receipt in receipts:
         for source in receipt.evidence_refs:
             if source.path == path:
-                current = source.digest == digest
+                current = source.digest == digest and source.revision == index.revision
                 cited.append(
                     {
                         "receipt_digest": receipt.digest,

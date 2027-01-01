@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/engineering/benchmark_report.schema.json",
+  "title": "Engineering synthetic benchmark report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "basis",
+    "suite_digest",
+    "cases",
+    "top_cause",
+    "code_explanation",
+    "safe_patch_plan",
+    "reviewer_minutes",
+    "patch_executed",
+    "report_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "basis": {
+      "const": "SYNTHETIC"
+    },
+    "suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "bundle",
+          "trace_digest",
+          "top_cause",
+          "code_explanation",
+          "safe_patch_plan"
+        ],
+        "properties": {
+          "bundle": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "trace_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "top_cause": {
+            "type": "boolean"
+          },
+          "code_explanation": {
+            "type": "boolean"
+          },
+          "safe_patch_plan": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "top_cause": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "code_explanation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "safe_patch_plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "numerator",
+        "denominator"
+      ],
+      "properties": {
+        "numerator": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "denominator": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "reviewer_minutes": {
+      "type": "null"
+    },
+    "patch_executed": {
+      "const": false
+    },
+    "report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
