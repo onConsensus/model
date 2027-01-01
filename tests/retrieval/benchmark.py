@@ -14,7 +14,7 @@ from oc.core.canonical import digest_bytes, load_file, pretty
 from oc.core.paths import line_span
 from oc.retrieval.metadata import Filters, Metadata
 from oc.retrieval.question import phrase_in
-from oc.retrieval.store import tokens
+from oc.retrieval.store import Store, tokens
 from retrieval.libraries import Library
 
 CASES = oc_testing.FIXTURES / "retrieval/development/cases.json"
@@ -63,10 +63,14 @@ def _dcg(grades: Sequence[int]) -> float:
 
 
 def measure(
-    path: Path = CASES, *, timing: bool = False, scientific: bool = False
+    path: Path = CASES,
+    *,
+    timing: bool = False,
+    scientific: bool = False,
+    structured_segments: bool = False,
 ) -> dict[str, Any]:
     cases = load_file(path)
-    made = Library()
+    made = Library(Store(structured_segments=structured_segments))
     try:
         for record in cases["documents"]:
             made.add(
@@ -161,6 +165,12 @@ if __name__ == "__main__":
                 "historical": measure(timing=True),
                 "plain_same_cases": measure(SCIENTIFIC, timing=True),
                 "scientific": measure(SCIENTIFIC, timing=True, scientific=True),
+                "structured_same_cases": measure(
+                    SCIENTIFIC,
+                    timing=True,
+                    scientific=True,
+                    structured_segments=True,
+                ),
             }
         )
     )
