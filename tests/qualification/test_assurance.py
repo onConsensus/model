@@ -4,7 +4,8 @@ import unittest
 from typing import Any
 
 from oc.core.canonical import digest_object
-from oc.qualification.assurance import check_inventory
+from oc.evaluation.report import _block
+from oc.qualification.assurance import RATES, check_inventory, coherent_report
 from oc.qualification.documents import seal
 from oc.qualification.reasons import QualificationReason as R
 from oc_testing import Case
@@ -74,6 +75,16 @@ class Inventory(Case):
         self.assertReason(
             R.QUALIFICATION_LEAK_CHECK_MISSING, check_inventory, protocol(stale), stale
         )
+
+
+class ReportCompatibility(Case):
+    def test_current_evaluator_rates_match_qualification(self) -> None:
+        block = _block([], [], {})
+        self.assertEqual(set(block["rates"]), RATES)
+        report = {"overall": block, "families": {}}
+        self.assertTrue(coherent_report(report))
+        report["overall"]["rates"].pop("answer_coverage")
+        self.assertFalse(coherent_report(report))
 
 
 if __name__ == "__main__":

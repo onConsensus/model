@@ -408,7 +408,7 @@ class CommandTest(oc_testing.Case):
     def test_malformed_recorded_attempt_returns_a_reason_code(self) -> None:
         planned, recorded = self.tempdir() / "planned.json", self.tempdir() / "ledger.jsonl"
         planned.write_text(json.dumps(case_ledger(plans.sweep())))
-        row = {"case_id": "w30-n3-h00", "status": "completed", "output_sha256": "aa"}
+        row = {"case_id": "w30-n3-h00", "status": "completed", "output_sha256": "a" * 64}
         for change in ({}, {"attempt": None}, {"attempt": True}, {"attempt": 0}):
             recorded.write_bytes(archive.jsonl([row | change]))
             code, report = self.run_design("account", str(planned), str(recorded))
