@@ -19,11 +19,10 @@ from oc.qualification.reasons import QualificationReason as R
 CRITICAL = frozenset(
     code.value for code, severity in MIN_SEVERITY.items() if severity == "critical"
 )
-# Keep the qualification reader aligned with the frozen evaluation v1.2 report.
-# Editing the report module would change the scorer digest of the public cohort.
-RATES = frozenset(
+# Keep qualification aligned with the evaluator's case-level rates. Do not
+# modify the frozen scorer solely to expose a constant.
+CASE_RATES = frozenset(
     {
-        *COUNT_RATES,
         "correct",
         "error",
         "answer_coverage",
@@ -36,6 +35,7 @@ RATES = frozenset(
         "false_assurance",
     }
 )
+RATES = CASE_RATES.union(COUNT_RATES)
 
 
 def check_inventory(protocol: Any, lineages: Mapping[str, Any]) -> dict[str, Any]:
