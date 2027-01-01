@@ -196,6 +196,9 @@ class PersistentPolicy(Case):
                 }
             )
             try:
+                # The rights contract requires an explicit scope for digest exclusions.
+                self.assertReason("RIGHTS_POLICY_INVALID", made.gate)
+                made.document["withdrawals"][-1]["digest_scope"] = "whole_source"
                 self.assertEqual(
                     ids(made.retriever(embedder=model).find(made.task(), "quorum", 1)), []
                 )
