@@ -330,6 +330,25 @@ class Containment(JobCase):
                 receipt = self.script(program, expected_outputs=["r.txt"])
                 self.assertEqual(receipt["reason_codes"], ["SANDBOX_OUTPUT_UNEXPECTED"])
 
+    def test_combined_stream_capture_budget(self) -> None:
+        receipt = self.script(
+            "import sys; sys.stdout.write('a'*3000); sys.stderr.write('b'*3000)",
+            limits={"output_bytes": 4096},
+        )
+        self.assertEqual(receipt["reason_codes"], ["SANDBOX_OUTPUT_LIMIT"])
+        self.assertIsNone(receipt["stdout_digest"])
+        self.assertIsNone(receipt["stderr_digest"])
+        self.assertEqual(receipt["artifacts"], [])
+
+    def test_output_inventory_requires_distinct_regular_files(self) -> None:
+        receipt = self.script(
+            "import os; open('/out/a.txt','w').write('fixture'); "
+            "os.link('/out/a.txt','/out/b.txt')",
+            expected_outputs=["a.txt", "b.txt"],
+        )
+        self.assertEqual(receipt["reason_codes"], ["SANDBOX_OUTPUT_UNEXPECTED"])
+        self.assertEqual(receipt["artifacts"], [])
+
     def test_missing_program_is_a_setup_failure(self) -> None:
         with self.assertRaises(OcError) as caught:
             BACKEND.run(

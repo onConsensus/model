@@ -141,3 +141,7 @@ class Archives(Case):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_paths_have_a_flat_parser_budget(self) -> None:
+        path = "/".join(["directory"] * 65 + ["report.txt"])
+        self.assertReason("SANDBOX_ARCHIVE_LIMIT", read_archive, make_zip({path: b"invented"}))

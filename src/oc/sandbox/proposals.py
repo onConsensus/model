@@ -21,7 +21,9 @@ from oc.sandbox.reasons import SandboxReason as R
 # that results are judged against, and the machinery that enforces the checks.
 # A task can add to this list. Nothing can take from it.
 PROTECTED = (
-    ".git/**",
+    ".git",
+    "**/.git",
+    "**/.git/**",
     ".github/**",
     "LICENSE*",
     "_data/embargoes*.yml",
@@ -78,6 +80,8 @@ class Proposal:
 
 
 def _lines(data: bytes, path: str) -> list[str]:
+    if len(data) > 512 * 1024 or data.count(b"\n") > 4096:
+        raise OcError(R.SANDBOX_OUTPUT_LIMIT, "input exceeds the text diff limit", where=path)
     try:
         text = data.decode("utf-8")
     except UnicodeDecodeError:

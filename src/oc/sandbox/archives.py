@@ -127,6 +127,8 @@ class _ArchivePaths:
         self._spellings: dict[tuple[str, ...], tuple[str, ...]] = {}
 
     def add(self, path: str, *, directory: bool) -> None:
+        if len(path.encode("utf-8")) > 4096 or path.count("/") >= 64:
+            raise OcError(R.SANDBOX_ARCHIVE_LIMIT, "member path exceeds the size or depth limit")
         spelling = tuple(path.split("/"))
         key = tuple(unicodedata.normalize("NFC", part).casefold() for part in spelling)
         parents = [key[:end] for end in range(1, len(key))]

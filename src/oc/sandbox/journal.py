@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import stat
 import tempfile
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
@@ -18,6 +19,7 @@ from oc.sandbox.jobs import Job, check_receipt
 from oc.sandbox.reasons import SandboxReason as R
 
 _JOB_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}")
+_REASON = re.compile(r"[A-Z][A-Z_0-9]{0,127}")
 
 
 class JobJournal:
@@ -48,7 +50,11 @@ class JobJournal:
             or "receipt" not in record
         ):
             raise OcError(R.SANDBOX_JOB_STATE, "invalid job record")
-        receipt = record["receipt"]
+        receipt, refusal = record["receipt"], record.get("refusal")
+        if refusal is not None and (
+            receipt is not None or not isinstance(refusal, str) or not _REASON.fullmatch(refusal)
+        ):
+            raise OcError(R.SANDBOX_JOB_STATE, "invalid job refusal")
         if receipt is not None:
             check_receipt(receipt)
             if (receipt["job_id"], receipt["job_digest"]) != (job_id, record["job_digest"]):
@@ -81,6 +87,8 @@ class JobJournal:
         except OSError:
             raise OcError(R.SANDBOX_JOB_STATE, "cannot open the private job lock") from None
         with os.fdopen(fd, "r+b" if write else "rb") as handle:
+            if not stat.S_ISREG(os.fstat(handle.fileno()).st_mode):
+                raise OcError(R.SANDBOX_JOB_STATE, "job lock is not a regular file")
             try:
                 mode = fcntl.LOCK_EX if write else fcntl.LOCK_SH
                 fcntl.flock(handle, mode | fcntl.LOCK_NB)
@@ -91,13 +99,21 @@ class JobJournal:
                 raise OcError(R.SANDBOX_JOB_STATE, "cannot acquire the private job lock") from None
             yield handle
 
-    def _write(self, job: Job, receipt: dict[str, Any] | None) -> None:
+    def _write(
+        self,
+        job: Job,
+        receipt: dict[str, Any] | None,
+        *,
+        refusal: str | None = None,
+    ) -> None:
         record = {
             "schema_version": SCHEMA_VERSION,
             "job_id": job.job_id,
             "job_digest": job.digest,
             "receipt": receipt,
         }
+        if refusal is not None:
+            record["refusal"] = refusal
         temporary: Path | None = None
         try:
             try:
@@ -125,7 +141,12 @@ class JobJournal:
             if self._record(job.job_id):
                 raise OcError(R.SANDBOX_JOB_STATE, "this job ID has already been used")
             self._write(job, None)
-            receipt = launch()
+            try:
+                receipt = launch()
+            except OcError as error:
+                # The worker contract reserves these errors for refusals before dispatch.
+                self._write(job, None, refusal=error.code.value)
+                raise
             check_receipt(receipt)
             if (receipt["job_id"], receipt["job_digest"]) != (job.job_id, job.digest):
                 raise OcError(R.SANDBOX_JOB_STATE, "receipt belongs to another job")
@@ -140,10 +161,18 @@ class JobJournal:
         with self._locked(job_id, write=False) as lock:
             record = self._record(job_id)
             receipt = record.get("receipt")
+            refusal = record.get("refusal")
             if lock is None:
                 state = "RUNNING"
             elif receipt is not None:
                 state = receipt["status"]
+            elif refusal is not None:
+                return {
+                    "job_id": job_id,
+                    "status": "REFUSED",
+                    "receipt": None,
+                    "reason_code": refusal,
+                }
             else:
                 state = "INTERRUPTED"
             return {"job_id": job_id, "status": state, "receipt": receipt}

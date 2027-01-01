@@ -63,6 +63,8 @@ def _run(args: argparse.Namespace) -> int:
     if args.action == "status":
         report = JobJournal(args.state.absolute()).status(args.job_id)
         emit(report)
+        if report["status"] == "REFUSED":
+            return REFUSED
         return NO_DECISION if report["receipt"] is None else OK
     backend = NamespaceBackend()
     if args.action == "probe":

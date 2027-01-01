@@ -5,6 +5,7 @@ from __future__ import annotations
 import io
 import tarfile
 import threading
+from pathlib import Path
 from typing import Any
 
 from oc.core.canonical import digest_bytes, load_file
@@ -173,6 +174,26 @@ class AuthorizedSnapshot(JobCase):
         first = self.run_authorized(data, authority, backend)
         self.assertEqual((first["status"], backend.ran), ("COMPLETED", 1))
         self.assertEqual(first, self.run_authorized(data, authority, backend))
+
+    def test_worker_reads_verified_copy_and_changed_original_rejects_streams(self) -> None:
+        data, authority = self.snapshot()
+        worker = FakeBackend(stdout=b"synthetic private output")
+        staged = []
+
+        def observe(source: Path) -> None:
+            staged.append(source)
+            self.assertNotEqual(source, self.layout.source)
+            self.assertEqual((source / "notes.md").read_bytes(), fixtures.SOURCE["notes.md"])
+            (self.layout.source / "notes.md").write_bytes(b"synthetic concurrent edit")
+            self.assertEqual((source / "notes.md").read_bytes(), fixtures.SOURCE["notes.md"])
+
+        worker.during = observe
+        receipt = self.run_authorized(data, authority, worker)
+        self.assertEqual(receipt["status"], "REJECTED")
+        self.assertIn("SANDBOX_SOURCE_CHANGED", receipt["reason_codes"])
+        self.assertIsNone(receipt["stdout_digest"])
+        self.assertEqual(len(staged), 1)
+        self.assertFalse(staged[0].exists())
 
     def test_task_role_and_tool_budget_are_enforced(self) -> None:
         data, authority = self.snapshot()

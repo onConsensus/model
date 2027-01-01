@@ -40,10 +40,12 @@ a process that ignores it can still write to a shared checkout.
 `tree_digest` covers the paths, executable bits, link targets and file bytes.
 For authorized jobs, the source directory must be a regular-file snapshot
 containing exactly the task's source references at one revision. The worker
-checks permissions before reading the tree, and checks file digests against the
-references before starting. Stage the authorized files in a separate directory
-without Git metadata or links. The caller attests that the snapshot came from
-the referenced revision.
+checks permissions before reading the tree and again before dispatch. It makes
+a private job copy from the exact digest-checked files under the controller's
+state directory. Only that copy is mounted in a native worker. Authorized
+snapshots have a 256 MiB aggregate byte limit and reject ambiguous path
+spellings, symlinks, and Git metadata. The caller attests that the staged input
+came from the referenced revision.
 
 ## Commands
 
@@ -69,7 +71,7 @@ worker. Role and writer authentication belong to the controller.
 devices, file and directory collisions, and nested archives. ZIP supports
 stored and deflated members. TAR supports raw, gzip, bzip2 and XZ streams,
 including an expanded container budget that accounts for headers and metadata.
-Declared and read member sizes must agree. Malformed compressed inputs return
+Member paths have a 4,096-byte limit and at most 64 components. Declared and read member sizes must agree. Malformed compressed inputs return
 a reason code. EPUB and Office files are ZIP archives, so one of those inside an
 archive counts as nested.
 
@@ -82,7 +84,8 @@ embargoes, signatures, timestamps, visual baselines, licences and workflows.
 Oracle protection includes files anywhere below an oracle directory. A
 task can protect more paths, not fewer.
 
-Deletions, binary files and CRLF files are not supported. A person makes those.
+A person handles deletions, binary files and CRLF files. Automated text diffs
+cap each input at 512 KiB and 4,096 newlines to bound diff computation.
 
 ## Workers
 
@@ -93,20 +96,24 @@ A job runs one allowlisted command against one exact source tree:
    not demonstrated, nothing runs** (`SANDBOX_ISOLATION_UNAVAILABLE`).
 3. Check that the source is the tree the job names.
 4. Run. The program sees `/src` (read-only), `/work` (scratch) and `/out` (results).
-5. Kill every remaining process, then check the source again.
+5. Reap the namespace before acknowledging completion or cancellation, then
+   check the original source again.
 6. Refuse all output if any file is undeclared, missing, a link or a device.
-7. For a proposal, check the lease again, then build the diff.
+7. For a proposal, check the lease again, build the diff, and match the original
+   file digests against the authorized snapshot.
 8. Check the combined size of streams, outputs and the proposed diff before
-   retaining artifacts. Store the outputs under their digests, read them back
-   and write a receipt. A reviewer has no write method and can read only
+   retaining artifacts. Publish each blob without overwriting an existing digest
+   path. Verify pre-existing content before accepting it and write a receipt. A reviewer has no write method and can read only
    artifacts that the receipt lists.
 
 A refusal before step 4 is an error and nothing ran. After that there is always
 a receipt: `COMPLETED`, `FAILED`, `TIMED_OUT`, `CANCELLED` or `REJECTED`. Only a
 `COMPLETED` job has artifacts.
 
-The receipt holds no program output, only its digest, because output can quote
-the source. The text stays in the local `state` directory.
+The receipt contains stream digests. Raw streams can quote the source. They
+are retained in private local state only for completed or command-failed
+executions with verified teardown, unchanged source, and current rights.
+Jobs with an exceeded capture budget retain no streams or artifacts.
 
 ### Job state and recovery
 
@@ -115,8 +122,11 @@ job digest before dispatch and a checked receipt when the controller finishes.
 An interrupted ID has no terminal receipt and cannot be reused. It must not be
 taken as proof that any output was accepted or any process was reaped. After
 checking cleanup and recovering any expired lease, the controller can
-authorize a new job ID. An outcome refused before a terminal receipt can also
-leave this conservative interrupted state.
+authorize a new job ID. A known pre-dispatch refusal records its stable
+reason code and reports `REFUSED`. A controller loss or indeterminate error
+leaves `INTERRUPTED`. Killing the host controller can leave its private
+`input-*` directory. Recover that directory only after confirming process
+teardown. A stale record confers no authority to signal a PID.
 
 ```bash
 PYTHONPATH=src python -m oc sandbox run JOB.json --task TASK.json --policy POLICY.json \
@@ -142,8 +152,11 @@ namespaces. It needs no container engine, daemon or root.
 | `private_processes` | Its own PID namespace. When its first process ends, the kernel kills the rest |
 | `resource_limits` | CPU, memory, processes, open files, file size and total scratch and output space |
 
-Scratch and output live in memory, so cleanup does not depend on deleting
-files. If the host process is killed, the worker dies with it.
+Worker scratch and output live in bounded memory mounts. Parent-death signals
+cover supervisor interruption. The launcher acknowledges cancellation after
+reaping the namespace init. The controller treats unexpected exits or a
+timed-out teardown without acknowledgement as unverified. It bounds both the
+worker output frame and the launcher diagnostic stream before accumulating them.
 
 Check a machine:
 
@@ -181,3 +194,53 @@ is narrower than the system-wide switch that CI uses on its disposable runner.
 `ReviewerView` gives a reviewer the status, artifacts and proposal of a job,
 each checked against its digest. It has no method that writes. Reviewers can
 submit test jobs under their own role but not jobs that propose changes.
+
+### Review boundaries and compatible-runner evidence
+
+The controller, interpreter, launcher, system runtime mounts, kernel, rights
+evaluator and review ledger are trusted inputs. Task text, repository files,
+workload stdout, and collected output files remain data. Keep runtime mounts
+credential-free. The Linux backend refuses source, scratch, artifact or state
+directories that overlap the mounted runtime. The launcher starts with a fixed
+environment and closes inherited descriptors. Allowlisted commands use exact
+argument vectors. Document-origin and reply-origin requests are refused even
+when their parameters match an allowlisted command.
+
+On a supported, authorized disposable Linux runner, run the focused suite with
+the strict gate the repository already uses.
+
+```bash
+OC_REQUIRE_ISOLATION=1 PYTHONPATH=src python -m unittest discover -s tests/sandbox -t tests
+```
+
+Record the kernel and interpreter versions and the probe result with the test
+counts. Include the aggregate-capture refusal, cancellation, timeout,
+controller-loss, and descendant teardown outcomes. Use the existing synthetic
+programs and a clean, unprivileged user. The managed Cloud here returned
+`EROFS` for `/proc/self/setgroups` during setup. Strict mode failed before the
+benign workload. An earlier Cloud probe reported a later permission failure
+at recursive `mount_setattr`. Each is a host prerequisite failure and a
+reason to refuse dispatch. Neither warrants omitting the failing control.
+
+CPU and address-space limits remain per process. The process-count limit,
+mount budgets, byte budgets and supervisor deadline constrain separate
+resources. A deployment needing aggregate CPU or memory guarantees needs
+attested cgroup delegation and a compatible host. That would be a separate
+engineering decision.
+
+### Native helper and supply chain
+
+The standalone launcher uses the pinned Python version and the standard
+library. Development packages are hash-pinned and the existing GitHub Actions
+dependencies use commit pins. The production boundary still depends on the
+locally installed interpreter, libc, and the mounted runtime. They need a
+trusted, audited origin.
+
+A minimal Rust helper could reduce manual descriptor and binary-frame handling
+and make syscall and cleanup states explicit with typed ownership. It would
+share the same kernel and require the same namespace and mount permissions.
+The current change keeps the Python launcher. A focused follow-up to #12 can
+evaluate a hash-pinned hermetic runtime and a small native helper against an
+independently reviewed syscall policy and equivalent strict containment tests.
+The maintainer must select the supported Linux hosts and runtime trust policy
+before using those changes operationally.
