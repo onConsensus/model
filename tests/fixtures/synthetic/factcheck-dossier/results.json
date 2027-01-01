@@ -1,0 +1,18 @@
+{
+  "chart": {
+    "denominators": [],
+    "mark": "bar",
+    "measure": "value",
+    "scale": "linear",
+    "ticks": [
+      "0",
+      "30",
+      "60"
+    ],
+    "values": [
+      "41.25",
+      "55.5"
+    ]
+  },
+  "median": "41.25"
+}

@@ -40,9 +40,13 @@ class _Terms:
     """Finds glossary terms by any of their names. Three mentions make a subject."""
 
     def __init__(self, index: SiteIndex) -> None:
-        self._slug: dict[str, str] = {}
+        slugs: dict[str, set[str]] = defaultdict(set)
         for slug, names in _names(index).items():
-            self._slug |= dict.fromkeys(names, slug)
+            for name in names:
+                slugs[name].add(slug)
+        self._slug = {
+            name: next(iter(owners)) for name, owners in slugs.items() if len(owners) == 1
+        }
         names_ = sorted(filter(None, self._slug), key=lambda n: (-len(n), n))
         self._find = (
             re.compile(rf"\b(?:{'|'.join(map(re.escape, names_))})s?\b") if names_ else None
@@ -117,7 +121,11 @@ def _lists(index: SiteIndex, related: Mapping[str, Page], as_of: str) -> list[di
         if name := index.value(page.path, "series")[0]:
             series[name].append(slug)
     pages = {p.slug: p for p in index.collection("series")}
-    found += [{"path": pages[s].path, "near": sorted(n)} for s, n in series.items() if s in pages]
+    found += [
+        {"path": pages[s].path, "near": sorted(n)}
+        for s, n in series.items()
+        if s in pages and pages[s].visible(as_of)
+    ]
     return sorted(found, key=lambda f: str(f["path"]))
 
 

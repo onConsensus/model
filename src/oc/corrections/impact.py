@@ -13,12 +13,13 @@ from oc.corrections.reasons import CorrectionsReason as R
 from oc.corrections.state import State, Timeline
 
 # What follows for each kind of thing: first stop its use, then repair it.
-_REVOKED = frozenset({"claim", "cached_answer", "index_entry", "benchmark"})
+_REVOKED = frozenset({"claim", "cached_answer", "index_entry", "benchmark", "summary"})
 _REPAIR = {
     "source": "find_replacement",
     "claim": "review_claim",
     "citation": "review_text",
     "article": "review_text",
+    "summary": "rebuild",
     "reading_list": "review_text",
     "rendered": "rebuild",
     "cached_answer": "answer_again",

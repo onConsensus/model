@@ -4,9 +4,11 @@ from __future__ import annotations
 
 from typing import Any
 
-from oc.core.contracts import Outcome
+from oc.core.canonical import digest_object
+from oc.core.contracts import Outcome, parse_time
 from oc.core.interfaces import ReviewRegistry
 from oc.core.schema import validate
+from oc.corrections.state import Timeline
 from oc.editorial.checks import Draft, Problem, check
 from oc.editorial.piece import Piece
 from oc.editorial.reasons import EditorialReason as R
@@ -31,7 +33,7 @@ def _readiness(results: list[Result]) -> dict[str, bool]:
 def review(
     content: bytes, path: str, document: Any, index: SiteIndex, as_of: str,
     dossier: Any = None, queue: Any = None, reviews: ReviewRegistry | None = None,
-    *, literature: Any = None,
+    *, literature: Any = None, technical: Any = None, corrections: Timeline | None = None,
 ) -> dict[str, Any]:  # fmt: skip
     """A `v1/editorial/report` document. It advises. It approves nothing."""
     piece, draft = Piece(document, as_of), Draft(content, path, index)
@@ -40,6 +42,17 @@ def review(
     if queue is not None:
         validate(queue, "v1/factcheck/queue.schema.json")
     problems = check(draft, piece, dossier, queue)
+    audit = _technical(technical, draft, as_of, problems) if technical is not None else None
+    if corrections is not None:
+        state = corrections.states(as_of).get(draft.digest)
+        if state is None or state.state == "unknown":
+            code = R.EDITORIAL_CORRECTION_LINEAGE_UNKNOWN
+        elif state.state != "current":
+            code = R.EDITORIAL_CORRECTION_REVIEW_REQUIRED
+        else:
+            code = None
+        if code:
+            problems.append(Problem("fact_check", Outcome.UNKNOWN, code, path))
     registry = reviews or piece
     released = {o["at"] for o in piece.observations
                 if o["kind"] == "publication" and o["state"] == "published"
@@ -68,8 +81,32 @@ def review(
         "people": {"authors": piece.slugs("author"), "editors": piece.slugs("editor")},
         "suggestions": suggestions,
     }  # fmt: skip
+    if audit is not None:
+        report["technical"] = audit
     validate(report, "v1/editorial/report.schema.json")
     return report
+
+
+def _technical(
+    dossier: Any,
+    draft: Draft,
+    as_of: str,
+    problems: list[Problem],
+) -> dict[str, Any]:
+    validate(dossier, "v1/factcheck/dossier.schema.json")
+    digest = digest_object("editorial.technical", dossier)
+    if dossier["article"] != draft.digest or parse_time(dossier["as_of"]) != parse_time(as_of):
+        problems.append(Problem("technical_review", Outcome.UNKNOWN,
+                                R.EDITORIAL_TECHNICAL_DOSSIER_STALE, draft.path))  # fmt: skip
+        return {"digest": digest, "status": "stale", "findings": []}
+    findings = [{"code": f["code"], "line": f["line"], "outcome": f["outcome"]}
+                for f in dossier["findings"]]  # fmt: skip
+    if findings:
+        outcome = Outcome.FAIL if any(f["outcome"] == "FAIL" for f in findings) else Outcome.UNKNOWN
+        problems.append(Problem("technical_review", outcome, R.EDITORIAL_TECHNICAL_FINDINGS_OPEN,
+                                draft.path, count=len(findings)))  # fmt: skip
+    return {"digest": digest, "status": "recorded", "coverage": dossier["coverage"],
+            "findings": findings}  # fmt: skip
 
 
 _ANSWER = {True: "yes", False: "no"}
@@ -105,6 +142,19 @@ def render(report: dict[str, Any]) -> str:
         out.append(f"- {what}: `{p['code']}` at `{p['where']}`{detail}{count}.{note}")
     if not report["problems"]:
         out.append("None.")
+    if technical := report.get("technical"):
+        out += [
+            "",
+            "## Technical dossier",
+            "",
+            f"- `{technical['digest']}` ({technical['status']}).",
+        ]
+        if counts := technical.get("coverage"):
+            out.append(f"- Statements with reference markers: {counts['with_reference']} "
+                       f"of {counts['statements']}.")  # fmt: skip
+        for finding in technical["findings"]:
+            where = f", draft line {finding['line']}" if finding["line"] else ""
+            out.append(f"- `{finding['code']}` ({finding['outcome']}){where}.")
     found = report["suggestions"]
     out += ["", "## Suggestions", ""]
     out += [f"- Related: `{r['path']}` ({', '.join(r['shared'])})" for r in found["related"]]
@@ -120,6 +170,9 @@ def render(report: dict[str, Any]) -> str:
         for item in reading["works"]:
             versions = ", ".join(f"`{version}`" for version in item["unread_versions"])
             suffix = f". Unread versions: {versions}" if versions else ""
+            gaps = ", ".join(f"`{code}`" for code in item["gaps"])
+            if gaps:
+                suffix += f". Evidence gaps: {gaps}"
             out.append(f"  - `{item['work']}`{suffix}")
     if not any(found.values()):
         out.append("None.")

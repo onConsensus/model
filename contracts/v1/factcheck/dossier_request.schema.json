@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/factcheck/dossier_request.schema.json",
+  "title": "Technical review bindings for a specific draft",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "article",
+    "article_type",
+    "symbols",
+    "bindings",
+    "charts"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "article": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "article_type": {
+      "enum": [
+        "experiment",
+        "theory",
+        "review"
+      ]
+    },
+    "symbols": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "symbol",
+          "meaning"
+        ],
+        "properties": {
+          "symbol": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "meaning": {
+            "type": "string",
+            "maxLength": 500
+          }
+        }
+      },
+      "maxItems": 100
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "abstract",
+          "result",
+          "fact"
+        ],
+        "properties": {
+          "abstract": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "result": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{16}$"
+          },
+          "fact": {
+            "$ref": "evidence.schema.json#/properties/facts/items"
+          }
+        }
+      },
+      "maxItems": 200
+    },
+    "charts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "asset",
+          "table",
+          "column",
+          "source",
+          "pointer"
+        ],
+        "properties": {
+          "asset": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "table": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "column": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "source": {
+            "$ref": "../core/source_ref.schema.json"
+          },
+          "pointer": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "denominator_column": {
+            "type": "integer",
+            "minimum": 1
+          }
+        }
+      },
+      "maxItems": 100
+    }
+  }
+}
