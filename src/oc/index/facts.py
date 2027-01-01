@@ -21,6 +21,7 @@ from oc.engineering.scan import line_at, suffix
 from oc.engineering.workflows import parse_workflow
 from oc.engineering.yamlish import Node, parse
 from oc.index.reasons import IndexReason as R
+from oc.index.structure import Structure, mask_fences, read_structure
 
 MAX_TEXT = 2 * 1024 * 1024
 ARCHIVES = ("methodology/evidence/", "_third_party/", "node_modules/", "vendor/")
@@ -39,7 +40,7 @@ _FRONT_OPEN = re.compile(r"\A---[ \t]*\n")
 _FRONT_CLOSE = re.compile(r"^---[ \t]*(?:\n|$)", re.M)
 _LINK_TAG = re.compile(r"\{%-?\s*(link|post_url)\s+(.+?)\s*-?%\}")
 _OFF = re.compile(r"\{%-?\s*(comment|raw)\s*-?%\}.*?\{%-?\s*end\1\s*-?%\}|<!--.*?-->", re.S)
-_CODE = re.compile(r"^(```|~~~).*?^\1[^\n]*$|(?<!`)`[^`\n]+`(?!`)", re.S | re.M)
+_CODE = re.compile(r"(?<!`)(`+)(?!`).+?(?<!`)\1(?!`)")
 _INCLUDE = re.compile(r"\{%-?\s*(include|include_relative|include_cached)\s+(\{\{.*?\}\}|[^\s%]+)")
 _TAG = re.compile(r"\{%.*?%\}|\{\{.*?\}\}", re.S)
 _SITE = re.compile(r"\bsite\.(\w+)((?:\.\w+)*)(?:\[([^\]]*)\])?")
@@ -80,6 +81,7 @@ class Facts:
     found: tuple[Fact, ...] = ()
     writes: bool = False
     problem: R | None = None
+    structure: Structure = Structure()
 
     def fields(self, name: str) -> list[Fact]:
         return [f for f in self.found if f.relation == "field" and f.detail == name]
@@ -123,6 +125,8 @@ def read_facts(reader: str, data: bytes) -> Facts:
         return Facts(problem=R.INDEX_SKIPPED_SIZE)
     try:
         text = data.decode("utf-8-sig").replace("\r\n", "\n")
+        if "\0" in text:
+            return Facts(problem=R.INDEX_SKIPPED_BINARY)
     except UnicodeDecodeError:
         return Facts(problem=R.INDEX_SKIPPED_BINARY)
     try:
@@ -179,6 +183,13 @@ def _front(text: str) -> tuple[Node | None, list[tuple[str, int, int]], list[Fac
         elif key in FIELDS:
             found += [Fact("field", v.text() or "", v.line if v is not node else node.line, key)
                       for v in node.nodes() if v.text() is not None]  # fmt: skip
+        elif key in ("figure_data", "table_data"):
+            if not isinstance(node.value, dict) or not node.value:
+                found.append(Fact(key, "", node.line))
+            for anchor, target in node.mapping().items():
+                found.append(Fact(key, target.text() or "", target.line, anchor))
+        elif key == "supporting_code":
+            found.extend(Fact(key, v.text() or "", v.line) for v in node.nodes())
         elif key in _LITERAL_FIELDS:
             for item in node.nodes():
                 value = item.get(_LITERAL_FIELDS[key]) if _LITERAL_FIELDS[key] else None
@@ -192,7 +203,7 @@ def _liquid(text: str, markdown: bool = False) -> Facts:
     body = re.sub(r"[^\n]", " ", text[:end]) + text[end:]
     live = _blank(_OFF, body)
     if markdown:
-        live = _blank(_CODE, live)
+        live = _blank(_CODE, mask_fences(live))
     for match in _INCLUDE.finditer(live):
         name = match[2].strip("'\"")
         found.append(Fact(match[1], name, line_at(live, match.start())))
@@ -216,7 +227,8 @@ def _liquid(text: str, markdown: bool = False) -> Facts:
     found.extend(Fact("address", m[2], line_at(body, m.start())) for m in _FILTERED.finditer(body))
     found += [Fact("term", m[2], line_at(body, m.start())) for m in _TERM.finditer(body)]
     found += _markers(text)
-    return Facts(front is not None, tuple(keys), _unique(found))
+    structure = read_structure(live, markdown=markdown)
+    return Facts(front is not None, tuple(keys), _unique(found), structure=structure)
 
 
 def _markers(text: str) -> list[Fact]:

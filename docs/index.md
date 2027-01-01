@@ -101,3 +101,84 @@ configuration prevents indexing because publication rules cannot be inferred.
   as inventory entries.
 - `oc trace` is one command. The claims area needs `oc trace claim`, so both
   areas have to agree on who registers it.
+
+## Scientific coverage and exact citations
+
+```bash
+PYTHONPATH=src python -m oc index /path/to/website \
+  --revision 407419843836b239379ecd340e358ed49fcc5aee --science
+```
+
+The `v1/index/science` report lists article and paper-annotation sources,
+their Git blob IDs, recognized section and visual spans, and static scientific
+references. It excludes drafts and explicitly unpublished pages. This is a
+snapshot of source structure. Use the existing page hold metadata and an
+explicit time for publication eligibility.
+
+Recognized Markdown headings receive a fixed section class. Descriptive headings
+use `other_section`. The report lists Markdown pipe tables, standalone image
+figures, and paired HTML figures and tables. It links Markdown footnote
+destinations to local paper annotations by an unambiguous permalink or by the
+bibliography module's exact canonical DOI, versioned arXiv identifier, or URL.
+Missing definitions, external citations with no local annotation, and competing
+annotations leave a gap at the citation line. The report retains source locations
+and keeps citation text, headings and captions out of the report. A link attests
+to the static reference only. Citation support is checked by [citations](citations.md).
+
+For explicit visualization and code dependencies, use repository-relative paths:
+
+```yaml
+figure_data:
+  figure-1: data/figure-1.csv
+table_data:
+  table-1: data/table-1.json
+supporting_code: [scripts/plot.py]
+```
+
+Supply an exact visual ID on a paired HTML element or an anchored Markdown
+image or table. Markdown images use `{#figure-1}`. Markdown tables use
+`{: #table-1}` on the following line. Alternatively, put a quoted
+`data-source="data/figure-1.csv"` attribute on the HTML figure or table. No
+external URL or parent traversal is accepted. Missing local objects or
+conflicting declarations stay unresolved. A visual span's `declared_data`
+indicates a unique accepted declaration for an available Git object. It says
+nothing about how an image was generated or whether a table's numbers agree
+with the dataset. Report totals count available relationships and uncovered
+visual spans separately.
+
+`trace source` follows data and code declarations in reverse. The engineering
+interface also exposes those declarations as `study_input` edges. Ambiguous
+layouts, data names or links preserve their candidate paths and do not supply a
+definite page origin. Change reports include reassigned addresses as well as
+added and lost addresses. For retrieval, `SiteIndex.locate(path, start, end)`
+returns a core `Locator` with the digest of the original Git bytes. Line ranges
+are inclusive and one-based. Parsing uses UTF-8 with optional BOM and treats
+CRLF as LF. Git names, exact reads and locator digests preserve the original
+bytes. Invokers must check rights before using the index or opening source
+bytes. A blob ID and an accepted dependency convey no retrieval rights.
+
+### Reproduce the synthetic performance test
+
+```bash
+OC_INDEX_LARGE=1 python -m unittest discover -s tests/index -t tests
+```
+
+The opt-in test creates 8,000 unique invented documents and exercises a rename,
+an edit and a delete. It prints local wall-clock times for indexing the same
+head from scratch and updating a prebuilt base, excluding fixture generation,
+graph serialization, validation and network access. The tests require graph and
+coverage equality and measure object reuse. Timing is descriptive and has no
+machine-specific pass threshold.
+
+### Read-only audit boundaries
+
+The pinned site uses descriptive headings extensively. Its visible structure
+cannot reliably stand in for scientific section boundaries. Tables may
+summarize primary sources, or may depend on archived material and generated
+outputs. Coverage therefore calls out figures and tables without explicit
+provenance instead of assigning them to a file by name. A follow-up to #4 could
+map archived study receipts or edition manifests to exact table and figure IDs
+after the maintainer selects the canonical declaration format with the edition
+and citation owners. The index cannot settle dynamic Liquid branches, content
+assembled by site plugins, or references whose exact edition is absent from the
+local snapshot. No site build or plugin is needed to reproduce this report.

@@ -1,0 +1,147 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/index/science.schema.json",
+  "title": "Scientific publication coverage at an exact Git revision",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "documents",
+    "totals",
+    "unknowns",
+    "coverage"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "revision": {
+      "$ref": "../core/common.schema.json#/$defs/revision"
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "blob",
+          "kind",
+          "spans",
+          "references"
+        ],
+        "properties": {
+          "path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "blob": {
+            "type": "string",
+            "pattern": "^git:([0-9a-f]{40}|[0-9a-f]{64})$"
+          },
+          "kind": {
+            "enum": [
+              "article",
+              "paper_annotation"
+            ]
+          },
+          "spans": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "start_line",
+                "end_line",
+                "declared_data"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "abstract",
+                    "introduction",
+                    "background",
+                    "methods",
+                    "results",
+                    "discussion",
+                    "limitations",
+                    "conclusion",
+                    "references",
+                    "reproducibility",
+                    "other_section",
+                    "figure",
+                    "table"
+                  ]
+                },
+                "start_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "end_line": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "declared_data": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "$ref": "shared.schema.json#/$defs/reference"
+            }
+          }
+        }
+      }
+    },
+    "totals": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "integer",
+        "minimum": 0
+      }
+    },
+    "unknowns": {
+      "type": "array",
+      "items": {
+        "$ref": "shared.schema.json#/$defs/unknown"
+      }
+    },
+    "coverage": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "type",
+          "files",
+          "read",
+          "skipped"
+        ],
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "files": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "read": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "skipped": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

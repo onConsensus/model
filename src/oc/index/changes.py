@@ -48,6 +48,11 @@ def changes(old: SiteIndex, new: SiteIndex) -> dict[str, Any]:
         "renamed": renamed,
         "addresses_added": sorted(new.urls.keys() - old.urls.keys()),
         "addresses_lost": lost,
+        "addresses_reassigned": [
+            {"url": url, "from": old.urls[url], "to": new.urls[url]}
+            for url in sorted(old.urls.keys() & new.urls.keys())
+            if old.urls[url] != new.urls[url]
+        ],
     }
     validate(result, "v1/index/changes.schema.json")
     return result
