@@ -1,0 +1,10 @@
+{
+  "accelerator": "cpu",
+  "backend": "llama.cpp",
+  "corpus_digest": "sha256:8eeae253767e9d0ea5ecfe7ecb2ce52eb71446f7046816e95cba3d132b88e73d",
+  "criteria_digest": "sha256:298119c04eb737c26b066cf0dbb10f0eac7cc37d5c4646bf2c8af42430aaaf2d",
+  "evaluation_digest": "sha256:5b72c84a1a8c0da260fe9984c45e4f6fe6b49cf30ea1a33dccbc619184250f7c",
+  "machine_digest": "sha256:3d7d234d83eb97cd01dc27b5b5f22658fa9e999879e98e7dfd5e25becd3bcfdc",
+  "runtime_build_digest": "sha256:243d289b3bc4686c3b3796c79d099acad7447f1655776368e770c1c460d8b0a5",
+  "schema_version": "1.0"
+}

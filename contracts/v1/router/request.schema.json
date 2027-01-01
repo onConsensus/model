@@ -87,6 +87,14 @@
           "$ref": "../core/common.schema.json#/$defs/digest"
         }
       }
+    },
+    "local_only": {
+      "type": "boolean",
+      "description": "Refuse hosted cards even with a transfer receipt."
+    },
+    "require_measured_workload": {
+      "type": "boolean",
+      "description": "Require current exact local workload measurements."
     }
   }
 }

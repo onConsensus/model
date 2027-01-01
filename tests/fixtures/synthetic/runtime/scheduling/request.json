@@ -1,0 +1,56 @@
+{
+  "as_of": "2026-03-03T00:00:00Z",
+  "jobs": [
+    {
+      "features": [],
+      "input_tokens": 4096,
+      "job_id": "explain-a",
+      "modalities": [
+        "text"
+      ],
+      "output_tokens": 512,
+      "workload": "scientific_explanation"
+    },
+    {
+      "features": [],
+      "input_tokens": 1024,
+      "job_id": "explain-b",
+      "modalities": [
+        "text"
+      ],
+      "output_tokens": 512,
+      "workload": "scientific_explanation"
+    },
+    {
+      "features": [],
+      "input_tokens": 4096,
+      "job_id": "math-a",
+      "modalities": [
+        "text"
+      ],
+      "output_tokens": 256,
+      "workload": "mathematical_reasoning"
+    },
+    {
+      "features": [],
+      "input_tokens": 4096,
+      "job_id": "retrieve-a",
+      "modalities": [
+        "text"
+      ],
+      "output_tokens": 0,
+      "workload": "document_retrieval"
+    },
+    {
+      "features": [],
+      "input_tokens": 32768,
+      "job_id": "code-a",
+      "modalities": [
+        "text"
+      ],
+      "output_tokens": 512,
+      "workload": "code_reasoning"
+    }
+  ],
+  "schema_version": "1.0"
+}

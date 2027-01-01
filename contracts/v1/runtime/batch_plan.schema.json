@@ -1,0 +1,321 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/batch_plan.schema.json",
+  "title": "Deterministic local planning report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "request_digest",
+    "capability",
+    "waves",
+    "exact_retrieval",
+    "refused",
+    "authorizes_execution",
+    "plan_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "request_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "artifact_digest",
+        "metadata_digest",
+        "backend",
+        "accelerator",
+        "pool_id",
+        "pool_kind",
+        "build_digest",
+        "available_bytes",
+        "context_tokens",
+        "max_output_tokens",
+        "max_sessions",
+        "max_batch_tokens",
+        "modalities",
+        "features",
+        "memory",
+        "reason_codes"
+      ],
+      "properties": {
+        "artifact_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "metadata_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "backend": {
+          "enum": [
+            "fake",
+            "llama.cpp",
+            "mlx-lm",
+            "vllm"
+          ]
+        },
+        "accelerator": {
+          "enum": [
+            "cpu",
+            "metal",
+            "cuda"
+          ]
+        },
+        "pool_id": {
+          "$ref": "../core/common.schema.json#/$defs/id"
+        },
+        "pool_kind": {
+          "enum": [
+            "system",
+            "unified",
+            "vram"
+          ]
+        },
+        "build_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "available_bytes": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 1125899906842624
+        },
+        "context_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4194304
+        },
+        "max_output_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 4194304
+        },
+        "max_sessions": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 128
+        },
+        "max_batch_tokens": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 67108864
+        },
+        "modalities": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "text",
+              "image",
+              "audio"
+            ]
+          },
+          "maxItems": 3,
+          "uniqueItems": true
+        },
+        "features": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "maxItems": 32,
+          "uniqueItems": true
+        },
+        "memory": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "additionalProperties": false,
+          "required": [
+            "basis",
+            "weight_bytes",
+            "resident_bytes",
+            "kv_token_bytes",
+            "kv_block_tokens",
+            "session_workspace_bytes"
+          ],
+          "properties": {
+            "basis": {
+              "const": "ESTIMATED"
+            },
+            "weight_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "resident_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "kv_token_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "kv_block_tokens": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "session_workspace_bytes": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "reason_codes": {
+          "type": "array",
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "waves": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workload",
+          "reserved_bytes",
+          "allocated_tokens",
+          "slot_tokens",
+          "jobs"
+        ],
+        "properties": {
+          "workload": {
+            "enum": [
+              "scientific_explanation",
+              "code_reasoning",
+              "document_retrieval",
+              "mathematical_reasoning"
+            ]
+          },
+          "reserved_bytes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "allocated_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "slot_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "jobs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "job_id",
+                "context_tokens",
+                "input_tokens",
+                "output_tokens",
+                "kv_bytes",
+                "session_bytes"
+              ],
+              "properties": {
+                "job_id": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "context_tokens": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                },
+                "input_tokens": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                },
+                "output_tokens": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 67108864
+                },
+                "kv_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "session_bytes": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 128
+          }
+        }
+      },
+      "maxItems": 512
+    },
+    "exact_retrieval": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true,
+      "maxItems": 512
+    },
+    "refused": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job_id",
+          "reason_codes"
+        ],
+        "properties": {
+          "job_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "reason_codes": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/reason_code"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        }
+      },
+      "maxItems": 512
+    },
+    "authorizes_execution": {
+      "const": false
+    },
+    "plan_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

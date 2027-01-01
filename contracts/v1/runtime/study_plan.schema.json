@@ -1,0 +1,148 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/study_plan.schema.json",
+  "title": "Consent-gated quantization experiment specification",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol",
+    "baseline_digest",
+    "variant_digest",
+    "workloads",
+    "cells",
+    "metrics",
+    "successful_samples_per_cell",
+    "authorizes_execution",
+    "study_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "protocol": {
+      "$ref": "study_request.schema.json"
+    },
+    "baseline_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "variant_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "workloads": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "workload",
+          "output_tokens",
+          "quality_metric",
+          "control"
+        ],
+        "properties": {
+          "workload": {
+            "enum": [
+              "scientific_explanation",
+              "code_reasoning",
+              "document_retrieval",
+              "mathematical_reasoning"
+            ]
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "quality_metric": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "control": {
+            "enum": [
+              "exact_retrieval",
+              "reference_precision",
+              "quantized"
+            ]
+          }
+        }
+      },
+      "maxItems": 4
+    },
+    "cells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "workload",
+          "arm",
+          "input_tokens",
+          "output_tokens",
+          "sessions",
+          "path"
+        ],
+        "properties": {
+          "case_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "workload": {
+            "enum": [
+              "scientific_explanation",
+              "code_reasoning",
+              "document_retrieval",
+              "mathematical_reasoning"
+            ]
+          },
+          "arm": {
+            "enum": [
+              "exact_retrieval",
+              "reference_precision",
+              "quantized"
+            ]
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "sessions": {
+            "enum": [
+              1,
+              2
+            ]
+          },
+          "path": {
+            "enum": [
+              "cold",
+              "warm"
+            ]
+          }
+        }
+      },
+      "maxItems": 84
+    },
+    "metrics": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "successful_samples_per_cell": {
+      "type": "integer",
+      "minimum": 20
+    },
+    "authorizes_execution": {
+      "const": false
+    },
+    "study_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/development_exchange.schema.json",
+  "title": "Local public development completion exchange",
+  "description": "Loopback protocol evidence. A receipt cannot authenticate model weights or grant qualification.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "scope_digest",
+    "approval_digest",
+    "artifact_digest",
+    "capability_digest",
+    "output_digest",
+    "digest",
+    "prompt_tokens",
+    "output_tokens",
+    "transport"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "scope_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "approval_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "artifact_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "capability_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "output_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "prompt_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "output_tokens": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "transport": {
+      "const": "loopback_completion"
+    }
+  }
+}

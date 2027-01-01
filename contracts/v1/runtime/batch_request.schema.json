@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/batch_request.schema.json",
+  "title": "Offline workload batch request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "jobs"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "jobs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "job_id",
+          "workload",
+          "input_tokens",
+          "output_tokens",
+          "modalities",
+          "features"
+        ],
+        "properties": {
+          "job_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "workload": {
+            "enum": [
+              "scientific_explanation",
+              "code_reasoning",
+              "document_retrieval",
+              "mathematical_reasoning"
+            ]
+          },
+          "input_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "output_tokens": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 67108864
+          },
+          "modalities": {
+            "type": "array",
+            "items": {
+              "enum": [
+                "text",
+                "image",
+                "audio"
+              ]
+            },
+            "maxItems": 3,
+            "uniqueItems": true,
+            "minItems": 1
+          },
+          "features": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "maxItems": 32,
+            "uniqueItems": true
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 512
+    }
+  }
+}

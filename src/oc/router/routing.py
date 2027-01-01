@@ -43,6 +43,7 @@ class Context:
 
 def _rights_allow(context: Context, action: Action) -> bool:
     task = context.task
+    now = parse_time(task.as_of)
     for source in task.source_refs:
         decision = context.rights.evaluate(
             source, None, action, AUDIENCE, task.as_of, task.policy_revision
@@ -50,6 +51,8 @@ def _rights_allow(context: Context, action: Action) -> bool:
         if decision.result is not RightsResult.ALLOW:
             return False
         if decision.policy_revision != task.policy_revision:
+            return False
+        if decision.expires is not None and parse_time(decision.expires) <= now:
             return False
     return True
 
@@ -85,6 +88,54 @@ def hosted_permission_subject(task_digest: str, card: ModelCard) -> str:
 def _known_capacity(measurement: dict[str, Any]) -> int | None:
     value: int | None = measurement["value"] if measurement["basis"] != "UNKNOWN" else None
     return value
+
+
+def workload_environment_digest(environment: dict[str, Any]) -> str:
+    """Bind observations to the machine, backend builds and memory pools they describe."""
+    snapshot = {name: value for name, value in environment.items() if name != "local_measurements"}
+    return digest_object("route_workload_environment", snapshot)
+
+
+def _measured(context: Context, card: ModelCard) -> tuple[int, int] | None:
+    environment = context.environment
+    if (
+        card.hosted
+        or not environment.get("machine_digest")
+        or card.data["runtime"] not in environment.get("local_builds", {})
+    ):
+        return None
+    request = digest_object("route_request", context.request)
+    observed_on = workload_environment_digest(environment)
+    now = parse_time(context.task.as_of)
+    matched = [
+        row
+        for row in environment.get("local_measurements", ())
+        if row["card_digest"] == card.digest
+        and row["request_digest"] == request
+        and row["environment_digest"] == observed_on
+        and row["basis"] == "MEASURED"
+        and row["samples"] >= 20
+        and parse_time(row["recorded_at"]) <= now < parse_time(row["valid_until"])
+        and row["peak_memory_bytes"] is not None
+        and row["p95_latency_ms"] is not None
+    ]
+    if len(matched) != 1:
+        return None
+    memory: int = matched[0]["peak_memory_bytes"]
+    latency: int = matched[0]["p95_latency_ms"]
+    return memory, latency
+
+
+def _capacity(context: Context, card: ModelCard) -> tuple[int | None, int | None]:
+    memory = _known_capacity(card.data["memory_bytes"])
+    latency = _known_capacity(card.data["p95_latency_ms"])
+    if context.request.get("require_measured_workload"):
+        observed = _measured(context, card)
+        if observed is None:
+            return None, None
+        memory = max(memory or 0, observed[0])
+        latency = max(latency or 0, observed[1])
+    return memory, latency
 
 
 def _refusals(context: Context, operation: Operation, card: ModelCard) -> list[str]:
@@ -130,18 +181,23 @@ def _refusals(context: Context, operation: Operation, card: ModelCard) -> list[s
     need(sensitivity in data["allowed_sensitivity"], R.ROUTER_SENSITIVITY_BLOCKED)
     need(_rights_allow(context, Action.RETRIEVE_LOCAL), R.ROUTER_RIGHTS_BLOCKED)
     need(data["runtime"] in environment["runtimes"], R.ROUTER_RUNTIME_UNAVAILABLE)
+    memory, latency = _capacity(context, card)
+    if request.get("require_measured_workload"):
+        need(memory is not None and latency is not None, R.ROUTER_WORKLOAD_UNMEASURED)
     if card.hosted:
         need(data["runtime"] == "hosted-api", R.ROUTER_RUNTIME_UNAVAILABLE)
         need(sensitivity == "public", R.ROUTER_SENSITIVITY_BLOCKED)
         need(not environment["offline"], R.ROUTER_OFFLINE)
-        need(_rights_allow(context, Action.TRANSFER_HOSTED), R.ROUTER_RIGHTS_BLOCKED)
-        need(_hosted_permitted(context, card), R.ROUTER_HOSTED_NOT_PERMITTED)
+        if request.get("local_only") or request.get("require_measured_workload"):
+            need(False, R.ROUTER_LOCAL_REQUIRED)
+        else:
+            need(_rights_allow(context, Action.TRANSFER_HOSTED), R.ROUTER_RIGHTS_BLOCKED)
+            need(_hosted_permitted(context, card), R.ROUTER_HOSTED_NOT_PERMITTED)
     else:
         accelerator = data.get("accelerator")
         backend = BACKENDS.get(data["runtime"], frozenset())
         need(bool(backend), R.ROUTER_RUNTIME_UNAVAILABLE)
         need(card.id in environment["installed_cards"], R.ROUTER_NOT_INSTALLED)
-        memory = _known_capacity(data["memory_bytes"])
         available = environment["available_memory_bytes"]
         if accelerator is not None:
             devices = environment.get("devices", {})
@@ -154,7 +210,6 @@ def _refusals(context: Context, operation: Operation, card: ModelCard) -> list[s
             R.ROUTER_MEMORY_EXCEEDED,
         )
 
-    latency = _known_capacity(data["p95_latency_ms"])
     need(latency is not None and latency <= task.budget.max_wall_ms, R.ROUTER_LATENCY_EXCEEDED)
     cost = card.cost_microusd(tokens_in, tokens_out)
     need(
@@ -174,12 +229,12 @@ def _rank(context: Context, card: ModelCard) -> tuple[Any, ...]:
     model has no advantage. The ID makes the order total.
     """
     request = context.request
-    data = card.data
+    memory, latency = _capacity(context, card)
     return (
         card.hosted,
         card.cost_microusd(request["input_tokens"], request["output_tokens"]),
-        _known_capacity(data["memory_bytes"]) or 0,
-        _known_capacity(data["p95_latency_ms"]),
+        memory or 0,
+        latency,
         card.id,
     )
 

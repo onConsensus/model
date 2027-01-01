@@ -1,0 +1,52 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/study_request.schema.json",
+  "title": "Pinned public study inputs",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "backend",
+    "accelerator",
+    "runtime_build_digest",
+    "machine_digest",
+    "corpus_digest",
+    "evaluation_digest",
+    "criteria_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "backend": {
+      "enum": [
+        "fake",
+        "llama.cpp",
+        "mlx-lm",
+        "vllm"
+      ]
+    },
+    "accelerator": {
+      "enum": [
+        "cpu",
+        "metal",
+        "cuda"
+      ]
+    },
+    "runtime_build_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "machine_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "corpus_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "evaluation_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "criteria_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

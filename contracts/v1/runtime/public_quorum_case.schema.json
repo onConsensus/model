@@ -1,0 +1,35 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/public_quorum_case.schema.json",
+  "title": "Invented, bounded majority intersection case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "synthetic",
+    "before",
+    "after"
+  ],
+  "properties": {
+    "synthetic": {
+      "const": true
+    },
+    "before": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    },
+    "after": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "uniqueItems": true,
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      }
+    }
+  }
+}

@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/runtime/workload_measurement.schema.json",
+  "title": "Workload-scoped local capacity observation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "card_digest",
+    "environment_digest",
+    "request_digest",
+    "evidence_digest",
+    "basis",
+    "samples",
+    "recorded_at",
+    "valid_until",
+    "peak_memory_bytes",
+    "p95_latency_ms"
+  ],
+  "properties": {
+    "card_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "environment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "request_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "evidence_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "basis": {
+      "enum": [
+        "MEASURED",
+        "ESTIMATED",
+        "UNKNOWN"
+      ]
+    },
+    "samples": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "recorded_at": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "valid_until": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "peak_memory_bytes": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 1125899906842624
+    },
+    "p95_latency_ms": {
+      "type": [
+        "integer",
+        "null"
+      ],
+      "minimum": 1,
+      "maximum": 2147483648
+    }
+  }
+}

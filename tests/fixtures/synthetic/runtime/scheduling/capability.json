@@ -1,0 +1,35 @@
+{
+  "accelerator": "cpu",
+  "artifact_digest": "sha256:d9c52b6532308c5b0018a72d589f1dee2562af3bc5fe350be68a03deb1a76ea2",
+  "available_bytes": 6000000000,
+  "backend": "llama.cpp",
+  "build_digest": "sha256:3819879617b009380c35a37d18cd35e5f8a48af10ef39c5a5d45c82e8f7556b6",
+  "context_tokens": 32768,
+  "features": [
+    "citations",
+    "code",
+    "tool_use"
+  ],
+  "layout": {
+    "head_dimension": 128,
+    "kv_bits": 16,
+    "kv_block_tokens": 32,
+    "kv_heads": 8,
+    "layers": 32,
+    "parameter_count": 8000000000,
+    "session_workspace_bytes": 50000000,
+    "shared_workspace_bytes": 200000000,
+    "weight_overhead_bytes": 100000000
+  },
+  "max_batch_tokens": 32768,
+  "max_output_tokens": 4096,
+  "max_sessions": 2,
+  "modalities": [
+    "text"
+  ],
+  "pool_id": "invented-cpu",
+  "present": true,
+  "recorded_at": "2026-03-01T00:00:00Z",
+  "schema_version": "1.0",
+  "valid_until": "2026-04-01T00:00:00Z"
+}

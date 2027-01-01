@@ -8,7 +8,6 @@ from dataclasses import dataclass, field
 from oc.core.canonical import digest_bytes
 from oc.core.contracts import Locator, SourceRef, Support
 from oc.core.errors import OcError, Reason
-from oc.core.paths import line_span
 from oc.runtime.reasons import RuntimeReason as R
 
 
@@ -36,19 +35,27 @@ def chunk_source(
     if lines[-1] == "":
         lines.pop()
 
+    if type(max_tokens) is not int or max_tokens < 1:
+        raise OcError(R.RUNTIME_CONTEXT_EXCEEDED, "the chunk budget must be positive")
     chunks: list[Chunk] = []
     start = 1
 
     def close(end: int) -> None:
-        span = line_span(data, start, end)
-        locator = Locator(start, end, digest_bytes(span))
-        chunks.append(Chunk(Support(source.source_id, locator), span.decode("utf-8")))
+        text = "\n".join(lines[start - 1 : end])
+        locator = Locator(start, end, digest_bytes(text.encode("utf-8")))
+        chunks.append(Chunk(Support(source.source_id, locator), text))
+
+    def tokens(text: str) -> int:
+        value = count_tokens(text)
+        if type(value) is not int or value < 0:
+            raise OcError(R.RUNTIME_RESPONSE_INVALID, "the tokenizer returned an invalid count")
+        return value
 
     for number, line in enumerate(lines, 1):
-        if count_tokens(line) > max_tokens:
+        if tokens(line) > max_tokens:
             raise OcError(R.RUNTIME_LINE_TOO_LONG, "a line exceeds the limit", where=f"{number}")
         # Count the joined text: tokens can merge or split across a line break.
-        if number > start and count_tokens("\n".join(lines[start - 1 : number])) > max_tokens:
+        if number > start and tokens("\n".join(lines[start - 1 : number])) > max_tokens:
             close(number - 1)
             start = number
     if lines:
