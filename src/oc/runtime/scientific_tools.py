@@ -52,8 +52,10 @@ class PublicToolPolicy:
     approved_calls: frozenset[tuple[str, str]]
 
     def scope(self, task: Task) -> ToolScope:
-        if self.task_digest != task.digest or task.source_refs:
-            raise OcError(R.RUNTIME_TOOL_BLOCKED, "public tools require an exact source-free task")
+        if self.task_digest != task.digest or any(
+            source.sensitivity != "public" for source in task.source_refs
+        ):
+            raise OcError(R.RUNTIME_TOOL_BLOCKED, "public tools require an exact public task")
         validate(self.implementation_revision, "v1/runtime/tool_revision.schema.json")
         allowed = {name for name, _ in self.approved_calls} & set(task.requested_tools)
         catalog = known_tools()

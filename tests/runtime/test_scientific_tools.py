@@ -43,7 +43,6 @@ class Tools(Case):
         )
         self.names = [proposal.name for proposal in self.proposals]
         document: dict[str, Any] = load_file(FIXTURES / "core" / "supported" / "task.json")
-        document["source_refs"] = []
         document["requested_tools"] = self.names
         document["budget"]["max_tool_calls"] = len(self.proposals)
         self.task = Task.from_dict(document, known_tools=self.names)
