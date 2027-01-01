@@ -51,6 +51,9 @@
     },
     "protocol_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "evaluator_spec_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
     }
   },
   "$defs": {

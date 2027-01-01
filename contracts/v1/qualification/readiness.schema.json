@@ -66,6 +66,34 @@
             "items": {
               "$ref": "../core/common.schema.json#/$defs/text"
             }
+          },
+          "implemented": {
+            "enum": [
+              "NOT_DOCUMENTED",
+              "PENDING",
+              "RECORDED"
+            ]
+          },
+          "tested": {
+            "enum": [
+              "NOT_DOCUMENTED",
+              "PENDING",
+              "RECORDED"
+            ]
+          },
+          "independently_evaluated": {
+            "enum": [
+              "NOT_DOCUMENTED",
+              "PENDING",
+              "RECORDED"
+            ]
+          },
+          "human_approved": {
+            "enum": [
+              "NOT_DOCUMENTED",
+              "PENDING",
+              "RECORDED"
+            ]
           }
         }
       }

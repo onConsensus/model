@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/evaluator_spec.schema.json",
+  "title": "Frozen evaluator environment and reassessment policy",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "platform",
+    "architecture",
+    "runtime",
+    "environment_image",
+    "dependency_lock",
+    "harness",
+    "isolation_profile",
+    "determinism_profile",
+    "network",
+    "threads",
+    "valid_until",
+    "max_result_age_days",
+    "evaluator_spec_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "platform": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "architecture": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "runtime": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "environment_image": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "dependency_lock": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "harness": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "isolation_profile": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "determinism_profile": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "network": {
+      "const": "disabled"
+    },
+    "threads": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 512
+    },
+    "valid_until": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "max_result_age_days": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 365
+    },
+    "evaluator_spec_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

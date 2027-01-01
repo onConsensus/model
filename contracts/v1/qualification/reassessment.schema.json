@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/reassessment.schema.json",
+  "title": "Readiness of a freeze against current protected components",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "as_of",
+    "freeze_digest",
+    "status",
+    "changed_components",
+    "reason_codes",
+    "retest_families",
+    "fresh_split_required",
+    "reviewer_action",
+    "grants_qualification",
+    "reassessment_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "as_of": {
+      "$ref": "../core/common.schema.json#/$defs/timestamp"
+    },
+    "freeze_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "status": {
+      "enum": [
+        "STALE",
+        "PENDING",
+        "CURRENT_COMPONENTS"
+      ]
+    },
+    "changed_components": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
+      "uniqueItems": true
+    },
+    "reason_codes": {
+      "type": "array",
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/reason_code"
+      },
+      "uniqueItems": true
+    },
+    "retest_families": {
+      "type": "array",
+      "items": {
+        "$ref": "../evaluation/common.schema.json#/$defs/family"
+      },
+      "uniqueItems": true
+    },
+    "fresh_split_required": {
+      "type": "boolean"
+    },
+    "reviewer_action": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "grants_qualification": {
+      "const": false
+    },
+    "reassessment_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

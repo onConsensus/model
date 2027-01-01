@@ -85,6 +85,196 @@
           "$ref": "../evaluation/common.schema.json#/$defs/rate"
         }
       }
+    },
+    "observations": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate",
+        "baseline",
+        "paired"
+      ],
+      "properties": {
+        "candidate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "system_digest",
+            "model_digest",
+            "evaluator_spec_digest",
+            "source_snapshot_digest",
+            "case_set_digest",
+            "tools",
+            "maxima",
+            "metering_digest"
+          ],
+          "properties": {
+            "system_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "model_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "evaluator_spec_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "source_snapshot_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "case_set_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "maxima": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "attempts",
+                "wall_ms",
+                "tokens",
+                "cost_microusd"
+              ],
+              "properties": {
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "wall_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cost_microusd": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "metering_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest",
+              "description": "Commitment to evaluator-controlled per-case resource observations for this route."
+            }
+          }
+        },
+        "baseline": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "system_digest",
+            "model_digest",
+            "evaluator_spec_digest",
+            "source_snapshot_digest",
+            "case_set_digest",
+            "tools",
+            "maxima",
+            "metering_digest"
+          ],
+          "properties": {
+            "system_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "model_digest": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^sha256:[0-9a-f]{64}$"
+            },
+            "evaluator_spec_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "source_snapshot_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "case_set_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest"
+            },
+            "tools": {
+              "type": "array",
+              "items": {
+                "$ref": "../core/common.schema.json#/$defs/id"
+              },
+              "uniqueItems": true
+            },
+            "maxima": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "attempts",
+                "wall_ms",
+                "tokens",
+                "cost_microusd"
+              ],
+              "properties": {
+                "attempts": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "wall_ms": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "tokens": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "cost_microusd": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "metering_digest": {
+              "$ref": "../core/common.schema.json#/$defs/digest",
+              "description": "Commitment to evaluator-controlled per-case resource observations for this route."
+            }
+          }
+        },
+        "paired": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "both_correct",
+              "candidate_only",
+              "baseline_only",
+              "neither"
+            ],
+            "properties": {
+              "both_correct": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "candidate_only": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "baseline_only": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "neither": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

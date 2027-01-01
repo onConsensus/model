@@ -63,7 +63,10 @@
           "task_types": {
             "description": "Case counts for each required discipline within the family.",
             "type": "object",
-            "additionalProperties": {"type": "integer", "minimum": 0}
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
           }
         }
       }
@@ -81,6 +84,9 @@
       "uniqueItems": true
     },
     "custody_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "profile_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
     }
   }

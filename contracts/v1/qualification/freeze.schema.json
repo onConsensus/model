@@ -74,6 +74,9 @@
         },
         "code": {
           "$ref": "../core/common.schema.json#/$defs/revision"
+        },
+        "source_snapshot": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
         }
       }
     },

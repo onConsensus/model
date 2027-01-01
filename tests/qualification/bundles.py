@@ -154,8 +154,8 @@ def conditions(suite_digest: str) -> dict[str, Any]:
         "source_snapshot_digest": name("invented source snapshot"),
         "as_of": "2026-01-19T00:00:00Z", "allowed_tools": ["evaluation.read"],
         "ceilings": {
-            "max_attempts_per_case": 2, "max_wall_ms_per_case": 1200,
-            "max_tokens_per_case": 600, "max_cost_microusd_per_case": 0,
+            "max_attempts_per_case": 2, "max_wall_ms_per_case": 10_000,
+            "max_tokens_per_case": 10_000, "max_cost_microusd_per_case": 3_000,
         },
     })  # fmt: skip
 

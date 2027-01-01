@@ -72,6 +72,10 @@ def readiness(release: Any) -> dict[str, Any]:
                 "reason_codes": sorted(codes),
                 "missing_checks": checks,
                 "missing_interfaces": interfaces,
+                "implemented": "RECORDED" if area["revision"] else "NOT_DOCUMENTED",
+                "tested": "RECORDED" if area["revision"] and not checks else "PENDING",
+                "independently_evaluated": "PENDING",
+                "human_approved": "PENDING",
             }
         )
     covered = {issue for area in release["areas"] for issue in area["issues"]}
@@ -102,6 +106,8 @@ def freeze(
     check_seal("readiness", ready)
     if (
         ready["outcome"] != "READY"
+        or not ready["areas"]
+        or len({area["area"] for area in ready["areas"]}) != len(ready["areas"])
         or ready["uncovered_issues"]
         or any(area["outcome"] != "READY" for area in ready["areas"])
     ):
@@ -170,8 +176,12 @@ def handoff_manifest(
             "scorer": scorer_identity(),
             "development_suite_digest": digest_object("evaluation_suite", manifest),
             "open_items": sorted(open_items),
+            "readiness_matrix": ready["areas"],
             "evidence_required": [
                 "frozen_protocol",
+                "evaluator_environment_and_expiry",
+                "difficulty_profile_and_case_set_commitments",
+                "paired_outcomes_and_observed_resource_maxima",
                 "sealed_custody_and_reserve",
                 "clean_lineage_inventories",
                 "matched_route_receipts",

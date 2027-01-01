@@ -113,16 +113,29 @@
       "$ref": "#/properties/metrics"
     },
     "reviewer_corrections": {
-      "type": ["object", "null"],
+      "type": [
+        "object",
+        "null"
+      ],
       "additionalProperties": false,
-      "required": ["operations_digest", "rate"],
+      "required": [
+        "operations_digest",
+        "rate"
+      ],
       "properties": {
-        "operations_digest": {"$ref": "../core/common.schema.json#/$defs/digest"},
-        "rate": {"$ref": "../evaluation/common.schema.json#/$defs/rate"}
+        "operations_digest": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "rate": {
+          "$ref": "../evaluation/common.schema.json#/$defs/rate"
+        }
       }
     },
     "run_digest": {
-      "type": ["string", "null"],
+      "type": [
+        "string",
+        "null"
+      ],
       "pattern": "^sha256:[0-9a-f]{64}$"
     },
     "resources": {
@@ -244,6 +257,120 @@
     },
     "verdict_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "paired_comparison": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cases",
+          "both_correct",
+          "candidate_only",
+          "baseline_only",
+          "neither",
+          "delta_ppm",
+          "mcnemar_ppm",
+          "uncertainty"
+        ],
+        "properties": {
+          "cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "both_correct": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "candidate_only": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "baseline_only": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "neither": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "delta_ppm": {
+            "type": "integer",
+            "minimum": -1000000,
+            "maximum": 1000000
+          },
+          "mcnemar_ppm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "uncertainty": {
+            "enum": [
+              "independent_cases_assumed",
+              "related_cases",
+              "sample_bound"
+            ]
+          }
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "frozen_coverage",
+          "independently_evaluated",
+          "human_approved",
+          "min_correct_ppm",
+          "observed_correct_ppm",
+          "criteria"
+        ],
+        "properties": {
+          "frozen_coverage": {
+            "enum": [
+              "NOT_DOCUMENTED",
+              "PENDING",
+              "RECORDED"
+            ]
+          },
+          "independently_evaluated": {
+            "enum": [
+              "NOT_DOCUMENTED",
+              "PENDING",
+              "RECORDED"
+            ]
+          },
+          "human_approved": {
+            "enum": [
+              "NOT_DOCUMENTED",
+              "PENDING",
+              "RECORDED"
+            ]
+          },
+          "min_correct_ppm": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "observed_correct_ppm": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "criteria": {
+            "enum": [
+              "NOT_MEASURED",
+              "MET",
+              "BELOW_CRITERIA"
+            ]
+          }
+        }
+      }
     }
   }
 }

@@ -2,6 +2,9 @@
   "areas": [
     {
       "area": "claims",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [
         "Tests"
       ],
@@ -9,10 +12,14 @@
       "outcome": "NOT_READY",
       "reason_codes": [
         "QUALIFICATION_CHECK_MISSING"
-      ]
+      ],
+      "tested": "PENDING"
     },
     {
       "area": "index",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [
         "Static checks"
       ],
@@ -20,32 +27,45 @@
       "outcome": "NOT_READY",
       "reason_codes": [
         "QUALIFICATION_CHECK_MISSING"
-      ]
+      ],
+      "tested": "PENDING"
     },
     {
       "area": "retrieval",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [],
       "missing_interfaces": [],
       "outcome": "READY",
-      "reason_codes": []
+      "reason_codes": [],
+      "tested": "RECORDED"
     },
     {
       "area": "review",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [],
       "missing_interfaces": [],
       "outcome": "READY",
-      "reason_codes": []
+      "reason_codes": [],
+      "tested": "RECORDED"
     },
     {
       "area": "router",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [],
       "missing_interfaces": [],
       "outcome": "READY",
-      "reason_codes": []
+      "reason_codes": [],
+      "tested": "RECORDED"
     }
   ],
   "outcome": "NOT_READY",
-  "readiness_digest": "sha256:ecaf41407158ce4b792243af57d9e7476b8ec384b2bddadf04d40297160a4516",
+  "readiness_digest": "sha256:6cd8cf1eeff74aa675dfb3f22e88fe0cfdd4f83f5a542c8be3f17346991affd2",
   "release_digest": "sha256:6ef74369f72246721825a75379c38c8f8dd8a44421387b6024103794fa04c0f5",
   "schema_version": "1.0",
   "uncovered_issues": []
