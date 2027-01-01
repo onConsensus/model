@@ -301,6 +301,10 @@
       "enum": [
         "success",
         "failure",
+        "cancelled",
+        "timed_out",
+        "skipped",
+        "neutral",
         null
       ]
     },
@@ -348,6 +352,128 @@
     },
     "report_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "assurance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "protocol_digest",
+        "provenance_complete",
+        "shared_dependencies",
+        "differences"
+      ],
+      "properties": {
+        "protocol_digest": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "provenance_complete": {
+          "type": "boolean"
+        },
+        "shared_dependencies": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "digest",
+              "source_kinds",
+              "attempt_kinds",
+              "compromises_independence"
+            ],
+            "properties": {
+              "digest": {
+                "$ref": "../core/common.schema.json#/$defs/digest"
+              },
+              "source_kinds": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "enum": [
+                    "runtime",
+                    "library",
+                    "analysis",
+                    "oracle",
+                    "generator",
+                    "data_collection",
+                    "infrastructure",
+                    "source_output"
+                  ]
+                }
+              },
+              "attempt_kinds": {
+                "type": "array",
+                "maxItems": 10000,
+                "items": {
+                  "enum": [
+                    "runtime",
+                    "library",
+                    "analysis",
+                    "oracle",
+                    "generator",
+                    "data_collection",
+                    "infrastructure",
+                    "source_output"
+                  ]
+                }
+              },
+              "compromises_independence": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "differences": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "dimension",
+              "source",
+              "attempt",
+              "state"
+            ],
+            "properties": {
+              "dimension": {
+                "type": "string"
+              },
+              "source": {
+                "type": [
+                  "string",
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/digest"
+                }
+              },
+              "attempt": {
+                "type": [
+                  "string",
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "$ref": "../core/common.schema.json#/$defs/digest"
+                }
+              },
+              "state": {
+                "enum": [
+                  "SAME",
+                  "CHANGED",
+                  "UNKNOWN"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   },
   "$defs": {

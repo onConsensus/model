@@ -6,7 +6,7 @@ from collections import Counter
 from collections.abc import Iterable, Mapping
 from typing import Any
 
-from oc.core.contracts import parse_time
+from oc.core.contracts import Outcome, parse_time
 from oc.core.errors import OcError
 from oc.core.interfaces import ReviewRegistry
 from oc.core.schema import validate
@@ -30,6 +30,37 @@ def check_report(data: Any) -> dict[str, Any]:
     body = {name: value for name, value in report.items() if name != "report_digest"}
     if record_digest("report", body) != report["report_digest"]:
         raise OcError(R.REPLICATION_REPORT_ALTERED, "the digest does not match")
+    required = {item["outcome"] for item in report["findings"] if item["required"]}
+    expected = (
+        Outcome.FAIL
+        if Outcome.FAIL in required
+        else Outcome.UNKNOWN
+        if Outcome.UNKNOWN in required or not required
+        else Outcome.PASS
+    )
+    conclusion = report["conclusion"]
+    same = (
+        None
+        if None in (conclusion["source"], conclusion["attempt"])
+        else (conclusion["source"] == conclusion["attempt"])
+    )
+    if (
+        report["verdict"] != expected
+        or conclusion["same"] is not same
+        or (report["outcome"] in ("AGREES", "DISAGREES")) != (expected is Outcome.PASS)
+        or expected is Outcome.PASS
+        and (
+            report["authorization_digest"] is None
+            or report["label"] != report["planned_label"]
+            or not report["metrics"]
+            or any(item["within"] is None for item in report["metrics"])
+            or (report["outcome"] == "AGREES")
+            != (same is not False and all(item["within"] for item in report["metrics"]))
+        )
+    ):
+        raise OcError(
+            R.REPLICATION_REPORT_ALTERED, "the conclusions do not follow the recorded checks"
+        )
     return report
 
 
@@ -41,6 +72,9 @@ def standing(
     Only a person's decision about this exact report turns agreement into a
     confirmed replication. Someone who ran either side cannot make it.
     """
+    lineage = report.get("lineage")
+    if lineage is not None and any(item["completed_at"] > as_of for item in lineage.values()):
+        return "INVALID", []
     if report["outcome"] == "INCOMPLETE":
         return "INCOMPLETE", []
     if report["verdict"] != "PASS" or report["outcome"] == "NOT_EVALUABLE":
@@ -49,7 +83,8 @@ def standing(
         return "DISAGREEMENT", []
     if report["label"] != Label.INDEPENDENT_REPLICATION:
         return "NOT_A_REPLICATION", []
-    lineage = report.get("lineage")
+    if report["conclusion"]["same"] is None:
+        return "AWAITING_CONFIRMATION", []
     if lineage is None:
         # Older reports cannot establish which account ran the attempt or who controlled its host.
         return "AWAITING_CONFIRMATION", []
@@ -64,7 +99,10 @@ def standing(
     ):
         return "INVALID", []
     unavailable = (
-        operator_refs(first) | operator_refs(other) | set(report["next_reviewer"]["must_not_be"])
+        operator_refs(first)
+        | operator_refs(other)
+        | set(report["next_reviewer"]["must_not_be"])
+        | {item["environment"]["controller"] for item in (original, attempt)}
     )
     completed = max(parse_time(item["completed_at"]) for item in (original, attempt))
     cutoff = parse_time(as_of)
@@ -76,7 +114,7 @@ def standing(
             and decision.role == "verifier"
             and decision.subject_digest == report["report_digest"]
             and decision.identity_ref not in unavailable
-            and completed <= parse_time(decision.decided_at) <= cutoff
+            and completed < parse_time(decision.decided_at) <= cutoff
             and (decision.expires is None or cutoff < parse_time(decision.expires))
         }
     )
@@ -97,16 +135,45 @@ def history(
     target, f = record_digest("attempt", source), Findings()
     entries: list[dict[str, Any]] = []
     answered, seen = set[str](), set[str]()
-    for report in sorted(map(check_report, reports), key=lambda r: (r["attempt_id"], str(r))):
+    visible = []
+    for report in sorted(
+        map(check_report, reports), key=lambda r: (r["attempt_id"], r["report_digest"])
+    ):
         if not matches_source(report, source, target):
             f.fail("reports", R.REPLICATION_REPORT_UNRELATED, report["attempt_id"])
             continue
-        if report["attempt_digest"] in seen:
-            # Counting one attempt twice would make it look like two.
+        provenance = report.get("lineage")
+        if provenance is not None and provenance["attempt"]["completed_at"] > as_of:
+            f.unknown("reports", R.REPLICATION_REPORT_FUTURE, "after cutoff", required=False)
+            continue
+        if report["report_digest"] in seen:
             f.fail("reports", R.REPLICATION_ATTEMPT_REPEATED, report["attempt_id"])
-        seen.add(report["attempt_digest"])
+            continue
+        seen.add(report["report_digest"])
+        run_id = provenance["attempt"]["environment"]["run_id"] if provenance is not None else None
+        output = (
+            provenance["attempt"]["output_digest"]
+            if provenance is not None
+            and report["label"] in (Label.INDEPENDENT_REPLICATION, Label.FRESH_REPEAT)
+            else None
+        )
+        visible.append((report, run_id, output))
+    by_attempt = Counter(report["attempt_id"] for report, _, _ in visible)
+    by_run = Counter(run_id for _, run_id, _ in visible if run_id is not None)
+    produced = Counter(output for _, _, output in visible if output is not None)
+    for report, run_id, output in visible:
+        conflict = by_attempt[report["attempt_id"]] > 1 or by_run[run_id] > 1
+        reused = produced[output] > 1
+        if conflict:
+            f.fail("reports", R.REPLICATION_ATTEMPT_CONFLICT, report["attempt_id"])
+        elif reused:
+            f.unknown(
+                "attempt_evidence", R.REPLICATION_OUTPUT_REUSED_ACROSS_RUNS, report["attempt_id"]
+            )
         answered.add(report["request_digest"])
-        status, confirmations = standing(report, registry, as_of)
+        status, confirmations = ("INVALID", []) if conflict else standing(report, registry, as_of)
+        if reused and status == "CONFIRMED_REPLICATION":
+            status, confirmations = "AWAITING_CONFIRMATION", []
         if status == "AWAITING_CONFIRMATION" and "lineage" not in report:
             f.unknown(
                 "attempt_evidence",
@@ -132,7 +199,7 @@ def history(
         digest = record_digest("request", request)
         if request["target"] != target:
             f.fail("requests", R.REPLICATION_REPORT_UNRELATED, request["request_id"])
-        elif digest not in answered:
+        elif request["frozen_at"] <= as_of and digest not in answered:
             f.unknown("requests", R.REPLICATION_UNREPORTED, request["request_id"], required=False)
             pending.add(digest)
     f.settle("requests")

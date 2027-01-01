@@ -41,7 +41,7 @@ stronger than it earned is refused.
 |---|---|
 | `SAME_SOURCE_REPLAY` | nothing new |
 | `ALTERNATIVE_IMPLEMENTATION` | a program that does not contain the source's |
-| `INDEPENDENT_RECOUNT` | the recorded output, counted by another person with a separate program |
+| `INDEPENDENT_RECOUNT` | the recorded output, counted by another person with a separate program and operator-controlled environment |
 | `FRESH_REPEAT` | new inputs or seeds, but not everything below |
 | `INDEPENDENT_REPLICATION` | another person, an environment the first operator does not control, and new inputs, or new seeds with a separate program |
 
@@ -74,7 +74,8 @@ Use `history --review-ledger <file>` for the #6 ledger with assignments, conflic
 and active decisions. `--decisions` reads a trusted snapshot of already assessed
 decisions, such as the synthetic example. For either input a verifier's decision
 must name the exact report digest, follow both run completions, and be in force at
-the cutoff. Both operators and their controllers are excluded from confirmation.
+the cutoff. Both operators, their controllers, and the two environment controllers are
+excluded from confirmation.
 Older reports without receipt lineage stay visible. To confirm one, compare its
 original inputs again and submit the new report digest for review.
 
@@ -84,9 +85,13 @@ original inputs again and submit the new report digest for review.
   Editing a tolerance breaks those bindings. If either binding or the authorization
   fails, the report keeps the raw delta and leaves `within` unset.
 - **Conclusions.** Opposite conclusions disagree, even within every tolerance.
+  An omitted conclusion leaves the comparison undecided.
 - **Identical results or raw output** from new inputs or seeds stay `UNKNOWN` until
   a person explains them. Recounting recorded output deliberately reuses those bytes.
 - **Differences are shown** even when a comparison is refused.
+- **History.** Future receipts stay outside the cutoff. Conflicting records for
+  one attempt or run remain visible as invalid entries. Reused raw output
+  across recorded fresh runs leaves their independence unresolved.
 
 ## Full example
 
@@ -113,3 +118,70 @@ be complete while containing a refused or inconclusive comparison.
 - Tolerances are not judged. A generous one makes agreement easy, so read it with
   the result.
 - The label rules are a proposal until the owner confirms them.
+
+## Claim-scoped evidence matrix
+
+Generate the entirely synthetic example, then assess its archived records.
+
+```bash
+fixtures=/path/to/local/synthetic-replication
+PYTHONPATH=tests:src python -m replication.assurance_cases "$fixtures"
+PYTHONPATH=src python -m oc replication assess "$fixtures/source.json" \
+  "$fixtures/request.json" "$fixtures/attempt.json" \
+  --authorization "$fixtures/authorization.json" --protocol "$fixtures/protocol.json" \
+  --ledger "$fixtures/ledger.json" --edition "$fixtures/edition.json" \
+  --claim-graph "$fixtures/claim-graph.json" --assessments "$fixtures/assessments.json" \
+  --as-of 2026-03-01T00:00:00Z
+```
+
+The example finds numerical agreement and carries forward both recorded
+inconclusive conclusions. The report retains the original claim revision and
+edition. It writes no claim graph edge. A definitive disagreement is shown as
+`DISPUTED` beside both values and the frozen tolerance. Missing cases keep
+their own counts and prevent a claim-level interpretation. A corroborating
+comparison with an active, exact verifier receipt shows that the decision was
+recorded. It confers no authority over the claim revision or its publication.
+
+### Preregister exact controls
+
+Before an attempt, record the comparison protocol using the versioned
+`replication/protocol` contract. Bind the source receipt digest, exact claim
+revision, optional edition digest, case ledger, method identities, implementation
+and environment revisions, exclusions, and tolerances. Put the protocol digest
+in the request. The recorded human authorization and attempt must both name
+that exact request. When a protocol is supplied, changes to the protocol,
+tolerances, or required versions block the tolerance verdict while keeping the
+raw deltas. The dossier uses the original timestamps and needs the
+authorization recorded before execution. Authenticated timestamp custody and
+the scientific adequacy of the design remain human responsibilities.
+
+Both receipts can record versioned provenance, including method digests,
+implementation and environment revisions, and dependency digests. Common
+runtime or library dependencies remain visible. Common analysis, oracle,
+generator, data collection or infrastructure can compromise independence.
+An independent recount intentionally uses recorded outputs and needs separate
+analysis and control of the environment. The comparison reports cross-role
+output reuse even if the datum moved to another receipt field. It keeps
+actual freshness and dependency classification pending human verification
+of the source records.
+
+The matrix joins the exact claim and source experiment through the existing
+claim graph, checks the frozen methodology ledger, and checks edition
+lineage against the edition-selected run. A superseded or withdrawn edition,
+a changed claim revision, or a recorded claim alert prevents a new affirmative
+interpretation from that scope. If supplied, paired statistical assessments
+must match receipt evidence digests, method, measured value and conclusion.
+Intervals are carried as recorded. The comparer computes no probability of
+replication and performs no equivalence test.
+
+### Human decisions and follow-up scope
+
+The owner needs to ratify when fresh inputs with the original implementation
+are sufficient and which shared dependencies invalidate independence.
+An independent programme also needs an external custodian for the original
+records and protocol timestamp, attestations about shared code, data,
+institutions and infrastructure, source-rights decisions, and distinct
+scientific and editorial decision owners. A follow-up to #25 can specify and
+test authenticated custody and dependency attestations once those roles are
+assigned. The existing private Drive records were unavailable for this
+implementation.

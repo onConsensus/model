@@ -408,7 +408,8 @@ class DifferenceTest(CompareCase):
         self.assertEqual((report["outcome"], report["conclusion"]["same"]), ("DISAGREES", False))
         self.assertEqual(report["next_reviewer"]["role"], "scientific_reviewer")
         report = self.changed(lambda p: p.attempt.update(conclusion=None))
-        self.assertEqual((report["outcome"], report["conclusion"]["same"]), ("AGREES", None))
+        self.assertEqual((report["outcome"], report["conclusion"]["same"]), ("NOT_EVALUABLE", None))
+        self.assertIn("REPLICATION_CONCLUSION_MISSING", codes(report))
         self.assertIn("no conclusion to compare", report["limitations"])
 
     def test_missing_and_unplanned_metrics(self) -> None:

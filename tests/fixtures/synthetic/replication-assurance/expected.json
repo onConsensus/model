@@ -1,0 +1,18 @@
+{
+  "assessment_digest": "sha256:84d1f83df179faf57493fa3757ecc6b9942014da9a22604c8753928c77a59df6",
+  "description": "Invented receipts about an invented coin. No study was executed.",
+  "inputs": {
+    "assessment.json": "sha256:781f35257e3352a0643e7549f4d279d3f46538b8c1e54282fcdff2708ca34d62",
+    "assessments.json": "sha256:778d6fd2c00210fc97ee3735fa3208ce92847ff204689bfbefe5384b0e79d86e",
+    "attempt.json": "sha256:1673038c421bf983ee7a4304c74b7c13b01159cd613b7bbc700f08a2aed56e0a",
+    "authorization.json": "sha256:c1161f7fad4aeee2c52a77210cdddc69cd6cb0114fe925ae8766aa1779444bbb",
+    "claim-graph.json": "sha256:c2638f27f6922f3abde99b7fcb74c8253d2c396d791a7fb928195de413b3fbe3",
+    "edition.json": "sha256:f09ddd6fc96a88cf3852dffb6e1486ff61538d01541bcc6fb950aae9b70addc7",
+    "ledger.json": "sha256:61fde33e88b5e4dd89466ae99ea690cdff79b9882097bfa447060bc4ebc0d377",
+    "protocol.json": "sha256:659fa53c5713e7d1dffe92e149623ff97fe1c99b32817acfae79d747062526c8",
+    "request.json": "sha256:ed2ec658cb86210e73e06640019bc5d70a8c939856f804cbc4a7159df66b358f",
+    "source.json": "sha256:41cd461a3780ef93eaeda2b66a0875afff0ce721cbbe206e9c9ab6717685bdf2"
+  },
+  "interpretation": "INCONCLUSIVE",
+  "outcome": "AGREES"
+}

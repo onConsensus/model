@@ -189,6 +189,9 @@
     "evidence_locator": {
       "description": "Where the attempt's receipt and evidence will be kept.",
       "$ref": "../core/common.schema.json#/$defs/text"
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
     }
   }
 }
