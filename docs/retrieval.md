@@ -194,3 +194,26 @@ verified returned span. The small public set can diagnose false positives and
 lost terminology coverage. Model selection and generalization require a
 larger, independently labeled authorized corpus with less predictable
 paraphrases, competing meanings, hard negatives and versioned citations.
+
+### Preserve scientific source blocks
+
+`oc retrieve --structured-segments` builds an opt-in fresh index. It keeps
+bounded display equations, fenced code and tables intact and indexes headings
+and prose at line boundaries. Inline citations remain with their original
+paragraph. Each span uses its exact original bytes, so a locator that spans
+several blocks can still be checked. Anti-disclosure checks apply to complete
+blocks before admission. An unclosed fence or a block above the line or byte
+limit refuses that source instead of storing an incomplete section.
+
+This mode handles common Markdown forms. It does not evaluate templates or
+infer scientific relationships from notation. Use it without `--store`.
+The default persistent index stays on its existing representation until a
+separate generation migration is reviewed.
+
+`PYTHONPATH=tests:src python -m retrieval.benchmark` compares the two
+segmenters under the same scientific ranking modes and labels. On the fixed
+12-query synthetic challenge both had recall@5 of 12/12 expected items,
+16/16 valid locators, and 12/16 labeled citation support in all three modes.
+MRR@5 was 1.0 in both configurations over the ten positive queries.
+These fixtures show equivalent retrieval scores with intact source blocks.
+They do not measure performance with an actual embedding model.
