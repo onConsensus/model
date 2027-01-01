@@ -117,3 +117,67 @@ identity, authority, rights, time, math, experiment, replication and review.
   scientific states do not convey publication authority or human approval.
 - Two entries with the same second are ordered by position, but an `as_of` query
   cannot separate them.
+
+## Reasoning paths and comparisons
+
+```bash
+PYTHONPATH=src python -m oc claim conclusion tests/fixtures/synthetic/claims/reasoning \
+  --as-of 2026-01-03T00:00:00Z --explain --compare-at 2026-01-01T00:00:00Z
+```
+
+`--explain` adds an authorized graph projection and one deterministic shortest
+path to each reported vertex. The path table records a predecessor digest and
+relation for each step. The projection distinguishes claims about mechanisms,
+mathematical results, assumptions, experimental evidence and source locators.
+Evidence arrows in this projection follow the direction of explanation.
+For example, the trace starts at a conclusion, follows `derived_from` to a
+premise, follows `supports` backwards to an experiment, and follows
+`reproduces` backwards to a replication attempt. Recorded link orientation
+remains available in `evidence_links`. Source vertices terminate at recorded
+locations, including the exact revision and span digest.
+
+Claim vertices report their direct or inferred basis, independent replication
+state, human review and approval, publication, and dispute states. A
+restatement may inherit a premise's reproduction check. Its own evidence
+state remains `SUPPORTED` and the reasoning layer marks the replication
+`INHERITED`. Conditions on the reachable premises propagate as qualitative
+flags such as `RETRACTED`, `SUPERSEDED`, `ASSUMPTION_CHANGED` and
+`UNRESOLVED`. A hidden branch contributes only a `WITHHELD` flag. No
+probability is calculated or inherited.
+
+A contradiction between two claims is visible from either side. An authorized
+retraction prevents current use of all revisions of the claim, including an
+older revision requested after the retraction. An as-of query before the
+recorded retraction reconstructs the earlier view. Cyclic derivation and
+replication links are refused. Recorded counter-evidence, including failed
+replication, can remain visible where its source is authorized.
+
+`--compare-at` compares the trace against another time, optionally for
+`--compare-claim` or `--compare-revision`. It checks subject, predicate,
+qualifier, population, setting, denominator, object type and units, and the
+identities, wording and assessment of assumptions. Differences in that
+scope are listed before comparing recorded conclusions. A comparison reports
+the stated conclusions and cannot establish a statistically meaningful
+difference, causation or successful replication.
+
+The limits default to 32 premise hops, 256 assessed claims and 20,000
+structural work units. Use `--max-depth`, `--max-claims` and `--max-work`
+to configure them within the implementation ceilings. History scans, link
+visits, metadata, evidence citation expansion and rights checks consume work.
+A limit returns `NO_DECISION` with `CLAIMS_TRAVERSAL_LIMIT` and withholds the
+partial trace. Log ingestion validates the whole bounded input document
+before traversal. These limits count work performed by the tracer. Adapter
+runtime is a separate concern.
+
+The topology is reusable. Every query checks permissions for the exact
+source and locator and revalidates its observed decisions before release.
+A changed decision returns `NO_DECISION` with `CLAIMS_RIGHTS_CHANGED`, and
+withholds the whole trace. Decisions from earlier queries never authorize a
+new response. The bundled rights and review providers determine what can be
+disclosed and which receipts are in force.
+
+Run the offline traversal benchmark with the invented chains.
+
+```bash
+PYTHONPATH=tests:src python -m claims.benchmark --timing
+```
