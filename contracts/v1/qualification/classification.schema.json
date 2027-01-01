@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/classification.schema.json",
+  "title": "Custodian's metadata-only task classifications",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "qualification",
+    "reserve"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "qualification": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "family",
+          "task_type",
+          "difficulty"
+        ],
+        "properties": {
+          "item_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "family": {
+            "$ref": "../evaluation/common.schema.json#/$defs/family"
+          },
+          "task_type": {
+            "$ref": "../evaluation/common.schema.json#/$defs/task_type"
+          },
+          "difficulty": {
+            "enum": [
+              "foundational",
+              "applied",
+              "multi_step"
+            ]
+          }
+        }
+      }
+    },
+    "reserve": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "item_id",
+          "family",
+          "task_type",
+          "difficulty"
+        ],
+        "properties": {
+          "item_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "family": {
+            "$ref": "../evaluation/common.schema.json#/$defs/family"
+          },
+          "task_type": {
+            "$ref": "../evaluation/common.schema.json#/$defs/task_type"
+          },
+          "difficulty": {
+            "enum": [
+              "foundational",
+              "applied",
+              "multi_step"
+            ]
+          }
+        }
+      }
+    }
+  }
+}

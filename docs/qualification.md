@@ -143,3 +143,85 @@ training history, undocumented relationships, evaluator-process isolation,
 model behavior and correctness of unstructured prose need independent evidence.
 The private Drive references were unavailable. The website completion register
 and standards were read at revision `407419843836b239379ecd340e358ed49fcc5aee`.
+
+## Exact execution evidence and reassessment
+
+Freeze `components.source_snapshot` alongside the existing model, system,
+policy, index, evaluator environment and scorer digests. The evaluator's
+current components must name the same snapshot. The preflight also rebuilds
+readiness from the supplied release record and checks that it matches the
+freeze. Confirm that record against the authoritative CI and release sources.
+
+A protocol names an `evaluator_spec` digest. The specification commits the
+evaluator image, platform, architecture, runtime, dependency lock, scoring
+harness, isolation and determinism profiles, network mode, and thread limit.
+The protocol still binds the clock, tools and equal budget ceilings. The
+content-addressed specification is an expected environment. Confirm its
+execution and isolation with independent evidence, even when every digest
+matches.
+
+The custodian can call `build_profile(protocol, lineages, classifications)`
+in `oc.qualification.profile` with approved metadata and no answer files. It
+runs the existing overlap audit and checks that each held-out roster is
+classified exactly once. The released profile contains only aggregate family,
+task-type and difficulty counts, and commitments to the roster, protocol and
+audit. The frozen protocol and custody must agree on both cohorts. Each
+scored family needs some foundational, applied and multistep tasks. The labels
+describe direct checks, bounded application and reasoning across multiple
+dependencies respectively. An independent evaluator still verifies whether
+the labels accurately describe the cases. Reserve coverage is checked per
+family. The programme's six families and existing performance thresholds
+remain authoritative.
+
+The evaluator's run receipt names the same scored roster, source snapshot
+and evaluator specification for both routes. It binds a private metering
+receipt digest, measured per-case maxima, and observed tools for each lane.
+The gate compares ceilings and checks aggregate resource totals against
+those maxima. It also checks that predeclared metric denominators agree
+across comparable routes. Counts that depend on the response, such as the
+number of generated citations, may differ. The metering evidence and the
+case-to-response join stay with the evaluator. The gate checks the
+independently attested commitments and arithmetic.
+
+Paired comparisons use a four-cell contingency table for each family.
+Candidate and baseline margins must match the two aggregate reports. The
+report shows the difference in correctness and the exact two-sided McNemar
+probability when the recorded cases can be treated as independent and the
+discordant count is within the implemented bound. Related lineages suppress
+that probability. Existing Wilson intervals remain available for the
+marginal rates. Neither measure establishes equivalence or zero risk.
+
+```bash
+PYTHONPATH=src python -m oc qualification reassess "$freeze" \
+  --current-components "$current_components" --protocol "$protocol" \
+  --evaluator-spec "$evaluator_spec" --previous-run "$previous_run" \
+  --as-of "$review_cutoff"
+```
+
+A changed source, policy or other frozen component opens a regression review
+across the six families. The evaluator specification has a review horizon
+and a maximum age for a completed run. Either can expire an otherwise
+consistent candidate. Reassessment produces a fresh-freeze and fresh-split
+requirement when stale. It makes no split selection and grants no run or
+publication authority. Omit an unavailable run receipt to check the
+component snapshot and spec horizon. Actual result age must still be
+verified before use. Older snapshots can be inspected but remain pending
+without the updated execution evidence.
+
+The release readiness matrix records implementation separately from exact
+successful tests. The review report adds coverage and independent evaluation
+status by family, along with the applicable correctness criterion. These
+columns leave human approval pending. A real custodian, independent evaluator
+and separate owner decision remain necessary. The current review ledger
+cannot supply the required qualification decisions.
+
+## Software preparation benchmark
+
+```bash
+PYTHONPATH=src:tests python -m qualification.benchmark --repeats 25
+```
+
+The benchmark rebuilds a public handoff and a synthetic profile over 120
+invented scored-roster entries and 60 invented reserve-roster entries. It
+checks output equality on every repetition, without opening case prompts
+or keys. Timings cover metadata processing only.

@@ -23,9 +23,17 @@ from oc.evaluation.scorer import scorer_identity
 from oc.evaluation.suite import check_sealed
 from oc.evaluation.taxonomy import FAMILIES
 from oc.qualification.assurance import CRITICAL, coherent_report, rate_matches
+from oc.qualification.comparison import (
+    comparable_denominators,
+    consistent_resources,
+    observation_matches,
+    paired_comparison,
+)
 from oc.qualification.documents import check_seal, plan_digest, seal, suite_plan
+from oc.qualification.lifecycle import expiry
+from oc.qualification.profile import matches_profile
 from oc.qualification.reasons import QualificationReason as R
-from oc.qualification.release import CUSTODY, RESULT, RUN
+from oc.qualification.release import CUSTODY, RESULT, RUN, readiness
 
 METRICS = (
     "correct", "answerable_correct", "justified_refusal", "unsupported_refusal",
@@ -46,6 +54,9 @@ class Evidence:
     baseline: Any | None = None
     protocol: Any | None = None
     run: Any | None = None
+    release: Any | None = None
+    evaluator_spec: Any | None = None
+    profile: Any | None = None
 
 
 @dataclass(slots=True)
@@ -141,7 +152,10 @@ def _check_custody(review: _Review, evidence: Evidence, at: str | None) -> None:
         review.add("custody", None, R.QUALIFICATION_CUSTODY_MISSING)
         return
     check_seal("custody", custody)
-    if custody["evaluator_ref"] in review.frozen["implementers"]:
+    if (
+        custody["evaluator_ref"] in review.frozen["implementers"]
+        or custody["evaluator_ref"] == custody["custodian_ref"]
+    ):
         review.add("evaluator.independent", False, R.QUALIFICATION_SELF_EVALUATION)
     review.signed(
         "custody", CUSTODY, custody["custody_digest"], custody["custodian_ref"],
@@ -179,6 +193,7 @@ def _check_protocol(review: _Review, evidence: Evidence) -> None:
     components = frozen["components"]
     fits = (
         protocol["protocol_digest"] == components["protocol"]
+        and len({item["artifact_digest"] for item in datasets.values()}) == len(datasets)
         and datasets["qualification"]["artifact_digest"] == frozen["sealed_suite_digest"]
         and datasets["retrieval"]["artifact_digest"] == components["index"]
         and conditions["suite_digest"] == frozen["sealed_suite_digest"]
@@ -284,7 +299,15 @@ def _check_report(review: _Review, evidence: Evidence) -> str | None:
                 )
                 and baseline["families"].keys() == report["families"].keys()
             )
+            incomplete = any(
+                item["overall"]["outcomes"][kind]
+                for item in (report, baseline)
+                for kind in ("FAILED", "UNSCORABLE")
+            )
             review.add("baseline.coverage", equivalent, R.QUALIFICATION_NO_BASELINE)
+            if equivalent and not incomplete:
+                review.add("baseline.denominators", comparable_denominators(report, baseline),
+                           R.QUALIFICATION_COMPARISON_MISMATCH)  # fmt: skip
             gains = [
                 item["overall"]["rates"]["correct"]["numerator"] for item in (report, baseline)
             ]  # fmt: skip
@@ -310,8 +333,12 @@ def _check_report(review: _Review, evidence: Evidence) -> str | None:
     return str(outcome["outcome"])
 
 
+def _consistent(report: Mapping[str, Any]) -> bool:
+    return coherent_report(report) and consistent_resources(report)
+
+
 def _check_summary(review: _Review, report: Mapping[str, Any], scope: str) -> bool:
-    consistent = coherent_report(report)
+    consistent = _consistent(report)
     review.add(f"{scope}.summary", consistent, R.QUALIFICATION_REPORT_INCONSISTENT)
     overall = report["overall"]
     incomplete = any(overall["outcomes"].get(name, 0) for name in ("FAILED", "UNSCORABLE"))
@@ -381,6 +408,100 @@ def _check_run(review: _Review, evidence: Evidence) -> None:
     )  # fmt: skip
 
 
+def _passes(review: _Review, *names: str) -> bool:
+    passed = {item["check"] for item in review.checks if item["outcome"] == "PASS"}
+    return all(name in passed for name in names)
+
+
+def _check_execution_scope(review: _Review, evidence: Evidence, at: str | None) -> None:
+    protocol = evidence.protocol
+    if protocol is None:
+        return
+    frozen, spec = review.frozen, evidence.evaluator_spec
+    if (
+        spec is None
+        or evidence.release is None
+        or evidence.profile is None
+        or "source_snapshot" not in frozen["components"]
+        or "evaluator_spec_digest" not in protocol
+    ):
+        review.add("scope.evidence", None, R.QUALIFICATION_EXECUTION_EVIDENCE_MISSING)
+        return
+    check_seal("evaluator_spec", spec)
+    ready = readiness(evidence.release)
+    review.add("scope.release", ready["outcome"] == "READY"
+               and ready["readiness_digest"] == frozen["readiness_digest"],
+               R.QUALIFICATION_NOT_READY)  # fmt: skip
+    times = (frozen["frozen_on"], at or review.as_of, review.as_of)
+    review.add(
+        "scope.clock",
+        parse_time(times[0]) <= parse_time(times[1]) <= parse_time(times[2]),
+        R.QUALIFICATION_RUN_MISMATCH,
+    )
+    review.add(
+        "scope.expiry",
+        not expiry(
+            spec, review.as_of, finished_at=evidence.run["finished_at"] if evidence.run else None
+        ),
+        R.QUALIFICATION_EXPIRED,
+    )
+    review.add(
+        "scope.environment",
+        protocol["evaluator_spec_digest"] == spec["evaluator_spec_digest"]
+        and frozen["components"]["environment"] == spec["environment_image"]
+        and frozen["components"]["source_snapshot"]
+        == protocol["conditions"]["source_snapshot_digest"],
+        R.QUALIFICATION_ENVIRONMENT_MISMATCH,
+    )
+    custody, audit = evidence.custody, evidence.contamination
+    if (
+        custody is not None
+        and audit is not None
+        and _passes(review, "suite.composition", "reserve", "leakage")
+    ):
+        profile = check_seal("profile", evidence.profile)
+        review.add(
+            "scope.coverage",
+            matches_profile(profile, custody, protocol, audit),
+            R.QUALIFICATION_COVERAGE_INVALID,
+        )
+
+
+def _check_observations(review: _Review, evidence: Evidence) -> dict[str, Any]:
+    ran, spec, profile = evidence.run, evidence.evaluator_spec, evidence.profile
+    protocol, report, baseline = evidence.protocol, evidence.report, evidence.baseline
+    if (
+        ran is None
+        or spec is None
+        or profile is None
+        or protocol is None
+        or report is None
+        or baseline is None
+        or not _passes(review, "run.receipt", "scope.environment", "scope.coverage")
+    ):
+        return {}
+    if "observations" not in ran:
+        review.add("run.observations", None, R.QUALIFICATION_EXECUTION_EVIDENCE_MISSING)
+        return {}
+    conditions = protocol["conditions"]
+    observed = ran["observations"]
+    for lane, lane_report, model in (
+        ("candidate", report, review.frozen["components"]["model"]),
+        ("baseline", baseline, None),
+    ):
+        review.add(
+            f"run.{lane}.limits",
+            observation_matches(observed[lane], lane_report, conditions=conditions, profile=profile,
+                                spec_digest=spec["evaluator_spec_digest"], model_digest=model),
+            R.QUALIFICATION_RUN_OBSERVATION_MISMATCH,
+        )  # fmt: skip
+    if not _passes(review, "report.summary", "baseline.summary", "baseline.coverage"):
+        return {}
+    comparison = paired_comparison(report, baseline, observed["paired"])
+    review.add("run.paired", comparison is not None, R.QUALIFICATION_COMPARISON_MISMATCH)
+    return comparison or {}
+
+
 def _resources(report: Mapping[str, Any] | None) -> dict[str, Any] | None:
     if report is None:
         return None
@@ -440,6 +561,7 @@ def _preconditions(review: _Review, evidence: Evidence, at: str | None = None) -
     _check_protocol(review, evidence)
     _check_custody(review, evidence, at)
     _check_leaks(review, evidence)
+    _check_execution_scope(review, evidence, at)
     runs = review.decisions(RUN, frozen["freeze_digest"], at)
     independent = {custody["evaluator_ref"], custody["custodian_ref"]} if custody else set()
     current = {item.receipt_digest for item in review.decisions(RUN, frozen["freeze_digest"])}
@@ -488,11 +610,11 @@ def review_candidate(
     _preconditions(review, evidence, evidence.run["started_at"] if evidence.run else None)
     criteria = _check_report(review, evidence)
     _check_run(review, evidence)
+    paired = _check_observations(review, evidence)
     report = evidence.report
-    candidate_summary = report if report and coherent_report(report) else None
-    baseline_summary = (
-        evidence.baseline if evidence.baseline and coherent_report(evidence.baseline) else None
-    )
+    candidate_summary = report if report and _passes(review, "report.summary") else None
+    baseline_summary = evidence.baseline if _passes(review, "baseline.summary") else None
+    outcome = _outcome(review.checks, criteria)
     corrections = evidence.run.get("reviewer_corrections") if evidence.run else None
     return seal(
         "verdict",
@@ -505,7 +627,19 @@ def review_candidate(
             else None,
             "custody_digest": evidence.custody["custody_digest"] if evidence.custody else None,
             "as_of": as_of,
-            "outcome": _outcome(review.checks, criteria),
+            "outcome": outcome,
+            "paired_comparison": paired
+            if _passes(
+                review,
+                "result",
+                "run.paired",
+                "scope.coverage",
+                "run.candidate.limits",
+                "run.baseline.limits",
+                "baseline.denominators",
+            )
+            else {},
+            "capabilities": _capabilities(review, evidence, candidate_summary, outcome),
             "checks": review.checks,
             "metrics": telemetry_metrics(candidate_summary) if candidate_summary else None,
             "baseline_metrics": telemetry_metrics(baseline_summary) if baseline_summary else None,
@@ -523,3 +657,35 @@ def review_candidate(
             "grants_publication": False,
         },
     )
+
+
+def _capabilities(
+    review: _Review,
+    evidence: Evidence,
+    report: Mapping[str, Any] | None,
+    outcome: str,
+) -> dict[str, Any]:
+    floor = evidence.criteria["min_correct_ppm"]
+    evaluated = outcome in ("PROPOSE_SUPERVISED_USE", "BELOW_CRITERIA") and _passes(
+        review, "result", "run.paired"
+    )
+    capabilities = {}
+    for family in FAMILIES:
+        rates = report["families"].get(family, {}).get("rates", {}) if report else {}
+        score = rates.get("correct")
+        criteria = "NOT_MEASURED"
+        if score and score["denominator"] and evaluated:
+            criteria = (
+                "MET"
+                if score["numerator"] * 1_000_000 >= (floor * score["denominator"])
+                else "BELOW_CRITERIA"
+            )
+        capabilities[family] = {
+            "frozen_coverage": "RECORDED" if _passes(review, "scope.coverage") else "PENDING",
+            "independently_evaluated": "RECORDED" if evaluated else "PENDING",
+            "human_approved": "PENDING",
+            "min_correct_ppm": floor,
+            "observed_correct_ppm": score["rate_ppm"] if score else None,
+            "criteria": criteria,
+        }
+    return capabilities

@@ -1,0 +1,133 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/qualification/profile.schema.json",
+  "title": "Privacy-reduced aggregate of the scored and reserve cohort",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "protocol_digest",
+    "contamination_digest",
+    "qualification_case_set_digest",
+    "reserve_case_set_digest",
+    "qualification",
+    "reserve",
+    "profile_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "protocol_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "contamination_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "qualification_case_set_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "reserve_case_set_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "qualification": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cases",
+          "task_types",
+          "difficulty"
+        ],
+        "properties": {
+          "cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "task_types": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "difficulty": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "foundational",
+              "applied",
+              "multi_step"
+            ],
+            "properties": {
+              "foundational": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "applied": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "multi_step": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "reserve": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "cases",
+          "task_types",
+          "difficulty"
+        ],
+        "properties": {
+          "cases": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "task_types": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "difficulty": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "foundational",
+              "applied",
+              "multi_step"
+            ],
+            "properties": {
+              "foundational": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "applied": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "multi_step": {
+                "type": "integer",
+                "minimum": 0
+              }
+            }
+          }
+        }
+      }
+    },
+    "profile_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}

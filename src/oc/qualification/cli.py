@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Any
 
 from oc.core.canonical import load_file, loads
 from oc.core.cli import NO_DECISION, OK, emit
@@ -14,6 +15,7 @@ from oc.core.interfaces import HumanDecision
 from oc.core.paths import read_below
 from oc.evaluation.criteria import load_criteria
 from oc.qualification.gate import Evidence, review_candidate
+from oc.qualification.lifecycle import reassessment
 from oc.qualification.reasons import QualificationReason as R
 from oc.qualification.release import freeze, handoff_manifest, readiness
 
@@ -46,8 +48,20 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     review.add_argument("--as-of", required=True)
     review.add_argument("--current-components", type=Path, help="component digests as they are now")
     review.add_argument("--criteria", type=Path)
-    for name in ("custody", "contamination", "report", "baseline", "protocol", "run"):
+    for name in (
+        "custody", "contamination", "report", "baseline", "protocol", "run",
+        "release", "profile", "evaluator-spec",
+    ):  # fmt: skip
         review.add_argument(f"--{name}", type=Path)
+    assess = actions.add_parser("reassess", help="plan regression qualification after a change")
+    assess.add_argument("freeze", type=Path)
+    assess.add_argument("--as-of", required=True)
+    for name in ("current-components", "protocol", "evaluator-spec", "previous-run"):
+        assess.add_argument(f"--{name}", type=Path)
+
+
+def _optional(path: Path | None) -> Any:
+    return load_file(path) if path else None
 
 
 def _run(args: argparse.Namespace) -> int:
@@ -62,6 +76,18 @@ def _run(args: argparse.Namespace) -> int:
             sealed_suite_digest=args.sealed_suite_digest, implementers=args.implementer,
         ))  # fmt: skip
         return OK
+    if args.action == "reassess":
+        try:
+            emit(reassessment(
+                load_file(args.freeze), _optional(args.current_components), args.as_of,
+                protocol=_optional(args.protocol), spec=_optional(args.evaluator_spec),
+                previous_run=_optional(args.previous_run),
+            ))  # fmt: skip
+        except OcError:
+            raise OcError(
+                R.QUALIFICATION_DOCUMENT_INVALID, "invalid qualification evidence"
+            ) from None
+        return NO_DECISION
     criteria = load_file(args.criteria) if args.criteria else load_criteria("qualification")
     if args.action == "handoff":
         frozen = load_file(args.freeze) if args.freeze else None
@@ -86,6 +112,9 @@ def _run(args: argparse.Namespace) -> int:
                 "baseline",
                 "protocol",
                 "run",
+                "release",
+                "profile",
+                "evaluator_spec",
             )
             if (path := getattr(args, name)) is not None
         }

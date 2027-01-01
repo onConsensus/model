@@ -2,42 +2,62 @@
   "areas": [
     {
       "area": "claims",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [],
       "missing_interfaces": [],
       "outcome": "READY",
-      "reason_codes": []
+      "reason_codes": [],
+      "tested": "RECORDED"
     },
     {
       "area": "index",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [],
       "missing_interfaces": [],
       "outcome": "READY",
-      "reason_codes": []
+      "reason_codes": [],
+      "tested": "RECORDED"
     },
     {
       "area": "retrieval",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [],
       "missing_interfaces": [],
       "outcome": "READY",
-      "reason_codes": []
+      "reason_codes": [],
+      "tested": "RECORDED"
     },
     {
       "area": "review",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [],
       "missing_interfaces": [],
       "outcome": "READY",
-      "reason_codes": []
+      "reason_codes": [],
+      "tested": "RECORDED"
     },
     {
       "area": "router",
+      "human_approved": "PENDING",
+      "implemented": "RECORDED",
+      "independently_evaluated": "PENDING",
       "missing_checks": [],
       "missing_interfaces": [],
       "outcome": "READY",
-      "reason_codes": []
+      "reason_codes": [],
+      "tested": "RECORDED"
     }
   ],
   "outcome": "READY",
-  "readiness_digest": "sha256:c4c05f51b35e29492d9de177addf5eb9d5afc3daaf20195d34958e6da3c1d719",
+  "readiness_digest": "sha256:0e8a19b0501391e7d6938485a70c2e11f8478adf441459ffc6421c772a5c964c",
   "release_digest": "sha256:227a4592cae367f2e9e9921b321e3a24117ab001b8b92686426bd04a78ce3760",
   "schema_version": "1.0",
   "uncovered_issues": []

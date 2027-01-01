@@ -56,7 +56,9 @@
     },
     "evidence_required": {
       "type": "array",
-      "items": {"$ref": "../core/common.schema.json#/$defs/id"},
+      "items": {
+        "$ref": "../core/common.schema.json#/$defs/id"
+      },
       "uniqueItems": true
     },
     "limitations": {
@@ -95,6 +97,9 @@
     },
     "handoff_digest": {
       "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "readiness_matrix": {
+      "$ref": "readiness.schema.json#/properties/areas"
     }
   }
 }

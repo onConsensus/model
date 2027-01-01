@@ -7,7 +7,7 @@ from oc.core.canonical import pretty
 from oc.evaluation.criteria import load_criteria
 from oc.evaluation.suite import Suite
 from oc.evaluation.taxonomy import FAMILIES
-from oc.qualification.documents import suite_plan
+from oc.qualification.documents import seal, suite_plan
 from oc.qualification.reasons import QualificationReason as R
 from oc.qualification.release import freeze, handoff, readiness
 from oc_testing import Case, read_tree, run_cli, write_tree
@@ -84,6 +84,12 @@ class Readiness(Case):
         suite = Suite.load(evaluation_bundles.ROOT)
         package = handoff(found, None, suite, load_criteria("qualification"))
         self.assertIn(R.QUALIFICATION_NOT_PUBLISHED, package["open_items"])
+
+    def test_empty_self_sealed_readiness_cannot_freeze(self) -> None:
+        ready = readiness(release())
+        forged = seal("readiness", {k: v for k, v in ready.items() if k != "readiness_digest"}
+                      | {"areas": []})  # fmt: skip
+        self.assertReason(R.QUALIFICATION_NOT_READY, frozen, forged)
 
     def test_freeze_needs_the_current_scorer(self) -> None:
         old = components() | {"scorer": name("old scorer")}
