@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/reasoning_suite.schema.json",
+  "title": "Versioned public reasoning diagnostics",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "diagnostic",
+    "suite_digest",
+    "cases",
+    "pairs"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "diagnostic": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "cases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "case_id",
+          "domain",
+          "limitations"
+        ],
+        "properties": {
+          "case_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "domain": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "limitations": {
+            "type": "array",
+            "items": {
+              "$ref": "../core/common.schema.json#/$defs/id"
+            },
+            "uniqueItems": true,
+            "maxItems": 100
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 256
+    },
+    "pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "parent",
+          "variant",
+          "relation",
+          "question_id"
+        ],
+        "properties": {
+          "parent": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "variant": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "relation": {
+            "enum": [
+              "INVARIANT",
+              "CHANGES"
+            ]
+          },
+          "question_id": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          }
+        }
+      },
+      "maxItems": 256
+    }
+  }
+}

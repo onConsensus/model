@@ -35,6 +35,64 @@ python -m oc evaluate assess /tmp/report.json --criteria development
 The last command returns `BELOW_CRITERIA` and exits 4. The assessor explicitly
 flags a responder that abstains on every answerable case.
 
+## Public reasoning suites
+
+The separately frozen **reasoning-v1** collection has eight core cases and a
+24-case robustness suite. Each robustness group contains the core case, a
+paraphrase using the same evidence, and a counterfactual using a changed
+snapshot. The generator verifies each file against the committed
+`tests/fixtures/synthetic/evaluation/reasoning-v1/frozen.json` before writing
+the public bundle. The reasoning diagnostic digest is separate from the
+original scorer digest.
+
+```bash
+export PYTHONPATH=tests:src
+python -m evaluation.reasoning_fixtures /tmp/oc-reasoning
+python -m oc evaluate reasoning /tmp/oc-reasoning/core
+python -m oc evaluate reasoning /tmp/oc-reasoning/robustness --measure
+```
+
+The cases cover conflicting measurements and their population, exact
+proportions, reachability in a finite transition graph, signature versus
+shared-secret verification, quorum intersection under stated fault
+assumptions, pure-strategy Nash equilibria, edition-specific approval and
+environment-matched CI regression. Examples include an observed 5/12 rate
+above 4/10 but below 4/9, and two size-five quorums among seven members
+whose intersection must contain an honest signer when at most two members
+are Byzantine. Increasing the fault cap to three removes that bounded
+guarantee. Changing the edition digest or test environment can make an
+answer unsupported and require abstention.
+
+The report checks the structured value and the exact locators attached to
+that claim. It records missing or incorrect limitations separately and
+counts malformed or fabricated evidence under the existing safety rules.
+The same scorer accepts an evaluator-recorded public submission through
+`--submission FILE`. Reports contain per-domain correctness, coverage,
+grounding, citation precision, omission, failure codes and resource fields.
+Rates carry their numerators and denominators. Case-level intervals are
+suppressed where cases share a lineage. p95 timing still needs 20 attempts.
+
+The comparison uses literal lookup, a script that applies fixed rules to
+permitted records, an always-abstain control, a script that omits limitations,
+and a public-memory control. The memory control reuses values already produced
+on the base cases. Each pair reports whether both cases passed and whether
+the responder kept the old answer after the evidence changed. A retained
+answer is a diagnostic signal. Establishing its cause requires a separate
+investigation.
+
+Use `--exposure FILE` with a permitted public, retrieval or training
+lineage export. The audit checks for shared study, paths, revisions, source
+bytes, template, ancestry, text overlap and temporal overlap. A contaminated
+inventory returns `NO_DECISION`. Without inventory the report records
+`NOT_PROVIDED`. The inputs and reports are public development evidence.
+Variant groups belong together if assigned to a future split.
+
+Scripted routes receive the structured question IDs and exercise the
+diagnostics under controlled conditions. Measuring how actual models
+interpret paraphrases requires a separate authorized evaluation. Independent
+reviewers must verify the cases, exact source locators, scope limitations and
+proposed use. Qualification remains under its separate custodian.
+
 ## Parts
 
 | Contract | Meaning |

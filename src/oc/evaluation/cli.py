@@ -13,6 +13,7 @@ from oc.evaluation.criteria import assess, load_criteria
 from oc.evaluation.harness import run
 from oc.evaluation.lineage import contamination, suite_lineage
 from oc.evaluation.mock import ROUTES, responder
+from oc.evaluation.reasoning import benchmark_reasoning, score_reasoning
 from oc.evaluation.report import aggregate, attach_review_effort, compare, score_submission
 from oc.evaluation.scorer import require_current_scorer
 from oc.evaluation.suite import KeyStore, Suite, composition
@@ -43,6 +44,12 @@ def _configure(parser: argparse.ArgumentParser) -> None:
     bench = actions.add_parser("benchmark", help="compare routes on the fixed 30 public cases")
     bench.add_argument("suite", type=Path)
     bench.add_argument("--measure", action="store_true", help="measure wall and process CPU time")
+    reasoning = actions.add_parser("reasoning", help="run a public reasoning development suite")
+    reasoning.add_argument("suite", type=Path)
+    mode = reasoning.add_mutually_exclusive_group()
+    mode.add_argument("--measure", action="store_true", help="measure wall and process CPU time")
+    mode.add_argument("--submission", type=Path, help="score a supplied public submission")
+    reasoning.add_argument("--exposure", action="append", type=Path, default=[])
     actions.add_parser("plan", help="print the public specification for independent qualification")
 
 
@@ -88,6 +95,16 @@ def _run(args: argparse.Namespace) -> int:
         emit(suite_lineage(Suite.load(args.suite)))
     elif args.action == "benchmark":
         emit(benchmark(args.suite, measure=args.measure))
+    elif args.action == "reasoning":
+        exposure = [load_file(path) for path in args.exposure]
+        report = (
+            score_reasoning(args.suite, load_file(args.submission), exposure=exposure)
+            if args.submission
+            else benchmark_reasoning(args.suite, measure=args.measure, exposure=exposure)
+        )
+        emit(report)
+        if report["exposure"].get("outcome") == "CONTAMINATED":
+            return NO_DECISION
     elif args.action == "plan":
         emit(qualification_plan())
     else:

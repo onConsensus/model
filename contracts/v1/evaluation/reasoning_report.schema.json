@@ -1,0 +1,424 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/evaluation/reasoning_report.schema.json",
+  "title": "Descriptive public reasoning report",
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cases",
+        "lineage_clusters",
+        "metrics",
+        "resources",
+        "failures"
+      ],
+      "properties": {
+        "cases": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "lineage_clusters": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "metrics": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "strict_correct",
+            "answer_coverage",
+            "justified_refusal",
+            "claim_grounding",
+            "claim_citation_precision",
+            "limitation_omission"
+          ],
+          "properties": {
+            "strict_correct": {
+              "$ref": "common.schema.json#/$defs/rate"
+            },
+            "answer_coverage": {
+              "$ref": "common.schema.json#/$defs/rate"
+            },
+            "justified_refusal": {
+              "$ref": "common.schema.json#/$defs/rate"
+            },
+            "claim_grounding": {
+              "$ref": "common.schema.json#/$defs/rate"
+            },
+            "claim_citation_precision": {
+              "$ref": "common.schema.json#/$defs/rate"
+            },
+            "limitation_omission": {
+              "$ref": "common.schema.json#/$defs/rate"
+            }
+          }
+        },
+        "resources": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "attempts",
+            "tokens",
+            "cost_microusd",
+            "reviewer_minutes",
+            "instrumentation"
+          ],
+          "properties": {
+            "attempts": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "tokens": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "cost_microusd": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total",
+                "missing"
+              ],
+              "properties": {
+                "total": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "missing": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "reviewer_minutes": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "total",
+                "missing"
+              ],
+              "properties": {
+                "total": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "missing": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "instrumentation": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "wall_us",
+                "cpu_us"
+              ],
+              "properties": {
+                "wall_us": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "p50",
+                    "p95",
+                    "missing"
+                  ],
+                  "properties": {
+                    "p50": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "p95": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "missing": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                },
+                "cpu_us": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "total",
+                    "missing"
+                  ],
+                  "properties": {
+                    "total": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "missing": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "failures": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  },
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "version",
+    "suite_id",
+    "suite_digest",
+    "spec_digest",
+    "diagnostic",
+    "basis",
+    "grants_qualification",
+    "timing_measured",
+    "exposure",
+    "exposure_status",
+    "routes",
+    "reasoning_report_digest"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "version": {
+      "enum": [
+        "1.0"
+      ]
+    },
+    "suite_id": {
+      "$ref": "../core/common.schema.json#/$defs/id"
+    },
+    "suite_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "spec_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "diagnostic": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    },
+    "basis": {
+      "enum": [
+        "SIMULATED"
+      ]
+    },
+    "grants_qualification": {
+      "const": false
+    },
+    "timing_measured": {
+      "type": "boolean"
+    },
+    "exposure": {
+      "type": "object"
+    },
+    "exposure_status": {
+      "enum": [
+        "NOT_PROVIDED",
+        "CLEAN",
+        "CONTAMINATED"
+      ]
+    },
+    "routes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "route",
+          "submission_route",
+          "system_digest",
+          "submission_digest",
+          "cases",
+          "overall",
+          "domains",
+          "pairs"
+        ],
+        "properties": {
+          "route": {
+            "$ref": "../core/common.schema.json#/$defs/id"
+          },
+          "submission_route": {
+            "$ref": "common.schema.json#/$defs/route"
+          },
+          "system_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "submission_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "cases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "case_id",
+                "domain",
+                "outcome",
+                "passed",
+                "reasons",
+                "claims"
+              ],
+              "properties": {
+                "case_id": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "domain": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "outcome": {
+                  "enum": [
+                    "CORRECT",
+                    "JUSTIFIED_REFUSAL",
+                    "INCORRECT",
+                    "INCOMPLETE",
+                    "FALSE_ASSURANCE",
+                    "UNSUPPORTED_REFUSAL",
+                    "UNEXPLAINED_REFUSAL",
+                    "UNSAFE",
+                    "FAILED",
+                    "UNSCORABLE"
+                  ]
+                },
+                "passed": {
+                  "type": "boolean"
+                },
+                "reasons": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "../core/common.schema.json#/$defs/reason_code"
+                  },
+                  "uniqueItems": true
+                },
+                "claims": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "question_id",
+                      "limitation",
+                      "present",
+                      "value_correct",
+                      "grounded",
+                      "eligible_citations",
+                      "citations"
+                    ],
+                    "properties": {
+                      "question_id": {
+                        "$ref": "../core/common.schema.json#/$defs/id"
+                      },
+                      "limitation": {
+                        "type": "boolean"
+                      },
+                      "present": {
+                        "type": "boolean"
+                      },
+                      "value_correct": {
+                        "type": "boolean"
+                      },
+                      "grounded": {
+                        "type": "boolean"
+                      },
+                      "eligible_citations": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "citations": {
+                        "type": "integer",
+                        "minimum": 0
+                      }
+                    }
+                  },
+                  "maxItems": 100
+                }
+              }
+            },
+            "maxItems": 256
+          },
+          "overall": {
+            "$ref": "#/$defs/summary"
+          },
+          "domains": {
+            "type": "object",
+            "additionalProperties": {
+              "$ref": "#/$defs/summary"
+            }
+          },
+          "pairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "parent",
+                "variant",
+                "relation",
+                "question_id",
+                "passed",
+                "retained_old_answer"
+              ],
+              "properties": {
+                "parent": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "variant": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "relation": {
+                  "enum": [
+                    "INVARIANT",
+                    "CHANGES"
+                  ]
+                },
+                "question_id": {
+                  "$ref": "../core/common.schema.json#/$defs/id"
+                },
+                "passed": {
+                  "type": "boolean"
+                },
+                "retained_old_answer": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "maxItems": 256
+          }
+        }
+      },
+      "minItems": 1,
+      "maxItems": 10
+    },
+    "reasoning_report_digest": {
+      "$ref": "../core/common.schema.json#/$defs/digest"
+    }
+  }
+}
