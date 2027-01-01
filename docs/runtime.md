@@ -3,9 +3,10 @@
 `oc.runtime` defines how a local model would be started, called and measured.
 Refers to [#28](https://github.com/onConsensus/model/issues/28).
 
-**Nothing here downloads, starts or calls a model.** Only the fake adapter
-answers. The real adapters write a command for a person to review and refuse to
-generate (`RUNTIME_LIVE_DISABLED`).
+The command-line capacity tools and standard adapters prepare launch plans.
+The fake adapter answers in offline tests. A separate, owner-scoped Python
+entry point can call an already running llama.cpp server for one approved
+public development request. No runtime is downloaded or started here.
 
 ## Calling a model
 
@@ -201,3 +202,94 @@ artifact for qualification. The matrix and fixtures leave this step open.
 - The adapters have not been run against real servers.
 - Private local compute roadmap and E07 resource records were unavailable.
   Development and regression cases use invented artifacts and measurements.
+
+## Owner-scoped local development gateway
+
+The optional Python entry point `oc.runtime.development.run_public_development`
+makes a real HTTP completion request to an operator-started llama.cpp server.
+The ordinary adapter methods and the `capacity` CLI remain dry-run interfaces.
+The gateway has one fixed destination host, the numeric IPv4 loopback address.
+It uses one port supplied by the local operator, sends one text completion
+request, and cannot follow redirects, select another host, start a server or
+download weights. The response is buffered until the terminal event and
+usage agree with the request. The socket is closed on cancellation or deadline.
+Server-side cancellation is a separate capability that has to be verified on
+the actual server build.
+
+### To prepare an authorized first run
+
+1. On a trusted, network-isolated workstation, obtain approval for the exact
+   llama.cpp build and local GGUF snapshot. Record the router card, artifact
+   manifest, tokenizer and template revisions, license, memory limits and
+   backend capability. Keep them outside version control when private.
+   Prepare a pinned tokenizer callback that applies the exact same
+   special-token rules as the server. Do not substitute a word estimate.
+2. Run `oc capacity verify-artifact record.json /local/model --card card.json`
+   and `oc capacity launch-review` for one slot. Print and independently
+   review the installed server's supported flags. With an already installed
+   compatible build and the approved GGUF, the process is started by the
+   operator, for example:
+
+   ```bash
+   llama-server --host 127.0.0.1 --port 9090 --parallel 1 --ctx-size 4096 \
+     --alias onconsensus-public-dev --model /local/model/model.gguf
+   ```
+
+Use an exclusive local serving slot and explicit resource isolation outside
+this client. It serializes its own process only. Attest the loaded
+   weights and backend build, selected tokenizer, current memory allocation,
+   server alias, loopback binding and egress controls on that host. A server's
+   alias and reported token counts alone cannot authenticate its loaded model.
+3. Build an `InferenceRequest` from a public or synthetic approved prompt.
+   Compute the exact review subject with `LocalDevelopment.scope`. Use the
+   trusted #6 registry to obtain a time-limited `generation_activation` from
+   the release owner for this digest. A changed input, capability snapshot,
+   alias, port or output budget needs a separate activation. The calling
+   operator supplies the current trusted UTC timestamp, the real review
+   registry, and the pinned tokenizer. A self-created registry does not
+   convey permission.
+
+   ```python
+   from threading import Event
+
+   from oc.runtime.adapters import InferenceRequest
+   from oc.runtime.development import LocalDevelopment, run_public_development
+   from oc.runtime.scheduling import discover
+
+   request = InferenceRequest(approved_public_prompt, max_output_tokens=128)
+   settings = LocalDevelopment(9090, "onconsensus-public-dev", timeout_ms=15000)
+   capability = discover(artifact, metadata, as_of=current_utc)
+   review_subject = settings.scope(
+       request,
+       artifact_digest=capability.artifact_digest,
+       capability_digest=capability.metadata_digest,
+   )
+   # After an independent owner decision is recorded for review_subject:
+   completion = run_public_development(
+       settings,
+       request,
+       artifact=artifact,
+       artifact_directory=model_directory,
+       card=router_card,
+       metadata=metadata,
+       reviews=trusted_reviews,
+       as_of=current_utc,
+       count_tokens=pinned_tokenizer,
+       cancel=Event(),
+   )
+   ```
+
+4. Keep generated text in local development storage. The typed exchange receipt
+   gives scope, artifact, activation, capability and output digests and token
+   counts. Hold the model/process attestation alongside it to establish a live
+   run. Preserve failed attempts separately in the operations harness. Compare
+   measured throughput, latency, context limits and peak memory only after
+   collecting real measurements under the approved #28 protocol.
+
+The protocol tests use a synthetic loopback peer with no weights. They supply
+no evidence of model competence or backend compatibility. This path currently
+supports llama.cpp text completion with server-sent events and usage,
+declines private or dynamic prompt scopes by requiring exact owner approval,
+and provides no remote fallback. Ollama, MLX-LM and vLLM still need separate
+protocol verification and authorization. Structured tool dispatch remains
+a separate boundary.
