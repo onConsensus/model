@@ -1,0 +1,69 @@
+{
+  "entries": [
+    {
+      "at": "2026-01-01T00:00:00Z",
+      "body": {
+        "capabilities": [
+          "release_owner"
+        ],
+        "controller": "fixture-custodian",
+        "identity_ref": "fixture-custodian",
+        "kind": "human"
+      },
+      "kind": "identity",
+      "previous": null
+    },
+    {
+      "at": "2026-01-02T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-02T00:00:00Z",
+        "decision_type": "register_confirmation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-custodian",
+        "outcome": "APPROVE",
+        "receipt_id": "fixture-schema-confirmation-1",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-custodian",
+          "statement": "oc-decision: APPROVE register_confirmation sha256:03a19694b6d291a7334701f9c5efd3b5937964dae132343f4040552fe281ab79"
+        },
+        "subject_digest": "sha256:03a19694b6d291a7334701f9c5efd3b5937964dae132343f4040552fe281ab79",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:f2485649724f9e42434bec1e58071b4ce3b09cddc5a09cbf500c8f821aba30d5"
+    },
+    {
+      "at": "2026-01-02T00:00:00Z",
+      "body": {
+        "conflicts": [],
+        "decided_at": "2026-01-02T00:00:00Z",
+        "decision_type": "register_confirmation",
+        "evidence": [],
+        "expires": null,
+        "identity_ref": "fixture-custodian",
+        "outcome": "APPROVE",
+        "receipt_id": "fixture-schema-confirmation-2",
+        "role": "release_owner",
+        "source": {
+          "author_type": "user",
+          "edited": false,
+          "permalink": "https://example.invalid/comment/1",
+          "posted_by": "fixture-custodian",
+          "statement": "oc-decision: APPROVE register_confirmation sha256:ee64266a216d63c4db0636d0402e348b5c534fda74908595cab27e0e9911550e"
+        },
+        "subject_digest": "sha256:ee64266a216d63c4db0636d0402e348b5c534fda74908595cab27e0e9911550e",
+        "supersedes": null
+      },
+      "kind": "receipt",
+      "previous": "sha256:42a4296bd8bc405ea9717eb4eb912de155487d0e0c32a8d6ff67c32825072245"
+    }
+  ],
+  "project": "onconsensus",
+  "schema_version": "1.0"
+}

@@ -19,6 +19,9 @@ from oc.core.errors import OcError, Reason
 from oc.core.interfaces import ReviewRegistry
 from oc.core.paths import MAX_SOURCE_BYTES
 from oc.core.schema import validate
+from oc.recovery.assessment import assess_row, sync_plan
+from oc.recovery.matching import TitleLookup, similar, title_terms
+from oc.recovery.migration import profile_delta
 from oc.recovery.reasons import RecoveryReason as R
 from oc.recovery.records import readiness
 from oc.recovery.register import (
@@ -39,6 +42,8 @@ IDENTITY_CODES = frozenset(
         R.RECOVERY_ID_COLLISION,
         R.RECOVERY_ID_NEAR_MATCH,
         R.RECOVERY_ALIAS_CONFLICT,
+        R.RECOVERY_METADATA_NEAR_MATCH,
+        R.RECOVERY_RESULT_CONFLICT,
     }
 )
 
@@ -54,6 +59,10 @@ class Known:
     source_key: str | None
     claim_key: str | None
     resource_id: str | None
+    title: str
+    outcome: tuple[str, str | None, str | None, str | None] | None
+    mapped_digest: str | None
+    targets: tuple[str, ...]
     identity_codes: frozenset[R] = frozenset()
 
 
@@ -61,22 +70,66 @@ def report_digest(report: Mapping[str, Any]) -> str:
     return digest_object("recovery.report", dict(report))
 
 
-def _history(
+def _eligible(
     reports: Iterable[Mapping[str, Any]],
-    profile: str | None,
+    profiles: Sequence[Mapping[str, Any]],
     as_of: str,
-) -> dict[str, list[Known]]:
-    found: dict[str, dict[tuple[str, str], Known]] = {tab: {} for tab in TABS}
+) -> list[Mapping[str, Any]]:
+    by_digest = {profile_digest(profile): profile for profile in profiles}
+    eligible = []
     for report in reports:
         check_report(report)
+        profile = by_digest.get(report["profile_digest"])
+        source = report["source"]
         if (
-            profile is None
-            or report["profile_digest"] != profile
-            or report["status"] != "DRY_RUN"
-            or parse_time(report["as_of"]) > parse_time(as_of)
-            or not report["source"].get("sheets")
+            profile is not None
+            and report["status"] == "DRY_RUN"
+            and report["project"] == profile["project"]
+            and parse_time(source["exported_at"])
+            <= parse_time(report["as_of"])
+            <= parse_time(as_of)
+            and all(
+                source.get(key) == profile[key]
+                for key in ("register_id", "register_version", "custodian_ref")
+            )
+            and all(
+                (sheet := source.get("sheets", {}).get(tab)) is not None
+                and sheet["id"] == profile[tab].get("sheet_id")
+                and sheet["header_digest"]
+                == digest_object("recovery.header", profile[tab]["columns"])
+                for tab in TABS
+            )
         ):
-            continue
+            eligible.append(report)
+    return sorted(
+        eligible, key=lambda report: (report["source"]["exported_at"], report_digest(report))
+    )
+
+
+def _snapshot_faults(batch: Mapping[str, Any], history: Sequence[Mapping[str, Any]]) -> set[R]:
+    file = batch["file"]
+    observed = parse_time(batch["exported_at"])
+    found = set()
+    for report in history:
+        source = report["source"]
+        if source["file_revision"] == file["revision"] and (
+            source["file_digest"] != file["digest"]
+            or any(
+                (batch[tab] or {}).get("digest") != source["sheets"][tab]["digest"] for tab in TABS
+            )
+        ):
+            found.add(R.RECOVERY_REVISION_CONFLICT)
+        earlier = parse_time(source["exported_at"])
+        if observed < earlier:
+            found.add(R.RECOVERY_EXPORT_STALE)
+        elif observed == earlier and source["file_revision"] != file["revision"]:
+            found.add(R.RECOVERY_EXPORT_ORDER_UNKNOWN)
+    return found
+
+
+def _history(reports: Iterable[Mapping[str, Any]]) -> dict[str, list[Known]]:
+    found: dict[str, dict[tuple[str, str], Known]] = {tab: {} for tab in TABS}
+    for report in reports:
         for row in report["rows"]:
             codes = frozenset(code for code in IDENTITY_CODES if code in row["reason_codes"])
             if row["disposition"] != "candidate" and not codes:
@@ -85,6 +138,7 @@ def _history(
             key = row["record_id"], row["raw_digest"]
             if key in tab:
                 codes |= tab[key].identity_codes
+            metadata = _metadata(row)
             tab[key] = Known(
                 row["record_id"],
                 row["raw_digest"],
@@ -93,6 +147,10 @@ def _history(
                 row["source_key"],
                 row["claim_key"],
                 row["resource_id"],
+                metadata.get("title", ""),
+                _outcome(row, metadata),
+                row.get("mapped_digest"),
+                tuple(name for name in (row["corrects"], row["supersedes"]) if name is not None),
                 codes,
             )
     return {name: [tab[key] for key in sorted(tab)] for name, tab in found.items()}
@@ -100,6 +158,7 @@ def _history(
 
 def _as_known(row: Row) -> Known:
     names = frozenset({row.record_id, *row.aliases})
+    metadata: Mapping[str, Any] = row.resource or row.study or row.evidence or {}
     return Known(
         row.record_id,
         row.raw_digest,
@@ -108,20 +167,50 @@ def _as_known(row: Row) -> Known:
         row.source_key,
         row.claim_key,
         row.resource_id,
+        metadata.get("title", ""),
+        (metadata["result"], row.destination, row.corrects, row.supersedes) if metadata else None,
+        row.mapped_digest,
+        _targets(row),
     )
 
 
-def _match(rows: Sequence[Row], known: Sequence[Known]) -> None:
+def _metadata(row: Mapping[str, Any]) -> Mapping[str, Any]:
+    record: Mapping[str, Any] = (
+        row.get("historical_study")
+        or row.get("research_resource")
+        or row.get("scientific_evidence")
+        or {}
+    )
+    return record
+
+
+def _outcome(
+    row: Mapping[str, Any], meta: Mapping[str, Any]
+) -> tuple[str, str | None, str | None, str | None] | None:
+    if not meta:
+        return None
+    return str(meta["result"]), row["destination"], row["corrects"], row["supersedes"]
+
+
+def _match(rows: Sequence[Row], known: Sequence[Known], *, migrated: bool = False) -> None:
     """Compare exact IDs, aliases and source locations with relevant earlier rows."""
     earlier: list[tuple[Known, Row | None]] = []
     indexed: dict[str, set[int]] = defaultdict(set)
     locations: dict[str, set[int]] = defaultdict(set)
     by_id: dict[str, set[str]] = defaultdict(set)
     spellings: dict[str, set[str]] = defaultdict(set)
+    titles = TitleLookup()
+    title_index: list[frozenset[str]] = []
+
+    def content(raw: str, mapped: str | None) -> str:
+        return mapped if migrated and mapped is not None else raw
 
     def index(item: Known, row: Row | None) -> None:
         position = len(earlier)
         earlier.append((item, row))
+        words = title_terms(item.title)
+        title_index.append(words)
+        titles.add(position, words)
         for name in item.names:
             indexed[name].add(position)
         if item.url_key is not None:
@@ -130,8 +219,12 @@ def _match(rows: Sequence[Row], known: Sequence[Known]) -> None:
     for item in known:
         index(item, None)
     for record_id, raw_digest in chain(
-        ((item.record_id, item.raw_digest) for item in known),
-        ((r.record_id, r.raw_digest) for r in rows if r.disposition != "rejected"),
+        ((item.record_id, content(item.raw_digest, item.mapped_digest)) for item in known),
+        (
+            (r.record_id, content(r.raw_digest, r.mapped_digest))
+            for r in rows
+            if r.disposition != "rejected"
+        ),
     ):
         by_id[record_id].add(raw_digest)
         spellings[near_key(record_id)].add(record_id)
@@ -152,12 +245,24 @@ def _match(rows: Sequence[Row], known: Sequence[Known]) -> None:
             if position in names:
                 for code in other.identity_codes:
                     row.hold(code)
-            if (other.record_id, other.raw_digest) == (row.record_id, row.raw_digest):
+            if other.record_id == row.record_id and content(
+                other.raw_digest, other.mapped_digest
+            ) == content(row.raw_digest, row.mapped_digest):
                 exact = True
                 _duplicate(row, row.record_id)
             elif other.record_id != row.record_id:
-                _compare(row, other, earlier_row)
+                _compare(row, item, other, earlier_row)
         if not exact:
+            words = title_terms(item.title)
+            for position in sorted(titles.candidates(words) - related):
+                other, peer = earlier[position]
+                if other.record_id != row.record_id and similar(words, title_index[position]):
+                    row.related.add(("POSSIBLE_DUPLICATE_OF", other.record_id))
+                    row.hold(R.RECOVERY_METADATA_NEAR_MATCH)
+                    if peer is not None:
+                        peer.hold(R.RECOVERY_METADATA_NEAR_MATCH)
+                    if sum(link[0] == "POSSIBLE_DUPLICATE_OF" for link in row.related) >= 3:
+                        break
             index(item, row)
 
 
@@ -168,10 +273,11 @@ def _duplicate(row: Row, record_id: str) -> None:
         row.codes.add(R.RECOVERY_ALREADY_KNOWN)
 
 
-def _compare(row: Row, item: Known, earlier_row: Row | None) -> None:
+def _compare(row: Row, current: Known, item: Known, earlier_row: Row | None) -> None:
     same_claim = row.claim_key is not None and row.claim_key == item.claim_key
-    if item.names & {row.record_id, *row.aliases}:  # one of them lists the other as an alias
-        if same_claim:
+    if item.names & current.names:
+        explicit = item.record_id in current.names or row.record_id in item.names
+        if explicit and same_claim and item.outcome is not None and item.outcome == current.outcome:
             _duplicate(row, item.record_id)
         else:
             row.hold(R.RECOVERY_ALIAS_CONFLICT)
@@ -186,7 +292,12 @@ def _compare(row: Row, item: Known, earlier_row: Row | None) -> None:
         row.related.add(("SAME_URL_OTHER_REVISION", item.record_id))
     elif same_claim:
         row.related.add(("POSSIBLE_DUPLICATE_OF", item.record_id))
-        row.hold(R.RECOVERY_POSSIBLE_DUPLICATE)
+        if item.outcome and current.outcome and item.outcome[0] != current.outcome[0]:
+            row.hold(R.RECOVERY_RESULT_CONFLICT)
+            if earlier_row is not None:
+                earlier_row.hold(R.RECOVERY_RESULT_CONFLICT)
+        else:
+            row.hold(R.RECOVERY_POSSIBLE_DUPLICATE)
     else:
         row.related.add(("SAME_SOURCE_OTHER_CLAIM", item.record_id))
 
@@ -242,6 +353,7 @@ def _links(
             if name not in seen:
                 seen.add(name)
                 queue.extend(t for other in here.get(name, ()) for t in _targets(other))
+                queue.extend(t for other in known.get(name, ()) for t in other.targets)
 
 
 def _join(rows: Mapping[str, list[Row] | None], known: Mapping[str, list[Known]]) -> None:
@@ -373,6 +485,9 @@ def dry_run(
     reviews: ReviewRegistry | None,
     as_of: str,
     previous: Sequence[Mapping[str, Any]] = (),
+    *,
+    previous_profile: Mapping[str, Any] | None = None,
+    include_plan: bool = False,
 ) -> dict[str, Any]:
     """The private reconciliation report for one export.
 
@@ -384,12 +499,24 @@ def dry_run(
     profile = check_profile(profile) if profile is not None else None
     refuse = contamination(profile, batch)
     faults = set(refuse)
+    migration = None
+    history: list[Mapping[str, Any]] = []
     if profile is None:
         faults.add(R.RECOVERY_PROFILE_MISSING)
     else:
         faults.update(identity_faults(profile, batch, as_of))
         if not is_confirmed(profile, reviews, as_of):
             faults.add(R.RECOVERY_REGISTER_UNCONFIRMED)
+        profiles = [profile]
+        if previous_profile is not None:
+            migration = profile_delta(previous_profile, profile)
+            if migration["status"] == "MAPPABLE" and is_confirmed(previous_profile, reviews, as_of):
+                profiles.append(dict(previous_profile))
+            else:
+                faults.add(R.RECOVERY_MIGRATION_UNVERIFIED)
+        if not faults:
+            history = _eligible(previous, profiles, as_of)
+            faults.update(_snapshot_faults(batch, history))
 
     parsed = _tables(batch, tables)
     faults.update(_header_faults(profile, {tab: pair[0] for tab, pair in parsed.items()}))
@@ -403,9 +530,9 @@ def dry_run(
     }
     described = profile_digest(profile) if profile is not None else None
     if not faults:
-        known = _history(previous, described, as_of)
+        known = _history(history)
         for tab in TABS:
-            _match(rows[tab] or (), known[tab])
+            _match(rows[tab] or (), known[tab], migrated=migration is not None)
         _join(rows, known)
 
     report = {
@@ -445,6 +572,28 @@ def dry_run(
             for row in rows[tab] or ()
         ],
     }
+    for row in report["rows"]:
+        row["assessment"] = assess_row(row)
+        links = [
+            {"relation": key, "tab": row["tab"], "record_id": row[key]}
+            for key in ("corrects", "supersedes")
+            if row[key] is not None
+        ]
+        links.extend(
+            {"relation": "cites_evidence", "tab": "evidence", "record_id": name}
+            for name in row["evidence_ids"]
+            if row["tab"] == "resources"
+        )
+        if row["resource_id"]:
+            links.append(
+                {"relation": "evidence_for", "tab": "resources", "record_id": row["resource_id"]}
+            )
+        if links:
+            row["relationships"] = links
+    if migration is not None:
+        report["migration"] = migration
+    if include_plan:
+        report["sync_plan"] = sync_plan(report, history, migrated=migration is not None)
     check_report(report)
     return report
 
@@ -460,6 +609,23 @@ def check_report(report: Mapping[str, Any]) -> None:
             continue
         if counts != expected or counts["received"] != sum(counts[n] for n in DISPOSITIONS):
             raise OcError(R.RECOVERY_STATE_DAMAGED, "the counts do not match the rows", where=tab)
+        if report["status"] != "DRY_RUN" and (counts["candidate"] or counts["duplicate"]):
+            raise OcError(
+                R.RECOVERY_STATE_DAMAGED, "an unconfirmed report contains proposed rows", where=tab
+            )
+    source = report["source"]
+    sheets = source.get("sheets")
+    if sheets is not None:
+        key = batch_key(
+            {
+                "project": report["project"],
+                "register_id": source["register_id"],
+                "file": {"revision": source["file_revision"]},
+                **sheets,
+            }
+        )
+        if key != report["batch_key"]:
+            raise OcError(R.RECOVERY_STATE_DAMAGED, "the report does not match its batch identity")
 
 
 def receipt(report: Mapping[str, Any]) -> dict[str, Any]:

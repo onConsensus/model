@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/recovery/capture_inventory.schema.json",
+  "title": "Custodian-pinned inventory of retained spreadsheet captures",
+  "description": "Entries name exact local manifest and capture digests. File paths are relative to the retained export root.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "file_id",
+    "captures"
+  ],
+  "properties": {
+    "schema_version": {
+      "$ref": "../core/common.schema.json#/$defs/version"
+    },
+    "file_id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "captures": {
+      "type": "array",
+      "maxItems": 4096,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "revision",
+          "exported_at",
+          "capture_digest",
+          "batch_path",
+          "batch_digest"
+        ],
+        "properties": {
+          "revision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "exported_at": {
+            "$ref": "../core/common.schema.json#/$defs/timestamp"
+          },
+          "capture_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "batch_path": {
+            "$ref": "../core/common.schema.json#/$defs/path"
+          },
+          "batch_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          }
+        }
+      }
+    }
+  }
+}

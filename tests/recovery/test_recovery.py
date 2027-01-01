@@ -118,7 +118,7 @@ class Register(Recovery):
     def test_discovery(self) -> None:
         good, _ = export(*CLEAN)
         copy, _ = export(*CLEAN, register_id="fixture-copy")
-        newer, _ = export(*MIXED)
+        newer, _ = export(*MIXED, **exports.newer())
         for batches, ledger, found, codes in (
             ([copy, good], reviews(), 1, ()),
             ([good, good], reviews(), 0, ()),
@@ -260,11 +260,15 @@ class Replay(Recovery):
 
     def test_changed_bytes_after_an_import(self) -> None:
         first = self.run_rows([resource("FIX-1")])
-        changed = self.run_rows([resource("FIX-1", Notes="edited")], previous=[first])
+        changed = self.run_rows(
+            [resource("FIX-1", Notes="edited")], previous=[first], **exports.newer()
+        )
         self.assertNotEqual(first["batch_key"], changed["batch_key"])
         self.assertRow(changed["rows"][0], "pending", R.RECOVERY_ID_COLLISION)
         # Links can point to records from the earlier import.
-        later = self.run_rows([resource("FIX-2", Corrects="FIX-1")], previous=[first])
+        later = self.run_rows(
+            [resource("FIX-2", Corrects="FIX-1")], previous=[first], **exports.newer()
+        )
         self.assertRow(later["rows"][0], "candidate")
 
     def test_batch_key(self) -> None:

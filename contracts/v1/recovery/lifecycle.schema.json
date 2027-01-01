@@ -1,0 +1,390 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://onconsensus.com/contracts/v1/recovery/lifecycle.schema.json",
+  "title": "Private recovery assessments and synchronization plans",
+  "$defs": {
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source_quality",
+        "evidence_completeness",
+        "source_digest_declared",
+        "quarantine"
+      ],
+      "properties": {
+        "source_quality": {
+          "enum": [
+            "INVALID_DECLARATION",
+            "MISSING_PIN",
+            "DECLARED_UNVERIFIED"
+          ]
+        },
+        "evidence_completeness": {
+          "enum": [
+            "UNRESOLVED",
+            "LINKED_UNVERIFIED",
+            "NO_LINKS"
+          ]
+        },
+        "source_digest_declared": {
+          "type": "boolean"
+        },
+        "quarantine": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "../core/common.schema.json#/$defs/reason_code"
+          }
+        }
+      }
+    },
+    "relationships": {
+      "type": "array",
+      "maxItems": 100000,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "relation",
+          "tab",
+          "record_id"
+        ],
+        "properties": {
+          "relation": {
+            "enum": [
+              "corrects",
+              "supersedes",
+              "cites_evidence",
+              "evidence_for"
+            ]
+          },
+          "tab": {
+            "enum": [
+              "resources",
+              "evidence"
+            ]
+          },
+          "record_id": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "migration": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from_profile",
+        "to_profile",
+        "status",
+        "conflicts",
+        "tabs"
+      ],
+      "properties": {
+        "from_profile": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "to_profile": {
+          "$ref": "../core/common.schema.json#/$defs/digest"
+        },
+        "status": {
+          "enum": [
+            "MAPPABLE",
+            "INCOMPATIBLE"
+          ]
+        },
+        "conflicts": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "type": "string"
+          }
+        },
+        "tabs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "resources",
+            "evidence"
+          ],
+          "properties": {
+            "resources": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fields",
+                "shared_unmapped_columns",
+                "header_changed"
+              ],
+              "properties": {
+                "fields": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "role",
+                      "before",
+                      "after"
+                    ],
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "before": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "after": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "shared_unmapped_columns": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "header_changed": {
+                  "type": "boolean"
+                }
+              }
+            },
+            "evidence": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "fields",
+                "shared_unmapped_columns",
+                "header_changed"
+              ],
+              "properties": {
+                "fields": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "role",
+                      "before",
+                      "after"
+                    ],
+                    "properties": {
+                      "role": {
+                        "type": "string"
+                      },
+                      "before": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      },
+                      "after": {
+                        "type": [
+                          "string",
+                          "null"
+                        ]
+                      }
+                    }
+                  }
+                },
+                "shared_unmapped_columns": {
+                  "type": "array",
+                  "maxItems": 100000,
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "header_changed": {
+                  "type": "boolean"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "previous_batch_key",
+        "actions",
+        "counts"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "PROPOSED",
+            "NO_DECISION"
+          ]
+        },
+        "previous_batch_key": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "pattern": "^sha256:[0-9a-f]{64}$"
+        },
+        "actions": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tab",
+              "record_id",
+              "action",
+              "before",
+              "after"
+            ],
+            "properties": {
+              "tab": {
+                "enum": [
+                  "resources",
+                  "evidence"
+                ]
+              },
+              "record_id": {
+                "type": "string"
+              },
+              "action": {
+                "enum": [
+                  "NEW_CANDIDATE",
+                  "REVIEW",
+                  "UNCHANGED",
+                  "UNOBSERVED",
+                  "ALREADY_OBSERVED"
+                ]
+              },
+              "before": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              },
+              "after": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^sha256:[0-9a-f]{64}$"
+              }
+            }
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "declared_sources",
+        "unclassified_sources",
+        "verified_sources",
+        "domains",
+        "source_quality",
+        "evidence_completeness",
+        "quarantine_counts"
+      ],
+      "properties": {
+        "status": {
+          "const": "NO_DECISION"
+        },
+        "declared_sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unclassified_sources": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_sources": {
+          "type": "null"
+        },
+        "domains": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "domain",
+              "declared_sources",
+              "verified_sources",
+              "coverage"
+            ],
+            "properties": {
+              "domain": {
+                "enum": [
+                  "cryptography",
+                  "governance",
+                  "mathematics",
+                  "consensus",
+                  "distributed_systems",
+                  "ai"
+                ]
+              },
+              "declared_sources": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "verified_sources": {
+                "type": "null"
+              },
+              "coverage": {
+                "enum": [
+                  "VERIFICATION_MISSING",
+                  "NO_DECLARED_SOURCE"
+                ]
+              }
+            }
+          }
+        },
+        "source_quality": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "evidence_completeness": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "quarantine_counts": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    }
+  }
+}

@@ -11,7 +11,17 @@ from oc.recovery.register import profile_digest
 from oc.recovery.state import PrivateState
 from oc.review.ledger import ReviewLedger
 from oc_testing import Case, run_cli, write_tree
-from recovery.exports import AS_OF, CLEAN, MIXED, committed, evidence, export, profile, resource
+from recovery.exports import (
+    AS_OF,
+    CLEAN,
+    MIXED,
+    committed,
+    evidence,
+    export,
+    newer,
+    profile,
+    resource,
+)
 from recovery.test_recovery import Recovery, reviews
 from review.ledgers import Ledger
 
@@ -93,7 +103,7 @@ class EvidenceAndHistory(Recovery):
         self.assertRow(report["rows"][0], "pending", R.RECOVERY_EVIDENCE_OWNER_MISMATCH)
         self.assertRow(report["rows"][2], "candidate")
         known = self.run_rows([other], [evidence("FIX-EV-1", "FIX-2")])
-        report = self.run_rows([study], previous=[known])
+        report = self.run_rows([study], previous=[known], **newer())
         self.assertRow(report["rows"][0], "pending", R.RECOVERY_EVIDENCE_OWNER_MISMATCH)
 
     def test_conflicted_evidence_quarantines_dependent_study_and_correction(self) -> None:
@@ -141,8 +151,10 @@ class EvidenceAndHistory(Recovery):
 
     def test_changed_identifier_remains_held_in_later_batches(self) -> None:
         first = self.run_rows([resource("FIX-1")])
-        changed = self.run_rows([resource("FIX-1", Notes="different")], previous=[first])
-        later = self.run_rows([resource("FIX-2", Corrects="FIX-1")], previous=[first, changed])
+        changed = self.run_rows([resource("FIX-1", Notes="different")], previous=[first], **newer())
+        later = self.run_rows(
+            [resource("FIX-2", Corrects="FIX-1")], previous=[first, changed], **newer(3)
+        )
         self.assertRow(later["rows"][0], "pending", R.RECOVERY_TARGET_PENDING)
 
     def test_staged_metadata_and_readiness_stay_private(self) -> None:

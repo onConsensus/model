@@ -173,6 +173,19 @@ def confirmation(document: dict[str, Any]) -> Ledger:
     )
 
 
+def newer(number: int = 2) -> dict[str, Any]:
+    """An independently dated synthetic capture of the same workbook."""
+    revision = f"fixture-revision-{number}"
+    return {
+        "file": {
+            "name": "synthetic-register",
+            "revision": revision,
+            "digest": digest_bytes(revision.encode()),
+        },
+        "exported_at": f"2026-01-{9 + number:02}T08:00:00Z",
+    }
+
+
 CLEAN = (
     [
         resource(

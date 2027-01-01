@@ -113,3 +113,109 @@ The tests cover repeat imports, source and sheet mismatches, wrong owners,
 two aliases, contradictory identifiers, wrong-resource and orphan evidence,
 broken corrections, and redaction. Source claims and domain labels remain
 unreviewed. These checks do not qualify the research or authorize an import.
+
+## Historical snapshots and schema mapping
+
+Recovery binds each observation to a confirmed profile, the stable workbook
+and tab IDs, the export time, file revision, and payload digests. A newer
+observation must have a later export time. An older export, a distinct
+revision with ambiguous ordering, or a revision that reappears with different
+bytes returns `PENDING_REGISTER_LOOKUP` without proposing rows. Only prior
+confirmed dry-run observations in the same scope enter reconciliation.
+
+`profile_delta(before, after)` produces a field map for two profile revisions.
+A rename or reorder can be mapped when roles, unused column labels, tab IDs,
+and register scope still agree. Changes to semantics, evidence prefixes or
+authority remain unresolved. The original profiles, headers and row digests
+are preserved. Each row also carries a digest of its mapped role values and
+unmapped columns, so moving a column does not change the row's mapped
+identity. Both profiles need explicit custodian confirmations before history
+can supply a cross-schema comparison. Older reports without a mapped digest
+remain readable and require review when their original bytes differ.
+
+The private report preserves exact evidence, correction and supersession
+links. Shared ambiguous aliases, contradictory outcomes, and fuzzy title
+matches go to review. A bounded token index proposes matches from Unicode
+normalized titles using overlap. Its suggestions never create identities
+or merge records. Domain classification covers AI, cryptography, governance,
+consensus, mathematics and distributed systems. Labels describe metadata.
+They do not certify its scientific relevance.
+
+## Incremental plan and coverage
+
+These commands exercise the invented lifecycle fixture. Use a private local
+state directory outside version control.
+
+```bash
+export PYTHONPATH=src
+example=tests/fixtures/synthetic/recovery/lifecycle
+state=/path/to/private/state
+python -m oc recover "$example/earlier" --profile "$example/earlier/profile.json" \
+  --reviews "$example/earlier/reviews.json" --as-of 2026-01-15T12:00:00Z --state "$state"
+python -m oc recover "$example/later" --profile "$example/later/profile.json" \
+  --previous-profile "$example/earlier/profile.json" --reviews "$example/later/reviews.json" \
+  --as-of 2026-01-15T12:00:00Z --state "$state" --plan --coverage
+```
+
+The plan compares the latest eligible observation with the incoming export.
+It distinguishes unchanged rows, previously observed rows, candidate rows,
+rows needing review, and previously seen identifiers unobserved in this
+export. An unobserved identifier never implies deletion. The state directory
+contains immutable dry-run observations, with an atomic publication step.
+Interrupted staging files are ignored on retry. Only aggregate counts go to
+the terminal.
+
+Coverage counts declared source pins, evidence-link completeness and
+quarantine reasons by the supplied metadata. Domains with declared sources
+are marked `VERIFICATION_MISSING` until independent verification exists.
+Domains without declared sources are marked `NO_DECLARED_SOURCE`. The
+verified-source count remains unknown. Retrieving or training on a recovered
+record still requires purpose-specific rights and authoritative readback.
+
+## Version-aware Drive connectors
+
+An optional `DriveVersionReader.captured_revisions(file_id)` lists exact
+revision captures only for the confirmed spreadsheet. Recovery checks the
+inventory for conflicting identities, future captures and malformed digests.
+Pass the selected `DriveRevision` to `stage_drive(..., expected=pin)` to
+compare the returned capture's identity, tab contents and export time.
+The `capture_digest` binds the identity and captured tabs. The existing
+batch digest preserves the tab-capture format used in earlier local reports.
+A connector authenticates the remote origin and access independently.
+The tests use only mocked reads.
+
+Run the synthetic incremental benchmark with:
+
+```bash
+PYTHONPATH=tests:src python -m recovery.benchmark --timing
+```
+
+### Reconcile a custodian-retained revision
+
+A private capture directory can serve as the read-only Drive connector when
+the custodian supplies an export of an exact workbook revision. This path
+never queries a mutable workbook. It first verifies the register profile and
+the named custodian's confirmation. It then verifies the custodian-supplied
+SHA-256 of `inventory.json` before selecting exactly one revision. The
+`capture_inventory` contract lists the register identifier and, for each
+capture, its revision, export timestamp, Drive capture digest, relative
+`batch.json` path and exact manifest digest. Each batch points to its two
+relative tab exports. All manifest and sheet bytes are verified before the
+existing reconciliation and readback gates are applied.
+
+```bash
+PYTHONPATH=src python -m oc recover-capture /private/retained-captures \
+  --profile /private/register-profile.json --reviews /private/register-reviews.json \
+  --as-of 2026-03-03T00:00:00Z --revision "$APPROVED_REVISION" \
+  --inventory-digest "$CUSTODIAN_INVENTORY_DIGEST" \
+  --state /private/recovery-state --coverage --plan
+```
+
+The terminal receipt contains the revision capture and inventory digests,
+aggregate counts and reason codes. Missing custody, inventory or revision
+leaves the lookup pending. Changed bytes, cross-project data and unsafe paths
+are refused. Historical captures, receipts and even metadata may be private.
+Supply them outside the public checkout. The capture digest establishes
+integrity of the supplied export. The custodian still must authenticate its
+origin and authorize any downstream use. The automated tests use invented
+captures and confer no approval to read the real Drive register.

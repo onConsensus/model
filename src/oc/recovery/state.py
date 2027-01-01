@@ -64,6 +64,7 @@ class PrivateState:
 
     def save(self, report: Mapping[str, Any]) -> None:
         """All of the report or none of it, even if the process stops here."""
+        check_report(report)
         target = self._directory / (report_digest(report).removeprefix("sha256:") + ".json")
         content = pretty(dict(report)).encode()
         # Refuse a report that the state reader could not reopen on a retry.
@@ -78,6 +79,24 @@ class PrivateState:
             try:
                 target.hardlink_to(name)
             except FileExistsError:
-                pass
+                try:
+                    existing = loads(
+                        read_below(self._directory, target.name, limit=MAX_DOCUMENT_BYTES)
+                    )
+                except OcError:
+                    raise OcError(
+                        R.RECOVERY_STATE_DAMAGED, "the existing report cannot be read"
+                    ) from None
+                if not isinstance(existing, dict) or report_digest(existing) != report_digest(
+                    report
+                ):
+                    raise OcError(
+                        R.RECOVERY_STATE_DAMAGED, "the existing report does not match its digest"
+                    ) from None
+            directory = os.open(self._directory, os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW)
+            try:
+                os.fsync(directory)
+            finally:
+                os.close(directory)
         finally:
             Path(name).unlink(missing_ok=True)

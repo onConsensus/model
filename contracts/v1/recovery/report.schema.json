@@ -337,9 +337,24 @@
           },
           "readiness": {
             "$ref": "records.schema.json#/$defs/readiness"
+          },
+          "mapped_digest": {
+            "$ref": "../core/common.schema.json#/$defs/digest"
+          },
+          "assessment": {
+            "$ref": "lifecycle.schema.json#/$defs/assessment"
+          },
+          "relationships": {
+            "$ref": "lifecycle.schema.json#/$defs/relationships"
           }
         }
       }
+    },
+    "migration": {
+      "$ref": "lifecycle.schema.json#/$defs/migration"
+    },
+    "sync_plan": {
+      "$ref": "lifecycle.schema.json#/$defs/plan"
     }
   }
 }
